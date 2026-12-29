@@ -8,8 +8,11 @@ const {gunzipSync}=require('node:zlib')
 const sha=x=>require('node:crypto').createHash('sha256').update(x).digest('hex')
 const wasm=read('nr/dynamic.wasm')
 const E=new WebAssembly.Instance(new WebAssembly.Module(wasm),{}).exports
-const metadata=JSON.parse(read('nr/bundle/clock.json'))
-const nt=metadata.times.length, n=41*41*21, stride=11*n
+const folder=process.argv[2]||'nr/bundle'
+const metadata=JSON.parse(read(folder+'/clock.json'))
+const N=metadata.nodes||41
+const nt=metadata.times.length, n=N*N*((N+1)/2), stride=11*n
+assert.equal(E.layout(N,nt),stride)
 const grid=new Int16Array(E.memory.buffer,E.grid(),stride*nt)
 const clock=new Float64Array(E.memory.buffer,E.clockptr(),nt)
 const output=new Float64Array(E.memory.buffer,E.info(),5)
@@ -37,7 +40,7 @@ function synthetic(lapse,drift=0){
   grid.fill(0,0,2*stride)
   for(let j=0;j<2;j++) for(let i=0;i<n;i++){
     const a=j*stride+11*i
-    const alpha=lapse(clock[j],(Math.floor(i/41)%41-20)*.3)
+    const alpha=lapse(clock[j],(Math.floor(i/N)%N-(N-1)/2)*12/(N-1))
     grid[a]=alpha*8192
     grid[a+1]=alpha*drift*8192
     grid[a+4]=grid[a+7]=grid[a+9]=8192
@@ -89,7 +92,7 @@ for(const [label,a,k,drift] of [['flat',1,0,0],['timeLapse',.5,1/32,0],['timeLap
   assert.ok(errors[0]<1e-4&&errors[1]<.4*errors[0])
   result.analytic.rindler={maxPositions:errors,order:Math.log2(errors[0]/errors[1])}
 }
-const bundle=read('nr/bundle/'+metadata.file)
+const bundle=read(folder+'/'+metadata.file)
 assert.equal(sha(bundle),metadata.sha256)
 assert.equal(bundle.length,metadata.bytes)
 result.metric=metadata.sha256

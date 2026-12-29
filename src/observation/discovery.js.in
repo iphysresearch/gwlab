@@ -901,7 +901,7 @@ function lab8(event,change,stop){
  function render(){
    const isT=space(),isR=real(),isS=source(),isL=loc()
    host.querySelectorAll('[data-mode8]').forEach(e=>e.classList.toggle('on',e.dataset.mode8===o.mode))
-   ui('steps').hidden=isT
+   ui('steps').hidden=isT;ui('studio').hidden=!isT
    all('[data-step8]').forEach(e=>{e.hidden=e.dataset.step8==='source'&&(isR||blind());e.classList.toggle('on',e.dataset.step8===o.step)})
    ui('world').hidden=ui('loop').hidden=!isS;ui('time').hidden=isL;ui('peak').hidden=isT
    if(isS&&!world)world=createSource7(ui('world'))

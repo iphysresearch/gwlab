@@ -10,10 +10,17 @@ function setupReplay23(state,tools){
  function window25(){
   const unit=D.rows[state.ref].massMs/dt
   const at=Math.round(peak+unit*(D.peakPsiU-D.peakU))
-  return [Math.ceil(peak-unit*zOrigin25(D)),Math.floor(peak+unit*(zEnd25-zOrigin25(D))),at]
+  const h=study26.horizons[key26()].frames,mots=mode()==='mots'&&h.length
+  const pos=t=>peak+unit*(t-zOrigin25(D))
+  const lo=Math.ceil(pos(mots?h[0].t:0)),hi=Math.floor(pos(mots?h.at(-1).t:zEnd25()))
+  return [lo,hi,mots?Math.round((lo+hi)/2):clamp(at,lo,hi)]
  }
  function reset25(){seek(window25()[2])}
+ const study=setupStudy26(canvas,seek,()=>{stop();render()})
+ for(const opt of $('zrun').options)opt.disabled=!study26.runs[opt.value]
  $('zreset').onclick=reset25
+ $('zrun').onchange=()=>{stop();render()}
+ $('zdetail').onclick=()=>{stop();$('zdetail').setAttribute('aria-pressed',String(!fine26()));render()}
  $('zindex').oninput=e=>seek(+e.target.value)
  for(const [key,polar] of [['zpolar',0],['zoblique',60],['zedge',90]]){
   $(key).onclick=()=>{stop();scene.angle(Math.PI/2,polar*Math.PI/180);render()}
@@ -141,8 +148,10 @@ function setupReplay23(state,tools){
   if(!asyncFrame)present()
   function present(){
   state.setI(nearest(a[site].ms))
-  write('mname',z?'GWLab · Z4c / BY25':D.sxs+' / Lev'+D.lev)
+  write('mname',z?'GWLab · Z4c / '+name26():D.sxs+' / Lev'+D.lev)
   $('zcontrols').hidden=!z
+  $('study').hidden=id!=='0305'
+  if(id==='0305')study({du:a.du,zt:zOrigin25(D)+a.du,unit:nr.massMs/dt,peak,last,origin:clock25.peaks['5']-(D.peakPsiU-D.peakU)})
   if(z){
    const [lo,hi]=window25()
    const inside=frame>=lo&&frame<=hi
@@ -151,7 +160,13 @@ function setupReplay23(state,tools){
    $('zindex').disabled=!inside
    write('ztime',inside?'T / M  '+zt.toFixed(3):'超出时段')
    $('zlegend').dataset.scale=k
-   write('zlegend',k==='curved'?'log₁₀ 𝒦　−3.5 至 +0.65':'黑 · 低 lapse　紫灰 · 回溯到起点')
+   $('zdetail').hidden=k==='mots'
+   const h=surface26(zt)
+   const origin=key26()==='target'?'目标质量比与自旋 · 3.5 M 起始内落':'三档同初值 · 共用中档峰时'
+   const drift=(key26()==='target'&&zt>=27.764&&zt<=zEnd25())||(h&&Math.sqrt(h.area/(16*Math.PI))>clock26().adm)
+   $('zsource').style.color=drift?'#ffad87':''
+   write('zsource',drift?'不可约质量高于初始外场估计 · 仅作数值漂移演示':origin+' · SXS 对时')
+   write('zlegend',k==='mots'?(h?'切片 '+h.t.toFixed(3)+' M　Θ₊ RMS '+h.rms.toExponential(2)+' / M':'缺少共同面'):k==='curved'?'log₁₀ 𝒦　−3.5 至 +0.65':'黑 · 低 lapse　紫灰 · 回溯到起点')
   }
   write('mrun',({'0305':z?'SXS 波形参照':'参考模拟','0180':'等质量 · 无自旋对照','0306':'高自旋对照'})[id])
   write('mq',mag(D.q,3))
@@ -162,7 +177,7 @@ function setupReplay23(state,tools){
   write('msliced',fmt(slice*(k==='volume'?8:k==='curved'?5.6:196),1)+(k==='volume'?' M₀':' M'))
   $('mindex').value=frame;$('mindex').setAttribute('aria-valuetext',fmt(a.g,3)+' ms')
   $('mback').disabled=frame===0;$('mnext').disabled=frame===last
-  write('mstage',z?(k==='dynamic'?'时变光线':'数值曲率体'):k==='wave'?'辐射曲率':k==='radiation'?'四极辐射 · NR':gap?'视界记录缺失':k==='volume'?'曲率强度 · 近似':k==='rays'?'零测地线 · 近似':common?(a.ah.A?'三视界共存':'共同视界 C'):'双视界 A · B')
+  write('mstage',z?(k==='mots'?'共同面候选':k==='dynamic'?'时变光线':'数值曲率体'):k==='wave'?'辐射曲率':k==='radiation'?'四极辐射 · NR':gap?'视界记录缺失':k==='volume'?'曲率强度 · 近似':k==='rays'?'零测地线 · 近似':common?(a.ah.A?'三视界共存':'共同视界 C'):'双视界 A · B')
   write('mclock','距辐射峰 '+fmt(a.g-gtime(peak),3)+' ms')
   write('mgeo','地心 '+fmt(a.g,3)+' ms')
   write('mrow','#'+m.index)
@@ -182,8 +197,9 @@ function setupReplay23(state,tools){
    write('mfield'+name,mag(o[f+'Min'],3)+' … '+mag(o[f+'Max'],3))
   }
   const remarks={
+   mots:'最近已求解切片 · 以曲面中心为原点。颜色反映坐标半径，网格为角向采样。外向膨胀接近零，尚未证明为最外层。右表为独立的 SXS 参考值。',
    dynamic:'观察者半径 5 M。每步更新度规，星图放在 5.1 M 球面。紫灰区光线缺少更早数据，黑区为数值截断。角度只影响成像。双站与视界仍按 SXS 0305 对照。',
-   curved:'从独立 Z4c 网格的空间度规与外曲率重建真空 Weyl 不变量。拖动剖切，悬停读取数值。网格间距 0.3 M，暗区含掩膜。右表为 SXS 参考值。',
+   curved:'从独立 Z4c 网格的空间度规与外曲率重建真空 Weyl 不变量。拖动剖切，悬停读取数值。显示采样间距 '+(key26()==='fine'?'0.25':'0.30')+' M，暗区含掩膜。右表为 SXS 参考值。',
    volume:common?'以 C 的质量与自旋计算单体 Kerr 曲率强度。颜色为对数刻度，明暗随累积深度变化。':'用 A、B 各自的 Kerr 曲率模长之和近似强场分布。未计入相互作用项。暗区为截断内部。',
    rays:(common?'以 C 的质量与自旋近似静止 Kerr 遗迹。':'固定 A、B 当前的位置、质量和自旋，用近似双体度规追迹。')+'黑色为到达截断面，深灰为步数用尽。星空为网格测试图。',
    radiation:'14 个 SXS 提取球 · 五个四极模。蓝负橙正，剖切观察传播中的曲率波。内球无数据，沿视线可见后方壳层。'
@@ -259,7 +275,7 @@ function setupReplay23(state,tools){
   stop()
   if(zMode25(mode())&&id==='0305'){
    const [lo,hi,zero]=window25()
-   if(frame<lo||frame>hi)frame=mode()==='dynamic'?zero:lo+6
+   if(frame<lo||frame>hi)frame=mode()==='curved'?lo+6:zero
    $('mspeed').value='1'
    if(mode()==='curved')$('mslice').value=100
   }
@@ -287,7 +303,8 @@ function setupReplay23(state,tools){
   for(const s of ['H1','L1'])cols.push(...['white_data','white_posterior','white_nr','nr_strain'].map(x=>s+'_'+x))
   for(const k of ['A','B','C'])cols.push(...['x','y','z','area','mass','ricciMin','ricciMax','ennMin','ennMax'].map(x=>k+'_'+x))
   for(const shell of W.shells)cols.push(...['areal_over_M','RMPsi4_re','RMPsi4_im'].map(x=>'R'+shell.r+'_'+x))
-  cols.push('BY25_T_over_M_at_observer','BY25_window')
+  const label=key26()==='base'?'BY25':'Z4c_'+key26()
+  cols.push(label+'_T_over_M_at_observer',label+'_window')
   const rows=[cols.join(',')]
   for(let j=0;j<=last;j++){
    const v=evaluate(j),g=v.g,f=v.freq
@@ -298,7 +315,7 @@ function setupReplay23(state,tools){
    for(const s of ['H1','L1'])line.push(v[s].data,v[s].pred,v[s].nr,v[s].nrStrain)
    for(const o of [v.ah.A,v.ah.B,v.ah.C])line.push(...(o?[o.x,o.y,o.z,o.area,o.mass,o.ricciMin,o.ricciMax,o.ennMin,o.ennMax]:Array(9).fill(null)))
    for(const shell of v.ex.rings)line.push(shell.R,shell.re,shell.im)
-   const t=zOrigin25(D)+v.du,ok=id==='0305'&&t>=0&&t<=zEnd25
+   const t=zOrigin25(D)+v.du,ok=id==='0305'&&t>=0&&t<=zEnd25()
    line.push(ok?t:null,ok?'independent-Psi422-peak':'')
    rows.push(line.join(','))
   }

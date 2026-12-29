@@ -7,6 +7,7 @@ levels using tensor-product cubic interpolation of conformal variables. This
 cannot recover the evolution code's own ghost values exactly. Constraint
 diagnostics therefore include extraction as well as evolution errors.
 """
+import re
 import numpy as np
 from curvature import curvature
 
@@ -34,10 +35,16 @@ def _read(path):
         ds,vs=int(header[b'size of location']),int(header[b'size of variable'])
         if ds not in (4,8) or vs not in (4,8):
             raise ValueError('Unsupported precision')
+        # Four blocks per dimension on the root grid and nested patches.
+        mb = re.search(r'<meshblock>(.*?)(?:<|$)', params, re.S)[1]
+        size = [int(re.search(r'nx'+str(i)+r'\s*=\s*(\d+)', mb)[1]) for i in (1,2,3)]
+        n=size[0]
+        if size != [n]*3 or n < 6 or n % 2:
+            raise ValueError('Unsupported block shape')
         dt=np.dtype([('ijk','<i4',6),('logical','<i4',4),('bounds',f'<f{ds}',6),
-                     ('v',f'<f{vs}',(nf,8,8,8))])
+                     ('v',f'<f{vs}',(nf,n,n,n))])
         b=np.fromfile(f,dt)
-        if len(b)!=288 or f.read(1) or not np.all(b['ijk'][:,1::2]-b['ijk'][:,::2]==7):
+        if len(b)!=288 or f.read(1) or not np.all(b['ijk'][:,1::2]-b['ijk'][:,::2]==n-1):
             raise ValueError('Incomplete dump or unexpected meshblock shape')
         return b, float(header[b'time']), int(header[b'cycle'])
 
@@ -53,28 +60,32 @@ def _cubic(v,p):
         v=sum(np.take(v,i+j,axis)*w.reshape(shape) for j,w in enumerate(weights))
     return v
 
+def geometry(b):
+    m=b['v'].shape[-1]
+    extent=b['bounds'][:,1].max()
+    return m,4*m,extent
+
 def _levels(b):
+    m,n,R=geometry(b)
     levels={}
     for lev in (4,3,2,1):
-        h=1.6/2**lev
+        h=(2*R/n)/2**lev
         here=b[b['logical'][:,3]==lev]
-        v=np.full((22,32,32,32),np.nan)
+        v=np.full((22,n,n,n),np.nan)
         if lev<4:
-            v[:,8:24,8:24,8:24]=_cubic(levels[lev+1],.5+2*np.arange(16))
+            v[:,m:3*m,m:3*m,m:3*m]=_cubic(levels[lev+1],.5+2*np.arange(n//2))
         lower=here['bounds'][:,::2]
-        ijk=np.rint((lower+16*h)/(8*h)).astype(int)
-        if (not np.allclose((ijk*8-16)*h,lower)
-                or not np.allclose(here['bounds'][:,1::2]-lower,8*h)
+        ijk=np.rint((lower+n/2*h)/(m*h)).astype(int)
+        if (not np.allclose((ijk*m-n/2)*h,lower)
+                or not np.allclose(here['bounds'][:,1::2]-lower,m*h)
                 or np.any((ijk<0)|(ijk>=4))):
             raise ValueError('Unexpected nested mesh geometry')
-        for (x,y,z),sub in zip(ijk*8,here['v']):
+        for (x,y,z),sub in zip(ijk*m,here['v']):
             if np.isfinite(v[0,z,y,x]):
                 raise ValueError('Repeated mesh block')
-            v[:,z:z+8,y:y+8,x:x+8]=sub
+            v[:,z:z+m,y:y+m,x:x+m]=sub
         if not np.isfinite(v).all() or np.any(here['v'][:,0]<=0):
             raise ValueError('Bad Z4c data or block coverage')
-        # Only restricted inner cells can overshoot the puncture floor.
-        # These lie inside the finer level, not in the returned coarse shell.
         v[0]=np.maximum(v[0],1.e-6)
         levels[lev]=v
     return levels
@@ -100,7 +111,7 @@ def _linear(v,p):
         out=out+v[:,z,y,x]*np.prod(np.where(d,t,1.-t),axis=0)
     return out
 
-def sample(path):
+def sample(path, diagnostics=False, nodes=41):
     """Return float64 (11,21,41,41), z=0:6, x,y=-6:6, h=.3, plus diagnostics.
 
     Fields are alpha, beta^x,y,z, gamma^xx,xy,xz,yy,yz,zz, log10(M^4 |K+iP|).
@@ -110,14 +121,18 @@ def sample(path):
     """
     b,time,cycle=_read(path)
     levels=_levels(b)
-    pos=(np.indices((21,41,41)).reshape(3,-1)-np.array([[0],[20],[20]]))*.3
+    _,n,R=geometry(b)
+    mid=n/2-.5
+    assert nodes in (41,49)
+    dims=(nodes//2+1,nodes,nodes)
+    pos=(np.indices(dims).reshape(3,-1)-np.array([[0],[nodes//2],[nodes//2]]))*(12/(nodes-1))
     u=np.max(abs(pos),axis=0)
     out=np.full((15,len(u)),np.nan)
     for lev in (4,3,2):
-        h=1.6/2**lev
-        sel=(u<=15.5*h)&np.isnan(out[0])
+        h=(2*R/n)/2**lev
+        sel=(u<=mid*h)&np.isnan(out[0])
         # In coarse cell indices: coarse midpoint 15.5, fine midpoint 17.5.
-        v=_cubic(levels[lev-1],15.5+.5*(np.arange(36)-17.5))
+        v=_cubic(levels[lev-1],mid+.5*(np.arange(n+4)-(mid+2)))
         v[:,2:-2,2:-2,2:-2]=levels[lev]
         if np.any(v[0]<=0):
             raise ValueError('Nonpositive chi at coarse-fine interface')
@@ -128,7 +143,7 @@ def sample(path):
         log=np.log10(c['absKP'],out=np.zeros_like(c['absKP']),where=support)
         fields=np.concatenate((v[18:22],_inverse(g),np.stack((
             log,support,abs(c['H']),c['Hrel'],c['momentum']))))
-        out[:,sel]=_linear(fields,pos[:,sel]/h+17.5)
+        out[:,sel]=_linear(fields,pos[:,sel]/h+(mid+2))
     if not np.isfinite(out).all():
         raise ValueError('Missing metric support')
     valid=(out[11]>1.-1e-10)&(out[0]>=_ALPHA)
@@ -142,8 +157,11 @@ def sample(path):
     for key,values in zip(('H','Hrel','momentum'),out[12:]):
         for label,q in [('median',.5),('p90',.9),('p99',.99)]:
             diag[key+'_'+label]=float(np.quantile(values[ext],q))
-    a=out[:11].reshape(11,21,41,41)
+    a=out[:11].reshape(11,*dims)
     odd=[3,6,8]
     diag['planeOddMax']=float(np.abs(a[odd,0]).max())
     a[odd,0]=0.
+    if diagnostics:
+        diag.update(nx=n,extent=R,dx=2*R/(16*n))
+        return a,diag,out[12:].reshape(3,*dims)
     return a,diag

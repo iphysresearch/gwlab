@@ -1,9 +1,9 @@
 // Clock in units of the sum of initial puncture masses. Zero time on the
 // comparison axis is the SXS |h22| peak. Only the two Psi4 peaks are aligned.
-const clock25=@@CLOCK@@
-const zMode25=k=>k==='dynamic'||k==='curved'
-const zOrigin25=D=>clock25.peaks['5']-(D.peakPsiU-D.peakU)
-const zEnd25=clock25.times.at(-1)
+const clock25=study26.runs.base
+const zMode25=k=>k==='dynamic'||k==='mots'||k==='curved'
+const zOrigin25=D=>(key26()==='target'?clock26():clock25).peaks['5']-(D.peakPsiU-D.peakU)
+const zEnd25=()=>clock26().times.at(-1)
 function engine25(){
  let e,job
  async function init({url,m,wasm}){
@@ -14,9 +14,10 @@ function engine25(){
   if(hash!==m.sha256||m.bytes!==bytes.byteLength)throw Error('度规文件校验失败')
   const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))
   const raw=new Uint8Array(await new Response(stream).arrayBuffer())
-  const n=21*41*41,L=m.times.length*11*n
+  const N=m.nodes||41,n=((N+1)/2)*N*N,L=m.times.length*11*n
   if(raw.length!==L*2||m.times.length>84)throw Error('度规尺寸不符')
   e=new WebAssembly.Instance(new WebAssembly.Module(wasm)).exports
+  if(e.layout(N,m.times.length)!==11*n)throw Error('网格布局不支持')
   new Float64Array(e.memory.buffer,e.clockptr(),m.times.length).set(m.times)
   const grid=new Int16Array(e.memory.buffer,e.grid(),L)
   for(let t=0,r=0;t<m.times.length;t++)for(let f=0;f<11;f++)for(let i=0;i<n;i++,r++){
@@ -60,7 +61,7 @@ function engine25(){
 }
 function fields25(canvas){
  const f=createFields24(canvas),c=canvas.getContext('2d'),probe=$('mprobe'),pic=document.createElement('canvas')
- let worker,ready=false,id=0,current,timer,active=false,hover=false
+ let worker,workerRun,ready=false,id=0,current,timer,active=false,hover=false
  function clear(message){
   c.setTransform(1,0,0,1,0,0)
   c.fillStyle='#061322';c.fillRect(0,0,canvas.width,canvas.height)
@@ -68,7 +69,7 @@ function fields25(canvas){
   c.textAlign='center';c.fillText(message,canvas.width/2,canvas.height/2,canvas.width*.95)
  }
  function reset(dispose){
-  if(active){delete canvas.dataset.zt;delete canvas.dataset.resolution;clearTimeout(timer);current=null;active=false;probe.hidden=true;worker?.postMessage({stop:true})}
+  if(active){delete canvas.dataset.surface;delete canvas.dataset.zt;delete canvas.dataset.resolution;clearTimeout(timer);current=null;active=false;probe.hidden=true;worker?.postMessage({stop:true})}
   if(dispose){worker?.terminate();worker=null;ready=false}
  }
  function fail(msg){
@@ -85,47 +86,57 @@ function fields25(canvas){
   c.setTransform(1,0,0,1,0,0);c.imageSmoothingEnabled=true
   c.drawImage(pic,0,0,canvas.width,canvas.height)
   const {mode,frame,ref,zt,playing,commit}=j.args
-  Object.assign(canvas.dataset,{frame,mode,ref,case:'BY25',zt:zt.toFixed(6),nrStatus:fine?'ready':'preview',resolution:w+'×'+h})
+  Object.assign(canvas.dataset,{frame,mode,ref,case:key26()==='base'?'BY25':key26(),zt:zt.toFixed(6),nrStatus:fine?'ready':'preview',resolution:w+'×'+h})
   j.pending=false;commit?.()
   if(!fine&&!playing)timer=setTimeout(()=>{if(current===j)send(j,true)},95)
  }
  function boot(){
   const url=URL.createObjectURL(new Blob(['('+engine25.toString()+')()'],{type:'text/javascript'}))
   try{worker=new Worker(url)}finally{URL.revokeObjectURL(url)}
-  worker.onerror=ev=>fail(ev.message||'Worker')
+  const self=worker
+  workerRun=key26()
+  worker.onerror=ev=>{if(self===worker)fail(ev.message||'Worker')}
   worker.onmessage=({data:v})=>{
+   if(worker!==self)return
    if(v.error)return fail(v.error)
    if(v.ready){ready=true;if(current?.pending)send(current,false);return}
    if(v.probe){if(hover&&v.id===current?.id){probe.hidden=false;probe.textContent=v.probe}return}
    paint(v)
   }
   const wasm=Uint8Array.from(atob('@@WASM@@'),x=>x.charCodeAt(0))
-  worker.postMessage({url:new URL('../components/nr/'+clock25.file,location.href).href,m:clock25,wasm})
+  worker.postMessage({url:new URL('../components/nr/'+clock26().file,location.href).href,m:clock26(),wasm})
  }
  function send(j,fine){
   const {args:{mode,zt,slice},yaw,tilt}=j
   const ratio=canvas.clientWidth/canvas.clientHeight,rays=mode==='dynamic'
-  const h=Math.max(1,Math.round(Math.min(fine?(rays?284:385):(rays?61:99),(fine?(rays?520:770):(rays?120:205))/ratio)))
+  const hires=fine&&fine26()
+  const h=Math.max(1,Math.round(Math.min(hires?436:fine?(rays?284:385):(rays?61:99),(hires?800:fine?(rays?520:770):(rays?120:205))/ratio)))
   const w=Math.min(880,Math.max(1,Math.round(h*ratio)))
   const scale=(rays?2.75:9.4)/Math.min(w,h)
-  const cfg=[clock25.times.length,zt,Math.cos(yaw),Math.sin(yaw),Math.cos(tilt),Math.sin(tilt),scale,slice]
-  worker.postMessage({id:j.id,w,h,cfg,rays,row:0,fine,step:rays?(fine?.115:.24):(fine?.093:.19)})
+  const cfg=[clock26().times.length,zt,Math.cos(yaw),Math.sin(yaw),Math.cos(tilt),Math.sin(tilt),scale,slice]
+  worker.postMessage({id:j.id,w,h,cfg,rays,row:0,fine,step:rays?(hires?.0575:fine?.115:.24):(hires?.0465:fine?.093:.19)})
  }
  function zdraw(yaw,tilt,args){
   f.hide()
   const {mode,frame,ref,zt,playing,slice}=args
-  const key=[mode,frame,ref,zt,playing,slice,yaw,tilt,canvas.width,canvas.height].join('|')
+  if(worker&&workerRun!==key26())reset(true)
+  const key=[key26(),fine26(),mode,frame,ref,zt,playing,slice,yaw,tilt,canvas.width,canvas.height].join('|')
   if(current?.key===key){current.args=args;if(!current.pending)args.commit?.();return}
   const before=current
   active=true;clearTimeout(timer)
   const j=current={args,key,yaw,tilt,id:++id,pending:true}
   write('zangle','θ '+Math.round(tilt*180/Math.PI)+'° · φ '+Math.round(((90-yaw*180/Math.PI)%360+360)%360)+'°')
-  if(!playing||!before||before.args.mode!==mode){
-   Object.assign(canvas.dataset,{frame:'',zt:'',mode,case:'BY25',nrStatus:'pending'})
-   if(ready)clear('正在积分…')
-   else clear('校验并解压时变网格 · '+(clock25.bytes/1048576).toFixed(1)+' MiB')
+  if(mode==='mots'){
+   worker?.postMessage({stop:true});probe.hidden=true
+   paintMots26(canvas,yaw,tilt,args);j.pending=false;args.commit?.();return
   }
-  if(!(zt>=0&&zt<=zEnd25)){
+  delete canvas.dataset.surface
+  if(!playing||!before||before.args.mode!==mode){
+   Object.assign(canvas.dataset,{frame:'',zt:'',mode,case:key26()==='base'?'BY25':key26(),nrStatus:'pending'})
+   if(ready)clear('正在积分…')
+   else clear('校验并解压时变网格 · '+(clock26().bytes/1048576).toFixed(1)+' MiB')
+  }
+  if(!(zt>=0&&zt<=zEnd25())){
    j.pending=false;worker?.postMessage({stop:true});delete canvas.dataset.resolution
    Object.assign(canvas.dataset,{frame,nrStatus:'outside',zt:'',ref})
    clear('已超出演化时段 · 选择下方“回到网格”');args.commit?.();return
@@ -133,7 +144,7 @@ function fields25(canvas){
   try{if(!worker)boot();else if(ready)send(j,false)}catch(err){fail(err.message)}
  }
  function inspect(ev){
-  if(!ready||!current||current.pending||current.args.playing||canvas.dataset.nrStatus!=='ready'||ev.buttons)return
+  if(!ready||!current||current.args.mode==='mots'||current.pending||current.args.playing||canvas.dataset.nrStatus!=='ready'||ev.buttons)return
   const r=canvas.getBoundingClientRect()
   hover=true;worker.postMessage({probe:true,id:current.id,x:(ev.clientX-r.left)/r.width,y:(ev.clientY-r.top)/r.height})
  }

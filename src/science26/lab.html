@@ -1,0 +1,24 @@
+<section id="gw-study" hidden aria-label="数值相对论实验核验">
+ <div class="z-title"><b>数值实验核验</b><span id="gw-ztrack"></span><button id="gw-zreturn">返回成像 ↑</button></div>
+ <div class="z-grid">
+  <article>
+   <header><strong>网格加密后，误差变小了吗？</strong>
+    <select id="gw-zmetric" aria-label="检验量"><option value="H">哈密顿约束</option><option value="momentum">动量约束</option><option value="Hrel">相对哈密顿约束</option><option value="alpha">切片函数 α</option><option value="logK">对数曲率强度</option></select>
+   </header>
+   <output id="gw-zaxis"></output>
+   <canvas id="gw-zerrors" aria-label="近场三档网格误差对比，点击定位到切片"></canvas>
+   <div id="gw-zseries"></div><div id="gw-znorm"></div>
+   <p>三档初值相同。取半空间内半径 5 M、各档 α ≥ 0.5 且曲率有效的公共网格，对齐坐标时刻。点击图中时刻可查看最接近的事件帧。</p>
+   <p class="z-caution">尚未证实收敛。共同面首次检出随加密从 12.50、11.01 提前至 9.01 M。初始穿刺点靠近加密边界，规范漂移与有限外边界也会影响比较。</p>
+  </article>
+  <article>
+   <header><strong>从旋近到振铃</strong><button id="gw-zzoom" aria-pressed="false">全时段</button></header>
+   <output>无穷远应变 · Re(rh₂₂ / M)　横轴 u / M</output>
+   <canvas id="gw-zlong" aria-label="两档长时程 CCE 波形，点击高亮的观测区间跳转"></canvas>
+   <div id="gw-zcce"></div><div id="gw-zphase"></div>
+   <p>两条曲线来自 <a href="https://github.com/dradice/athenak-tutorial-gw150914/tree/main/data" target="_blank" rel="noopener">AthenaK 的 GW150914 公开模拟</a>，保留原始相对时间和相位。N192 应变峰对齐 SXS 应变峰。浅蓝区为实验可回放窗口。</p>
+   <p>长时程 CCE 只提供波形。近场来自独立短程演化，双站实测和后验样本沿用同一事件帧，不能用这两条曲线反推近场度规。</p>
+  </article>
+ </div>
+ <div id="gw-zsurface"></div>
+</section>

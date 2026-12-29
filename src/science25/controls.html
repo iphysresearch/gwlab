@@ -1,9 +1,17 @@
    <section id="gw-zcontrols" hidden aria-label="独立近场演化">
+    <div class="z-row">
+     <label for="gw-zrun">演化网格</label><select id="gw-zrun">
+      <option value="coarse">粗 · 0.1333 M</option><option selected value="base">中 · 0.1000 M</option>
+      <option value="fine">细 · 0.0800 M</option><option value="target">目标双星 · 0.1375 M</option>
+     </select>
+     <button id="gw-zstudy">数值检验 ↓</button>
+     <button id="gw-zdetail" aria-pressed="false">精细成像</button>
+    </div>
     <div class="z-row"><b id="gw-ztime"></b><span id="gw-zangle"></span>
      <button id="gw-zpolar">沿极轴</button><button id="gw-zoblique">斜视 60°</button><button id="gw-zedge">赤道面</button>
     </div>
     <div class="z-row"><label for="gw-zindex">网格时段</label>
      <input type="range" id="gw-zindex" step="1"><button id="gw-zreset">回到网格</button>
     </div>
-    <div class="z-row z-key"><span id="gw-zlegend"></span><span>独立演化 · 对时参照 SXS 0305</span></div>
+    <div class="z-row z-key"><span id="gw-zlegend"></span><span><output id="gw-zsource">独立演化 · 对时参照 SXS 0305</output></span></div>
    </section>

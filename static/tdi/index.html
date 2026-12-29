@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>时延干涉实验室 · 太极 · GWLab</title>
+<meta name="description" content="从太极星座的六条单向链路出发，逐项拼接两束虚拟光，比较运动臂下一代和二代时延干涉对激光相位噪声的抑制。">
+<link rel="icon" href="../gw.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header><div class="wrap nav"><a class="logo" href="../"><img alt="" src="../gw.svg">GWLab</a>
+<a class="space" href="../workspace.html#space">空基探测</a>
+<nav><a href="#methods">计算方法</a><button id="export" disabled>数据 CSV ↓</button></nav>
+</div></header>
+<main class="wrap">
+ <section class="intro">
+  <div><h1>时延干涉 <span>TDI</span></h1><p>把不同时间收到的激光信号拼成两束虚拟光。它们能否抵消同一次激光涨落？</p></div>
+  <div id="preset" class="tabs preset" aria-label="选择实验条件">
+   <button data-preset="equal">等臂</button><button data-preset="frozen">静态不等臂</button><button data-preset="orbit" aria-pressed="true">运动臂</button><button data-preset="bias">测距偏差</button>
+  </div>
+ </section>
+ <div id="status" role="status">载入轨道和光学模型…</div>
+ <noscript>此实验需要启用 JavaScript。</noscript>
+ <div id="lab" aria-busy="true">
+ <div class="instrument">
+  <div id="diagram" class="diagram">
+   <canvas id="constellation" aria-label="太极三颗航天器之间双向传播，共六条单向链路。高亮当前拼接步骤所用的两条链路。"></canvas>
+   <div class="head"><b>太极星座</b><span id="orbitLabel"></span></div>
+   <button id="timeline" aria-pressed="false" class="ghost">显示时序图</button>
+   <div class="cap" id="cap">收发关系示意 · 脉冲按光行时播放</div>
+   <button id="motion" class="ghost">暂停光脉冲</button>
+  </div>
+  <section class="builder">
+   <div class="row"><h2>拼接光路</h2>
+    <label>中心星 <select id="vertex"><option value="1">1 · X</option><option value="2">2 · Y</option><option value="3">3 · Z</option></select></label></div>
+   <div id="pickMode" class="tabs flat" aria-label="选择时延组合">
+    <button data-mode="0">直接差分</button><button data-mode="1">第一代 X</button><button data-mode="2" aria-pressed="true">第二代 X₂</button>
+   </div>
+   <p id="rule"></p>
+   <div class="axis"><span>接收时刻</span><span>向过去回溯 →</span></div>
+   <div id="paths" aria-label="每格为一个单向相位读数，点击查看取样时刻"></div>
+   <div class="row step"><button id="walk" class="primary">逐步演示</button><button id="prev" aria-label="上一步">‹</button><button id="next" aria-label="下一步">›</button><span id="count"></span><button id="jump">末步</button></div>
+   <div class="decode" id="decode"></div>
+   <div class="row tau"><span>整条光路的发射时差 <small>绝对值</small></span><output id="lag" title="皮秒级结果受数值舍入影响。详见下方计算方法与精度核验。"></output></div>
+  </section>
+ </div>
+ <section class="metrics">
+  <div class="row"><h2>还剩多少激光噪声？</h2><span>相位均方根 · rad</span></div>
+  <div id="residuals"></div>
+  <p id="hint"></p>
+ </section>
+ <div class="observe">
+  <section class="plot">
+   <div class="row"><h2>合成读出</h2><div class="tabs">
+    <button data-view="time" aria-pressed="true">时域</button><button data-view="spectrum">幅度谱</button></div></div>
+   <div class="legend"><span>总相位</span><span>激光残差</span><span>引力波分量</span><span>次级噪声</span></div>
+   <canvas id="waves" aria-label="合成相位分量。时域含总读数和引力波局部放大。频域为相同幅度标度。"></canvas>
+   <p id="caption"></p>
+   <div class="cursor"><button id="clock">播放</button><input id="time" aria-label="选择接收时刻" type="range" min="0" max="2047" value="512" step="1"><output id="elapsed"></output></div>
+   <div class="values" id="values"></div>
+  </section>
+  <section class="params">
+   <div class="row"><h2>实验条件</h2><button id="reset">复位全部</button></div>
+   <p>用同一组激光和读出噪声比较各组合。调节偏差，观察消噪何时失效。</p>
+   <div id="sliders"></div>
+   <div class="row reroll"><button id="shuffle">更换噪声实现</button><span id="seed"></span></div>
+  </section>
+ </div>
+ <details id="terms"><summary>逐项核对相位与时延</summary>
+ <div class="term-body"><p>每一行都按此前累积的重建延迟读取模拟链路。蓝色路径各项相加，减去橙色路径各项之和。显示值经舍入，运算保留完整浮点精度。</p>
+ <div class="scroll"><table>
+  <thead><tr><th>符号</th><th>步</th><th>发 → 收</th><th>已回溯 / s</th><th>真光行时 / s</th><th>采用 / s</th><th>相位 / rad</th></tr></thead>
+  <tbody id="termRows"></tbody>
+ </table></div></div></details>
+ <section class="readouts">
+  <div class="row"><h2>六条单向链路</h2><span>同一接收时刻 · 趋势线覆盖整段记录</span></div>
+  <div class="scroll"><table>
+   <thead><tr><th>发 → 收</th><th>光行时 / s</th><th>激光 / rad</th><th>引力波 / rad</th><th>次级 / rad</th><th>总相位 / rad</th><th>总相位时序</th></tr></thead>
+   <tbody id="readings"></tbody>
+  </table></div>
+  <p id="linkNote"></p>
+ </section>
+ <details id="methods"><summary>计算方法与物理边界</summary>
+  <article>
+   <h3>光行时和相位读出</h3>
+   <p>运动臂使用 <a href="https://github.com/TriangleDataCenter/Triangle-Simulator/tree/e6c7d0d6caa29232139d8b8a6947c211f6a676d7" target="_blank" rel="noopener">Triangle Simulator</a> 的 MicroSateOrbitEclipticTCB 轨道样条。时间从轨道文件起点按 TCB 计，选择整数日后从第 512 秒开始。用三次样条计算位置，在平直背景下迭代求解光行时，保留收发方向差。静态不等臂冻结当日三颗星的位置，等臂以同一轨道平面构造边长 300 万 km 的正三角形。</p>
+   <div class="formula" tabindex="0" aria-label="单向光行时方程"><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>c</mi><msub><mi>τ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow><mo>=</mo><mo>‖</mo><msub><mi>𝐱</mi><mi>j</mi></msub><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow><mo>−</mo><msub><mi>𝐱</mi><mi>i</mi></msub><mrow><mo>(</mo><mi>t</mi><mo>−</mo><msub><mi>τ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow><mo>)</mo></mrow><mo>‖</mo></math></div>
+   <p>下标 i 发射、j 接收。每星一个有效激光相位 pᵢ，去掉名义拍频和确定性运动引起的基线项。G 是引力波引起的接收相位，N 是独立光程噪声。</p>
+   <div class="formula" tabindex="0" aria-label="单向相位读数"><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>s</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow><mo>=</mo><msub><mi>p</mi><mi>i</mi></msub><mrow><mo>(</mo><mi>t</mi><mo>−</mo><msub><mi>τ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow><mo>)</mo></mrow><mo>−</mo><msub><mi>p</mi><mi>j</mi></msub><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow><mo>+</mo><msub><mi>G</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow><mo>+</mo><msub><mi>N</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow></math></div>
+   <p>延迟作用于相位，<math><msub><mi>D</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mi>f</mi><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow><mo>=</mo><mi>f</mi><mrow><mo>(</mo><mi>t</mi><mo>−</mo><msub><mover><mi>τ</mi><mo>^</mo></mover><mrow><mi>i</mi><mi>j</mi></mrow></msub><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow><mo>)</mo></mrow></math>。延迟串从左到右依次回溯，每次都在更新后的时刻取下一个光行时。测距偏差只加到第一条回程链路的重建延迟 τ̂ 中，单向实测模型的 τ 保持不变。整条光路的发射时差取两条末端实际发射时刻之差的绝对值。测距不准时，残差还包括每个拼接点的误差。若改用频率数据，还须按链式法则加入多普勒因子。</p>
+   <h3>等效往返与非对易</h3>
+   <p>以 1 星为例，图中实线箭头沿物理传播方向，时序图从上到下逆推回溯，细微时差以数字为准。A 表示经 2 星往返的两个时延，B 表示经 3 星往返。路径按回溯顺序拼接。对一串链路 l₁,…,lₙ，第 k 项是先用前 k−1 个延迟，再取第 k 条读数。两串路径各求和后相减。没有测距误差时，中间各星的激光相位相消。</p>
+   <div class="formula"><math><mi>A</mi><mo>=</mo><msub><mi>D</mi><mn>21</mn></msub><msub><mi>D</mi><mn>12</mn></msub><mspace width="1.5em"/><mi>B</mi><mo>=</mo><msub><mi>D</mi><mn>31</mn></msub><msub><mi>D</mi><mn>13</mn></msub></math><br>直接差分　<math><mrow><mo>(</mo><mi>A</mi><mo>−</mo><mi>B</mi><mo>)</mo></mrow><msub><mi>p</mi><mn>1</mn></msub></math><br>第一代　<math><mrow><mo>(</mo><mi>A</mi><mi>B</mi><mo>−</mo><mi>B</mi><mi>A</mi><mo>)</mo></mrow><msub><mi>p</mi><mn>1</mn></msub></math><br>第二代　<math><mrow><mo>(</mo><mi>A</mi><mi>B</mi><mi>B</mi><mi>A</mi><mo>−</mo><mi>B</mi><mi>A</mi><mi>A</mi><mi>B</mi><mo>)</mo></mrow><msub><mi>p</mi><mn>1</mn></msub></math></div>
+   <p>上式仅列出激光项。这里以 X 表示第一代、X₂ 表示第二代，符号正负由相减顺序决定。运动臂使 AB 与 BA 不再等效，第二代降低光行时变化率的一阶影响，仍有加速度、高阶项和数值误差。计算采用解析信号直接重采样，以端点差和内部失配项求和，减少极大相位相减的精度损失。没有模拟数字分数延时滤波误差。理想相消指本模型激光项精确为零，极小数值受轨道插值和浮点误差限制。为避免等效静态组合产生舍入残差，固定臂光行时的总和按大小排序后累加。</p>
+   <p>精度核验选取 4 个轨道日、3 颗中心星、每个轨道日 3 个接收时刻，使用同一星历做<a href="https://github.com/iphysresearch/gwlab/blob/main/tests/tdi-precision.py">48 位十进制复算</a>。二代组合发射时差的 <a href="https://github.com/iphysresearch/gwlab/blob/main/tests/tdi-precision.json">36 组对照结果</a>中，绝对差中位数约 0.0061 ps，最大约 0.0241 ps。这只检验数值计算的一致性，显示末位不代表轨道或测距精度。</p>
+   <h3>注入与频谱</h3>
+   <p>单色圆双星的传播方向 k 为 (0.44, −0.63, 0.69) 的单位向量，位于黄道坐标系。在轨道日开始时将原点平移至星座中心，以该原点为相位原点，取 p ∥ z × k，q = k × p。轨道倾角 45°，h₊ = h₀(1 + cos²ι) cos(2πft)/2，h× = h₀ cos ι sin(2πft)。对单位链路方向 u，在未扰动直线光路上积分平面引力波，使用瞬时收发端点、慢运动近似和一阶度规扰动。</p>
+   <div class="formula" tabindex="0" aria-label="引力波相位响应"><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>G</mi><mo>=</mo><mo>−</mo><mi>π</mi><msub><mi>ν</mi><mn>0</mn></msub><mi>τ</mi><msup><mi>u</mi><mi>a</mi></msup><msup><mi>u</mi><mi>b</mi></msup><msub><mi>h</mi><mrow><mi>a</mi><mi>b</mi></mrow></msub><mrow><mo>(</mo><msub><mi>t</mi><mi>m</mi></msub><mo>)</mo></mrow><mspace width="0.25em"/><mi mathvariant="normal">sinc</mi><mo>[</mo><mi>π</mi><mi>f</mi><mi>τ</mi><mrow><mo>(</mo><mn>1</mn><mo>−</mo><mi>𝐤</mi><mo>⋅</mo><mi>𝐮</mi><mo>)</mo></mrow><mo>]</mo></math></div>
+   <p>tₘ 为路径中点的波相位时间，sinc(x) = sin(x)/x。激光波长 1064 nm。激光频率及次级光程噪声均由独立随机相位的 48 个谐波构成，频率约 0.49–23.68 mHz，滑块给出各输入在记录内的 RMS。单次样本按 2 s 间隔取 2048 点。单边线幅谱使用周期 Hann 窗，按 2|DFT|/Σw 归一，省略直流，频率间隔约 0.244 mHz。</p>
+   <p>此为太极尺度的独立数值实验。几何取自仿真星历，其余输入均为合成量。未建模六台独立激光器、时钟、锁相环、检验质量噪声、轨道误差谱或实际电子学。抑制量只比较激光相位 RMS，不能直接推断信噪比增益或任务灵敏度。</p>
+   <h3>参考资料</h3>
+   <ul>
+    <li><a href="https://link.springer.com/article/10.1007/s41114-020-00029-6">Tinto &amp; Dhurandhar · Time-delay interferometry</a>，延迟算子和合成光路。</li>
+    <li><a href="https://arxiv.org/abs/2212.05967">Tinto, Dhurandhar &amp; Malakar · Second-Generation Time-Delay Interferometry</a>，运动臂与二代组合。</li>
+    <li><a href="https://arxiv.org/abs/gr-qc/0209011">Cornish &amp; Rubbo · The LISA Response Function</a>，平面引力波与星间光程。</li>
+    <li><a href="https://arxiv.org/abs/2103.06976">Bayle, Hartwig &amp; Staab · Adapting time-delay interferometry for LISA data in frequency</a>，相位与频率数据的差异。</li>
+   </ul>
+  </article>
+ </details>
+</div>
+</main>
+<footer class="wrap"><a href="../">← 实验室首页</a><a href="../workspace.html?view=mosa#space">进入太极 MOSA ↗</a></footer>
+<script type="module" src="./studio.mjs"></script>
+</body>
+</html>

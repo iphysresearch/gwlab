@@ -46,6 +46,21 @@ footer a:hover{text-decoration:underline;color:var(--ink)}
 }
 @media(max-width:360px){.card h2{font-size:16px}h1{font-size:23px}.card{padding:14px 10px}.intro p{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.card{transition:none}}
+
+.gallery{margin-top:clamp(46px,5.6vw,76px);padding-bottom:clamp(30px,3.5vw,54px);border-bottom:1px solid var(--edge)}
+.gallery h2{display:flex;align-items:center;gap:24px;margin:0 0 24px;font-size:clamp(24px,2.3vw,32px);font-weight:600;letter-spacing:.04em}
+.gallery h2::after{content:"";flex:1;height:36px;background:url("./gallery/chirp.svg") no-repeat 86% center;background-size:cover}
+.exhibits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px 22px}
+.exhibits a{display:block}
+.exhibits img{display:block;background:#0b1b2c;width:100%;height:auto;aspect-ratio:16/9;border-radius:10px;outline:1px solid #85bdea35;outline-offset:-1px}
+.exhibits h3{display:flex;gap:8px;justify-content:space-between;align-items:center;line-height:1.45;font-size:clamp(18px,1.5vw,21px);font-weight:600;margin:15px 0 5px}
+.exhibits .arrow{color:#86a4be;flex:none;width:18px;height:18px}
+.exhibits p{color:var(--mist);margin:0;font-size:clamp(14px,1.13vw,15px);line-height:1.7;text-wrap:pretty}
+.exhibits a:is(:focus-visible,:hover) img{outline:2px solid var(--ice);outline-offset:-2px}
+.exhibits a:is(:focus-visible,:hover) :is(h3,svg){color:var(--ice)}
+@media(max-width:1010px){.exhibits{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 18px}}
+@media(max-width:690px){.gallery h2::after{background-size:auto 24px;background-position:86% center}.gallery h2{gap:18px;margin-bottom:18px}.exhibits{gap:25px 14px}.exhibits h3{font-size:17px;margin:10px 0 3px}.exhibits p{font-size:13.5px}}
+@media(max-width:620px){.exhibits{grid-template-columns:1fr}.exhibits h3{font-size:18px}.exhibits p{font-size:14px}}
 </style>
 </head>
 <body>
@@ -102,6 +117,41 @@ footer a:hover{text-decoration:underline;color:var(--ink)}
    <svg class="arrow" aria-hidden="true"><use href="#go"/></svg><h2>太阳系三维场景</h2><p>从行星轨道飞向地球，跟随太极星座绕太阳运行。</p>
   </a>
  </nav>
+ <section id="gallery" class="gallery" aria-labelledby="gallery-title">
+  <h2 id="gallery-title">实验画廊</h2>
+  <div class="exhibits">
+   <a href="./workspace.html#solar">
+    <img src="./gallery/solar.webp" loading="lazy" decoding="async" width="736" height="414" alt="太阳、行星与三角形的太极编队">
+    <h3>跟随太极三星绕日飞行<svg class="arrow" aria-hidden="true"><use href="#go"/></svg></h3>
+    <p>在三维太阳系中比较太极编队与地球的轨道。</p>
+   </a>
+   <a href="./workspace.html?view=mosa#space">
+    <img src="./gallery/mosa.webp" loading="lazy" decoding="async" width="768" height="432" alt="望远镜、光学平台与检验质量的光路">
+    <h3>沿着激光走进 MOSA<svg class="arrow" aria-hidden="true"><use href="#go"/></svg></h3>
+    <p>看可移动光学组件如何读出三路信号。</p>
+   </a>
+   <a href="./tdi/">
+    <img src="./gallery/tdi.webp" loading="lazy" decoding="async" width="640" height="360" alt="太极星间链路的时延组合">
+    <h3>用时延干涉抑制激光噪声<svg class="arrow" aria-hidden="true"><use href="#go"/></svg></h3>
+    <p>组合六路测量，比较两代 TDI 的残余噪声。</p>
+   </a>
+   <a href="./workspace.html?view=merger&amp;field=dynamic&amp;frame=773#gw150914">
+    <img src="./gallery/ray.webp" loading="lazy" decoding="async" width="640" height="360" alt="时变度规下弯曲的星图与未决区域">
+    <h3>广义相对论光线追迹<svg class="arrow" aria-hidden="true"><use href="#go"/></svg></h3>
+    <p>切换视角，观察双黑洞如何扭曲星图。</p>
+   </a>
+   <a href="./workspace.html?view=merger&amp;field=curved&amp;frame=754#gw150914">
+    <img src="./gallery/curve.webp" loading="lazy" decoding="async" width="800" height="450" alt="双黑洞的两个高曲率区逐渐靠近">
+    <h3>双黑洞近区的时空曲率<svg class="arrow" aria-hidden="true"><use href="#go"/></svg></h3>
+    <p>拖动切片，看两个高曲率区如何靠近。</p>
+   </a>
+   <a href="./workspace.html?view=dwd#inference">
+    <img src="./gallery/dwd.webp" loading="lazy" decoding="async" width="624" height="351" alt="太极模拟观测及三个拟合分量的幅度谱">
+    <h3>分离重叠的双白矮星信号<svg class="arrow" aria-hidden="true"><use href="#go"/></svg></h3>
+    <p>逐个加入拟合分量，观察残差谱的变化。</p>
+   </a>
+  </div>
+ </section>
  <footer><span>行星尺寸为示意，实测应变来自 <a href="https://gwosc.org/eventapi/html/" target="_blank" rel="noopener" aria-label="查阅 GWOSC 开放数据">GWOSC</a></span><a href="./sources/SOURCES.json">数据与模型来源</a></footer>
 </main>
 </body>

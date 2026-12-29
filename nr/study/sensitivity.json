@@ -1,0 +1,292 @@
+[
+  {
+    "i": 22,
+    "L": 16,
+    "t": 11.00800000000001,
+    "area": 33.85678178570148,
+    "tests": [
+      {
+        "dx": 0,
+        "dy": 0,
+        "seed": 1.0,
+        "area": 33.85678177059112,
+        "areaRelativeChange": 4.463023284273504e-10,
+        "eigenMin": 0.4452601991547302,
+        "thetaRMS": 0.0061732850435329955,
+        "maxCoordinateDeviation": 1.527739046380816e-09
+      },
+      {
+        "dx": 0.03,
+        "dy": 0,
+        "seed": 0.86,
+        "area": 33.85736917176487,
+        "areaRelativeChange": 1.73491404797943e-05,
+        "eigenMin": 0.4449648488958173,
+        "thetaRMS": 0.006547265783533059,
+        "maxCoordinateDeviation": 0.00016235799220643
+      },
+      {
+        "dx": -0.03,
+        "dy": 0,
+        "seed": 0.86,
+        "area": 33.85737279300439,
+        "areaRelativeChange": 1.7456098061918723e-05,
+        "eigenMin": 0.44204900695319793,
+        "thetaRMS": 0.006005526022470635,
+        "maxCoordinateDeviation": 0.00010546424268353949
+      },
+      {
+        "dx": 0,
+        "dy": 0.03,
+        "seed": 0.86,
+        "area": 33.85742784748823,
+        "areaRelativeChange": 1.9082197204811635e-05,
+        "eigenMin": 0.4465401408646451,
+        "thetaRMS": 0.008185513377406051,
+        "maxCoordinateDeviation": 0.00022809602574469512
+      },
+      {
+        "dx": 0,
+        "dy": -0.03,
+        "seed": 0.86,
+        "area": 33.85441525550748,
+        "areaRelativeChange": 6.989826171233116e-05,
+        "eigenMin": 0.4397710197713585,
+        "thetaRMS": 0.00501198793518417,
+        "maxCoordinateDeviation": 0.00018723928439412507
+      }
+    ]
+  },
+  {
+    "i": 24,
+    "L": 16,
+    "t": 12.00000000000001,
+    "area": 35.007887746318254,
+    "tests": [
+      {
+        "dx": 0,
+        "dy": 0,
+        "seed": 1.0,
+        "area": 35.007887745315955,
+        "areaRelativeChange": 2.8630653403638462e-11,
+        "eigenMin": 0.6474233031534717,
+        "thetaRMS": 0.0010628375675919752,
+        "maxCoordinateDeviation": 1.75752079556446e-10
+      },
+      {
+        "dx": 0.03,
+        "dy": 0,
+        "seed": 0.86,
+        "area": 35.00773620973178,
+        "areaRelativeChange": 4.328641235673558e-06,
+        "eigenMin": 0.6477346499022283,
+        "thetaRMS": 0.001225382244001575,
+        "maxCoordinateDeviation": 6.426825331340424e-05
+      },
+      {
+        "dx": -0.03,
+        "dy": 0,
+        "seed": 0.86,
+        "area": 35.00897271249925,
+        "areaRelativeChange": 3.0992049244948916e-05,
+        "eigenMin": 0.6452754595238006,
+        "thetaRMS": 0.001072645076731085,
+        "maxCoordinateDeviation": 5.982782236590989e-05
+      },
+      {
+        "dx": 0,
+        "dy": 0.03,
+        "seed": 0.86,
+        "area": 35.008117092460786,
+        "areaRelativeChange": 6.551270507859641e-06,
+        "eigenMin": 0.6492854885505384,
+        "thetaRMS": 0.0011473958800999324,
+        "maxCoordinateDeviation": 4.571359985039436e-05
+      },
+      {
+        "dx": 0,
+        "dy": -0.03,
+        "seed": 0.86,
+        "area": 35.0077280722726,
+        "areaRelativeChange": 4.561087684318288e-06,
+        "eigenMin": 0.6441937133102006,
+        "thetaRMS": 0.0011378328682711504,
+        "maxCoordinateDeviation": 2.5694471062154278e-05
+      }
+    ]
+  },
+  {
+    "i": 32,
+    "L": 16,
+    "t": 16.000000000000014,
+    "area": 35.596093495903936,
+    "tests": [
+      {
+        "dx": 0,
+        "dy": 0,
+        "seed": 1.0,
+        "area": 35.59609349534483,
+        "areaRelativeChange": 1.5706880240884402e-11,
+        "eigenMin": 0.7651607750117156,
+        "thetaRMS": 0.0001976071455314407,
+        "maxCoordinateDeviation": 6.098299643042537e-11
+      },
+      {
+        "dx": 0.03,
+        "dy": 0,
+        "seed": 0.86,
+        "area": 35.59635541994206,
+        "areaRelativeChange": 7.3582242430259015e-06,
+        "eigenMin": 0.7658301135934948,
+        "thetaRMS": 0.00021122588240012798,
+        "maxCoordinateDeviation": 2.7926989317417217e-05
+      },
+      {
+        "dx": -0.03,
+        "dy": 0,
+        "seed": 0.86,
+        "area": 35.59597167712667,
+        "areaRelativeChange": 3.4222513006776367e-06,
+        "eigenMin": 0.7637751237768384,
+        "thetaRMS": 0.0001908851555514559,
+        "maxCoordinateDeviation": 1.9004661256261102e-05
+      },
+      {
+        "dx": 0,
+        "dy": 0.03,
+        "seed": 0.86,
+        "area": 35.59576124628508,
+        "areaRelativeChange": 9.333878699280262e-06,
+        "eigenMin": 0.7650615300995497,
+        "thetaRMS": 0.0001911579460281058,
+        "maxCoordinateDeviation": 2.6215112126082296e-05
+      },
+      {
+        "dx": 0,
+        "dy": -0.03,
+        "seed": 0.86,
+        "area": 35.59571657530935,
+        "areaRelativeChange": 1.0588819096879476e-05,
+        "eigenMin": 0.764456747547213,
+        "thetaRMS": 0.00019447379358667944,
+        "maxCoordinateDeviation": 3.050422523576124e-05
+      }
+    ]
+  },
+  {
+    "i": 38,
+    "L": 16,
+    "t": 19.008000000000017,
+    "area": 35.47314066777906,
+    "tests": [
+      {
+        "dx": 0,
+        "dy": 0,
+        "seed": 1.0,
+        "area": 35.47314066765337,
+        "areaRelativeChange": 3.5433878053936496e-12,
+        "eigenMin": 0.7238162057566342,
+        "thetaRMS": 0.0006126090966105614,
+        "maxCoordinateDeviation": 1.1431522395355387e-11
+      },
+      {
+        "dx": 0.03,
+        "dy": 0,
+        "seed": 0.86,
+        "area": 35.47325306960702,
+        "areaRelativeChange": 3.168646075302206e-06,
+        "eigenMin": 0.7245514152985248,
+        "thetaRMS": 0.0006657447529714374,
+        "maxCoordinateDeviation": 1.4495795210955897e-05
+      },
+      {
+        "dx": -0.03,
+        "dy": 0,
+        "seed": 0.86,
+        "area": 35.47294948386332,
+        "areaRelativeChange": 5.389540146394367e-06,
+        "eigenMin": 0.7222192310148237,
+        "thetaRMS": 0.0005383799472367852,
+        "maxCoordinateDeviation": 2.0445998162199608e-05
+      },
+      {
+        "dx": 0,
+        "dy": 0.03,
+        "seed": 0.86,
+        "area": 35.4733419786724,
+        "areaRelativeChange": 5.675023117435174e-06,
+        "eigenMin": 0.7234775833704233,
+        "thetaRMS": 0.0006153683632265047,
+        "maxCoordinateDeviation": 1.820466854762781e-05
+      },
+      {
+        "dx": 0,
+        "dy": -0.03,
+        "seed": 0.86,
+        "area": 35.47303717294448,
+        "areaRelativeChange": 2.9175548776905202e-06,
+        "eigenMin": 0.72317340950138,
+        "thetaRMS": 0.0005850570473937924,
+        "maxCoordinateDeviation": 1.6057765092725163e-05
+      }
+    ]
+  },
+  {
+    "i": 44,
+    "L": 16,
+    "t": 22.01600000000002,
+    "area": 35.71965997092809,
+    "tests": [
+      {
+        "dx": 0,
+        "dy": 0,
+        "seed": 1.0,
+        "area": 35.71965997090123,
+        "areaRelativeChange": 7.519540545786185e-13,
+        "eigenMin": 0.7198577637861172,
+        "thetaRMS": 0.0006624310921770999,
+        "maxCoordinateDeviation": 1.9664270212160773e-12
+      },
+      {
+        "dx": 0.03,
+        "dy": 0,
+        "seed": 0.86,
+        "area": 35.719825839346875,
+        "areaRelativeChange": 4.643616958288632e-06,
+        "eigenMin": 0.7203894254770521,
+        "thetaRMS": 0.0006860808961107897,
+        "maxCoordinateDeviation": 1.6368240745023854e-05
+      },
+      {
+        "dx": -0.03,
+        "dy": 0,
+        "seed": 0.86,
+        "area": 35.71944963949988,
+        "areaRelativeChange": 5.888393909248002e-06,
+        "eigenMin": 0.7187177501011549,
+        "thetaRMS": 0.0006397113642608429,
+        "maxCoordinateDeviation": 2.1401343230365022e-05
+      },
+      {
+        "dx": 0,
+        "dy": 0.03,
+        "seed": 0.86,
+        "area": 35.719608454192546,
+        "areaRelativeChange": 1.4422515663969904e-06,
+        "eigenMin": 0.7193923443253466,
+        "thetaRMS": 0.0006833650230463135,
+        "maxCoordinateDeviation": 1.0358346428374077e-05
+      },
+      {
+        "dx": 0,
+        "dy": -0.03,
+        "seed": 0.86,
+        "area": 35.71966127677498,
+        "areaRelativeChange": 3.655821156911543e-08,
+        "eigenMin": 0.719473310589168,
+        "thetaRMS": 0.0006480292049364073,
+        "maxCoordinateDeviation": 2.2475401632471304e-05
+      }
+    ]
+  }
+]

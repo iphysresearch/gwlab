@@ -14,7 +14,7 @@ function setupScience21(dialog,onManual){
      const host=window.frameElement?.id==='gw20-legacy'?window.parent:window
      const url=new URL(host.location.href)
      if(mode===undefined)return url.hash==='#gw150914'?url.searchParams.get('view'):null
-     if(mode!=='merger')for(const key of ['field','frame','nr'])url.searchParams.delete(key)
+     if(mode!=='merger')for(const key of ['field','frame','nr','run'])url.searchParams.delete(key)
      if(mode==='compare')url.searchParams.delete('view')
      else url.searchParams.set('view',mode)
      if(url.href!==host.location.href)host.history.replaceState(host.history.state,'',url.href)

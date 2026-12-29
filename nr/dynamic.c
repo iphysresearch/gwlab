@@ -60,10 +60,17 @@ static V sky(V n){
  if(h>.90)p=add(p,mul((V){250,233,200},cut((h-.90)*16)*cut(1-dist/.13)));
  return p;
 }
-// Uniform spacing 0.30 M in x,y,z. Equatorial parity, actual dump times.
+// Uniform spacing 0.30 M or 0.25 M in x,y,z. Equatorial parity, actual dump times.
 // Variables: lapse, shift, inverse spatial metric, log10 M^4 |K+iP|.
-enum {N=41, Z=21, B=11, STEP=N*N*Z*B, NT=84};
-static short data[NT*STEP];
+enum {B=11, NT=84, CAP=49*49*25*50*B};
+static int N=41,STEP=41*41*21*B;
+static double dx=.30;
+int layout(int n,int frames){
+ if((n!=41&&n!=49)||frames<2||frames>NT||n*n*(n/2+1)*frames*B>CAP)return 0;
+ N=n; STEP=N*N*(N/2+1)*B; dx=12./(N-1);
+ return STEP;
+}
+static short data[CAP];
 static double times[NT], report[12];
 static u32 image[880*540];
 static int nt;
@@ -78,7 +85,7 @@ static inline V mat(double *g,V p){
 }
 typedef struct {short *p; double u,x,y,z,sg;} Cell;
 static inline Cell locate(V r,double t){
- double X=20+r.x/.3,Y=20+r.y/.3,L=absd(r.z)/.3;
+ double X=N/2+r.x/dx,Y=N/2+r.y/dx,L=absd(r.z)/dx;
  int i=X,j=Y,k=L,a=0,b=nt-1;
  while(b-a>1){int m=(a+b)/2;if(times[m]<=t)a=m;else b=m;}
  return (Cell){data+a*STEP+B*((k*N+j)*N+i),(t-times[a])/(times[a+1]-times[a]),X-i,Y-j,L-k,r.z<0?-1.:1.};
@@ -92,9 +99,9 @@ static inline Field interp(Cell c,int v,int odd){
  #undef R
  double a=lerp(p,q,c.x),b=lerp(r,l,c.x),d=lerp(f,g,c.x),e=lerp(h,j,c.x);
  double lo=lerp(a,b,c.y),hi=lerp(d,e,c.y);
- double dx=lerp(lerp(q-p,l-r,c.y),lerp(g-f,j-h,c.y),c.z);
- double scale=(odd?c.sg:1)/8192.,m=scale/.3;
- return (Field){lerp(lo,hi,c.z)*scale,dx*m,lerp(b-a,e-d,c.z)*m,(hi-lo)*m*c.sg};
+ double deriv=lerp(lerp(q-p,l-r,c.y),lerp(g-f,j-h,c.y),c.z);
+ double scale=(odd?c.sg:1)/8192.,m=scale/dx;
+ return (Field){lerp(lo,hi,c.z)*scale,deriv*m,lerp(b-a,e-d,c.z)*m,(hi-lo)*m*c.sg};
 }
 static inline V grad(Field a){return (V){a.dx,a.dy,a.dz};}
 // Past-directed ray. s=tObs-t, p is the spatial covector of the past null tangent.
@@ -140,6 +147,15 @@ void setup(int n,double t,double ca,double sa,double ct,double st,double size,do
  e1=norm(perpendicular(mat(inv,right),forward,g),g);
  e2=norm(perpendicular(perpendicular(mat(inv,down),forward,g),e1,g),g);
 }
+// Trilinear spatial derivatives jump at a cell boundary. Predict the first
+// face encountered along the current tangent and split the step there.
+// Tiny crossings are advanced by a short step, avoiding a zero-length loop.
+static inline double face(double a,double v,double h){
+ if(absd(v)<1.e-10)return h;
+ double i=a/dx;
+ double edge=v>0?__builtin_floor(i+1.e-10)+1:-__builtin_floor(-i+1.e-10)-1;
+ return min(h,max(.00001,(dx*edge-a)/v));
+}
 static int trace(double x,double y,double step,V *end){
  Phase u={pos,add(forward,add(mul(e1,x),mul(e2,y)))},d,dd;
  double t=tObs,rmin=5;
@@ -148,6 +164,11 @@ static int trace(double x,double y,double step,V *end){
   double h=min(step,t-times[0]);
   int v=rhs(u,t,&d);
   if(v){status=v;break;}
+  if(step<=.12){
+   h=face(u.x.x,d.x.x,h);
+   h=face(u.x.y,d.x.y,h);
+   h=face(u.x.z,d.x.z,h);
+  }
   v=rhs(move(u,d,h*.5),t-h*.5,&dd);
   if(v){status=v;break;}
   Phase next=move(u,dd,h);
