@@ -1,0 +1,60 @@
+name: Restore archived Pages release
+
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: 'Full SHA on gh-pages of a previously verified static release'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: gh-pages
+          fetch-depth: 0
+          persist-credentials: false
+          path: dist
+      - name: Validate archived release and check manifest
+        working-directory: dist
+        env:
+          REVISION: ${{ inputs.release }}
+        run: |
+          [[ "$REVISION" =~ ^[0-9a-f]{40}$ ]]
+          git merge-base --is-ancestor "$REVISION" HEAD
+          git checkout --detach "$REVISION"
+          sha256sum --check --strict MANIFEST.sha256
+          python3 - <<'PYTHON'
+          import hashlib, json, pathlib
+          root = pathlib.Path('.')
+          release = json.loads((root/'RELEASE.json').read_text())
+          assert hashlib.sha256((root/'MANIFEST.sha256').read_bytes()).hexdigest() == release['manifest']['sha256']
+          assert {p.as_posix() for p in root.rglob('*') if p.is_file() and '.git' not in p.parts} == {'RELEASE.json','MANIFEST.sha256','ROLLBACK.json'} | {f['path'] for f in release['files']}
+          PYTHON
+      - name: Stage only tested static files
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: dist
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - name: Deploy verified GWLab
+        id: pages
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

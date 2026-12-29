@@ -62,7 +62,12 @@ jobs:
           BROWSER: ${{ matrix.browser }}
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
-          npx --no-install playwright install --with-deps "$BROWSER"
+          if [[ "$BROWSER" == chromium ]] && command -v google-chrome; then
+            google-chrome --version
+            echo 'CHROME_CHANNEL=chrome' >> "$GITHUB_ENV"
+          else
+            npx --no-install playwright install --with-deps "$BROWSER"
+          fi
       - name: Check homepage, GW150914, HDF5 workers and fallback
         shell: bash
         env:
