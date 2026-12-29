@@ -1,0 +1,12 @@
+{
+  "schema": "gwlab.rollback.v2",
+  "current": {
+    "version": "NR25",
+    "manifest_sha256": "408eae7f1cf18c51fda7671a01d7297dc7210b7b50bb1ce8f3e7a5a9406dc3a4"
+  },
+  "previous": {
+    "commit": "07a78b815f11ca084a35dfafedac85627d898b56",
+    "path": "https://github.com/iphysresearch/gwlab/tree/nr24"
+  },
+  "original": "https://github.com/iphysresearch/iphysresearch.github.io/tree/eaa39b12d5cf9650435b33c86258e01072b11881/gwlab"
+}
