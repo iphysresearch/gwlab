@@ -1,0 +1,598 @@
+@@include(math22/tex.js)@@
+const setMath22=initMath22(root,@@include(data/math-markup.json)@@,@@include(data/math-terms.json)@@)
+const write=(id,t)=>{
+ const node=$(id)
+ if(['sdet','sdatum','squant','snoise','sparams','mmass','mvalues','nraw','amp-val'].includes(id))setMath22(node,t)
+ else if(node.textContent!==t)node.textContent=t
+}
+const mobile=()=>innerWidth<=900, low=()=>s.kind==='mbhb'||s.kind==='dwd'
+const modes=['solar','earth','ground','space','field','source']
+const color=['#7be1ff','#ffca7c','#c3a7ff']
+const signed=(v,k=3)=>(v>=0?'+':'−')+Math.abs(v).toFixed(k)
+const stationText={H1:'Hanford',L1:'Livingston'}
+let utcExpanded=false,waveExpanded=false
+const canTime=()=>s.mode==='earth'||s.mode==='space'||s.mode==='ground'
+const endDay=364-(terrestrial(364).tcb-364), iso=()=>new Date(epochBase+Math.round(86400000*s.day)).toISOString()
+let sky=skySnapshot(),g=geometry(sky),m=sourceModel(),w=basis(g,sky),links=makeLinks(g,w,m)
+let sensing=null,roam5=null
+const imr=()=>s.kind==='imr',armView=()=>s.inside&&s.mode==='ground',useReadout=()=>armView()&&!low()
+const viewWindow=()=>imr()&&s.focused?[m.tPeak-.145,m.tPeak+.038]:[0,m.duration]
+let current,lastInside=false,lastView='earth',shotT0=0,sweepStart=0,sweepT=0,sweepLast=0
+let dirty=true,cameraMoved=true,oldFrame=0,oldDraw=0,orbData,axes=[],scale=1,colors,linkScale=1
+const plot=$('plot'),ctx=plot.getContext('2d')
+const named={
+ earth:['地球双站台网','地心天球坐标　/　H1 + L1','点击地球上的测站，进入干涉仪'],
+ space:['太极 · 三星编队','空间探测　/　冻结星座','三臂双向收发 · 六路单向读数'],
+ ground:['地面激光干涉仪','地面探测　/　4 km 级双臂','真实臂向投影 · 建筑与形变为示意'],
+ field:['自由质点与引力波','局部惯性系　/　双偏振','金色箭头沿传播方向 · 淡圈为参考'],
+ source:['','双星质心系　/　圆轨道主谐波','半径与波纹为示意 · 不含并合及振铃']
+}
+const hot=document.createElement('button');hot.id='gw-hot';root.querySelector('.gw-actions').appendChild(hot)
+const channelButtons=links.directions.map(([i,j],k)=>{
+ const b=document.createElement('button');b.innerHTML='<span>'+(i+1)+' → '+(j+1)+'</span><span class="meter"><i></i></span><span>—</span>'
+ $('channels').appendChild(b)
+ b.onclick=()=>{s.pair=Math.floor(k/2);s.rev=!!(k%2);s.channel='y';refresh();if(s.zoom)resetEye()}
+ return b
+})
+// Editing distance changes the physical strain scale only. Preserve the event
+// clock during the gesture, including while playing, and leave the play state alone.
+let distanceScrub=false
+function closeSceneControls(resize=true){
+ if($('box').hidden)return
+ distanceScrub=false
+ $('box').hidden=true
+ $('adjust').setAttribute('aria-expanded','false')
+ root.classList.remove('phoneopen')
+ if(resize&&s.mode!=='solar'&&!roam5?.active)sizes()
+}
+function closeAndReturn(){
+ closeSceneControls()
+ $('adjust').focus({preventScroll:true})
+}
+$('adjust-close').onclick=closeAndReturn
+$('adjust').onclick=()=>{
+ if(s.mode==='solar'||roam5?.active||root.classList.contains('clean'))return
+ $('box').hidden=false
+ $('box').scrollTop=0
+ $('adjust').setAttribute('aria-expanded','true')
+ $('adjust-close').focus({preventScroll:true})
+ sizes()
+}
+$('dist').addEventListener('pointerdown',()=>{distanceScrub=true})
+window.addEventListener('blur',()=>{distanceScrub=false})
+$('dist').addEventListener('blur',()=>{distanceScrub=false})
+for(const type of ['pointerup','pointercancel'])window.addEventListener(type,()=>{distanceScrub=false},true)
+$('dist').addEventListener('keydown',e=>{
+ if(e.key.startsWith('Arrow')||['PageDown','PageUp','End','Home'].includes(e.key))distanceScrub=true
+})
+$('dist').addEventListener('keyup',()=>{distanceScrub=false})
+window.addEventListener('keydown',e=>{
+ if(e.key!=='Escape'||root.querySelector('dialog[open],#gw-header details[open]'))return
+ if(!$('box').hidden){closeAndReturn();e.preventDefault();e.stopImmediatePropagation()}
+ else if($('r').classList.contains('scopeOpen')){
+   $('r-closeScope').click();e.preventDefault();e.stopImmediatePropagation()
+ }
+},true)
+$('hit').addEventListener('pointerdown',()=>{if(mobile())closeSceneControls()})
+for(const item of root.querySelectorAll('dialog'))new MutationObserver(()=>{
+ if(item.open)closeSceneControls()
+}).observe(item,{attributes:true,attributeFilter:['open']})
+
+// Planet labels and Taiji labels are projected by separate CSS2D renderers.
+// Keep their original sky positions. Hide crowded labels only while they clash.
+const skyLabelOrder=['太阳','地球','太极','S/C 1','S/C 2','S/C 3','水星','金星','火星','木星','土星','天王星','海王星']
+function fitSolarLabels(){
+ const occupied=[$('header'),$('solar'),document.getElementById(document.body.classList.contains('panel-collapsed')?'panel-expand-btn':'display-controls')].map(el=>el.getBoundingClientRect())
+ const labels=[]
+ for(const el of document.querySelectorAll('.label,.tj-label')){
+   if(root.contains(el))continue
+   const r=el.getBoundingClientRect()
+   if(!r.width||!r.height)continue
+   const rank=skyLabelOrder.indexOf(el.textContent)
+   labels.push({el,r,rank:rank<0?skyLabelOrder.length:rank})
+ }
+ // Batch reads before writes and preserve bounding boxes for the next frame.
+ labels.sort((a,b)=>a.rank-b.rank)
+ for(const {el,r} of labels){
+   const hidden=r.left<2||r.right>innerWidth-2||r.top<2||r.bottom>innerHeight-2||
+     occupied.some(a=>r.left<a.right+3&&r.right>a.left-3&&r.top<a.bottom+2&&r.bottom>a.top-2)
+   if(!hidden)occupied.push(r)
+   el.classList.toggle('gw-solar-overlap',hidden)
+ }
+}
+function sizes(){
+ const W=innerWidth,H=innerHeight,small=mobile(),clean=root.classList.contains('clean')
+ const top=small?91:60,bot=clean?0:small?165:parseInt(getComputedStyle(root).getPropertyValue('--deck'))+20
+ const right=small||clean||$('box').hidden?0:$('box').offsetWidth+32
+ const left=small||clean?0:s.inside?216:(s.mode==='earth'||s.mode==='space'||s.mode==='ground')?(W<=1100?174:142):0
+ const availH=Math.max(190,H-top-bot),availW=W-right-left
+ camera.aspect=W/H;camera.fov=2*Math.atan(Math.tan(21*Math.PI/180)*H/Math.min(availH,availW*.89))*180/Math.PI
+ camera.setViewOffset(W,H,(right-left)/2,(bot-top)/2-(small?29:0),W,H)
+ camera.updateProjectionMatrix()
+ dirty=true
+}
+function setDay(d){
+ s.day=clamp(d,0,endDay)
+}
+function setRelativeDay(d){
+ let z=clamp(d,0,endDay)
+ for(let i=0;i<3;i++)z=clamp(z+d-terrestrial(z).tcb,0,endDay)
+ setDay(z)
+}
+function syncControls(){
+ for(const [k,v] of Object.entries({ra:s.ra,dec:s.dec,inc:s.inc,psi:s.psi,theta:s.theta,phi:s.phi,day:g.day,gain:100*s.gain,dist:Math.log10(s.distFactor),kind:s.kind,rate:s.rate}))$(k).value=v
+ $('visible').checked=s.field
+ const time=iso();$('date').value=time.slice(0,10);$('utc').value=time.slice(11,16);$('hour').value=Math.floor((s.day%1)*1440+1e-7)
+}
+function stationUI(){
+ for(const b of all('button[data-site]')){
+    const id=b.dataset.site,u=sky.sites[id],cells=b.querySelectorAll('span')
+    b.classList.toggle('on',s.mode==='ground'&&id===s.site)
+    cells[0].textContent=signed(u.plus,3);cells[1].textContent=signed(u.cross,3);cells[2].textContent=signed(u.lag*1e3,2)+' ms'
+    b.title='进入 '+stationText[id]+' · '+u.lat.toFixed(3)+'°, '+u.lon.toFixed(3)+'°'
+ }
+ $('align').hidden=s.mode!=='earth';$('stationMap').hidden=s.mode==='earth'
+ write('align',s.aligned?'恢复实际到达时差':'按到达时差对齐')
+ $('align').classList.toggle('on',s.aligned)
+}
+function arrange(){
+ const sp=s.mode==='space',src=s.mode==='source',gr=s.mode==='ground',e=s.mode==='earth'
+ $('ground-shape').hidden=!gr||s.inside
+ if(s.mode==='solar')return
+ const cel=s.frame==='sky'
+ root.classList.toggle('inside',s.inside)
+ root.classList.toggle('waveIMR',imr())
+ const bus=sp&&s.inside
+ $('inside').hidden=!(gr||sp)
+ write('inside',s.inside?(gr?'返回台站':'返回编队'):gr?'进入臂腔':'进入 MOSA')
+ $('opts').hidden=!(mobile()&&useReadout())
+ $('chapter').hidden=!(imr()&&src)
+ $('focus').hidden=!imr()||orbiting()
+ write('focus',s.focused?'全波形':'放大峰区')
+ $('optics').hidden=!useReadout()
+ $('sourceNav').hidden=!src
+ const entrance=$('measure')
+ entrance.innerHTML=low()?'进入太极 MOSA <span>↗</span>':'进入地面臂腔 <span>↗</span>'
+ $('sourceNav').querySelector('[data-go="earth"]').hidden=low()
+ if(useReadout()){
+   const bg=!!sensing.background
+   write('opLabel',bg?'实测背景 · 35–350 Hz':(s.pole==='arm'?'单臂腔':'耦合腔')+' · 单极点 '+sensing.fp+' Hz')
+   write('coupled','耦合 '+(s.site==='H1'?335:390)+' Hz')
+   write('senseLabel',bg?'带通信号':'光学响应')
+   $('inject').checked=s.inject;$('noise').value=s.noise
+   write('std',sci(sensing.std||0))
+   for(const el of all('[data-pole]'))el.classList.toggle('on',el.dataset.pole===s.pole)
+   for(const el of all('[data-site-sel]'))el.classList.toggle('on',el.dataset.siteSel===s.site)
+   for(const id of ['noise','noiseLabel','reseed','pole'])$(id).hidden=bg
+   $('bg').hidden=!imr()
+   write('bg',bg?'切回光学读出':'注入事件前实测背景')
+   $('bg').classList.toggle('on',bg)
+ }
+
+ const d=named[s.mode],utc=iso(),cw=src&&s.kind==='cw'
+ syncControls()
+ write('title',src?m.label:gr&&cel?s.site+' · '+stationText[s.site]:d[0])
+ write('category',cw?'单星局部系　/　自转四极矩':d[1])
+ write('note',cw?'三轴转子 · 赤道形变放大':s.zoom?(gr?'中央站 · 分束器与出射光':'每星两套 MOSA · 双向收发'):gr&&!cel?'局部角度 · 理想正交臂':d[2])
+ if(imr()&&src){
+   write('category','IMRPhenomT　/　无自旋主模')
+   write('note','双黑洞外观与合并边界为示意')
+ }
+ if(s.inside){
+   write('title',gr?(cel?s.site:'理想臂')+' · X 臂光学腔':'可移动光学组件')
+   write('category',gr?'地面探测　/　干涉仪内部':'太极　/　MOSA 剖面')
+   write('note',gr?'悬挂测试质量 · 长度比例压缩':'收发望远镜 · 光学平台 · GRS')
+ }
+ $('taiji').hidden=!sp;$('gainrow').hidden=src||e||bus;$('sky').hidden=src
+ $('epoch').hidden=!canTime()||(sp&&!utcExpanded)
+ $('more').hidden=!(mobile()&&sp&&low())
+ $('waveToggle').hidden=true
+ for(const el of all('.waveParam'))el.hidden=false
+ 
+ write('utcToggle',utcExpanded?'收起 UTC':'展开 UTC')
+ $('xflight').hidden=!(sp&&low()&&s.channel==='x'&&!bus)
+ for(const el of all('.gw-chan,#gw-flash,#gw-orbit,#gw-zoom'))el.hidden=bus
+ $('frame').hidden=e;$('local').hidden=cel;$('global').hidden=!cel
+ $('stations').hidden=!(e||gr&&cel&&!s.inside);$('links').hidden=!(sp&&low());$('quick').hidden=!(sp&&!low())
+ write('frame',cel?'切换局部角度':'切换天球坐标');write('ref',cel?'天球来向':'局部方向')
+ write('visit',src?(lastInside?'返回仪器内部 ↗':'返回仪器 ↗'):'查看波源 ↗')
+ write('switch',s.inside?'显示光路':e?'显示入射波面':src?'显示波纹':s.mode==='field'?'显示质点':'叠加质点环')
+ hot.hidden=!(gr||sp||src||mobile()&&e)
+ hot.textContent=s.inside?(s.zoom?'剖面全景':gr?'近看端镜':'近看检验质量'):src?'查看时空响应':e?'查看双站读数':s.zoom?'返回全景':sp?'单星近景':'近看分束器'
+ write('zoom',s.zoom?'返回星座':'单星近景')
+ write('masses',mass(m.m1)+(m.m2?' + '+mass(m.m2):'')+' M☉')
+ write('amp-val',sci(m.peak))
+ write('dval',m.D<.1?Number((m.D*1000).toPrecision(3))+' kpc':Number(m.D.toPrecision(3))+' Mpc')
+ for(const [id,k] of [['ival','inc'],['tval','theta'],['pval','phi'],['sval','psi'],['aval','ra'],['bval','dec']])write(id,s[k]+'°')
+ write('waveToggle',waveExpanded?'收起波源参数':'距离与倾角　'+$('dval').textContent+' · '+s.inc+'°　▾')
+ write('gval',Math.round(s.gain*100)+'%');write('dayval',g.day.toFixed(3)+' d')
+ write('length',(g.len/1e7).toFixed(4)+' 万 km')
+ write('delay',(g.canSolve?'光时 ':'几何 ')+g.delay.toFixed(6)+' s')
+ all('[data-pair]').forEach((b,i)=>{
+   b.classList.toggle('on',i===s.pair)
+   const a=i+1,c=(i+1)%3+1;b.textContent=s.rev?c+' → '+a:a+' → '+c
+ })
+ $('rev').classList.toggle('on',s.rev)
+ write('orbit',s.channel==='orbit'?'返回波形':'年度臂长图')
+ write('sweep',s.sweep?'停止演播':'演播一昼夜')
+ $('sweep').classList.toggle('on',s.sweep)
+ if(e||gr)stationUI()
+ if(sp){
+   channelButtons.forEach((b,i)=>b.classList.toggle('on',i===2*s.pair+Number(s.rev)))
+   all('[data-chan]').forEach(b=>{b.classList.toggle('on',s.channel===b.dataset.chan);b.disabled=!low()})
+   write('refdelay',g.canSolve?'运动端点　'+g.delay.toFixed(7)+' s\nTriangle　 '+g.refDelay.toFixed(7)+' s\n参考 − 迭代　'+signed((g.refDelay-g.delay)*1e6,2)+' μs':'表首 · 光时仅用同刻 L/c')
+ }
+ let msg=sp?'冻结臂 L/c 用于有限臂响应 · 运动端点光时单列对照':gr?'几何投影 · 全站点 TT 共同形变 · 显示放大 ×'+(0.136*s.gain/m.peak).toExponential(2)+' · 未加仪器噪声':src?'镜头只控制观察方位 · '+(cw?'自转':'轨道')+'相位为引力波相位的一半':e?'金色箭头为传播方向 · 弧线仅连接两站':'中央环为当前时刻 · 上下为相位切片'
+ if(sp&&!low())msg='当前为高频地面源。空间读数仅对两组毫赫兹波源开放。'
+ if((e||gr)&&low())msg='毫赫兹信号只作几何投影，未加入地面低频噪声。'
+ if(sp&&s.channel==='orbit')msg='第 0–364 天 · 拖动曲线可改变轨道日 · 不含外推'
+ if(canTime())msg=(sp?'演示锚点　':'')+utc.slice(0,10)+' '+utc.slice(11,16)+' UTC　·　'+msg
+ if(sp&&s.channel==='x'&&low())msg='演示锚点 '+utc.slice(0,10)+' · X 用 1↔2 和 1↔3；单向频移采用冻结光时'
+ if(imr()&&src)msg='波形来自 LALSimulation　·　以正面包络峰值为零点　·　相位驱动轨道示意'
+ if(bus)msg=low()?'单向 y 为所选星间频移。参考光来自同星另一平台，光路借鉴 LISA 原理。':'高频源未计算空间读数，可切换到双白矮星。'
+ if(useReadout())msg=sensing.background?'实测背景 '+s.site+' · GPS '+sensing.bgStart+' 起　|　投影和背景同样滤波，绕过光学腔':'上图展示 X 臂　·　下图为双臂差分模拟　·　白噪声 σ 为每样本标准差'
+ if(gr&&cel)msg='地心游标　·　'+s.site+' 到时 '+signed(sky.sites[s.site].lag*1e3,3)+' ms　·　'+msg
+ write('msg',msg)
+}
+function home(){cancelShot();s.zoom=false;resetEye();arrange()}
+function resetEye(){
+ let a,b
+ controls.minDistance=1.6;controls.maxDistance=75;controls.enablePan=true
+ if(s.inside){({eye:a,target:b}=insideEye4(s.mode==='space',s.zoom))}
+ else if(s.mode==='earth'){
+   const view=current.globe.focus('both');a=view.eye;b=view.target
+   controls.minDistance=7.1;controls.maxDistance=45;controls.enablePan=false
+ }else if(s.mode==='space'){
+   b=s.zoom?g.p[g.rx].clone().multiplyScalar(10.8/3e9):V(0,0,.18)
+   a=s.zoom?b.clone().add(V(2.25,1.7,2.45)):V(3.5,16.5,14.8)
+ }else if(s.mode==='ground'){
+   a=s.zoom?V(-1,3,7):V(11,12,15);b=s.zoom?V(-4,.4,4):V(-1,0,1)
+ }else if(s.mode==='field'){a=V(13,9,15);b=V()}
+ else{a=V(9,10,16);b=V();if(imr())controls.minDistance=6}
+ controls.enabled=false;controls.enableDamping=false;controls.update();controls.enableDamping=true
+ camera.position.copy(a);controls.target.copy(b);controls.enabled=true;controls.update();camera.updateMatrixWorld(true)
+ dirty=true
+}
+function cancelShot(){
+ const old=s.flight
+ s.flight=null;if(old&&s.mode==='space')write('msg','两条虚拟光路演示已停止 · 冻结星座')
+ write('xflight','沿两条虚拟光路飞行 · 4×');s.shot=null;write('flash','发射单程光脉冲 · 1×');cameraMoved=true
+}
+function stopSweep(){s.sweep=false;write('sweep','演播一昼夜');$('sweep').classList.remove('on')}
+$('utcToggle').onclick=()=>{utcExpanded=!utcExpanded;arrange()}
+$('waveToggle').onclick=()=>{waveExpanded=!waveExpanded;arrange()}
+$('more').onclick=()=>{$('links').classList.toggle('mobileShow')}
+$('xflight').onclick=()=>{
+ if(s.flight){cancelShot();arrange();return}
+ stopSweep();cancelShot();s.playing=false
+ if(s.zoom)home()
+ const A=links.delay(0,1),B=links.delay(0,2)
+ shotT0=performance.now();s.flight={t:0,total:2*(A+B),A,B}
+ write('msg','青色 · 1→2→1→3→1　　橙色 · 1→3→1→2→1　　两条路径共用同一时钟')
+ dirty=true
+}
+$('flash').onclick=()=>{
+ if(s.shot!=null){cancelShot();return}
+ stopSweep();cancelShot();arrange();s.shot=0;shotT0=performance.now();s.playing=false;dirty=true
+}
+function refresh(resetClock=false,keepTransport=false){
+ if(!keepTransport)cancelShot()
+ const ratio=m.duration?s.sec/m.duration:0
+ const oldDuration=m.duration;m=sourceModel();s.sec=resetClock?0:m.duration===oldDuration?s.sec:ratio*m.duration;sky=skySnapshot();g=geometry(sky);w=basis(g,sky);links=makeLinks(g,w,m)
+ sensing=useReadout()?(s.useBg&&imr()?buildInjection(m,w,s):buildSensing(m,w,s)):null
+ arrange();dirty=true;oldDraw=0
+}
+function go(mode,inside=false){
+ if(!modes.includes(mode))return
+ const parameterName={earth:'台网参数',space:'星座参数',ground:'台站参数',source:'波源参数',field:'形变参数'}[mode]||'场景参数'
+ write('adjust-label',parameterName);write('adjust-title',parameterName)
+ s.inside=!!inside&&(mode==='ground'||mode==='space')
+ if(s.inside&&mode==='space'&&s.channel==='orbit')s.channel='y'
+ if(mode!==s.mode||s.inside)closeSceneControls(false)
+ $('box').scrollTop=0
+ $('optics').classList.remove('mobileShow')
+ if(['ground','space','earth'].includes(mode)){lastView=mode;lastInside=s.inside}
+ stopSweep();cancelShot();s.mode=mode;s.zoom=false
+ if(mode==='earth')s.frame='sky'
+ if(mode==='field'){s.field=true;$('visible').checked=true}
+ if(mode!=='space')utcExpanded=false
+ const local=mode!=='solar';window.__gwLocal=local;root.classList.toggle('solar',!local);root.classList.toggle('ground',mode==='ground');root.classList.toggle('isSpace',mode==='space');root.classList.remove('phoneopen')
+ $('stations').classList.remove('mobileShow');$('links').classList.remove('mobileShow')
+ document.body.classList.toggle('gw-local',local)
+ all('#gw-nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===mode))
+ $('labels').replaceChildren()
+ solar.controls.enabled=!local;controls.enabled=local
+ if(local){
+   const key=s.inside?mode+'Inside':mode==='source'?(s.kind==='cw'?'cw':'binary'):mode
+   current=sceneFor(key);refresh();resetEye();sizes()
+ }else{
+   renderer.setViewport(0,0,innerWidth,innerHeight)
+   if(!document.body.classList.contains('panel-collapsed'))document.getElementById('panel-toggle-btn').click()
+ }
+ hideLabel()
+}
+function hideLabel(){
+ write('hide',s.mode==='solar'?'太阳系设置':root.classList.contains('clean')?'显示读数':'隐藏读数')
+}
+function zoomIt(){
+ if(s.mode==='earth'){$('stations').classList.toggle('mobileShow');return}
+ if(s.mode==='source'){go('field');return}
+ cancelShot();s.zoom=!s.zoom;resetEye();arrange()
+}
+$('inside').onclick=()=>go(s.mode,!s.inside)
+$('opts').onclick=()=>$('optics').classList.toggle('mobileShow')
+$('measure').onclick=()=>{if(low()){s.channel='y';go('space',true)}else go('ground',true)}
+$('bg').onclick=()=>{s.useBg=!s.useBg;refresh()}
+$('noise').oninput=e=>{s.noise=Number(e.target.value);refresh()}
+$('reseed').onclick=()=>{s.seed=(s.seed+1)%1000000;refresh()}
+$('inject').onchange=e=>{s.inject=e.target.checked;refresh()}
+all('[data-pole]').forEach(el=>el.onclick=()=>{s.pole=el.dataset.pole;refresh()})
+all('[data-site-sel]').forEach(el=>el.onclick=()=>{s.site=el.dataset.siteSel;s.frame='sky';refresh()})
+function segment4(dt,play=false){
+ if(!imr())return
+ stopSweep();cancelShot();s.focused=dt>=-.145;s.sec=m.tPeak+dt;s.playing=play
+ if(play)s.rate=.25
+ arrange();dirty=true
+}
+$('inspiral').onclick=()=>segment4(-.355,true)
+$('merge').onclick=()=>segment4(-.084,true)
+$('ring').onclick=()=>segment4(.005)
+$('focus').onclick=()=>{
+ stopSweep();cancelShot();s.focused=!s.focused
+ if(s.focused){const [a,b]=viewWindow();if(s.sec<a||s.sec>b){s.sec=m.tPeak;s.playing=false}}
+ arrange();dirty=true
+}
+$('hide').onclick=()=>{
+ if(s.mode==='solar')document.getElementById(document.body.classList.contains('panel-collapsed')?'panel-expand-btn':'panel-toggle-btn').click()
+ else{closeSceneControls(false);root.classList.toggle('clean')}
+ hideLabel();sizes()
+}
+$('info').onclick=()=>{stopSweep();cancelShot();arrange();$('modal').showModal()}
+$('close').onclick=()=>$('modal').close()
+$('earth').onclick=()=>{
+ taiji.stopFollow()
+ const el=Array.from(document.querySelectorAll('#view-btns button')).find(q=>q.textContent.trim()==='地球');if(el)el.click()
+}
+$('follow').onclick=()=>{
+ const el=Array.from(document.querySelectorAll('#view-btns button')).find(q=>q.textContent.trim()==='自由视角')
+ if(el)el.click()
+ if(!taiji.state.visible)document.getElementById('tj-show').click()
+ if(!taiji.state.follow)document.getElementById('tj-follow').click()
+}
+all('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))
+$('visit').onclick=()=>s.mode==='source'?go(lastView,lastInside):go('source')
+$('reset').onclick=home
+hot.onclick=zoomIt;$('zoom').onclick=zoomIt
+function chooseSite(id){s.site=id;s.frame='sky';go('ground')}
+all('[data-site]').forEach(b=>b.onclick=()=>chooseSite(b.dataset.site))
+let down=null
+$('hit').addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]})
+$('hit').addEventListener('pointerup',e=>{
+ if(s.mode!=='earth'||!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return
+ const id=current.globe.pick(new THREE.Vector2(2*e.clientX/innerWidth-1,1-2*e.clientY/innerHeight),camera)
+ if(id)chooseSite(id)
+})
+$('stationMap').onclick=()=>go('earth')
+$('align').onclick=()=>{s.aligned=!s.aligned;refresh()}
+$('frame').onclick=()=>{s.frame=s.frame==='sky'?'local':'sky';refresh()}
+$('kind').onchange=e=>{
+ stopSweep();s.kind=e.target.value;s.distFactor=1;s.playing=true;s.channel=s.inside?'y':'x';s.focused=false;s.useBg=false
+ refresh(true);if(s.mode==='source')go('source')
+}
+function preset(space){
+ Object.assign(s,{focused:false,useBg:false,inject:true,kind:space?'dwd':'bbh',distFactor:1,inc:45,psi:20,ra:25,dec:15,frame:'sky',gain:.75,day:120.75,sec:0,field:true,rate:1,playing:true,channel:'x',pair:0,rev:false,aligned:false,site:'H1'})
+ go(space?'space':'earth')
+}
+$('default').onclick=()=>preset(false)
+$('tox').onclick=()=>preset(true)
+$('loadlow').onclick=()=>{s.kind='dwd';s.distFactor=1;s.channel=s.inside?'y':'x';s.focused=false;s.playing=true;refresh(true)}
+for(const [id,key] of [['inc','inc'],['dist','distFactor'],['theta','theta'],['phi','phi'],['ra','ra'],['dec','dec'],['psi','psi'],['gain','gain'],['day','day']]){
+ $(id).oninput=e=>{
+   const n=Number(e.target.value)
+   if(id==='day'){stopSweep();setRelativeDay(n)}
+   else s[key]=id==='dist'?10**n:id==='gain'?n/100:n
+   refresh(false,id==='dist')
+ }
+}
+function selectDate(){
+ stopSweep()
+ const z=Date.parse($('date').value+'T'+$('utc').value+'Z')
+ if(Number.isFinite(z))setDay((z-epochBase)/86400000)
+ refresh()
+}
+$('date').onchange=selectDate;$('utc').onchange=selectDate
+$('hour').oninput=e=>{stopSweep();setDay(Math.floor(s.day)+Number(e.target.value)/1440);refresh()}
+for(const [id,step] of [['prev',-1],['next',1]])$(id).onclick=()=>{stopSweep();setDay(s.day+step/24);refresh()}
+$('sweep').onclick=()=>{
+ if(s.sweep){stopSweep();return}
+ s.playing=false;s.sweep=true;sweepStart=Math.min(endDay-1,s.day);sweepT=performance.now();sweepLast=0;setDay(sweepStart);refresh()
+}
+$('visible').onchange=e=>{s.field=e.target.checked;sky.field=s.field;dirty=true}
+all('[data-pair]').forEach(b=>b.onclick=()=>{s.pair=Number(b.dataset.pair);s.channel='y';refresh();if(s.zoom)resetEye()})
+all('[data-chan]').forEach(b=>b.onclick=()=>{s.channel=b.dataset.chan;refresh()})
+$('rev').onclick=()=>{s.rev=!s.rev;s.channel='y';refresh();if(s.zoom)resetEye()}
+$('orbit').onclick=()=>{s.channel=s.channel==='orbit'?'y':'orbit';arrange();dirty=true}
+$('rate').onchange=e=>{s.rate=Number(e.target.value);dirty=true}
+$('start').onclick=()=>{cancelShot();stopSweep();s.focused=false;s.sec=0;arrange();dirty=true}
+$('play').onclick=()=>{cancelShot();stopSweep();const [a,b]=viewWindow();if(s.sec>=b-1e-10){s.sec=a;s.playing=true}else s.playing=!s.playing;dirty=true}
+$('timebar').oninput=e=>{cancelShot();stopSweep();const [a,b]=viewWindow();s.sec=a+(b-a)*Number(e.target.value)/1e5;s.playing=false;dirty=true}
+const orbiting=()=>s.mode==='space'&&s.channel==='orbit'
+function jump(e){
+ cancelShot();stopSweep()
+ const box=plot.getBoundingClientRect(),f=clamp((e.clientX-box.left)/box.width,0,1)
+ if(orbiting()){setRelativeDay(f*364);refresh()}
+ else{const [a,b]=viewWindow();s.sec=a+(b-a)*f;s.playing=false;dirty=true}
+}
+plot.onpointerdown=e=>{plot.setPointerCapture(e.pointerId);jump(e)}
+plot.onpointermove=e=>{if(plot.hasPointerCapture(e.pointerId))jump(e)}
+window.addEventListener('keydown',e=>{
+ if(roam5?.active||$('event').open||$('modal').open||$('files').open||e.target.closest('#gw-header')||e.target.matches('input,select,button')||s.mode==='solar')return
+ if(e.code==='Space'){e.preventDefault();$('play').click()}
+ if(e.code==='Escape'){if(s.zoom)home();else if(s.inside)go(s.mode);else root.classList.remove('phoneopen');hideLabel()}
+})
+window.addEventListener('resize',()=>{if(roam5?.active){roam5.resize();return}if(mobile())root.classList.remove('clean');sizes();arrange();hideLabel()})
+function buildCurve(){
+ const W=plot.clientWidth,H=plot.clientHeight,dpr=Math.min(devicePixelRatio||1,2)
+ plot.width=W*dpr;plot.height=H*dpr
+ const at=t=>s.mode==='ground'?groundAt5(m,t):m.at(t)
+ const component=(t,key)=>{const v=at(t);return v.valid===false?NaN:v[key]}
+ const [start,end]=viewWindow(),n=Math.max(useReadout()?Math.ceil((end-start)*4096):imr()?1900:780,Math.ceil(W*1.45)),sample=fn=>Array.from({length:n+1},(_,i)=>fn(start+(end-start)*i/n))
+ let labels,range=imr()&&s.focused?'峰前 145 至峰后 38 ms':'波形窗口 '+fmtT(m.duration)
+ colors=color;scale=m.peak
+ if(orbiting()){
+  if(!orbData){
+   orbData=[0,1,2].map(i=>Array.from({length:1457},(_,k)=>V(...orbit3.pos(k/4,i)).distanceTo(V(...orbit3.pos(k/4,(i+1)%3)))/1e7))
+  }
+  axes=orbData.map(a=>a.map(x=>(x-298.75)/2.45))
+  scale=1;labels=['L₁₂','L₂₃','L₃₁'];range='296.3–301.2 万 km · 第 0–364 天'
+ }else if(useReadout()){
+   axes=[sample(t=>{const u=at(t);return u.valid?w.response(u):NaN}),sample(t=>readout5(sensing,siteClock5(t),m).optical),sample(t=>readout5(sensing,siteClock5(t),m).readout)]
+   colors=[color[0],color[1],color[2]]
+   labels=['几何',sensing.background?'带通':'光学',s.inject?'含噪读出':'仅读背景']
+   if(s.inject&&!sensing.background&&!s.noise){axes.pop();labels.pop()}
+   scale=Math.max(1e-40,...axes.flat().filter(Number.isFinite).map(Math.abs));range='± '+sci(scale)
+ }else if(s.mode==='earth'){
+   labels=['H1','L1',s.aligned?'已对齐':'含站间时差']
+   axes=['H1','L1'].map(id=>sample(t=>detectorSample(m,sky.sites[id],t,s.aligned)))
+ }else if(s.mode==='space'&&low()&&(s.channel==='x'||s.channel==='y')){
+   const x=s.channel==='x'
+   labels=x?['X · 1 号星为顶点','一代 TDI']:['y '+(g.tx+1)+' → '+(g.rx+1),'y '+(g.rx+1)+' → '+(g.tx+1)]
+   axes=x?[sample(t=>links.x(t))]:[sample(t=>links.y(g.tx,g.rx,t)),sample(t=>links.y(g.rx,g.tx,t))]
+   scale=Math.max(1e-45,...axes.flat().filter(Number.isFinite).map(Math.abs))
+   range='分数频移 · ±'+sci(scale)
+ }else{
+   colors=[color[0],color[2],color[1]];labels=['h₊','h×']
+   axes=[sample(t=>component(t,'plus')),sample(t=>component(t,'cross'))]
+   if(s.mode==='ground'||(s.mode==='space'&&low())){
+     axes.push(sample(t=>{const u=at(t);return u.valid===false?NaN:w.response(u)}));labels.push(s.mode==='space'?'δL/L':s.frame==='sky'?s.site:'双臂差分')
+   }
+ }
+ if(s.mode==='space'&&low())linkScale=m.peak*T*m.f1*10
+ $('legend').replaceChildren()
+ labels.forEach((str,i)=>{const v=document.createElement('span');v.style.color=i<axes.length?colors[i]:'#9bb4c9';v.textContent=str;$('legend').append(v)})
+ write('range',!orbiting()&&!useReadout()&&!mobile()&&!(s.mode==='space'&&low()&&s.channel!=='strain')?'按峰值归一　·　'+range:range)
+}
+function graph(){
+ const W=plot.width,H=plot.height,k=Math.min(devicePixelRatio||1,2)
+ ctx.clearRect(0,0,W,H);ctx.strokeStyle='#254053';ctx.lineWidth=.7*k
+ ctx.beginPath()
+ for(let i=0;i<=10;i++){ctx.moveTo(i*W/10,0);ctx.lineTo(i*W/10,H)}
+ for(let i=0;i<=2;i++){ctx.moveTo(0,(.05+.45*i)*H);ctx.lineTo(W,(.05+.45*i)*H)}
+ ctx.stroke()
+ axes.forEach((a,i)=>{
+   ctx.lineWidth=k*((orbiting()?s.pair===i:axes.length===1||i===2)?1.9:1.25);ctx.strokeStyle=colors[i];ctx.beginPath();let fresh=true
+   for(let j=0;j<a.length;j++){
+     if(!Number.isFinite(a[j])){fresh=true;continue}
+     const x=j*W/(a.length-1),y=(.5-.45*a[j]/scale)*H
+     if(fresh)ctx.moveTo(x,y);else ctx.lineTo(x,y)
+     fresh=false
+   }ctx.stroke()
+ })
+ const [a,b]=viewWindow()
+ if(imr()&&!orbiting()){
+   const xp=W*(m.tPeak-a)/(b-a)
+   ctx.fillStyle='#ffdb9712';ctx.fillRect(xp-.010*W/(b-a),0,.013*W/(b-a),H)
+   ctx.fillStyle='#ffcc80ba';ctx.fillRect(xp,0,.9*k,H)
+ }
+ const x=(orbiting()?g.day/364:(s.sec-a)/(b-a))*W
+ ctx.fillStyle='#f4faff';ctx.fillRect(x-k*.6,0,1.2*k,H)
+}
+function info(h){
+ const phaseTime=imr()?signed((s.sec-m.tPeak)*1e3,2)+' ms':''
+ write('f',h.frequencyValid===false?'振幅低于阈值':fmtF(h.f));write('time',imr()?phaseTime:fmtT(s.sec))
+ if(imr()&&s.mode==='source'){
+   write('stage',h.stage);write('tpeak','相对峰值 '+phaseTime)
+   ;['inspiral','merge','ring'].forEach((id,j)=>$(id).classList.toggle('on',h.stage===['旋近','并合','振铃'][j]))
+ }
+ const [a,b]=viewWindow()
+ write('speed',fmtT(s.rate/m.f0)+' / 秒')
+ write('play',s.playing?'暂停':s.sec>=b-1e-10?'重播':'播放')
+ $('timebar').value=(s.sec-a)/(b-a)*1e5
+ const val=h.valid===false?NaN:w.response(h)
+ if(s.mode==='earth'){
+   write('obs','到达时差　L1 − H1');write('result',signed(sky.diff*1000)+' ms')
+   write('extra',Math.abs(sky.diff)<.5e-6?'近乎同时抵达':(sky.diff<0?'L1 · Livingston':'H1 · Hanford')+' 先收到')
+ }else if(s.mode==='space'){
+   const id=(g.tx+1)+' → '+(g.rx+1)
+   if(low()){
+     const yy=links.all(s.sec),xx=links.x(s.sec)
+     channelButtons.forEach((b,i)=>{
+       b.lastElementChild.textContent=sci(yy[i]);b.querySelector('i').style.width=clamp(100*Math.abs(yy[i])/linkScale,0,100)+'%'
+     })
+     $('xsum').lastElementChild.textContent=sci(xx)
+     const x=s.channel==='x',y=s.channel==='y'
+     write('obs',x?'一代 Michelson X':y?'单向频移　'+id:'单臂投影　'+id)
+     write('result',sci(x?xx:y?links.y(g.tx,g.rx,s.sec):val));write('extra',x?'虚拟路径 12131 − 13121':y?'冻结光时 '+(g.len/C).toFixed(5)+' s':'长波近似 δL/L')
+   }else{write('obs','当前窗口');write('result','高频源');write('extra','未输出空间响应')}
+   if(orbiting()){write('obs','轨道臂长　'+id);write('result',(g.len/1e7).toFixed(3)+' 万 km');write('extra','TCB 相对日 '+g.day.toFixed(3))}
+ }else if(useReadout()){
+   const q=readout5(sensing,h.clock,m)
+   write('dx',h.valid?sci(4000*w.proj(w.x,h))+' m':'窗外')
+   write('diff',h.valid?sci(val):'窗外');write('sensed',Number.isFinite(q.optical)?sci(q.optical):'窗外');write('noisy',Number.isFinite(q.readout)?sci(q.readout):'窗外')
+   write('obs',(s.frame==='sky'?s.site:'理想')+(sensing.background?' · 背景注入':' · 归一化读出'));write('result',Number.isFinite(q.readout)?sci(q.readout):'样本窗外')
+   write('extra',s.inject?(sensing.background?'实测背景 + 模拟信号':'单极点 '+sensing.fp+' Hz · 模拟'):'信号已移除 · 只显示背景')
+ }else if(s.mode==='ground'){
+   write('obs',(s.frame==='sky'?s.site:'理想')+' 双臂差分应变');write('result',h.valid?sci(val):'样本窗外');write('extra',h.valid?'4 km 等效差 '+sci(val*4000)+' m':'无有效台站样本')
+ }else if(s.mode==='field'){
+   write('obs','瞬时双偏振合幅');write('result',sci(val));write('extra',h.frequencyValid===false?'振幅低于阈值':'波长 '+(C/h.f/1000).toLocaleString('zh-CN',{maximumFractionDigits:0})+' km')
+ }else if(imr()){
+   write('obs',h.stage+' · 引力波频率');write('result',h.frequencyValid?fmtF(h.f):'—');write('extra',h.frequencyValid?'包络 '+(100*h.envelope).toFixed(1)+'% 峰值':'包络低于峰值 0.1%')
+ }else{
+   write('obs',s.kind==='cw'?'自转频率':'轨道频率');write('result',fmtF(h.f/2));write('extra',s.kind==='cw'?'三轴转子 · 固定频率':'开普勒间距 '+Math.round(Math.cbrt(tSun*(m.m1+m.m2)/(Math.PI*h.f)**2)*C/1000).toLocaleString('zh-CN')+' km')
+ }
+ graph()
+}
+function frame(t){
+ requestAnimationFrame(frame)
+ const dt=Math.min((t-oldFrame)/1000,.09);oldFrame=t
+ if(document.hidden)return
+ if(roam5?.active){roam5.tick(t,dt);return}
+ if(s.mode==='solar'){fitSolarLabels();return}
+ const modal=$('modal').open||$('files').open||$('event').open
+ if(s.sweep&&!modal&&!distanceScrub&&t-sweepLast>100){
+   const u=clamp((t-sweepT)/18000,0,1);sweepLast=t;setDay(sweepStart+u)
+   if(u===1)stopSweep()
+   refresh()
+ }
+ if(s.playing&&!modal&&!distanceScrub){
+   const end=viewWindow()[1];s.sec=Math.min(end,s.sec+dt*s.rate/m.f0)
+   if(s.sec>=end){s.playing=false;dirty=true}
+ }
+ if(s.shot!=null&&!modal){
+   s.shot=clamp((t-shotT0)*.001,0,g.delay)
+   write('flash','飞行 '+s.shot.toFixed(2)+' / '+g.delay.toFixed(2)+' s · 终止')
+   if(s.shot>=g.delay){s.flight=null;write('xflight','沿两条虚拟光路飞行 · 4×');s.shot=null;write('flash','已抵达 · '+g.delay.toFixed(5)+' s · 重发')}
+   cameraMoved=true
+ }
+ if(s.flight&&!modal){
+   const f=s.flight
+   f.t=clamp(4*(t-shotT0)*.001,0,f.total)
+   const ratio=f.t/f.total
+   write('xflight','双路 '+f.t.toFixed(2)+' / '+f.total.toFixed(2)+' s · 终止')
+   if(ratio>=1){
+     s.flight=null;write('xflight','两路同时抵达 · '+f.total.toFixed(4)+' s · 重播')
+     write('msg','同一冻结几何中，12131 与 13121 总光时均为 2 (L₁₂ + L₁₃) / c')
+   }
+   cameraMoved=true
+ }
+ const changed=controls.update()
+ if(!(dirty||changed||s.playing||cameraMoved))return
+ cameraMoved=false
+ const h=s.mode==='ground'?groundAt5(m,s.sec):m.at(s.sec);camera.updateMatrixWorld(true)
+ current.update(h,w,m,g,sky,h.clock??s.sec)
+ renderer.render(current.scene,camera)
+ if(dirty)buildCurve()
+ if(t-oldDraw>40||dirty){info(h);oldDraw=t}
+ dirty=false
+}
+controls.addEventListener('change',()=>{cameraMoved=true;oldDraw=0})
+s.sec=m.tPeak-.048;s.rate=.25;s.playing=false
+go('source')
+setupFiles()
+setupObservation()
+const default6=location.hash==='#joint'
+if(default6){s.kind='dwd';s.focused=false;go('source');s.sec=m.duration*.185}
+sync6.advanced=location.hash!=='#classic'
+roam5=setupRoaming5()
+window.gwLab={s,roam:roam5,get sensing(){return sensing},get geometry(){return g},get sky(){return sky},get wave(){return m},get projection(){return w},get links(){return links},go,refresh}
+requestAnimationFrame(frame)

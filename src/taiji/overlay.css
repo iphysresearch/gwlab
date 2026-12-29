@@ -1,0 +1,11 @@
+
+.tj-label{position:absolute;pointer-events:none;white-space:nowrap;font-weight:600;letter-spacing:1.5px;text-shadow:0 1px 3px rgba(2,7,12,.95),0 0 8px rgba(2,7,12,.8)}
+.tj-sc-label{font-size:12px;color:#FFE3B0}
+.tj-gc-label{font-size:15px;color:#FFB86B;letter-spacing:4px}
+.tj-arc-label{font-size:11px;color:#FFC98A;font-weight:500;letter-spacing:.5px}
+.tj-box{display:flex;flex-direction:column;gap:8px}
+#display-controls .tj-info{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;font-size:11px;padding:2px 2px 0}
+#display-controls .tj-info .k{color:#8FA7B4}
+#display-controls .tj-info .v{color:#E9DCAC;text-align:right;font-variant-numeric:tabular-nums}
+#display-controls{max-height:calc(100vh - 40px);overflow-y:auto;scrollbar-width:thin}
+#display-controls .tj-note{font-size:10.5px;color:#7d93a0;line-height:1.5}

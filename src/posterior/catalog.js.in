@@ -1,0 +1,36 @@
+/* v1.1 offline provenance payload. Preview rows are intentionally bounded. */
+const posteriorCatalog11=@@include(data/posterior-catalog.json)@@;
+
+;
+/* v1.1 TDCII provenance manifest. Large arrays remain external. */
+const tdciiManifest11=@@include(data/tdcii-catalog.json)@@;
+
+;
+// v1.1 local PE adapter. It keeps provenance and coordinate frames explicit.
+// The catalog JSON is a display fixture, not a replacement for full PE samples.
+function posteriorAdapter11(doc){
+  if(!doc||doc.schema!=='gwlab.posterior.v1'||!Array.isArray(doc.catalog))throw Error('PE 文件协议无效')
+  const finite=Number.isFinite
+  const angle=x=>x*180/Math.PI
+  const normalizeRow=r=>{
+    if(!finite(r.mass_1_detector)||!finite(r.mass_2_detector)||r.mass_1_detector<r.mass_2_detector||r.mass_2_detector<=0)throw Error('PE 质量样本无效')
+    if(!finite(r.mass_1_source)||!finite(r.mass_2_source)||r.mass_1_source<r.mass_2_source||r.mass_2_source<=0)throw Error('PE 源系质量样本无效')
+    if(!finite(r.chirp_mass_source)||r.chirp_mass_source<=0)throw Error('PE 源系啁啾质量无效')
+    if(finite(r.chi_eff)&&(r.chi_eff<-1||r.chi_eff>1))throw Error('PE chi_eff 无效')
+    if(finite(r.chi_p)&&(r.chi_p<0||r.chi_p>1))throw Error('PE chi_p 无效')
+    if(finite(r.luminosity_distance_mpc)&&r.luminosity_distance_mpc<=0)throw Error('PE 距离无效')
+    if(finite(r.redshift)&&r.redshift<0)throw Error('PE 红移无效')
+    if(!finite(r.ra_rad)||!finite(r.dec_rad)||r.ra_rad<0||r.ra_rad>2*Math.PI||Math.abs(r.dec_rad)>Math.PI/2)throw Error('PE 天球坐标无效')
+    return {...r,ra_deg:angle(r.ra_rad),dec_deg:angle(r.dec_rad),frame_detector:'detector',mass_unit:'Msun',angle_unit:'deg',time_unit:'GPS s'}
+  }
+  const events=doc.catalog.map(e=>{
+    const p=e.posterior||{},rows=(p.preview_samples||[]).map(normalizeRow)
+    if(!rows.length||!Number.isInteger(p.n_finite)||p.n_finite<rows.length||p.preview_only!==true)throw Error('PE 预览样本数量或 provenance 标记无效')
+    return Object.freeze({...e,posterior:Object.freeze({...p,preview_samples:rows})})
+  })
+  const byId=id=>events.find(e=>e.event===id)||null
+  const info=e=>e?{event:e.event,release:e.release,model:e.model,nRaw:e.posterior.n_raw,nFinite:e.posterior.n_finite,nDroppedNonfinite:e.posterior.n_dropped_nonfinite,previewRows:e.posterior.preview_samples.length,equalWeighted:e.posterior.equal_weighted,weighting:e.posterior.weighting,source:e.source,frameDetector:'detector-frame',frameSource:'source-frame',units:{mass:'M_sun',distance:'Mpc',ra:'deg (display), rad (source)',dec:'deg (display), rad (source)',time:'GPS seconds'}}:null
+  return Object.freeze({events,byId,info,normalizeRow})
+}
+
+;

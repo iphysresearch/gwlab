@@ -1,0 +1,92 @@
+// LIGO / GWOSC LOSC_4_V2, CC BY 4.0. Excerpt and offline zero-phase filtered series.
+const eventData=@@include(data/gw150914-raw.json)@@;
+
+;
+// Offline, noncausal, zero-phase display filter. Inputs are strain samples at 4096 Hz.
+// Coefficients supplied in eventData.sos. Apply every section twice, reversing time.
+function bandEvent(a) {
+  const pad = 2 * eventData.fs
+  const x = new Float64Array(a.length + 2 * pad)
+  x.set(a, pad)
+  for (const step of [1, -1]) {
+    for (const [b0,b1,b2,a0,a1,a2] of eventData.sos) {
+      if (a0 !== 1) throw new Error('SOS requires a0=1')
+      let s1 = 0, s2 = 0
+      for (let i = step > 0 ? 0 : x.length - 1; i >= 0 && i < x.length; i += step) {
+        const u = x[i], v = b0 * u + s1
+        s1 = b1 * u - a1 * v + s2
+        s2 = b2 * u - a2 * v
+        x[i] = v
+      }
+    }
+  }
+  return x.slice(pad, pad + a.length)
+}
+
+;
+/*
+ * Ground interferometer deformation in the local detector frame.
+ *
+ * A plus/cross wave has h_ij = h_plus(p_i p_j - q_i q_j)
+ *               + h_cross(p_i q_j + q_i p_j).
+ * In TT gauge freely suspended mirrors and a small patch of the ground
+ * used as a teaching reference transform by x' = (I + h/2) x.
+ * The factor 1/2 is the physical proper-distance relation
+ * delta L / L = h_ij u_i u_j / 2.
+ *
+ * `display` is a declared visual exaggeration. It multiplies the whole
+ * local strain tensor, so arm endpoints, buildings, and terrain have the
+ * same deformation state. It must never be applied to the arms alone.
+ */
+(function(global){
+  const finite=x=>typeof x==='number'&&Number.isFinite(x)
+  const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2]
+  const norm=a=>Math.hypot(a[0],a[1],a[2])
+  const unit=a=>{const n=norm(a);if(!(n>0))throw Error('polarization basis is zero');return a.map(x=>x/n)}
+  const orthogonal=(a,b)=>Math.abs(dot(a,b))<1e-8*norm(a)*norm(b)
+  function tensor(h,p,q,x=[1,0,0],y=[0,0,-1]){
+    if(!h||!finite(h.plus)||!finite(h.cross)||![p,q,x,y].every(v=>Array.isArray(v)&&v.length===3&&v.every(finite)))
+      throw TypeError('invalid detector polarization input')
+    p=unit(p);q=unit(q);x=unit(x);y=unit(y)
+    if(!orthogonal(p,q))throw Error('p and q must be orthogonal')
+    const hp=h.plus,hc=h.cross
+    const contract=(u,v)=>hp*(dot(u,p)*dot(v,p)-dot(u,q)*dot(v,q))+
+      hc*(dot(u,p)*dot(v,q)+dot(u,q)*dot(v,p))
+    return {xx:contract(x,x),xy:contract(x,y),yy:contract(y,y),
+      trace:contract(x,x)+contract(y,y),
+      armX:.5*contract(x,x),armY:.5*contract(y,y),
+      // Differential Michelson response in the same convention as D = (uu-vv)/2.
+      darm:.5*(contract(x,x)-contract(y,y))}
+  }
+  function matrix(t,{display=1}={}){
+    if(!t||!['xx','xy','yy'].every(k=>finite(t[k]))||!finite(display)||display<0||display>1e30)
+      throw TypeError('invalid strain tensor or display factor')
+    // h/2 is the physical displacement gradient. A symmetric shear moves
+    // both axes and keeps the deformation compatible with the full ground.
+    return {a:1+.5*display*t.xx,b:.5*display*t.xy,
+      c:.5*display*t.xy,d:1+.5*display*t.yy,display}
+  }
+  function around(m,p=[-4,4]){
+    if(!m||!['a','b','c','d'].every(k=>finite(m[k]))||!Array.isArray(p)||p.length!==2||!p.every(finite))throw TypeError('invalid deformation matrix')
+    const [px,pz]=p
+    return {a:m.a,b:m.b,c:m.c,d:m.d,
+      tx:px-m.a*px-m.b*pz,tz:pz-m.c*px-m.d*pz,pivot:[px,pz]}
+  }
+  function apply(m,x,z){
+    if(!m||![x,z].every(finite))throw TypeError('invalid local position')
+    return {x:m.a*x+m.b*z+m.tx,z:m.c*x+m.d*z+m.tz}
+  }
+  function armEndpoints(m,Lx,Ly,p=[-4,4]){
+    const [px,pz]=p
+    return {vertex:apply(m,px,pz),xEnd:apply(m,px+Lx,pz),yEnd:apply(m,px,pz-Ly)}
+  }
+  function diagnostics(t,m){
+    return {trace:t.trace,armX:t.armX,armY:t.armY,darm:t.darm,
+      area:m.a*m.d-m.b*m.c,determinantError:Math.abs(m.a*m.d-m.b*m.c-1),
+      physicalArmX:m.a-1,physicalArmY:m.d-1,shear:m.b}
+  }
+  global.groundDeformation11={tensor,matrix,around,apply,armEndpoints,diagnostics}
+  if(typeof module!=='undefined')module.exports=global.groundDeformation11
+})(typeof globalThis!=='undefined'?globalThis:this)
+
+;

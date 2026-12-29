@@ -1,0 +1,62 @@
+ <div id="gw-science">
+  <div class="sc-bar">
+   <div class="ev-actions" aria-label="探测器"><button data-det="H1">H1 · 汉福德</button><button data-det="L1">L1 · 利文斯顿</button></div>
+   <label id="gw-spsdwrap">噪声 PSD <select id="gw-spsd"><option value="welch">窗外实测 · 512 s</option><option value="pe">GWTC-2.1 发布谱</option></select></label>
+   <label id="gw-sciwrap">可信带 <select id="gw-sci"><option value="90">90%</option><option value="50">50%</option><option value="0">关闭</option></select></label>
+    <label id="gw-srefwrap">模板<select id="gw-sref"><option value="0">最高似然样本</option><option value="1">时差第 10 百分位样本</option><option value="2">时差第 90 百分位样本</option></select></label>
+   <label hidden id="gw-nrcasewrap">NR 模拟<select id="gw-nrcase"><option value="0305">0305 · 参考双星</option><option value="0180">0180 · 等质量</option><option value="0306">0306 · 高自旋</option></select></label>
+   <label hidden id="gw-nrwrap">三维场<select id="gw-nrfield"><option value="ricci">视界 · 内禀曲率</option><option value="enn">视界 · 潮汐曲率</option><option value="volume">近区 · 曲率体绘制</option><option value="rays">近区 · 光线追迹</option><option value="radiation">波区 · NR 曲率体</option><option value="wave">波区 · 六球波前</option></select></label>
+   <label hidden id="gw-qwrap">Q <select id="gw-qvalue"><option value="8">8</option><option value="16">16</option></select></label>
+   <button id="gw-szoom" aria-pressed="false">放大并合区</button>
+  </div>
+  @@include(observation/views22.html)@@
+  <div id="gw-compare21">
+  <div class="sc-body">
+   <div class="sc-plots">
+    <div class="sc-key"><b id="gw-sdet">白化应变</b><span class="sk-data">实测</span><span class="sk-med">后验中位数</span><span id="gw-sband"></span><output id="gw-sdatum"></output></div>
+    <canvas id="gw-swhite" aria-label="白化实测与后验波形逐时可信带"></canvas>
+    <div class="sc-key"><b>白化残差</b><span>实测 − 后验中位数</span><output id="gw-snoise"></output></div>
+    <canvas id="gw-sres" aria-label="白化残差，与白化应变同一量程"></canvas>
+    <div class="sc-key"><b>天线投影</b><span class="sk-plus">F₊ h₊</span><span class="sk-cross">F× h×</span><span class="sk-sum">合成</span><span id="gw-sband2"></span><output>×10⁻²¹</output></div>
+    <canvas id="gw-sproj" aria-label="选定样本的正、叉偏振对台站的贡献及其合成，含信号后验带"></canvas>
+    <div class="sc-key"><b>匹配滤波 |ρ|</b><span class="sk-h">H1</span><span class="sk-l">L1</span><output id="gw-sread"></output></div>
+    <canvas id="gw-ssnr" aria-label="双站匹配滤波信噪比，使用同一 GPS 时钟"></canvas>
+    <div class="sc-clock"><output id="gw-stime"></output> 相对 GPS 1126259462.4　·　虚线为所选站预测到时</div>
+    <input type="range" min="0" max="1125" step="1" id="gw-sindex" aria-label="四图同步时间游标">
+    <div class="sc-clock" id="gw-squant"></div>
+   </div>
+   <div class="sc-side">
+    <div class="gw-row"><b>双站响应</b><span>IMRPhenomXPHM</span></div>
+
+    <p id="gw-sparams"></p>
+    <table class="ev-metrics">
+     <thead><tr><th>同一条样本</th><th class="sk-h">H1</th><th class="sk-l">L1</th></tr></thead>
+     <tbody>
+      <tr><th>天线因子 F₊</th><td id="gw-sfpH"></td><td id="gw-sfpL"></td></tr>
+      <tr><th>天线因子 F×</th><td id="gw-sfcH"></td><td id="gw-sfcL"></td></tr>
+      <tr><th>预测到时 / ms</th><td id="gw-stcH"></td><td id="gw-stcL"></td></tr>
+      <tr><th>峰值时刻 / ms</th><td id="gw-stpH"></td><td id="gw-stpL"></td></tr>
+      <tr><th>峰值 |ρ|</th><td id="gw-spkH" class="sk-h"></td><td id="gw-spkL" class="sk-l"></td></tr>
+     </tbody>
+    </table>
+    <div class="gw-row"><span>几何时差　L1 − H1</span><strong id="gw-sdelay"></strong></div>
+    <p id="gw-sdelayci"></p>
+    <div class="gw-row sc-title"><b>噪声 ASD</b><span>√PSD　/　Hz⁻¹ᐟ²</span><button id="gw-spsdcsv">导出 PSD</button></div>
+    <canvas id="gw-sasd" aria-label="20 到 896 Hz 双站振幅谱密度，对数坐标"></canvas>
+    <div class="sc-key"><b id="gw-sfreq"></b><span class="sk-h" id="gw-sasdH"></span><span class="sk-l" id="gw-sasdL"></span></div>
+    <input type="range" id="gw-sbin" aria-label="噪声谱频率，Hz" min="20" max="896" step=".25" value="100">
+    <p id="gw-spsdnote"></p>
+    <p class="sc-title">可信带来自 2,048 组联合样本。切换模板只改变投影分量与匹配滤波。此处使用同一事件的后验模板作回放，峰值不代表独立发现显著性。</p>
+   </div>
+  </div>
+  <details class="gw-evidence"><summary>计算方法、数据来源与适用范围</summary>
+   <p>所有曲线按 GPS 原始到时绘制。0 ms 为 GPS 1126259462.4，保留两站的原始极性与传播时差。「时差与拟合」采用不同的显示零点，可单独试验平移和反相。</p>
+   <p>应变取自 GWOSC 的 LOSC_4_V2，使用 GPS [1126259460, 1126259464) 秒、4,096 Hz 采样的片段，两端各有 0.4 秒 Tukey 渐变。Welch 单边谱使用事件前后各 256 秒的记录，排除中间 32 秒。每站 254 个 4 秒 Hann 窗，50% 重叠，按中位数偏差校正。可切换 GWTC-2.1 同一波形分支收录的噪声谱。ASD 为 PSD 的平方根。L1 未排除连续波硬件注入，窄谱线可能保留。</p>
+   <p>计算频带 20–896 Hz，间隔 0.25 Hz，含两端。对白化数据和每条信号分别用 1/√Sₙ 加权，逆变换后按带内理想噪声标准差归一。残差取实测减逐时中位数，RMS 使用完整显示数据段。横轴放大不改变计算。</p>
+   <p>由 LALSuite 按每条样本的赤经、赤纬、偏振角、地心时刻和台站位置计算 F₊、F× 与传播延迟。投影 h = F₊h₊ + F×h×。所示质量为探测器系质量。已标定观测数据保持原样，波形按理想响应生成，未再叠加标定样条或仪器噪声。</p>
+   <p>GWTC-2.1 v2 的 nocosmo 文件中，C01:IMRPhenomXPHM 分支有 199,766 行。从中固定种子 150914 无放回抽取 2,048 个完整联合样本，以 20 Hz 为参考频率重建后验信号。色带为各采样时刻的 5–95 或 25–75 百分位，不能当作整条曲线的同时覆盖区间。时差区间来自全分支。切换 PSD 只重做白化与匹配滤波，未重新估计参数。</p>
+   <p>模板取所选样本在各站的投影，计算复数匹配滤波 |ρ(t)| = |4 Δf Σ d̃ h̃* exp(2πift) / Sₙ| ÷ √(4 Δf Σ |h̃|² / Sₙ)。在参考 GPS 前后各 50 ms 内逐站找峰。峰时受噪声和采样影响。给出的数值由公开数据离线计算，供浏览器交互复查。</p>
+   <p>数据与衍生结果署名 LIGO Scientific Collaboration、Virgo Collaboration　·　<a href="https://gwosc.org/events/GW150914/" target="_blank" rel="noopener">GWOSC 应变</a>　<a href="https://zenodo.org/records/6513631" target="_blank" rel="noopener">GWTC-2.1 v2 后验与 PSD</a>　<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p>
+  </details>
+ </div>
+ </div>

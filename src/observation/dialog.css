@@ -1,0 +1,47 @@
+/* GW150914 two-station analysis */
+#gw #gw-event{width:min(1210px,96vw);max-height:96dvh;box-sizing:border-box;padding:18px 22px;scrollbar-gutter:stable}
+#gw #gw-evlayout{grid-template-columns:minmax(0,1fr) 316px;gap:22px}
+#gw #gw-evctrl{gap:7px;padding-left:20px}
+#gw #gw-evctrl p{min-height:0;line-height:1.55}
+#gw #gw-evctrl input[type=range]{width:100%;margin:1px 0}
+#gw #gw-evctrl button{padding:6px 10px}
+#gw .ev-actions{display:flex;gap:5px}
+#gw .ev-actions>button{flex:auto}
+#gw .ev-template,#gw #gw-modeltime{color:#d8b4ff}
+#gw .ev-warm{color:#ffca7c}
+#gw .ev-section{border-top:1px solid var(--line);padding-top:10px;margin-top:2px}
+#gw .ev-metrics{width:100%;border-collapse:collapse;font-size:13px}
+#gw .ev-metrics th{font-weight:500;color:#b0cbdf}
+#gw .ev-metrics td,#gw .ev-metrics th{padding:4px 2px;text-align:right;border-bottom:1px solid #294155}
+#gw .ev-metrics th:first-child{text-align:left}
+#gw #gw-event .ev-metrics .gw-cyan{color:#7be1ff}
+#gw #gw-event .ev-metrics .ev-warm{color:#ffca7c}
+#gw #gw-event #gw-coeff{height:64px}
+#gw #gw-event #gw-compare,#gw #gw-event #gw-record,#gw #gw-event #gw-spectrum{height:clamp(90px,13.8vh,154px)}
+#gw #gw-event #gw-residual{height:clamp(83px,12vh,140px)}
+#gw #gw-event .gw-evlegend{flex-wrap:wrap;column-gap:11px;row-gap:2px}
+#gw #gw-event .gw-evidence summary{color:#b8daed;cursor:pointer}
+#gw #gw-event .gw-evidence a{color:#88e6ff}
+#gw #gw-event .gw-evidence p{margin:8px 0;max-width:88em}
+#gw #gw-event #gw-scan{margin-left:25px;width:calc(100% - 24px)}
+#gw #gw-evtime{margin:0 0 5px}
+#gw #gw-event :focus-visible{outline:2px solid #8feaff;outline-offset:2px}
+@media(max-width:900px){
+ #gw #gw-event{padding:13px 12px;scrollbar-gutter:auto}
+ #gw #gw-evctrl{padding-left:0}
+ #gw #gw-event .gw-evlegend{column-gap:7px}
+ #gw #gw-event .gw-evlegend b{font-size:12px}
+ #gw #gw-evlayout{gap:10px}
+ #gw #gw-event .gw-evstamp{margin:6px 0 9px;padding-bottom:7px}
+ #gw #gw-event #gw-evread{justify-content:flex-start;gap:4px 12px}
+ #gw #gw-event .gw-evtop{position:sticky;top:-13px;z-index:3;background:#071422;padding:7px 0}
+ #gw #gw-event .gw-evtop .gw-row{gap:5px}
+}
+@media(max-width:460px){
+ #gw #gw-event .gw-evstamp{font-size:11px}
+ #gw #gw-event #gw-simscale,#gw #gw-event #gw-residscale{display:none}
+ #gw #gw-event .gw-evtop h2{font-size:18px}
+ #gw #gw-event #gw-evctrl button{padding:6px}
+ #gw #gw-event .gw-key i{width:37px}
+}
+@@include(observation/science.css)@@@@include(observation/views22.css)@@/* end GW150914 analysis */

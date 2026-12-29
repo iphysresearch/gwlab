@@ -1,0 +1,1171 @@
+// GWOSC GW150914, LOSC V2, 32 s at 4096 Hz. See strain/README.md for attribution.
+const records8=@@include(data/gw150914-records.json)@@;
+
+;
+// Calibrated strain experiment. Simulated only, never run on GWOSC strain.
+// The controller and actuator are an explicitly simplified digital plant.
+function darmLoop8(free,fc,sensorGain,gain,fs=4096){
+ const twoPi=2*Math.PI,fa=500,leak=2
+ if(![fs,fc,sensorGain,gain].every(Number.isFinite)||fs!==4096||
+   fc<300||fc>410||sensorGain<=0||gain<0||gain>150)throw RangeError('反馈控制参数无效')
+ const c=Math.exp(-twoPi*fc/fs),a=Math.exp(-twoPi*fa/fs),d=Math.exp(-twoPi*leak/fs)
+ const b=twoPi*gain/fs,cal=(1-c)*sensorGain
+ const alloc=()=>new Float64Array(free.length)
+ const residual=alloc(),control=alloc(),error=alloc(),command=alloc(),calibrated=alloc()
+ let drive=0,force=0,photodiode=0
+ for(let i=0;i<free.length;i++){
+   // At sample i only the command through i-1 is available for actuation.
+   control[i]=force=a*force+(1-a)*drive
+   residual[i]=free[i]-force
+   error[i]=photodiode=c*photodiode+cal*residual[i]
+   command[i]=drive=d*drive+b*(photodiode/sensorGain)
+ }
+ // Recover from the recorded channels without access to the external drive.
+ for(let i=0;i<free.length;i++){
+   const previous=i?error[i-1]:0
+   calibrated[i]=(error[i]-c*previous)/cal+control[i]
+ }
+ function response(f){
+   if(!Number.isFinite(f)||f<0||f>fs/2)throw RangeError('频率超过采样范围')
+   const w=twoPi*f/fs,co=Math.cos(w),si=Math.sin(w)
+   // H=1-p exp(-iw). Product C D A includes a full sample of latency.
+   const den=p=>Math.hypot(1-p*co,p*si),arg=p=>Math.atan2(p*si,1-p*co)
+   const sensor=cal/den(c),open=sensor/sensorGain*b*(1-a)/den(a)/den(d)
+   const phi=-w-arg(c)-arg(d)-arg(a)
+   const suppression=1/Math.hypot(1+open*Math.cos(phi),open*Math.sin(phi))
+   return {open,suppression,feedback:open*suppression,sensor,phaseDeg:open?phi*360/twoPi:NaN}
+ }
+ return {free,control,residual,error,command,calibrated,fc,fa,leak,gain,sensorGain,response}
+}
+
+function simulate8(model,sites,opts={}){
+ const {gain=80,scale=1,seed=1701,inject=true,noise:on=true,peak=2}=opts
+ const fs=4096,n=4*fs,dt=1/fs
+ if(!model||typeof model.at!=='function'||!Number.isFinite(model.tPeak)||
+   !Number.isFinite(model.duration)||model.tPeak<0||model.duration<model.tPeak||
+   !Number.isFinite(peak)||peak<1.35||peak>2.65||typeof inject!=='boolean'||
+   typeof on!=='boolean'||!Number.isFinite(scale)||scale<0||!Number.isSafeInteger(seed))throw RangeError('模拟注入参数无效')
+ const station={
+   H1:[3995.084,3995.044,341],
+   L1:[3995.150,3995.150,388],
+   V1:[3000,3000,350]
+ }
+ const network={fs,n,dt,peak}
+ for(const [id,[Lx,Ly,fc]] of Object.entries(station)){
+   const sky=sites[id]
+   if(!sky)continue
+   const {plus,cross,lag}=sky
+   if(![plus,cross,lag].every(Number.isFinite)||Math.abs(lag)>.022)throw RangeError('台站参数无效')
+   const signal=new Float64Array(n)
+   for(let i=0;i<n;i++){
+     // Arrival is defined by the peak of the face-on envelope, not a
+     // fitted spike in one particular linear combination of polarizations.
+     const u=i*dt-peak-lag+model.tPeak
+     if(u<0||u>model.duration)continue
+     const h=model.at(u)
+     signal[i]=plus*h.plus+cross*h.cross
+   }
+   // v0.7's input-referred noise budget is a target for calibrated strain.
+   // Do not apply the resonant optical response twice. V1 uses the same
+   // pedagogical noise law, with 3 km arms and a nominal sensing pole.
+   const arm=ground7({Lx,Ly,x:[],y:[],site:id,dt})
+   const asd=new Float64Array(n/2+1)
+   for(let k=1;k<n/2;k++){
+     const f=k*fs/n
+     if(f>=10&&f<=2000)asd[k]=scale*arm.spectrum(f).strain
+   }
+   const noise=gaussian7(n,dt,seed,'discovery8:'+id,asd)
+   const free=signal.map((v,i)=>(inject?v:0)+(on?noise[i]:0))
+   const loop=darmLoop8(free,fc,arm.gain,gain,fs)
+   network[id]={...loop,signal,noise,asd,L:(Lx+Ly)/2,lag,plus,cross}
+ }
+ return network
+}
+
+;
+// Timing-only localization. Coordinates in degrees, times in seconds.
+// Input data: earth3data from v6/ground_reference.js. ERFA and LAL values
+// for the independent 2015 rotation and V1 are checked by verify8/sky.py.
+const timingSky8=(()=>{
+ const c=299792458,pi=Math.PI,d=pi/180
+ const realR=[-0.7721657939302379,0.6354199609061023,0.0012082905992330752,-0.6354192765265065,-0.7721667378854977,0.0009337675299433646,0.0015263363377995178,-4.674779229346402e-05,0.9999988340553342]
+ const virgo={xyz:[4546374.099,842989.697626,4378576.96241],u:[-0.70045821479,0.20848948619,0.68256166277],v:[-0.05379255368,-0.96908180549,0.24080451708]}
+ const dot=(u,v)=>u[0]*v[0]+u[1]*v[1]+u[2]*v[2]
+ const add=(a,b,t=1)=>a.map((x,i)=>x+b[i]*t),mul=(a,t)=>a.map(x=>x*t)
+ const len=u=>Math.hypot(...u),unit=u=>mul(u,1/len(u))
+ const cross=(u,v)=>[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]]
+ const cap=x=>Math.max(-1,Math.min(1,x))
+ function row(m,u){return [0,3,6].map(i=>m[i]*u[0]+m[i+1]*u[1]+m[i+2]*u[2])}
+ function normal(a,b){
+   if(!Number.isFinite(a)||!Number.isFinite(b)||Math.abs(b)>90)throw Error('天球坐标无效')
+   return [Math.cos(a*d)*Math.cos(b*d),Math.sin(a*d)*Math.cos(b*d),Math.sin(b*d)]
+ }
+ function rotation(day,real){
+   if(Array.isArray(day))return u=>row(day,u)
+   if(real)return u=>row(realR,u)
+   if(!Number.isFinite(day)||day<0||day>earth3data.end)throw RangeError('天球姿态时间越界')
+   const z=day/earth3data.step,j=Math.min(Math.floor(z),earth3data.samples.length-2)
+   const a=earth3data.samples[j],b=earth3data.samples[j+1],r=a.map((x,i)=>x+(b[i]-x)*(z-j))
+   const P=r.slice(10,19),R=r.slice(1,10),cs=Math.cos(r[0]),sn=Math.sin(r[0])
+   return v=>{
+     const [x,y,h]=row(R,v)
+     return row(P,[cs*x+sn*y,cs*y-sn*x,h])
+   }
+ }
+ function detectors(real){return real?earth3data.sites:{...earth3data.sites,V1:virgo}}
+ function sites(day,ra,dec,psi,real=false){
+   if(!Number.isFinite(psi))throw Error('偏振角无效')
+   const a=d*ra,b=d*dec,p=d*psi,rot=rotation(day,real),n=rot(normal(ra,dec))
+   const w=[Math.sin(a),-Math.cos(a),0],north=[-Math.cos(a)*Math.sin(b),-Math.sin(a)*Math.sin(b),Math.cos(b)]
+   const P=rot(add(mul(w,Math.cos(p)),north,Math.sin(p)))
+   const Q=rot(add(mul(north,Math.cos(p)),w,-Math.sin(p)))
+   const arm=u=>{const X=dot(u,P),Y=dot(u,Q);return {a:(X*X-Y*Y)/2,b:X*Y}}
+   const out={}
+   for(const [id,{u,v,xyz}] of Object.entries(detectors(real))){
+     const x=arm(u),y=arm(v)
+     out[id]={plus:x.a-y.a,cross:x.b-y.b,lag:-dot(xyz,n)/c,x,y,muX:dot(n,u),muY:dot(n,v),xyz:xyz.slice(),u:u.slice(),v:v.slice()}
+   }
+   return out
+ }
+ // Equal-area integration: take x along the sharpest constrained sky axis.
+ // On each azimuthal ring, the ellipse condition gives an interval in y.
+ const steps=256,cs=new Float64Array(steps),sn=new Float64Array(steps)
+ for(let i=0;i<steps;i++){cs[i]=Math.cos(pi*(i+.5)/steps);sn[i]=Math.sin(pi*(i+.5)/steps)}
+ function area(q,X,Y,sx,sy){
+   const root=Math.sqrt(q)
+   if(!sy)return 2*pi*(cap(X+root*sx)-cap(X-root*sx))
+   const minY=Math.max(0,Math.abs(Y)-root*sy)
+   if(minY>=1)return 0
+   const bound=Math.sqrt(1-minY*minY)
+   const low=Math.max(-bound,X-root*sx),high=Math.min(bound,X+root*sx)
+   if(high<=low)return 0
+   let sum=0
+   const mid=(low+high)/2,half=(high-low)/2
+   for(let j=0;j<steps;j++){
+     const x=mid+half*cs[j],r=Math.sqrt(1-x*x)
+     const h=sy*Math.sqrt(Math.max(0,q-((x-X)/sx)**2))
+     sum+=sn[j]*(Math.acos(cap((Y-h)/r))-Math.acos(cap((Y+h)/r)))
+   }
+   return Math.min(4*pi,2*sum*half*pi/steps)
+ }
+ // Integrate likelihood over nested chi-square sublevel areas. Independent
+ // of the display raster, including for narrow sky rings and near the poles.
+ function hpd(qmin,upper,X,Y,sx,sy){
+   const n=768,dq=Math.min(36,upper-qmin)/n
+   const cumulative=new Float64Array(n+1)
+   let last=0
+   for(let i=1;i<=n;i++){
+     const next=Math.max(last,area(qmin+i*dq,X,Y,sx,sy))
+     cumulative[i]=cumulative[i-1]+Math.exp(-.5*(i-.5)*dq)*(next-last)
+     last=next
+   }
+   const goal=.9*cumulative[n]
+   let j=1
+   while(j<n&&cumulative[j]<goal)j++
+   const cut=dq*(j-1+(goal-cumulative[j-1])/(cumulative[j]-cumulative[j-1]))
+   return {threshold90:Math.exp(-cut/2),area90:area(qmin+cut,X,Y,sx,sy)/(d*d),deltaChi90:cut}
+ }
+ function locate(day,real,obs){
+   const ids=['H1','L1','V1'].filter(id=>obs?.[id]!=null),pairs=[]
+   const reject=warning=>({ok:false,ids,pairs,warning,best:null,mirror:null,area90:null,threshold90:null,grid:null,nx:0,ny:0,at:null})
+   if(ids.length<2)return reject('至少需要两站的有效到时。')
+   if(real&&ids.includes('V1'))return reject('GW150914 只有 H1 和 L1 两站数据。')
+   if(ids.some(k=>!Number.isFinite(obs[k].time)||!Number.isFinite(obs[k].sigma)||obs[k].sigma<=0))return reject('站点到时或计时不确定度无效。')
+   const rot=rotation(day,real),D=detectors(real),r={}
+   const axes=[[1,0,0],[0,1,0],[0,0,1]].map(rot)
+   const ws=ids.map(k=>1/obs[k].sigma**2),sum=ws.reduce((a,b)=>a+b)
+   for(const k of ids)r[k]=axes.map(axis=>-dot(axis,D[k].xyz)/c)
+   const rays=[],weights=[]
+   let upper=0
+   for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){
+      const a=ids[i],b=ids[j],delta=obs[b].time-obs[a].time
+      const ray=add(r[b],r[a],-1),limit=len(ray),sigma=Math.hypot(obs[a].sigma,obs[b].sigma)
+      pairs.push({a,b,delta,limit,sigma,ok:Math.abs(delta)<=limit+1e-12})
+      rays.push(ray);weights.push(ws[i]*ws[j]/sum)
+      upper+=weights.at(-1)*(limit+Math.abs(delta))**2
+   }
+   if(pairs.some(v=>!v.ok))return reject('实测时差超出基线光时。请核对峰值是否来自同一事件。')
+   if(!(upper>0&&Number.isFinite(upper)))return reject('计时不确定度超出数值范围。')
+   // Profile out the common arrival time. Pairwise weights account for
+   // the covariance induced by reusing one station in multiple baselines.
+   function chi(x,y,z){
+     let value=0
+     for(let j=0;j<pairs.length;j++){
+        const v=rays[j],error=x*v[0]+y*v[1]+z*v[2]-pairs[j].delta
+        value+=weights[j]*error*error
+     }
+     return value
+   }
+   const pos=n=>({ra:(Math.atan2(n[1],n[0])/d+360)%360,dec:Math.asin(cap(n[2]))/d,chi2:chi(...n)})
+   const e1=unit(rays[0]),X0=pairs[0].delta/pairs[0].limit
+   let best,mirror=null,warning,X,Y=0,sx,sy=0,ring=ids.length===2
+   if(ring){
+     X=cap(X0);sx=pairs[0].sigma/pairs[0].limit
+     const e2=unit(cross(e1,Math.abs(e1[2])<.9?[0,0,1]:[1,0,0]))
+     best=pos(add(mul(e1,X),e2,Math.sqrt(1-X*X)))
+     warning='两站时差只确定一条环带，环上方向等价。'
+   }else{
+     const e3=unit(cross(e1,rays[1])),e2=cross(e3,e1)
+     const Y0=(pairs[1].delta-dot(e1,rays[1])*X0)/dot(e2,rays[1])
+     let aa=0,bb=0,ab=0
+     for(let j=0;j<rays.length;j++){
+       const x=dot(e1,rays[j]),y=dot(e2,rays[j]),w=weights[j]
+       aa+=w*x*x;bb+=w*y*y;ab+=w*x*y
+     }
+     const theta=.5*Math.atan2(2*ab,aa-bb),cs0=Math.cos(theta),sn0=Math.sin(theta)
+     const a1=add(mul(e1,cs0),e2,sn0),a2=add(mul(e2,cs0),e1,-sn0)
+     X=cs0*X0+sn0*Y0;Y=cs0*Y0-sn0*X0
+     const A=aa*cs0**2+bb*sn0**2+2*ab*sn0*cs0,B=bb*cs0**2+aa*sn0**2-2*ab*sn0*cs0
+     sx=1/Math.sqrt(A);sy=1/Math.sqrt(B)
+     if(!Number.isFinite(sx+sy))return reject('台站约束退化。')
+     if(X*X+Y*Y<=1+1e-12){
+       const p=add(mul(a1,X),a2,Y),h=Math.sqrt(Math.max(0,1-X*X-Y*Y))
+       best=pos(unit(add(p,e3,h)))
+       if(h>1e-7)mirror=pos(unit(add(p,e3,-h)))
+       warning=mirror?'三站时差存在两个等价镜像解。':'两个时差解在台站平面上重合。'
+     }else{
+       // Best point on the unit disk when noise moves the unconstrained
+       // estimate outside the physical sky.
+       let lo=0,hi=A*Math.hypot(X,Y)
+       for(let i=0;i<64;i++){
+         const h=(lo+hi)/2
+         if((X*A/(A+h))**2+(Y*B/(B+h))**2>1)lo=h
+         else hi=h
+       }
+       best=pos(unit(add(mul(a1,X*A/(A+hi)),a2,Y*B/(B+hi))))
+       if(best.chi2>9)return reject('三组时差无法由同一方向解释，最小 χ² 超过 9。')
+       warning='时差环未精确相交，显示受天球约束的最小 χ² 解。'
+     }
+   }
+   const stats=hpd(best.chi2,upper,X,Y,sx,sy)
+   const weight=q=>Math.exp(-.5*Math.max(0,q-best.chi2))
+   function at(ra,dec){
+     const n=normal(ra,dec),chi2=chi(...n),w=weight(chi2)
+     return {chi2,weight:w,in90:chi2<=best.chi2+stats.deltaChi90,delays:rays.map(r=>dot(n,r))}
+   }
+   const nx=720,ny=360,grid=new Float32Array(nx*ny)
+   const xx=new Float64Array(nx),yy=new Float64Array(nx)
+   for(let i=0;i<nx;i++){const a=2*pi*(i+.5)/nx;xx[i]=Math.cos(a);yy[i]=Math.sin(a)}
+   for(let j=0;j<ny;j++){
+     const z=2*(j+.5)/ny-1,r=Math.sqrt(1-z*z)
+     for(let i=0;i<nx;i++)grid[j*nx+i]=weight(chi(xx[i]*r,yy[i]*r,z))
+   }
+   return {ok:true,ids,pairs,best,mirror,ring,warning,...stats,at,nx,ny,grid}
+ }
+ return {sites,locate}
+})()
+function skySites8(day,ra,dec,psi,real=false){return timingSky8.sites(day,ra,dec,psi,real)}
+function localize8(day,real,obs){return timingSky8.locate(day,real,obs)}
+
+;
+// Moving, frequency-domain-observable Michelson TDI in the time domain.
+// The effective three-laser model assumes ideal local bench locking.
+// Store independent components so the small GW is never rounded away.
+const tdi8=(()=>{
+ const c=299792458,nu=c/1.064e-6,dtNoise=.75
+ const edges=[[0,1],[1,0],[1,2],[2,1],[2,0],[0,2]]
+ const left=[0,2,0,1,0,1,0,2,0],right=[0,1,0,2,0,2,0,1,0]
+ const names=['signal','laser','tm','oms','secondary','read']
+ const finite=Number.isFinite
+ // Pad for all eight physical delays. Over-sample the band-limited noise
+ // so the local interpolation of the same stream is reproducible at a
+ // given epoch. Samples beyond the ephemeris itself are never used.
+ const weights=Float64Array.from({length:12},(_,i)=>{
+   let d=1
+   for(let j=0;j<12;j++)if(j!==i)d*=i-j
+   return 1/d
+ })
+ function at(a,u){
+   const base=Math.floor(u)-5
+   if(base<0||base+11>=a.length)return NaN
+   const t=u-base
+   if(Number.isInteger(t))return a[base+t]
+   let num=0,den=0
+   for(let k=0;k<12;k++){
+     const m=weights[k]/(t-k)
+     num+=m*a[base+k];den+=m
+   }
+   return num/den
+ }
+ // One independent fractional frequency C_i per spacecraft. A velocity is
+ // shared by reciprocal links, projected with opposite sign. Optical range
+ // noise is independent per directed measurement. No clock or bench motion.
+ let cached
+ function processes(n,seed){
+   if(cached?.seed===seed&&cached.n===n)return cached
+   const a=new Float64Array(n/2),b=a.slice(),d=a.slice()
+   for(let k=1;k<n/2;k++){
+     const f=k/(n*dtNoise)
+     if(f<.00035||f>.03)continue
+     const w=2*Math.PI*f
+     a[k]=1/nu
+     b[k]=1e-15*Math.hypot(1,.0004/f)*Math.hypot(1,(f/.008)**2)/(w*c)
+     d[k]=1e-12*w*Math.hypot(1,(.002/f)**2)/c
+   }
+   const make=(id,asd)=>gaussian7(n,dtNoise,seed,id,asd)
+   const laser=[0,1,2].map(i=>make('C8-'+i,a)),tm=[],oms=[]
+   for(const [i,j] of edges){
+     tm[3*i+j]=make('M8-'+i+j,b)
+     oms[3*i+j]=make('O8-'+i+j,d)
+   }
+   return cached={n,seed,laser,tm,oms}
+ }
+ function channel(n){
+   const obj={count:0,rms:{},db:NaN}
+   for(const k of names)obj[k]=new Float64Array(n).fill(NaN)
+   return obj
+ }
+ function write(ch,j,h,p,m,o,config){
+   if(!finite(h)||!finite(p)||!finite(m)||!finite(o))return
+   ch.count++
+   ch.signal[j]=h;ch.laser[j]=p
+   ch.tm[j]=m;ch.oms[j]=o;ch.secondary[j]=m+o
+   ch.read[j]=p+(config.inject?h:0)+(config.secondary?m+o:0)
+ }
+ function stats(ch,simple,n){
+   for(const k of names){
+     let s=0
+     for(let i=0;i<n;i++)if(finite(ch[k][i]))s+=ch[k][i]**2
+     ch.rms[k]=ch.count?Math.sqrt(s/ch.count):NaN
+   }
+   let den=0,num=0
+   for(let i=0;i<n;i++)if(finite(ch.laser[i])&&finite(simple.laser[i])){
+     den+=ch.laser[i]**2;num+=simple.laser[i]**2
+   }
+   ch.db=den>0&&num>0?10*Math.log10(num/den):NaN
+ }
+ return function tdi8(E,opts={}){
+   const config={seed:1701,laser:30,bias:0,inject:true,secondary:true,acc:3,oms:8,...opts}
+   const {seed,laser,bias,acc,oms}=config
+   const {model,B,directed:D,tx,rx}=E
+   const chosen=edges.findIndex(([i,j])=>i===tx&&j===rx)
+   if(!D||chosen<0||!model||!finite(model.duration)||model.duration<=0||model.duration>30000)
+     throw RangeError('TDI 需要毫赫兹波源与有效的太极链路')
+   if(!Number.isInteger(seed)||seed<0||seed>999999||![laser,bias,acc,oms].every(finite)||
+      laser<0||laser>1e6||Math.abs(bias)>1e8||acc<0||acc>1e4||oms<0||oms>1e4||
+      typeof config.inject!=='boolean'||typeof config.secondary!=='boolean')
+     throw RangeError('TDI 参数无效')
+   const duration=model.duration,n=duration>1e4?8192:4096
+   const a=B.align(0),b=B.align(duration)
+   const t0=finite(a)?a:finite(b)?b-duration:0,end=finite(b)?b:t0+duration,dt=(end-t0)/(n-1)
+   const streams=processes(2**Math.ceil(Math.log2((end-t0+180)/dtNoise)),seed)
+   const t=new Float64Array(n).fill(NaN),u=t.slice(),d1=t.slice(),d2=t.slice()
+   const links=edges.map(()=>channel(n)),raw=links[chosen],simple=channel(n),X=channel(n),X2=channel(n)
+   // The single-link measurement is made with physical light times.
+   // Only the post-processing operator contains a ranging bias.
+   function sample(z,i,j){
+     const l=D.link(z,i,j)
+     if(!finite(l.y)||!finite(l.emit)||!finite(l.rate))return null
+     const now=(z-t0+150)/dtNoise,then=(l.emit-t0+150)/dtNoise,r=1-l.rate
+     const p=laser*(r*at(streams.laser[i],then)-at(streams.laser[j],now))
+     const m=(i<j?1:-1)*acc*(r*at(streams.tm[3*i+j],then)-at(streams.tm[3*j+i],now))
+     const o=oms*at(streams.oms[3*i+j],now)
+     const tau=l.light+(i===0&&j===2?bias/c:0)
+     return {h:l.y,p,m,o,r,tau}
+   }
+   function path(z,seq,first){
+     let h=0,p=0,m=0,o=0,scale=1,d=0,short=null
+     for(let k=1;k<=8;k++){
+       const q=k===1?first:sample(z,seq[k],seq[k-1])
+       if(!q)return {short,long:null}
+       h+=scale*q.h;p+=scale*q.p;m+=scale*q.m;o+=scale*q.o
+       d+=q.tau;scale*=q.r;z-=q.tau
+       if(k===4)short={h,p,m,o,d}
+     }
+     return {short,long:{h,p,m,o,d}}
+   }
+   function combine(ch,j,l,r){
+     if(!l||!r)return NaN
+     write(ch,j,l.h-r.h,l.p-r.p,l.m-r.m,l.o-r.o,config)
+     return l.d-r.d
+   }
+   const records=new Array(6)
+   for(let j=0;j<n;j++){
+     const z=j===n-1?end:t0+j*dt
+     if(z<B.minT||z>B.maxT)continue
+     const v=j===0&&finite(a)?0:j===n-1&&finite(b)?duration:B.phase(z)
+     if(!finite(v)||v<0||v>duration)continue
+     u[j]=v;t[j]=z
+     for(let k=0;k<6;k++){
+       const e=edges[k],q=records[k]=sample(z,e[0],e[1])
+       if(q)write(links[k],j,q.h,q.p,q.m,q.o,config)
+     }
+     const l=records[4],r=records[1]
+     if(!l||!r)continue
+     combine(simple,j,l,r)
+     const P=path(z,left,l),Q=path(z,right,r)
+     d1[j]=combine(X,j,P.short,Q.short)
+     d2[j]=combine(X2,j,P.long,Q.long)
+   }
+   for(const ch of [...links,simple,X,X2])stats(ch,simple,n)
+   function nearest(v){
+     if(!finite(v)||v<0||v>duration)return -1
+     const z=B.align(v)
+     if(!finite(z))return -1
+     const i=Math.max(0,Math.min(n-1,Math.round((z-t0)/dt)))
+     return finite(t[i])?i:-1
+   }
+   return {n,t0,dt,t,u,nearest,raw,simple,X,X2,d1,d2,links,config}
+ }
+})()
+
+;
+// A four-second, single-template search, performed on calibrated strain.
+// All internal times are seconds after the start of this segment.
+const search8=(()=>{
+ const fs=4096,n=fs*4,df=fs/n,tau=Math.PI*2
+ const hann=(j,L)=>.5-.5*Math.cos(tau*j/L)
+ const arr=(len=n)=>new Float64Array(len)
+ const raw={}
+ function series(id){
+   if(!raw[id]){
+     const a=records8[id],b=Uint8Array.from(atob(a.b64),c=>c.charCodeAt(0))
+     if(b.length!==8*a.n)throw Error('数据记录不完整')
+     const v=new DataView(b.buffer)
+     raw[id]=Float64Array.from({length:a.n},(_,j)=>v.getFloat64(8*j,true))
+   }
+   return raw[id]
+ }
+ // Welch: 2 s periodic Hann, 50% overlap, no event-window samples.
+ function welch(data){
+   const L=2*fs,p=arr(L/2+1),asd=arr(n/2+1),x=arr(L),y=arr(L)
+   let count=0
+   for(let s=0;s<=30;s++){
+     if(s+2>12&&s<20)continue
+     let mu=0
+     for(let i=0;i<L;i++)mu+=data[s*fs+i]/L
+     for(let i=0;i<L;i++)x[i]=(data[s*fs+i]-mu)*hann(i,L)
+     y.fill(0);fft7(x,y)
+     for(let k=0;k<=L/2;k++)p[k]+=(k&&k<L/2?2:1)*(x[k]**2+y[k]**2)/(fs*L*.375)
+     count++
+   }
+   for(let k=0;k<=n/2;k++)asd[k]=Math.sqrt((k%2?.5*(p[k>>1]+p[(k>>1)+1]):p[k>>1])/count)
+   return asd
+ }
+ let real
+ function observed(){
+   if(!real){
+     real={n,fs,dt:1/fs,gps:1126259460}
+     for(const id of ['H1','L1']){
+       const x=series(id)
+       real[id]={calibrated:x.slice(14*fs,18*fs),asd:welch(x)}
+     }
+   }
+   return real
+ }
+ // Index zero is the face-on polarization envelope maximum. Lags in the
+ // selected interior interval cannot wrap any nonzero part of the template.
+ function template(id){
+   const r=arr(),q=arr(),alt=id!=='base',a=alt?series(id):null
+   const peak=alt?records8[id].peak:imrData.peakIndex,stop=alt?a.length:imrData.n
+   const wave=imrModel({distFactor:1,inc:0})
+   for(let j=-fs;j<fs/2;j++){
+     const k=peak+2*j
+     if(k<0||k>=stop)continue
+     const x=alt?a[k]:wave.at(k/8192).plus
+     const edge=Math.min(1,(fs+j)/180,k/360,(stop-k-1)/96)
+     r[(j+n)%n]=x*hann(edge,2)
+   }
+   const time=r.slice()
+   fft7(r,q)
+   return {r,q,time}
+ }
+ function analyze(st,tpl,lo=35,hi=350,notch=false){
+   const a=st.calibrated.slice(),b=arr(),r=arr(),q=arr(),real=arr(),imag=arr()
+   const mask=arr(n/2+1)
+   const edges=[[34,37],[39,42],[58,62],[118,122],[178,182],[328,335]]
+   let mean=0
+   for(const x of a)mean+=x/n
+   for(let k=0;k<n;k++)a[k]=(a[k]-mean)*hann(Math.min(1,k/2048,(n-1-k)/2048),2)
+   fft7(a,b)
+   let w=0,w1=0,w2=0
+   for(let k=1;k<n/2;k++){
+     const f=k*df,s=st.asd[k]
+     if(!(s>0)||f<lo||f>hi||notch&&edges.some(x=>f>=x[0]&&f<=x[1]))continue
+     mask[k]=1
+     const u=tpl.r[k]/s,v=tpl.q[k]/s,d=a[k]/s,h=b[k]/s
+     r[k]=d*u+h*v;q[k]=h*u-d*v
+     const wt=u*u+v*v
+     w+=wt;w1+=wt*f;w2+=wt*f*f
+     real[k]=real[n-k]=d*Math.sqrt(2/fs)
+     imag[k]=h*Math.sqrt(2/fs);imag[n-k]=-imag[k]
+   }
+   if(!(w>0))throw Error('该频带没有可用的噪声谱')
+   const norm=Math.sqrt(4*w/(n*fs)),sigmaF=Math.sqrt(w2/w-(w1/w)**2)
+   fft7(real,imag,true);fft7(r,q,true)
+   const rho=arr()
+   let k=Math.ceil(fs*1.2)
+   for(let i=0;i<n;i++){
+     r[i]*=4/(fs*norm);q[i]*=4/(fs*norm)
+     rho[i]=Math.hypot(r[i],q[i])
+     if(i>=1.2*fs&&i<=3*fs&&rho[i]>rho[k])k=i
+   }
+   const curve=rho[k-1]+rho[k+1]-2*rho[k]
+   const d=curve<0?Math.max(-.5,Math.min(.5,.5*(rho[k-1]-rho[k+1])/curve)):0
+   const snr=rho[k]+.25*(rho[k+1]-rho[k-1])*d
+   return {rho,re:r,im:q,white:real,snr,k,time:(k+d)/fs,norm,sigmaF,mask,phase:Math.atan2(q[k],r[k])}
+ }
+ // STFT energy relative to unit two-sided white time noise. Frequency
+ // resolution is governed by the Hann length, not by the FFT padding.
+ function stft(white,len=256){
+   const hop=8,N=1024,rows=129,cols=n/hop
+   const power=new Float32Array(rows*cols),r=arr(N),q=arr(N)
+   const win=Float64Array.from({length:len},(_,i)=>hann(i,len))
+   for(let k=0;k<cols;k++){
+     r.fill(0);q.fill(0)
+     for(let j=0;j<len;j++)r[j]=(white[k*hop+j-len/2]||0)*win[j]
+     fft7(r,q)
+     for(let j=0;j<rows;j++)power[k*rows+j]=(r[j]**2+q[j]**2)/(.375*len)
+   }
+   return {power,rows,cols,hop,df:fs/N,len}
+ }
+ function network(net,ids,o,real){
+   const tpl=template(o.template),stations={},times={}
+   let rss=0
+   for(const id of ids){
+     const q=stations[id]=analyze(net[id],tpl,o.lo,o.hi,real&&o.notch)
+     q.sigma=Math.hypot(1/(tau*Math.max(q.snr,.05)*q.sigmaF),real?.00035:.00015)
+     if(q.snr>=o.cut){times[id]={time:q.time,sigma:q.sigma};rss+=q.snr**2}
+   }
+   return {tpl,stations,times,rss:Math.sqrt(rss)}
+ }
+ return {series,observed,template,analyze,stft,network}
+})()
+
+;
+// The colour map uses the same log-power scale for all stations and records.
+const ink8=['#75e3fa','#ffc679','#b2a3ff','#8de4b7']
+function heat8(data){
+ const {cols,rows,power}=data,tmp=document.createElement('canvas')
+ tmp.width=cols;tmp.height=rows
+ const g=tmp.getContext('2d'),img=g.createImageData(cols,rows)
+ const colors=[[6,15,29],[13,30,56],[23,55,90],[19,106,146],[68,202,213],[254,222,136],[255,145,69],[255,245,220]]
+ for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){
+   const v=clamp((Math.log10(power[i*rows+j]+.001)+1.5)*2,0,6.9999),k=Math.floor(v)
+   const p=4*(i+cols*(rows-1-j))
+   for(let b=0;b<3;b++)img.data[p+b]=colors[k][b]+(colors[k+1][b]-colors[k][b])*(v-k)
+   img.data[p+3]=255
+ }
+ g.putImageData(img,0,0)
+ return tmp
+}
+function chart8(canvas,data){
+ const {o,net,N,T,map,truth,pick}=data
+ const {width:W,height:H}=canvas.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio)
+ if(W<10||H<10)return
+ if(canvas.width!==Math.round(W*dpr)||canvas.height!==Math.round(H*dpr)){
+   canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr)
+ }
+ const c=canvas.getContext('2d')
+ c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H)
+ const narrow=W<530,font=narrow?10:12,col='#90acc4',fg='#def1ff'
+ const label=(str,x,y,color=col,align='left',sz=font)=>{
+   c.fillStyle=color;c.font=sz+'px -apple-system, "PingFang SC", sans-serif';c.textAlign=align;c.textBaseline='middle';c.fillText(str,x,y)
+ }
+ if(o.mode!=='tdi'&&o.step==='sky'){
+   if(map?.ok)return drawMap8(c,W,H,map,truth,pick)
+   label(map?'到时不符合传播约束':'至少需要两站越过门限',W/2,H/2-13,ink8[1],'center',16)
+   label('请检查模板、台站、门限与单站峰值。',W/2,H/2+17,col,'center',13)
+   return
+ }
+ const space=o.mode==='tdi',source=!space&&o.step==='source',a=space?T:net,
+       span=space?(a.n-1)*a.dt:o.zoom,origin=space?0:clamp(o.center-span/2,0,4-span),end=origin+span
+ const x0=narrow?43:61,w=W-x0-(narrow?13:26),h=H-28,
+       tx=t=>x0+w*(t-origin)/span,first=Math.max(0,Math.floor(origin/a.dt)),last=Math.min(a.n-1,Math.ceil(end/a.dt))
+ function line(x,y,X,Y,color,dash=[]){
+   c.strokeStyle=color;c.setLineDash(dash);c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.stroke();c.setLineDash([])
+ }
+ const ticks=narrow?4:8,grid='#54769842'
+ const clip=(y,v)=>{c.save();c.beginPath();c.rect(x0,y,w,v);c.clip()}
+ function axes(y,v,title,scale,positive,levels){
+   label(title,x0,y-12,fg)
+   for(let i=0;i<=ticks;i++)line(x0+i*w/ticks,y,x0+i*w/ticks,y+v,grid)
+   const fy=p=>y+v*(positive?1-p/scale:.5-.495*p/scale)
+   for(const p of levels||(positive?[0,.5*scale,scale]:[-scale,0,scale])){
+     line(x0,fy(p),x0+w,fy(p),grid)
+     const val=p===0?'0':Math.abs(p)<.001?p.toExponential(0):String(+p.toFixed(1))
+     label(val,x0-6,fy(p),col,'right',narrow?9:11)
+   }
+   return fy
+ }
+ function plot(top,bot,title,rows,positive=false){
+   const y=top*h+24,v=(bot-top)*h-26
+   let peak=1e-38
+   for(const [arr] of rows)for(let j=first;j<=last;j++)if(Number.isFinite(arr[j]))peak=Math.max(peak,Math.abs(arr[j]))
+   const unit=10**Math.floor(Math.log10(peak)),max=positive?Math.ceil(1.07*Math.max(peak,o.cut)):unit*Math.ceil(peak/unit*1.05)
+   const fy=axes(y,v,title,max,positive)
+   clip(y,v)
+   if(positive)line(x0,fy(o.cut),x0+w,fy(o.cut),'#ffffff9a',[4,4])
+   for(const [arr,color,dash] of rows){
+     c.strokeStyle=color;c.lineWidth=1.15;c.setLineDash(dash||[]);c.beginPath()
+     let ok=false
+     for(let j=first;j<=last;j++){
+       const t=arr[j]
+       if(!Number.isFinite(t)){ok=false;continue}
+       c[ok?'lineTo':'moveTo'](tx(j*a.dt),fy(t));ok=true
+     }
+     c.stroke()
+   }
+   c.restore()
+ }
+ if(space){
+   const ch=T[o.channel]
+   plot(0,.32,'同刻差 · 激光噪声',[[T.simple.laser,'#7198c7']])
+   plot(.32,.64,'所选通道 · 残余激光',[[ch.laser,ink8[2]]])
+   plot(.64,1,'测量输出与无噪声模板',[[ch.read,ink8[0]],[ch.signal,ink8[1],[5,3]]])
+ }else if(source){
+   const st=net[o.site]
+   plot(0,.5,'差分应变 · 自由 / 残余 / 反馈补偿',[[st.free,'#89a5c9'],[st.residual,ink8[2]],[st.control,ink8[1]]])
+   plot(.5,1,'校准应变与注入信号',[[st.calibrated,ink8[0]],...(o.inject?[[st.signal,ink8[1]]]:[])])
+ }else{
+   const y=25,v=h*.49-28
+   c.drawImage(data.heat,origin*512+.5,28.5,span*512,100,x0,y,w,v)
+   axes(y,v,o.site+'   短时傅里叶变换  /  Hz',400,true,narrow?[0,200,400]:[0,100,200,300,400])
+   const grad=c.createLinearGradient(W-123,0,W-29,0)
+   ;['#132743','#176894','#45d2d2','#ffd683','#ff9b58'].forEach((p,i)=>grad.addColorStop(i/4,p))
+   if(!narrow){
+     label('相对功率',W-133,13,col,'right');c.fillStyle=grad;c.fillRect(W-123,9,94,7)
+     label('低',W-122,13,'#fff','left',9);label('高',W-30,13,'#172336','right',9)
+   }
+   plot(.49,.71,o.site+'   白化应变',[[N.stations[o.site].white,'#9bdaff']])
+   plot(.71,1,'匹配滤波  |ρ|    ·    门限 '+o.cut,Object.values(N.stations).map((st,i)=>[st.rho,ink8[i]]),true)
+ }
+ for(let i=0;i<=ticks;i++){
+   const z=origin+span*i/ticks
+   label(z.toFixed(space?0:span>=1.5?2:3),x0+i*w/ticks,H-14,col,i===ticks?'right':i?'center':'left',narrow?10:11)
+ }
+ const X=tx(o.time)
+ if(X>=x0&&X<=x0+w){
+   line(X,23,X,h,'#fff4d3c9',[3,3])
+   c.fillStyle='#ffd58c';c.beginPath();c.moveTo(X-5,21);c.lineTo(X+5,21);c.lineTo(X,27);c.fill()
+ }
+ return x=>clamp(origin+span*(x-x0)/w,origin,end)
+}
+
+;
+// Hammer equal-area map, geocentric equatorial coordinates. Angles in degrees.
+// Cache the likelihood raster while the student moves a crosshair.
+const drawMap8=(()=>{
+ const cache=new WeakMap(),zoomCache=new WeakMap(),rad=Math.PI/180,tau=2*Math.PI,sq=Math.SQRT2
+ const ink='#b5cce3',cyan='#75e3fa',gold='#ffc679',purple='#b2a3ff',bg='#071320'
+ function inverse(x,y){
+   const r=x*x+y*y
+   if(!(r<=1+1e-12))return null
+   const z=Math.sqrt(2-r)
+   return {ra:(360-2*Math.atan2(x*z,1-r)/rad)%360,
+           dec:Math.asin(Math.max(-1,Math.min(1,-y*z)))/rad}
+ }
+ function field(loc,w,h,zoom=null){
+   const store=zoom?zoomCache:cache,last=store.get(loc)
+   if(last&&last.width===w&&last.height===h&&last.radius===zoom?.radius)return last
+   const canvas=document.createElement('canvas')
+   canvas.width=w;canvas.height=h
+   const c=canvas.getContext('2d'),im=c.createImageData(w,h),pixels=im.data
+   // Re-evaluate continuous delays at subpixels. Resampling a sky grid can
+   // otherwise erase a narrow ring or produce a discontinuity at RA = 0.
+   const inside=new Uint8Array(w*h)
+   for(let j=0;j<h;j++){
+     const y=(2*j+1)/h-1,margin=zoom?0:Math.floor((1-Math.sqrt(1-y*y))*w/2)
+     for(let i=margin;i<w-margin;i++){
+       const a=zoom?zoom.at((2*i+1)/w-1,y):inverse((2*i+1)/w-1,y)
+       if(!a)continue
+       const p=loc.at(a.ra,a.dec),k=j*w+i,o=k*4
+       const t=p.in90?Math.sqrt(p.weight):Math.sqrt(p.weight/loc.threshold90)
+       inside[k]=p.in90
+       pixels[o]=p.in90?12+102*t:10+6*t
+       pixels[o+1]=p.in90?100+130*t:30+45*t
+       pixels[o+2]=p.in90?140+110*t:48+57*t
+       pixels[o+3]=255
+     }
+   }
+   for(let k=w;k<w*h-w;k++)if(inside[k]&&!(inside[k-1]&&inside[k+1]&&inside[k-w]&&inside[k+w])){
+     const o=k*4
+     pixels[o]=136;pixels[o+1]=239;pixels[o+2]=255
+   }
+   c.putImageData(im,0,0)
+   canvas.radius=zoom?.radius;store.set(loc,canvas)
+   return canvas
+ }
+ return function drawMap8(ctx,width,height,loc,truth,pick){
+   const small=width<440,fs=small?11:12
+   // For a compact coherent lobe use a separate orthographic detail view
+   // instead of covering some other sky direction with an inset.
+   const focus=loc.coherent&&loc.area90<100&&height>=300&&width>=275
+   const side=focus&&width>=590
+   const zw=side?Math.round(Math.min(width*.33,height-95,350)):Math.round(Math.min(width-22,.76*height,350))
+   const zh=side?zw:Math.round(Math.min((height-87)*.46,245))
+   const mw=side?width-zw-24:width,mh=focus&&!side?height-zh-30:height
+   const cx=mw/2,cy=(mh-34)/2,rx=Math.min(cx-(small?11:18),mh-82),ry=rx/2
+   function xy(ra,dec){
+     const a=(((ra%360)+540)%360-180)*rad/2,b=dec*rad,cb=Math.cos(b)
+     const k=1/Math.sqrt(1+cb*Math.cos(a))
+     return [cx-rx*cb*Math.sin(a)*k,cy-ry*Math.sin(b)*k]
+   }
+   function text(s,x,y,color=ink,align='center'){
+     ctx.textAlign=align
+     ctx.lineWidth=3;ctx.strokeStyle='rgba(7,19,32,.9)';ctx.strokeText(s,x,y)
+     ctx.fillStyle=color;ctx.fillText(s,x,y)
+   }
+   function line(fn,start,end,color){
+     ctx.beginPath()
+     for(let i=start;i<=end;i+=2)ctx.lineTo(...fn(i))
+     ctx.lineWidth=.8;ctx.strokeStyle=color;ctx.stroke()
+   }
+   function mark(type,x,y,scale=1){
+     ctx.save()
+     ctx.translate(x,y);ctx.scale(scale,scale);x=0;y=0
+     ctx.beginPath()
+     let color
+     if(type==='solution'){
+       color='#fff'
+       ctx.moveTo(x-5,y);ctx.lineTo(x,y-5);ctx.lineTo(x+5,y);ctx.lineTo(x,y+5);ctx.closePath()
+     }else if(type==='truth'){
+       color=gold
+       ctx.arc(x,y,7.6,0,tau)
+     }else{
+       color=purple
+       for(const s of [-1,1]){
+         ctx.moveTo(x+3*s,y);ctx.lineTo(x+11*s,y)
+         ctx.moveTo(x,y+3*s);ctx.lineTo(x,y+11*s)
+       }
+     }
+     ctx.strokeStyle=bg;ctx.lineWidth=3.7;ctx.stroke()
+     ctx.strokeStyle=color;ctx.lineWidth=1.8;ctx.stroke()
+     ctx.restore()
+   }
+   ctx.save()
+   ctx.fillStyle=bg;ctx.fillRect(0,0,width,height)
+   ctx.font=fs+'px system-ui, "PingFang SC", sans-serif'
+   ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineCap='round'
+   const h=Math.min(1080,Math.max(360,Math.round(ry*4)))
+   ctx.drawImage(field(loc,2*h,h),cx-rx,cy-ry,rx*2,ry*2)
+   const dim='rgba(160,209,244,.20)',axis='rgba(160,209,244,.42)'
+   for(let ra=-150;ra<=150;ra+=30)line(dec=>xy(ra,dec),-90,90,ra?dim:axis)
+   for(let dec=-60;dec<=60;dec+=30)line(ra=>xy(Math.min(179.99999,ra),dec),-180,180,dec?dim:axis)
+   ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,tau)
+   ctx.strokeStyle='#41617c';ctx.lineWidth=1;ctx.stroke()
+   text('← 赤经',10,16,ink,'left')
+   text('赤纬 ↑',mw-10,16,ink,'right')
+   text('北  +90°',cx,cy-ry-12)
+   text('南  −90°',cx,cy+ry+13)
+   const marks=[]
+   if(!loc.ring)for(const p of [loc.best,loc.mirror])if(p)marks.push(['solution',...xy(p.ra,p.dec)])
+   if(truth)marks.push(['truth',...xy(truth.ra,truth.dec)])
+   if(pick)marks.push(['pick',...xy(pick.ra,pick.dec)])
+   const overlap=(x,y)=>marks.some(([,a,b])=>Math.abs(a-x)<27&&Math.abs(b-y)<16)
+   for(const ra of (rx<180?[120,0,-120]:[120,60,0,-60,-120])){
+      const [x]=xy(ra,0)
+      const y=overlap(x,cy+10)?cy-10:cy+10
+      if(!overlap(x,y))text((ra+360)%360+'°',x,y)
+   }
+   for(const dec of (rx<180?[60,-60]:[60,30,-30,-60])){
+      const b=dec*rad
+      text((dec>0?'+':'−')+Math.abs(dec)+'°',cx+rx*Math.cos(b)+5,cy-ry*Math.sin(b),ink,'left')
+   }
+   for(const [type,x,y] of marks)mark(type,x,y,small ? .73 : 1)
+   let zoomAt=null
+   if(focus){
+     const x0=side?width-zw-14:(width-zw)*.5,y0=side?(height-zw-12)*.5:height-zh-36
+     const xc=x0+zw*.5,yc=y0+zh*.5
+     const ra=loc.best.ra,dec=loc.best.dec,s=Math.sin(dec*rad),c=Math.cos(dec*rad)
+     const separation=truth?Math.acos(Math.min(1,Math.max(-1,s*Math.sin(truth.dec*rad)+c*Math.cos(truth.dec*rad)*Math.cos((truth.ra-ra)*rad))))/rad:0
+     const radius=Math.min(22,Math.max(1.6,2.1*Math.sqrt(loc.area90),separation<14?1.35*separation:0))
+     const scale=Math.sin(rad*radius),dx=scale*zw/zh
+     function at(x,y){
+       const E=-x*dx,N=-y*scale,h=Math.sqrt(Math.max(0,1-E*E-N*N))
+       return {ra:(ra+Math.atan2(E,c*h-s*N)/rad+360)%360,dec:Math.asin(Math.min(1,Math.max(-1,s*h+c*N)))/rad}
+     }
+     zoomAt=(x,y)=>x>=x0&&x<=x0+zw&&y>=y0&&y<=y0+zh?at(2*(x-xc)/zw,2*(y-yc)/zh):null
+     ctx.drawImage(field(loc,zw*2,zh*2,{radius,at}),x0,y0,zw,zh)
+     ctx.strokeStyle='#456982';ctx.lineWidth=1;ctx.strokeRect(x0,y0,zw,zh)
+     text('相干峰区',x0,y0-13,cyan,'left')
+     text('视场宽 '+(2*Math.asin(dx)/rad).toFixed(1)+'°',x0+zw,y0-13,ink,'right')
+     ctx.save();ctx.beginPath();ctx.rect(x0,y0,zw,zh);ctx.clip()
+     ctx.strokeStyle='#9ecfe735';ctx.lineWidth=1;ctx.beginPath()
+     ctx.moveTo(xc,y0);ctx.lineTo(xc,y0+zh);ctx.moveTo(x0,yc);ctx.lineTo(x0+zw,yc);ctx.stroke()
+     function localMark(type,t){
+       if(!t)return
+       const a=(t.ra-ra)*rad,b=t.dec*rad,cb=Math.cos(b),sb=Math.sin(b)
+       if(c*cb*Math.cos(a)+s*sb<=0)return
+       mark(type,xc-.5*zw*cb*Math.sin(a)/dx,yc-.5*zh*(c*sb-s*cb*Math.cos(a))/scale,small?.8:1)
+     }
+     localMark('solution',loc.best);localMark('truth',truth);localMark('pick',pick)
+     ctx.restore()
+   }
+   const items=[['area',small?'90% 区':'90% 天区']]
+   if(!loc.ring)items.push(['solution',loc.coherent?(small?'相干峰':'相干最高点'):(small?'时差解':'时差最优解')])
+   if(truth)items.push(['truth',small?'注入':'注入方向'])
+   if(pick)items.push(['pick',small?'选点':'当前选点'])
+   const lengths=items.map(([type,s])=>ctx.measureText(s).width+(type==='area'?34:25))
+   const total=lengths.reduce((a,b)=>a+b,0),gap=Math.max(2,Math.min(24,(width-total-8)/Math.max(1,items.length-1)))
+   let x=(width-total-gap*(items.length-1))/2
+   const y=height-16
+   items.forEach(([type,s],i)=>{
+     if(type==='area'){
+        const grad=ctx.createLinearGradient(x,y,x+26,y)
+        grad.addColorStop(0,'#14577e');grad.addColorStop(1,cyan)
+        ctx.fillStyle=grad;ctx.fillRect(x,y-4,26,8)
+        ctx.strokeStyle=cyan;ctx.lineWidth=.8;ctx.strokeRect(x,y-4,26,8)
+     }else mark(type,x+10,y)
+     text(s,x+(type==='area'?34:25),y,ink,'left')
+     x+=lengths[i]+gap
+   })
+   ctx.restore()
+   return (x,y)=>zoomAt?.(x,y)||inverse((x-cx)/rx,(y-cy)/ry)
+ }
+})()
+
+;
+const initial8={active:false,mode:'sim',step:'search',site:'H1',template:'base',cut:5,lo:35,hi:350,win:256,notch:true,
+  triple:true,truth:false,scale:1,seed:1701,inject:true,peak:2,gain:80,zoom:.6,center:2,time:2,
+  blind:'off',channel:'X2',laser:30,bias:0,secondary:true,spaceGW:true}
+const band8={template:{light:'25 + 20 M☉',base:'36 + 29 M☉',heavy:'50 + 40 M☉'},lo:[20,25,35,50,80,120],hi:[150,200,250,350,400],
+  win:[128,256,512],channel:{raw:'单向链路',simple:'同刻差',X:'一代 X',X2:'二代 X₂'},bias:[0,1,10,100,1000,10000],zoom:{4:'完整 4 s',1.8:'1.8 s',0.6:'600 ms',0.1:'100 ms'}}
+function check8(raw){
+ const a={},range={scale:[.1,5],cut:[3,50],seed:[0,999999],peak:[1.35,2.65],gain:[0,150],center:[0,4],time:[0,raw?.mode==='tdi'?30001:4],laser:[0,100]}
+ const sets={mode:['sim','real','tdi'],step:['source','search','sky'],site:['H1','L1','V1'],blind:['off','test','yes','no']}
+ for(const [k,v] of Object.entries(initial8)){
+   const x=raw?.[k],limits=range[k],set=sets[k]||band8[k]
+   if(typeof x!==typeof v||(typeof x==='number'&&!Number.isFinite(x))||
+     (set&&!(Array.isArray(set)?set.includes(x):Object.hasOwn(set,x)))||
+     (limits&&(x<limits[0]||x>limits[1]))||(k==='seed'&&!Number.isInteger(x)))throw Error('发现实验参数无效 '+k)
+   a[k]=x
+ }
+ if((a.mode==='real'||!a.triple)&&a.site==='V1'||a.mode!=='sim'&&a.blind!=='off'||a.step==='source'&&(a.mode!=='sim'||a.blind==='test'))throw Error('请核对台站和数据来源。')
+ return a
+}
+function lab8(event,change,stop){
+ const ui=k=>$('d-'+k),host=$('d'),all=q=>Array.from(host.querySelectorAll(q)),el=$('r-lab')
+ const col={H1:ink8[0],L1:ink8[1],V1:ink8[2]},f=(v,n=2)=>Number.isFinite(v)?v.toFixed(n):'—',exp=v=>Number.isFinite(v)?v.toExponential(2):'—'
+ const row=(...a)=>'<tr>'+a.map(x=>'<td>'+x+'</td>').join('')+'</tr>'
+ const table=(headers,rows)=>'<table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table>'
+ const key=(c,k)=>'<span class="d-key" style="color:'+c+'">'+k+'</span>'
+ const html=(k,h)=>ui(k).innerHTML=h
+ const text=(k,h)=>ui(k).textContent=h
+ const btn=(k,str)=>'<button data-action8="'+k+'">'+str+'</button>'
+ const heading=t=>'<h3>'+t+'</h3>'
+ const note=t=>'<p>'+t+'</p>'
+ let o={...initial8},net,N,T,map,power,heat,pick,world,run=false,inverse,dirty=false,ids=[],cache={}
+ const real=()=>o.mode==='real',space=()=>o.mode==='tdi',source=()=>!space()&&o.step==='source',loc=()=>!space()&&o.step==='sky'
+ const blind=()=>o.blind==='test',truth=()=>!real()&&o.inject&&!blind()&&o.truth?{ra:s.ra,dec:s.dec}:null
+ const success=()=>!!map?.ok,duration=()=>space()?T.dt*(T.n-1):4
+ const value=k=>['kind','ra','dec','distFactor','inc','psi'].includes(k)?s[k]:k==='link'?2*s.pair+Number(s.rev):o[k]
+ function menu(k,label,choices=band8[k],unit=''){
+   const pairs=Array.isArray(choices)?choices.map(x=>[x,x]):Object.entries(choices)
+   return '<label>'+label+'<select data-key8="'+k+'" aria-label="'+(label||k)+'">'+pairs.map(([v,t])=>'<option value="'+v+'" '+(String(value(k))===String(v)?'selected':'')+'>'+t+unit+'</option>').join('')+'</select></label>'
+ }
+ function amount(k,x){return k==='distFactor'?Math.round(x*410)+' Mpc':k==='laser'?x+' Hz/√Hz':k==='gain'?x+' Hz':k==='scale'?f(x,1)+'×':['dec','ra','inc','psi'].includes(k)?(+f(x))+'°':x}
+ function slider(k,label,min,max,step=1){
+   const x=value(k)
+   return '<label><span>'+label+'</span><input aria-label="'+label+'" type="range" data-key8="'+k+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+x+'"><output>'+amount(k,x)+'</output></label>'
+ }
+ const box=(k,label)=>'<label><input data-key8="'+k+'" type="checkbox" '+(o[k]?'checked':'')+'>'+label+'</label>'
+ function setSource(kind,reset=false){
+   s.frame='sky';sync6.advanced=true;s.focused=false;s.playing=false
+   if(s.kind!==kind||reset){s.distFactor=1;s.useBg=false;s.kind=kind;s.sec=0}
+   m=sourceModel()
+   s.sec=clamp(s.sec,0,m.duration)
+   change()
+ }
+ function recompute(auto=false){
+   if(space()){
+     if(cache.tdi!==event()||cache.settings!==[o.laser,o.bias,o.spaceGW,o.seed,o.secondary].join()){
+       T=tdi8(event(),{seed:o.seed,laser:o.laser,bias:o.bias,inject:o.spaceGW,secondary:o.secondary})
+       cache.tdi=event();cache.settings=[o.laser,o.bias,o.spaceGW,o.seed,o.secondary].join()
+     }
+     if(auto)o.time=duration()*.185
+     o.time=clamp(o.time,0,duration())
+   }else{
+     const signature=real()?'real':[s.day,s.ra,s.dec,s.psi,s.inc,s.distFactor,o.seed,o.inject,o.scale,o.peak,o.gain].join()
+     if(cache.signal!==signature){
+       net=real()?search8.observed():simulate8(m,skySites8(s.day,s.ra,s.dec,s.psi),o)
+       cache.signal=signature;cache.search=null
+     }
+     ids=!real()&&o.triple?['H1','L1','V1']:['H1','L1']
+     if(!ids.includes(o.site))o.site='H1'
+     const test=[ids.length,o.template,o.cut,o.lo,o.hi,o.notch].join()
+     if(cache.search!==test){
+       N=search8.network(net,ids,o,real());cache.search=test;cache.heat=null
+       map=Object.keys(N.times).length<2?null:localize8(s.day,real(),N.times)
+     }
+     if(auto){
+       o.time=source()?o.peak-.048:N.stations[o.site].time
+       o.center=o.zoom===1.8?2.1:o.time
+     }
+     if(!source()&&!loc()&&cache.heat!==o.site+o.win){
+       power=search8.stft(N.stations[o.site].white,o.win);heat=heat8(power);cache.heat=o.site+o.win
+     }
+   }
+   render()
+ }
+ function render(){
+   const isT=space(),isR=real(),isS=source(),isL=loc()
+   host.querySelectorAll('[data-mode8]').forEach(e=>e.classList.toggle('on',e.dataset.mode8===o.mode))
+   ui('steps').hidden=isT
+   all('[data-step8]').forEach(e=>{e.hidden=e.dataset.step8==='source'&&(isR||blind());e.classList.toggle('on',e.dataset.step8===o.step)})
+   ui('world').hidden=ui('loop').hidden=!isS;ui('time').hidden=isL;ui('peak').hidden=isT
+   if(isS&&!world)world=createSource7(ui('world'))
+   text('caption',isT?'TAIJI   /   0.35 – 30 mHz   ·   SIM':isR?'GWOSC   /   GPS 1126259460 + t   ·   4096 Hz':blind()?'BLIND TEST   /   4096 Hz':'IMRPhenomT   /   SIM   ·   4096 Hz')
+   text('title',isT?'时延干涉与激光消噪':isS?'双黑洞与差分臂长控制':isL?'引力波来自哪个方向？':'寻找引力波啁啾')
+   html('controls',isT?menu('channel',''):isL?(isR?key(ink8[0],'H1 + L1'):box('triple','加入 V1 模拟站')):menu('site','',ids)+menu('zoom',''))
+   text('next',isT?'查看测量链 ↗':isS?'分析信号 →':isL?'返回滤波':blind()?'提交判断 →':'到时定位 →')
+   const random='<div class="d-row"><span>噪声种子　'+o.seed+'</span>'+btn('roll','换一组')+'</div>'
+   let params='',results='',help=''
+   if(isT){
+     const ch=T[o.channel]
+     params=heading('太极 · 三臂双向收发')+menu('kind','波源',{mbhb:'大质量双黑洞',dwd:'银河系双白矮星'})+
+      menu('link','原始链路',['1 → 2','2 → 1','2 → 3','3 → 2','3 → 1','1 → 3'].reduce((v,t,i)=>({...v,[i]:t}),{}))+
+      slider('laser','激光 ASD',0,100)+menu('bias','1 → 3 测距偏差',band8.bias,' m')+box('spaceGW','注入引力波')+box('secondary','加入检验质量与光学读出噪声')+random
+     results=heading('激光噪声抑制')+table(['组合','激光 RMS','相对同刻差'],Object.entries(band8.channel).map(([k,name])=>row(k===o.channel?'<b>'+name+'</b>':name,exp(T[k].rms.laser),f(T[k].db,1)+' dB')))+
+       note('当前通道　信号 '+exp(ch.rms.signal)+'<br>次级噪声 '+exp(ch.rms.secondary)+'　总输出 '+exp(ch.rms.read))+
+       note('分数频率 RMS，分量单列。理想三激光模型，零偏差时可接近数值精度极限。')
+     help='保持噪声种子不变，把测距偏差从 0 调到 1000 m。比较 X 与 X₂ 的激光残差。三幅图纵轴独立缩放。'
+   }else if(isS){
+     params=heading('生成事件 · 36 + 29 M☉')+box('inject','把波形注入三站噪声')+slider('distFactor','距离',.1,10,.05)+slider('ra','赤经',0,360)+slider('dec','赤纬',-90,90)+slider('inc','倾角',0,180)+slider('psi','偏振角',0,180)+slider('scale','噪声幅度',.1,5,.1)+random
+     const st=net[o.site]
+     results=heading(o.site+' · 地面反馈')+slider('gain','环路增益',0,150,5)+table(['频率','开环 |G|','残余 / 自由'],[30,100,300].map(z=>{
+       const r=st.response(z);return row(z+' Hz',f(r.open),f(r.suppression*100,1)+'%')
+     }))+note('传感极点 '+st.fc+' Hz。误差信号逆滤波后加回执行器补偿，得到校准应变。V1 采用教学参数。')
+     help='先把增益调到 0，再调回 80 Hz。观察残余和校准应变。上方为假设波源的三维示意，可拖动旋转。'
+   }else{
+     const status=success()?'满足教学符合条件':map?'到时不相容':'未达双站门限'
+     const tab=table(['台站','峰值 |ρ|','峰时 / s','误差 / ms'],ids.map(id=>{
+       const v=N.stations[id];return row(key(col[id],id),N.times[id]?'<b>'+f(v.snr)+'</b>':f(v.snr),f(v.time,5),f(v.sigma*1000,2))
+     }))
+     const pairs=map?table(['时差 / ms','测得','传播上限'],map.pairs.map(p=>row(p.b+' − '+p.a,f(p.delta*1000,3),'±'+f(p.limit*1000,2)))):''
+     const summary=heading(status)+tab+(success()?'<div class="d-row"><span>过阈站信噪比平方和开方</span><span class="d-metric">'+f(N.rss)+'</span></div>':'')+
+      note('搜索窗 1.2–3.0 s。每站独立找峰，至少两站过阈并满足传播约束。该判据不提供误警率。')
+     if(isL){
+       params=heading('联合测时')+pairs+note(map?.warning||'通过门限的台站不足，暂不绘制天图。')
+       if(success()){
+         params+='<div class="d-row"><span>90% 天区</span><span class="d-metric">'+f(map.area90,1)+' deg²</span></div>'
+         if(!map.ring)params+=table(['测时解','赤经','赤纬'],[map.best,map.mirror].filter(Boolean).map((p,i)=>row(i?'B':'A',f(p.ra,1)+'°',f(p.dec,1)+'°')))
+         if(!isR&&o.inject&&!blind()){
+           params+=box('truth','显示注入真值')
+           if(o.truth)params+=note('真值 ('+f(s.ra,1)+'°, '+f(s.dec,1)+'°) '+(map.at(s.ra,s.dec).in90?'落入':'落在')+' 90% 区域'+(map.at(s.ra,s.dec).in90?'内':'外'))
+         }
+       }
+       results=summary
+       help='点选天区检查测时残差。这里使用均匀天空先验与高斯到时误差，仅依据时差，不含振幅与相位。'
+     }else{
+       params=heading('匹配滤波')+menu('template','模板质量',band8.template)+menu('lo','低频截止',band8.lo,' Hz')+menu('hi','高频截止',band8.hi,' Hz')+
+         (isR?box('notch','剔除已知窄谱线'):box('triple','加入 V1 模拟站'))+slider('cut','单站门限',3,50,.5)+menu('win','STFT 窗长',band8.win,' 点')+
+         note(isR?'GWOSC 两站已校准应变。用事件窗外 22 段数据估计噪声谱。':'采用模拟噪声谱白化。三站注入与模板相互独立设置，V1 使用教学灵敏度。')
+       results=summary+(isR?note('GW150914 的公开记录只包含 H1 和 L1 两站。'):blind()?'<div class="d-row">'+btn('yes','有候选')+btn('no','未见候选')+'</div>':
+         (o.blind!=='off'?note('你选择了'+(o.blind==='yes'?'有候选':'未见候选')+'。本题'+(o.inject?'注入了信号，地心峰时 '+f(o.peak,4)+' s。':'仅含噪声。')):'')+
+         '<div class="d-row">'+btn('blind','新建盲测')+btn('source','设置波源')+'</div>')
+       help=blind()?'尝试不同模板，记录峰值和台站时差，再提交你的判断。':isR?'切换 H1 和 L1，检查峰值是否同时出现，再用到时差定位。':'从「波源与反馈」生成信号，或直接更换模板，比较各站峰值。点击图表可读出同一时刻的数据。'
+     }
+   }
+   if(!isT&&!isS&&!blind())results+='<div style="margin-top:9px">'+btn('inference','用本次数据做科学推断 →')+'</div>'
+   html('params',params);html('results',results);text('note',help)
+   dirty=true;draw()
+ }
+ function draw(){
+   dirty=false
+   if(!o.active)return
+   const t=o.time
+   if(!real()&&!space()&&!blind()){
+     s.sec=clamp(t-o.peak+m.tPeak,0,m.duration)
+     if(o.site!=='V1'&&s.site!==o.site){s.site=o.site;change()}
+   }
+   if(source()){
+     const u=t-o.peak+m.tPeak,h=m.at(s.sec)
+     world.draw(m,h,s.sec,'imr',s.inc,s.psi)
+     const st=net[o.site],j=Math.min(net.n-1,Math.round(t/net.dt))
+     const metric=(name,v,u)=>'<div><span>'+name+'</span><b>'+exp(v)+'</b> '+u+'</div>'
+     html('loop',metric('自由差分',st.free[j]*st.L,'m')+metric('残余差分',st.residual[j]*st.L,'m')+metric('误差读出',st.error[j],'rad')+metric('执行补偿',st.control[j]*st.L,'m')+metric('校准应变',st.calibrated[j],''))
+     html('caption2',key('#89a5c9','自由')+key(ink8[2],'残余')+key(ink8[1],'补偿 / 注入')+key(ink8[0],'校准')+
+       '<span>'+(u<0||u>m.duration?'波形窗外 · 画面停在边界':h.stage+' · '+(h.frequencyValid?f(h.f,1)+' Hz':'低振幅'))+'</span>')
+   }else if(space()){
+     const i=Math.round(t/T.dt)
+     if(Number.isFinite(T.u[i]))s.sec=T.u[i]
+     html('caption2',key(ink8[0],'输出 '+exp(T[o.channel].read[i]))+key(ink8[1],'信号参考')+key(ink8[2],'激光 '+exp(T[o.channel].laser[i]))+'<span>接收窗起点起算 / s</span>')
+   }else if(loc()){
+     const v=pick&&map?.ok?map.at(pick.ra,pick.dec):null
+     html('caption2',v?'<span>赤经 '+f(pick.ra,1)+'°　赤纬 '+f(pick.dec,1)+'°　χ² = '+f(v.chi2,1)+'</span><span>'+(v.in90?'90% 区域内':'90% 区域外')+'</span>':'<span>测时定位 · 等面积投影</span>')
+   }else{
+     const j=Math.min(net.n-1,Math.round(t/net.dt))
+     const col0=Math.min(power.cols-1,Math.round(t*net.fs/power.hop))*power.rows
+     let strongest=0
+     for(let j=1;j<=100;j++)if(power.power[col0+j]>power.power[col0+strongest])strongest=j
+     html('caption2',ids.map(id=>key(col[id],id+'　|ρ| '+f(N.stations[id].rho[j]))).join('')+'<span>窗内最强 '+(power.power[col0+strongest]>0?strongest*power.df+' Hz':'—')+'　·　时间 / s</span>')
+   }
+   ui('seek').value=t/duration()
+   text('now',f(t,space()?1:5)+' s');text('run',run?'Ⅱ':'▶')
+   inverse=chart8(ui('chart'),{o,net,N,T,map,heat,pick,truth:truth()})
+ }
+ const halt=()=>{run=false;text('run','▶')}
+ function stage(step){
+   halt();o.step=step
+   if(step==='source'&&Math.abs(o.time-o.peak)>.3){o.time=o.peak-.048;o.center=o.time}
+   if(step==='source'&&o.blind!=='test')o.blind='off'
+   recompute();host.scrollTop=0
+ }
+ let remembered={}
+ function activate(mode,reset=false){
+   halt();pick=null
+   const prev=o.mode
+   if(prev!==mode){
+     remembered[prev]={settings:{...o},wave:{kind:s.kind,ra:s.ra,dec:s.dec,inc:s.inc,psi:s.psi,distFactor:s.distFactor,pair:s.pair,rev:s.rev,day:s.day}}
+     const prior=remembered[mode]
+     if(prior){
+       o={...prior.settings,active:true}
+       if(!real()){Object.assign(s,prior.wave);setDay(s.day);setSource(s.kind)}
+       recompute();host.scrollTop=0;return
+     }
+   }
+   if(reset||prev!==mode)o={...initial8,active:true,mode}
+   if(reset&&!real()){
+     Object.assign(s,{day:120.75,ra:25,dec:15,inc:45,psi:20,pair:0,rev:false,distFactor:1,site:'H1'})
+     setDay(s.day)
+   }
+   if(!real())setSource(space()?!reset&&['dwd','mbhb'].includes(s.kind)?s.kind:'mbhb':'imr',reset)
+   else{s.frame='sky';sync6.advanced=true;change()}
+   recompute(true);host.scrollTop=0
+ }
+ function show(yes,restored=false){
+   halt();o.active=yes;host.hidden=!yes;el.classList.toggle('on',yes);$('r').classList.toggle('discover8',yes)
+   if(!yes)return
+   stop();document.querySelectorAll('#gw-header [data-tour]').forEach(e=>e.classList.remove('on'))
+   s.frame='sky';sync6.advanced=true
+   if(!restored&&!real()&&['mbhb','dwd'].includes(s.kind)){o.mode='tdi';o.step='search'}
+   else if(!restored&&space()){o.mode='sim';o.time=2}
+   if(!restored&&!real()){
+     if(!space()&&s.site!==o.site&&o.site!=='V1')o.site=s.site
+     const u=s.sec,kind=s.kind
+     if(o.mode!=='sim')o.blind='off'
+     setSource(space()?kind:'imr')
+     if(!space()&&kind==='imr'&&cache.signal&&!blind()){o.time=clamp(o.peak+u-m.tPeak,0,4);o.center=o.time}
+     recompute(!cache.signal&&!space())
+     if(space()){const j=T.nearest(u);o.time=j>=0?T.dt*j:0;draw()}
+   }else{change();recompute()}
+   host.scrollTop=0
+ }
+ const rand=()=>Math.floor(Math.random()*1000000)
+ host.addEventListener('click',e=>{
+   const b=e.target.closest('button')
+   if(!b)return
+   const {mode8,step8,action8:k}=b.dataset
+   if(mode8&&mode8!==o.mode)return activate(mode8)
+   if(step8)return stage(step8)
+   if(k==='inference')return $('r-infer').click()
+   if(k==='source')return stage('source')
+   if(k==='roll'){halt();o.seed=rand();o.blind='off';recompute()}
+   if(k==='blind'){
+     o={...initial8,active:true,blind:'test',seed:rand(),peak:1.4+Math.random()*1.2,inject:Math.random()<.65,zoom:4}
+     Object.assign(s,{distFactor:1+Math.random(),inc:45,ra:Math.round(360*Math.random()),dec:Math.round(120*Math.random()-60)})
+     setSource('imr');stage('search')
+   }
+   if(k==='yes'||k==='no'){o.blind=k;render()}
+ })
+ host.addEventListener('input',e=>{
+   if(e.target.dataset.key8&&e.target.type==='range')e.target.nextElementSibling.textContent=amount(e.target.dataset.key8,+e.target.value)
+ })
+ host.addEventListener('change',e=>{
+   const b=e.target,k=b.dataset.key8
+   if(!k)return
+   halt()
+   const v=b.type==='checkbox'?b.checked:typeof value(k)==='number'?+b.value:b.value
+   if(k==='kind')setSource(v)
+   else if(k==='link'){s.pair=Math.floor(v/2);s.rev=!!(v%2);change()}
+   else if(['ra','dec','inc','psi','distFactor'].includes(k)){s[k]=v;setSource('imr')}
+   else o[k]=v
+   if(k==='site'&&!space()&&!real()&&v!=='V1'){s.site=v;change()}
+   if(k==='zoom')o.center=v===1.8?2.1:o.time
+   recompute(k==='kind')
+   if(b.type==='range')host.querySelector('[data-key8="'+k+'"]')?.focus({preventScroll:true})
+ })
+ ui('next').onclick=()=>{
+   if(space())return $('r-chain').click()
+   if(blind()&&!loc())return ui('results').scrollIntoView({block:'nearest'})
+   stage(source()||loc()?'search':'sky')
+ }
+ ui('seek').oninput=e=>{halt();o.time=+e.target.value*duration();if(!space()&&Math.abs(o.time-o.center)>o.zoom/2)o.center=o.time;draw()}
+ ui('run').onclick=()=>{run=!run;if(run&&o.time>=duration())o.time=0;draw()}
+ ui('peak').onclick=()=>{halt();o.time=source()?o.peak:N.stations[o.site].time;o.center=o.time;draw()}
+ ui('reset').onclick=()=>activate(o.mode,true)
+ function point(e){
+   if(!inverse)return
+   halt()
+   const r=ui('chart').getBoundingClientRect(),p=inverse(e.clientX-r.left,e.clientY-r.top)
+   if(loc())pick=p
+   else o.time=p
+   draw()
+ }
+ ui('chart').onpointerdown=e=>{ui('chart').setPointerCapture(e.pointerId);point(e)}
+ ui('chart').onpointermove=e=>{if(ui('chart').hasPointerCapture(e.pointerId))point(e)}
+ new ResizeObserver(()=>{dirty=true}).observe(ui('chart'))
+ function tick(dt){
+   if(run){
+     o.time=Math.min(duration(),o.time+dt*(space()?duration()/26:o.zoom/12))
+     if(!space()&&o.time>o.center+.48*o.zoom)o.center=o.time
+     if(o.time>=duration())run=false
+     dirty=true
+   }
+   if(dirty)draw()
+ }
+ function csv(){
+   const fields={},put=(k,a)=>fields[k]=a
+   if(space()){
+     for(const [name,a] of Object.entries({t_receive_s:T.t,u_s:T.u,dX_s:T.d1,dX2_s:T.d2}))put(name,a)
+     ;[...T.links,T.simple,T.X,T.X2].forEach((ch,j)=>{
+       const pre=['y12','y21','y23','y32','y31','y13','simple','X','X2'][j]
+       for(const name of ['signal','laser','tm','oms','read'])put(pre+'_'+name,ch[name])
+     })
+   }else{
+     put('t_s',Float64Array.from({length:net.n},(_,i)=>i/net.fs))
+     put('freq_Hz',Float64Array.from({length:net.n/2+1},(_,i)=>i*.25))
+     for(const id of ids){
+       const st=N.stations[id],a=net[id]
+       for(const [k,v] of Object.entries({strain:a.calibrated,white:st.white,snr:st.rho,asd:a.asd,mask:st.mask,re:st.re,im:st.im}))put(id+'_'+k,v)
+       if(!real()&&!blind())for(const k of ['signal','noise','free','control','residual','error','command'])put(id+'_'+k,a[k])
+     }
+   }
+   const values=Object.values(fields),rows=[Object.keys(fields).join(',')]
+   for(let j=0;j<values[0].length;j++)rows.push(values.map(a=>Number.isFinite(a[j])?a[j]:'').join(','))
+   return rows.join('\r\n')+'\r\n'
+ }
+ const history=[]
+ ui('log').onclick=()=>{
+   const title=space()?'太极 '+sources[s.kind][5]+'，种子 '+o.seed+'，激光 '+o.laser+' Hz/√Hz，偏差 '+o.bias+' m，X '+f(T.X.db,1)+' dB，X₂ '+f(T.X2.db,1)+' dB':
+     (real()?'GW150914':blind()?'盲测':(o.inject?'模拟注入':'纯噪声')+'，种子 '+o.seed+'，增益 '+o.gain+' Hz，噪声 ×'+o.scale+'，距离 '+f(m.D,1)+' Mpc')+
+     '，模板 '+band8.template[o.template]+'，'+o.lo+'–'+o.hi+' Hz，窗长 '+o.win+'，门限 '+o.cut+'，'+ids.map(id=>id+' 峰值 '+f(N.stations[id].snr)).join('，')+
+     (success()?'，'+map.pairs.map(p=>p.b+'−'+p.a+' '+f(p.delta*1000,3)+' ms').join('，')+'，天区 '+f(map.area90,1)+' 平方度':'，未通过符合判据')
+   history.push(title)
+   const item=document.createElement('li')
+   item.textContent=title;ui('history').append(item);text('counter',history.length);text('log','已记 '+history.length)
+ }
+ function report(){
+   const lines=['# 引力波探测虚拟实验室 v0.8','',space()?'## 太极激光频率噪声模拟':real()?'## GW150914 公开校准应变':'## 模拟搜索','']
+   if(space()){
+     lines.push(sources[s.kind][5]+'，轨道日 '+s.day+'，激光 '+o.laser+' Hz/√Hz，1 → 3 偏差 '+o.bias+' m，种子 '+o.seed+'。','',
+       '引力波开关 '+o.spaceGW+'，次级噪声开关 '+o.secondary+'，各分量 RMS 单独计算。','')
+     for(const [k,name] of Object.entries(band8.channel))lines.push('- '+name+'　激光 RMS '+exp(T[k].rms.laser)+'，相对同刻差 '+f(T[k].db)+' dB，总输出 RMS '+exp(T[k].rms.read))
+     lines.push('','理想锁定三激光模型。零偏差下的抑制量可受浮点精度限制。')
+   }else{
+     lines.push(real()?'[GWOSC GW150914](https://gwosc.org/events/GW150914/)　GPS 1126259460 起 4 秒，4096 Hz。事件窗外 Welch，陷波 '+o.notch+'。':blind()?'盲测尚未提交。':
+       'IMRPhenomT 36 + 29 M☉，注入 '+o.inject+'，地心峰时 '+f(o.peak,6)+' s，距离 '+f(m.D,1)+' Mpc，赤经 '+s.ra+'°，赤纬 '+s.dec+'°，倾角 '+s.inc+'°，偏振角 '+s.psi+'°，轨道日 '+s.day+'。增益 '+o.gain+' Hz，噪声倍率 '+o.scale+'，种子 '+o.seed+'。','',
+       '模板 '+band8.template[o.template]+'，频带 '+o.lo+'–'+o.hi+' Hz，Hann 窗 '+o.win+' 点，单站门限 '+o.cut+'。','')
+     for(const id of ids){
+       const v=N.stations[id]
+       lines.push('- '+id+'　峰值 '+f(v.snr,4)+'，到时 '+f(v.time,7)+' s，误差估计 '+f(v.sigma*1000,3)+' ms')
+     }
+     if(map)for(const p of map.pairs)lines.push('- '+p.b+' − '+p.a+'　'+f(1000*p.delta,5)+' ms，传播上限 '+f(1000*p.limit,3)+' ms')
+     lines.push('',success()?'符合教学判据。过阈站信噪比平方和开方 '+f(N.rss,3)+'，90% 测时天区 '+f(map.area90,2)+' 平方度。':'未满足教学符合条件。',map?.warning||'','')
+     if(success()&&!map.ring)for(const p of [map.best,map.mirror].filter(Boolean))lines.push('- 赤经 '+f(p.ra,3)+'°，赤纬 '+f(p.dec,3)+'°')
+     if(['yes','no'].includes(o.blind))lines.push('','盲测判断为'+(o.blind==='yes'?'有候选。':'未见候选。'))
+     lines.push('','此结果没有经过背景误警率评估。天区仅由到时约束。')
+   }
+   lines.push('','## 实验笔记','','改变了哪个参数？哪些量保持不变？','','观察到了什么？如何解释？','','还需要哪些证据？')
+   if(history.length)lines.push('','## 对照记录','',...history.map((x,i)=>(i+1)+'. '+x))
+   if(ui('notes').value)lines.push('','## 我的结论','',...ui('notes').value.split('\n').map(t=>'    '+t))
+   return lines.join('\n')+'\n'
+ }
+ ui('export').onclick=()=>saveContent(csv(),'csv','text/csv;charset=utf-8')
+ ui('report').onclick=()=>saveContent(report(),'md','text/markdown;charset=utf-8','GWLab-v08-'+o.mode)
+ return {show,tick,halt,get active(){return o.active},state:()=>check8(o),restore(a){o={...(a||initial8)};pick=null;cache={};remembered={}},
+   hint:()=>space()?'JSON 保存事件和 TDI 参数。CSV 含六条链路、同刻差、一代 X 与二代 X₂ 的分量和输出，空白表示窗口外。':'JSON 保存实验设置与游标，盲测场景包含答案。CSV 中时域列随 t_s 排列，噪声谱与频率掩码随 freq_Hz 排列。',csv}
+}
+
+;

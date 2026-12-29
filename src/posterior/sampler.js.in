@@ -1,0 +1,1246 @@
+// GWOSC, GWTC-1-confident. CC BY 4.0. See teaching/catalog.md.
+const catalogData10=@@include(data/gwtc1.json)@@;
+
+;
+// Public GWTC-1 table, measured records and bounded local import.
+// Network times are relative to the first of 16,384 samples, never UTC.
+const catalog10=(()=>{
+ const fs=4096,n=4*fs,nb=n/2+1,full=32*fs
+ const {rows:events,networks,start,step,anchors}=catalogData10
+ const pair=['H1','L1'],fixed=['H1','L1','V1']
+ const base=()=>({fs,n,dt:1/fs})
+ const fail=msg=>{throw Error(msg)}
+ const isNum=x=>typeof x==='number'&&Number.isFinite(x)
+ function rotation(gps){
+   if(!isNum(gps))return null
+   const ref=events.find(e=>Math.abs(e.gps-gps)<1e-5)
+   if(ref)return ref.R.slice()
+   const i=Math.round((gps-start)/step)
+   if(gps<start||i<0||i>=anchors.length||gps>start+step*(anchors.length-1))return null
+   const r=anchors[i],phase=(gps-start-i*step)*2*Math.PI*1.00273781191135448/86400
+   const c=Math.cos(phase),s=Math.sin(phase)
+   return r.map((x,j)=>j<3?c*x+s*r[j+3]:j<6?c*x-s*r[j-3]:x)
+ }
+ function checkedR(a){
+   if(!Array.isArray(a)||a.length!==9||!a.every(isNum))fail('R 需要 9 个有限数。')
+   for(let i=0;i<3;i++)for(let j=0;j<3;j++){
+     let p=0
+     for(let k=0;k<3;k++)p+=a[i*3+k]*a[j*3+k]
+     if(Math.abs(p-Number(i===j))>1e-6)fail('姿态矩阵不正交。')
+   }
+   const [x,y,z,u,v,w,p,q,r]=a
+   if(!(x*(v*r-w*q)+y*(w*p-u*r)+z*(u*q-v*p)>.99999))fail('姿态矩阵须是右手旋转。')
+   return a.slice()
+ }
+ function load(id){
+   const e=events.find(row=>row.id===id)
+   if(!e?.strain)fail('此目录项仅供查阅，当前未内嵌对应的应变。')
+   let gps
+   const net=base()
+   if(id==='GW150914'){
+     const data=search8.observed()
+     gps=data.gps
+     for(const k of pair)net[k]={calibrated:data[k].calibrated.slice(),asd:data[k].asd.slice()}
+   }else{
+     for(const k of pair){
+       const info=networks[id][k],b=Uint8Array.from(atob(info.b64),x=>x.charCodeAt(0))
+       if(b.byteLength!==8*(n+nb))fail('内嵌应变长度不一致。')
+       if(gps!=null&&gps!==info.gps)fail('台站时间轴不一致。')
+       gps=info.gps
+       const view=new DataView(b.buffer)
+       const a=Float64Array.from({length:n+nb},(_,i)=>view.getFloat64(8*i,true))
+       net[k]={calibrated:a.slice(0,n),asd:a.slice(n)}
+     }
+   }
+   net.gps=gps
+   return {id,ids:pair.slice(),net,gps,R:e.R.slice(),epochSource:'catalog',external:false}
+ }
+ // 22 two-second Hann windows from [0,12) and [20,32), 50% overlap.
+ function noise(x){
+   const l=2*fs,y=new Float64Array(l),z=y.slice(),p=new Float64Array(fs+1)
+   for(let s=0;s<=30;s++){
+     if(s>10&&s<20)continue
+     let mu=0
+     for(let j=0;j<l;j++)mu+=x[fs*s+j]/l
+     for(let j=0;j<l;j++)y[j]=(x[fs*s+j]-mu)*.5*(1-Math.cos(2*Math.PI*j/l))
+     z.fill(0);fft7(y,z)
+     for(let k=0;k<=fs;k++)p[k]+=(k===0||k===fs?1:2)*(y[k]**2+z[k]**2)/(fs*l*.375*22)
+   }
+   return Float64Array.from({length:nb},(_,j)=>Math.sqrt((p[j>>1]+p[(j+1)>>1])/2))
+ }
+ function jsonInput(s){
+   let u
+   try{u=JSON.parse(s)}catch{fail('应变 JSON 格式无效。')}
+   if(!u||typeof u!=='object'||Array.isArray(u)||u.fs!==fs)fail('应变 JSON 须显式给出 fs = 4096。')
+   if(u.gps!=null&&u.gps_start!=null&&u.gps!==u.gps_start)fail('JSON 中的 GPS 起点不一致。')
+   const out={id:u.id??'外部数据',gps:u.gps??u.gps_start??null,R:u.R??null}
+   if(typeof out.id!=='string'||!/^[\p{L}\p{N}][\p{L}\p{N} _.-]{0,63}$/u.test(out.id))fail('数据名称须为 1 至 64 个字母、汉字、数字、空格或 _ . -，以字母、汉字或数字开头。')
+   for(const k of fixed){
+     if(!Object.hasOwn(u,k))continue
+     if(!u[k]||typeof u[k]!=='object')fail(k+' 数据格式无效。')
+     const a=u[k].strain??u[k].calibrated,b=u[k].asd
+     if(!Array.isArray(a)||!a.every(isNum)||b!=null&&(!Array.isArray(b)||!b.every(isNum)))fail(k+' 应变和 ASD 只接受有限数数组。')
+     out[k]={calibrated:Float64Array.from(a),asd:b==null?null:Float64Array.from(b)}
+   }
+   const length=out.H1?.calibrated.length
+   for(const [name,l,df] of [['t_s',length,1/fs],['freq_Hz',nb,.25]]){
+     const v=u[name]
+     if(v!=null&&(!Array.isArray(v)||v.length!==l||v.some((x,i)=>!isNum(x)||Math.abs(x-i*df)>1e-8)))fail(name+' 网格错误。')
+   }
+   return out
+ }
+ const cell=x=>{
+   x=x.trim()
+   if(x.length>=2&&x[0]==='"'&&x.at(-1)==='"')x=x.slice(1,-1).trim()
+   if(x.includes('"'))fail('CSV 不支持字段内的引号。')
+   return x
+ }
+ function numeric(x,i,k){
+   if(!x||x.length>64||!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(x)||!Number.isFinite(+x))fail('第 '+(i+2)+' 行 '+k+' 列须为有限数。')
+   return +x
+ }
+ function csvInput(s){
+   const rows=s.split(/\r\n|\r|\n/,full+2)
+   const head=rows.shift().split(',',81).map(cell),l=rows.length
+   if(l!==n&&l!==full)fail('CSV 须为 16,384 行（4 秒）或 131,072 行（32 秒），另加表头。')
+   if(head.length>80||new Set(head).size!==head.length||!head.every(x=>/^[A-Za-z0-9_]{1,60}$/.test(x)))fail('CSV 表头无效或存在重复列。')
+   const ids=fixed.filter(k=>head.includes(k+'_strain')),t=head.indexOf('t_s'),f=head.indexOf('freq_Hz'),g=head.indexOf('gps_start')
+   if(t<0||!pair.every(k=>ids.includes(k)))fail('必须包含 t_s、H1_strain 和 L1_strain。')
+   if(l===n&&(f<0||!ids.every(k=>head.includes(k+'_asd'))))fail('4 秒 CSV 需要 freq_Hz 及各站 _asd 列。')
+   if(l===full&&(f>=0||fixed.some(k=>head.includes(k+'_asd'))))fail('32 秒 CSV 仅需应变，ASD 将由离源数据估计。')
+   if(fixed.some(k=>head.includes(k+'_asd')&&!ids.includes(k)))fail('ASD 缺少对应台站应变。')
+   const out={id:'外部数据',gps:null},ix=ids.map(k=>[k,head.indexOf(k+'_strain'),head.indexOf(k+'_asd')])
+   for(const k of ids)out[k]={calibrated:new Float64Array(l),asd:l===n?new Float64Array(nb):null}
+   for(let i=0;i<l;i++){
+     const row=rows[i].split(',',head.length+1)
+     if(row.length!==head.length)fail('CSV 第 '+(i+2)+' 行列数错误。')
+     const number=j=>numeric(cell(row[j]),i,head[j])
+     if(Math.abs(number(t)-i/fs)>1e-8)fail('第 '+(i+2)+' 行时间不连续，应从 0 开始并以 4096 Hz 采样。')
+     if(g>=0&&cell(row[g])){
+       const value=number(g)
+       if(out.gps!=null&&out.gps!==value)fail('gps_start 必须是固定起点。')
+       out.gps=value
+     }
+     if(f>=0&&(i<nb?Math.abs(number(f)-i/4)>1e-8:cell(row[f])!==''))fail('freq_Hz 前 8193 行必须为 0 到 2048 Hz 的 0.25 Hz 网格，余下留空。')
+     for(const [k,j,a] of ix){
+       out[k].calibrated[i]=number(j)
+       if(a>=0){
+         if(i<nb)out[k].asd[i]=number(a)
+         else if(cell(row[a])!=='')fail('ASD 列在 Nyquist 频率后应留空。')
+       }
+     }
+   }
+   return out
+ }
+ function parse(text){
+   if(typeof text!=='string'||!text.trim()||text.length>16*1024*1024||new TextEncoder().encode(text).length>16*1024*1024)fail('需要非空、至多 16 MiB 的应变文件。')
+   const s=text.trim(),a=s.startsWith('{')?jsonInput(s):csvInput(s)
+   if(!a.H1||!a.L1)fail('缺少 H1 或 L1。')
+   const ids=fixed.filter(k=>a[k]),l=a.H1.calibrated.length
+   if(l!==n&&l!==full)fail('应变时长须为 4 或 32 秒。')
+   const net=base()
+   for(const k of ids){
+     const x=a[k].calibrated
+     if(x.length!==l||!x.every(v=>Number.isFinite(v)&&Math.abs(v)<=1e-6)||!x.some(v=>Math.abs(v)>=1e-35))fail(k+' 应变长度、数值或无量纲幅度有误。')
+     if(l===full&&a[k].asd)fail('32 秒应变会自动估计 ASD，请勿同时给出两者。')
+     const asd=l===full?noise(x):a[k].asd
+     if(!asd||asd.length!==nb||!asd.every((v,i)=>Number.isFinite(v)&&v>=0&&v<1e-6&&(i<80||i>1600||v>=1e-35)))fail(k+' 需要 8193 个单边 ASD 值，20–400 Hz 内应为正。')
+     const calibrated=l===full?x.slice(14*fs,18*fs):x
+     if(!calibrated.some(v=>v!==calibrated[0]))fail(k+' 分析段为常数。')
+     net[k]={calibrated,asd}
+   }
+   if(a.gps!=null&&(!isNum(a.gps)||a.gps<0||a.gps>4e9))fail('GPS 起点超出范围。')
+   const gps=net.gps=a.gps==null?null:a.gps+(l===full?14:0)
+   const event=gps==null?null:events.find(e=>Math.abs(e.gps-(gps+2))<=1)
+   const R=a.R!=null?checkedR(a.R):event?event.R.slice():gps==null?null:rotation(gps+2)
+   const epochSource=a.R!=null?'matrix':event?'catalog':R?'approx':'none'
+   return {id:a.id,ids,net,gps,R,external:true,epochSource,inputSeconds:l/fs}
+ }
+ return {events,load,parse,rotation,source:catalogData10.source}
+})()
+
+;
+// MCMC on the *discrete probability masses*, including the nonuniform grid
+// volumes. Both proposal kernels separately preserve the same target.
+const sampler10=(()=>{
+ const keys=['mc','q','chi','m1','m2']
+ function stream(seed,c){
+   let v=(seed^Math.imul(c+1,0x9e3779b9))>>>0
+   return ()=>{
+     v=(v+0x6d2b79f5)>>>0
+     let z=Math.imul(v^v>>>15,1|v)
+     z^=z+Math.imul(z^z>>>7,61|z)
+     return ((z^z>>>14)>>>0)/4294967296+0.5/4294967296
+   }
+ }
+ const total=a=>a.reduce((s,v)=>s+v,0)
+ function kernel(rows,weights){
+   const N=rows.length
+   if(!N||N>10000||weights.length!==N||!weights.every(v=>Number.isFinite(v)&&v>=0)||
+      !rows.every(t=>keys.every(k=>Number.isFinite(t[k]))))throw RangeError('模板坐标或网格概率无效')
+   const sum=total(weights)
+   if(!(sum>0&&Number.isFinite(sum)))throw RangeError('没有正概率格点')
+   const p=Float64Array.from(weights,v=>v/sum),support=[]
+   p.forEach((v,i)=>{if(v>0)support.push(i)})
+   const dims=['mc','q','chi'],coordinates=dims.map(k=>Array.from(new Set(rows.map(r=>r[k]))).sort((a,b)=>a-b))
+   const axes=coordinates.map((v,i)=>i).filter(i=>coordinates[i].length>1)
+   const labels=rows.map(t=>dims.map((k,j)=>coordinates[j].indexOf(t[k])))
+   const lookup=new Map(labels.map((v,i)=>[v.join(','),i]))
+   if(lookup.size!==N)throw RangeError('模板格点重复')
+   const links=labels.map(v=>axes.flatMap(k=>[-1,1].map(s=>{
+     const a=v.slice();a[k]+=s
+     return lookup.get(a.join(','))??-1
+   })))
+   // A broad, frozen proposal. The uniform component includes the full
+   // grid. The Hastings term q(old)/q(new) is required even with tempering.
+   const proposal=p.map(v=>v**.6),Z=total(proposal),cdf=new Float64Array(N)
+   let c=0
+   for(let i=0;i<N;i++){
+     proposal[i]=.95*proposal[i]/Z+.05/N
+     c+=proposal[i];cdf[i]=c
+   }
+   cdf[N-1]=1
+   function sampleProposal(r){
+     let lo=0,hi=N-1
+     while(lo<hi){
+       const mid=(lo+hi)>>1
+       if(cdf[mid]<r)lo=mid+1
+       else hi=mid
+     }
+     return lo
+   }
+   function accept(i,j,global){
+     if(j<0||p[j]===0)return 0
+     return Math.min(1,p[j]/p[i]*(global?proposal[i]/proposal[j]:1))
+   }
+   return {p,support,links,proposal,sampleProposal,accept,globalFraction:axes.length?.42:1}
+ }
+
+ // Inverse standard-normal CDF on the bounded range of possible midranks.
+ function zscore(p){
+   const t=Math.abs(p-.5)
+   if(!t)return 0
+   let lo=0,hi=7
+   for(let j=0;j<46;j++){
+     const z=(lo+hi)/2
+     let term=z,s=z
+     for(let k=3;s+term!==s;k+=2){term*=z*z/k;s+=term}
+     if(s*Math.exp(-z*z/2)/Math.sqrt(2*Math.PI)<t)lo=z
+     else hi=z
+   }
+   return (p<.5?-1:1)*(lo+hi)*.5
+ }
+ function order(h){
+   return Array.from(h.keys()).sort((a,b)=>a-b)
+ }
+ function quantile(h,list,threshold){
+   let s=0
+   for(const k of list)if((s+=h.get(k))>=threshold)return k
+   return list.at(-1)
+ }
+ function ranks(h,N){
+   const map=new Map()
+   let prev=0
+   for(const v of order(h)){
+     const count=h.get(v)
+     map.set(v,zscore((prev+(count+1)/2-.375)/(N+.25)))
+     prev+=count
+   }
+   return map
+ }
+ function splitStats(ids,chains,kept,values,folded){
+   const m=chains*2,n=Math.floor(kept/2),N=n*m
+   const h=new Map(),rank=new Float64Array(N)
+   for(let j=0;j<m;j++){
+     const start=(j>>1)*kept+(j%2?kept-n:0)
+     for(let t=0;t<n;t++){
+       const x=values[ids[start+t]]
+       h.set(x,(h.get(x)||0)+1)
+     }
+   }
+   if(h.size===1)return {rhat:null,ess:0,constant:true}
+   if(folded){
+     const list=order(h),med=.5*(quantile(h,list,N/2)+quantile(h,list,N/2+1))
+     values=values.map(v=>Math.abs(v-med))
+     const g=new Map()
+     h.forEach((count,x)=>{const k=Math.abs(x-med);g.set(k,(g.get(k)||0)+count)})
+     h.clear();g.forEach((count,x)=>h.set(x,count))
+     if(h.size===1)return {rhat:null,constant:true}
+   }
+   const zs=ranks(h,N),means=[]
+   let within=0
+   for(let j=0;j<m;j++){
+     const start=(j>>1)*kept+(j%2?kept-n:0)
+     let mean=0
+     for(let t=0;t<n;t++)mean+=(rank[j*n+t]=zs.get(values[ids[start+t]]))
+     mean/=n;means.push(mean)
+     for(let t=0;t<n;t++)within+=(rank[j*n+t]-=mean)**2
+   }
+   within/=m*(n-1)
+   const avg=total(means)/m,between=total(means.map(u=>(u-avg)**2))/(m-1)
+   const V=(n-1)/n*within+between
+   if(!(V>0&&within>1e-24))return {rhat:null,ess:0,constant:false}
+   const rhat=Math.sqrt(V/within)
+   if(folded)return {rhat}
+   // Biased autocovariance divided by n. Stop with the initial positive,
+   // monotone sequence of summed consecutive pairs, conservatively capping
+   // ESS by the retained sample count. A lag cap is reported, never hidden.
+   function rho(d){
+     if(d===0)return 1
+     let c=0
+     for(let i=0;i<N;i+=n)for(let j=i+d;j<i+n;j++)c+=rank[j]*rank[j-d]
+     return 1-(within-c/N)/V
+   }
+   let sum=0,prev=Infinity,truncated=true
+   for(let t=0;t+1<Math.min(n,512);t+=2){
+     const pair=rho(t)+rho(t+1)
+     if(!(pair>0)){truncated=false;break}
+     prev=Math.min(pair,prev);sum+=prev
+   }
+   return {rhat,ess:N/Math.max(1,2*sum-1),truncated}
+ }
+ function diagnose(ids,chains,kept,rows){
+   const diagnostics={},summary={}
+   let worst=0,min=Infinity,bad=false,cap=false
+   for(const key of keys){
+     const v=rows.map(t=>t[key]),counts=new Map()
+     for(const i of ids)counts.set(v[i],(counts.get(v[i])||0)+1)
+     const list=order(counts),q=p=>quantile(counts,list,p*ids.length)
+     summary[key]={lo:q(.05),mid:q(.5),hi:q(.95)}
+     if(new Set(v).size===1){
+       diagnostics[key]={rhat:null,ess:null,fixed:true};continue
+     }
+     const a=splitStats(ids,chains,kept,v,false),b=splitStats(ids,chains,kept,v,true)
+     const rhat=a.rhat===null||b.rhat===null&&!b.constant?null:Math.max(a.rhat,b.rhat??0)
+     diagnostics[key]={rhat,ess:a.ess,split:a.rhat,folded:b.rhat,truncated:!!a.truncated}
+     if(rhat===null)bad=true
+     if(a.truncated)cap=true
+     worst=Math.max(worst,rhat??0);min=Math.min(min,a.ess)
+   }
+   return {diagnostics,summary,rhat:bad||!worst?null:worst,ess:Number.isFinite(min)?min:0,truncated:cap}
+ }
+ function run(rows,weights,opt={}){
+   const {seed=1701,steps=6000,burn=1000,thin=2,chains=4}=opt
+   if(![seed,steps,burn,thin,chains].every(Number.isInteger)||seed<0||seed>999999||steps<100||steps>50000||
+      burn<0||burn>steps-40||thin<1||thin>10||chains<2||chains>8)throw RangeError('采样设置无效，请核对链长、预热和抽稀')
+   const K=kernel(rows,weights),kept=Math.ceil((steps-burn)/thin),N=chains*kept
+   const indices=new Uint32Array(N),histogram=new Uint32Array(rows.length)
+   const counts=[],starts=[]
+   let retained=0
+   for(let c=0;c<chains;c++){
+     const rand=stream(seed,c)
+     let i=K.support[Math.floor(rand()*K.support.length)],success=0,moved=0
+     starts.push(i)
+     for(let j=0;j<steps;j++){
+       const global=rand()<K.globalFraction
+       const dst=global?K.sampleProposal(rand()):K.links[i][Math.floor(rand()*K.links[i].length)]
+       if(rand()<K.accept(i,dst,global)){
+         if(j>=burn){success++;if(dst!==i)moved++}
+         i=dst
+       }
+       if(j>=burn&&(j-burn)%thin===0){indices[retained++]=i;histogram[i]++}
+     }
+     counts.push({accepted:success,moved})
+   }
+   const denom=chains*(steps-burn)
+   const move=total(counts.map(r=>r.moved))/denom,acceptance=total(counts.map(r=>r.accepted))/denom
+   const tv=.5*total(K.p.map((v,i)=>Math.abs(histogram[i]/N-v)))
+   const stats=diagnose(indices,chains,kept,rows),warning=[]
+   if(stats.rhat===null)warning.push('部分链缺少变化，无法判断收敛。')
+   else if(stats.rhat>1.01)warning.push('链间差异偏大，建议延长采样。')
+   if(stats.ess<100*chains||kept<50)warning.push('有效样本较少，分位数可能不稳定。')
+   if(stats.truncated)warning.push('自相关截断，ESS 可能偏高。')
+   if(tv>.15)warning.push('样本频率与网格后验差异较大。')
+   if(stats.diagnostics.chi.fixed)warning.push('自旋固定，未参与链诊断。')
+   return {seed,steps,burn,thin,chains,kept,starts,counts,indices,histogram,samples:Array.from(indices,i=>rows[i]),
+     acceptance,move,tv,...stats,warning:warning.join('')}
+ }
+ run.kernel=kernel;run.diagnose=diagnose
+ return run
+})()
+
+;
+// Axes in physical units. No jitter, interpolation or KDE is added to a
+// discrete bank. Click inverse returns an actual retained row, never a mean.
+const drawCorner10=(()=>{
+ const cache=new WeakMap()
+ const name={mc:'ℳ',m1:'m₁',m2:'m₂',chi:'χeff',q:'q'}
+ const title=k=>name[k]+(['mc','m1','m2'].includes(k)?' / M☉':'')
+ function prepare(result){
+   let a=cache.get(result)
+   if(a)return a
+   const counts=new Map()
+   for(const t of result.samples)counts.set(t,1+(counts.get(t)||0))
+   const points=[...counts].sort((a,b)=>b[1]-a[1])
+   a={points,pairs:{}}
+   cache.set(result,a)
+   return a
+ }
+ function joint(a,x,y){
+   const id=x+'-'+y
+   if(a.pairs[id])return a.pairs[id]
+   const bins=new Map()
+   let n=0
+   for(const [t,m] of a.points){
+     const key=t[x]+','+t[y]
+     if(!bins.has(key))bins.set(key,{t,m:0})
+     bins.get(key).m+=m;n+=m
+   }
+   const list=[...bins.values()].sort((a,b)=>b.m-a.m)
+   let sum=0,last=-1,group=0
+   for(const b of list){
+     if(b.m!==last)group=sum<.5*n?0:sum<.9*n?1:2
+     b.group=group;last=b.m;sum+=b.m
+   }
+   return a.pairs[id]=list
+ }
+ return function drawCorner10(canvas,result,opts={}){
+   const {sample=null,axes='intrinsic'}=opts
+   const c=canvas.getContext('2d'),{width:w,height:h}=canvas.getBoundingClientRect()
+   if(!w||!h)return ()=>null
+   const dpr=Math.min(2,devicePixelRatio||1)
+   canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)
+   c.setTransform(dpr,0,0,dpr,0,0)
+   const dim='#92adc3',ink='#e0f0fc',aqua='#75e3fa',gold='#ffc679',violet='#b2a3ff'
+   const dark='#08192a',line='#264257',plum='#7688db'
+   const small=w<480,mini=w<355
+   const keys=axes==='all'?['m1','m2','mc','q','chi']:axes==='mass'?['m1','m2','chi']:['mc','q','chi']
+   const n=keys.length,compact=small||w/n<150||h/n<96
+   const L=compact?34:47,R=compact?11:22,T=compact?13:22,B=compact?34:45
+   const gap=compact?5:10,W=(w-L-R+gap)/n,H=(h-T-B+gap)/n,cw=W-gap,ch=H-gap
+   const font=compact?10:12
+   const a=prepare(result),all=a.points,used=[]
+   const pos=(i,j)=>[L+i*W,T+j*H]
+   function label(t,x,y,color=dim,align='left',size=font){
+     c.fillStyle=color;c.font=size+'px -apple-system,"PingFang SC",sans-serif';c.textAlign=align;c.textBaseline='middle'
+     c.fillText(t,x,y)
+   }
+   function rect(x,y,width,height,color){
+     c.fillStyle=color;c.fillRect(x,y,width,height)
+   }
+   function stroke(x,y,X,Y,col=line,dash=[]){
+     c.beginPath();c.strokeStyle=col;c.lineWidth=1;c.setLineDash(dash)
+     c.moveTo(x,y);c.lineTo(X,Y);c.stroke();c.setLineDash([])
+   }
+   function dot(x,y,r,col){
+     c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,2*Math.PI);c.fill()
+   }
+   function fmt(k,v){return v.toFixed(k==='q'||k==='chi'?2:1)}
+   function axis(k){
+     const v=all.map(([t])=>t[k])
+     const lo=Math.min(...v),hi=Math.max(...v),span=hi-lo
+     const padding=Math.min(.16,Math.max(.065,5/Math.min(cw,ch)))
+     const nbin=span===0?1:Math.max(8,Math.min(28,Math.round(cw/7)))
+     const normalize=u=>span===0?.5:padding+(u-lo)/span*(1-2*padding)
+     const bins=new Float64Array(nbin)
+     for(const [t,m] of all)bins[Math.min(nbin-1,Math.floor(normalize(t[k])*nbin))]+=m
+     const values=span===0?[lo]:cw<90?[lo,hi]:[lo,(lo+hi)/2,hi]
+     return {normalize,bins,values,lo,hi}
+   }
+   const axisInfo=keys.map(axis)
+   rect(0,0,w,h,'#071320')
+   for(let j=0;j<n;j++)for(let i=0;i<=j;i++){
+     const [x,y]=pos(i,j),k=keys[i],l=keys[j],u=axisInfo[i],v=axisInfo[j],diag=i===j
+     const px=t=>x+u.normalize(t)*cw,py=t=>y+ch*(1-v.normalize(t))
+     rect(x,y,cw,ch,dark)
+     for(const f of [.25,.5,.75]){
+       stroke(x+f*cw,y,x+f*cw,y+ch,'#183044')
+       stroke(x,y+f*ch,x+cw,y+f*ch,'#183044')
+     }
+     stroke(x,y+ch,x+cw,y+ch,line);stroke(x,y,x,y+ch,line)
+     c.save();c.beginPath();c.rect(x,y,cw,ch);c.clip()
+     if(diag){
+       const q=result.summary[k],b=u.bins,max=Math.max(...b),dx=cw/b.length
+       if(px(q.hi)>px(q.lo))rect(px(q.lo),y,px(q.hi)-px(q.lo),ch,'#27688748')
+       const bar=Math.max(1,Math.min(dx*.78,26))
+       b.forEach((m,f)=>{
+         const height=.71*ch*m/max
+         rect(x+(f+.5)*dx-bar/2,y+ch-height,bar,height,'#5bbfd7')
+       })
+       for(const p of [q.lo,q.hi])stroke(px(p),y+.23*ch,px(p),y+ch,'#96d4e7a0',[2,3])
+       stroke(px(q.mid),y+.23*ch,px(q.mid),y+ch,'#ecfbff',[3,2])
+       label(title(k),x+5,y+(compact?9:13),ink)
+       if(cw>106)label(q.mid.toFixed(2),x+cw-6,y+(compact?9:13),aqua,'right')
+     }else{
+       const list=joint(a,k,l),peak=list[0].m,radius=Math.min(8,Math.max(2.8,.054*Math.min(cw,ch)))
+       for(let z=list.length-1;z>=0;z--){
+         const p=list[z],X=px(p.t[k]),Y=py(p.t[l])
+         const rr=Math.max(1.12,radius*Math.sqrt(p.m/peak))
+         const col=p.group===0?aqua:p.group===1?violet:'#577a9c'
+         if(p.group===0&&rr>2.5)dot(X,Y,rr+2.6,'#75e3fa24')
+         dot(X,Y,rr,col)
+       }
+     }
+     if(sample){
+       const X=px(sample[k]),Y=py(sample[l])
+       stroke(X,y+(diag?.22*ch:0),X,y+ch,gold)
+       if(!diag){
+         stroke(x,Y,x+cw,Y,gold+'ad')
+         dot(X,Y,4.3,'#151d2c');dot(X,Y,3,gold)
+       }
+     }
+     c.restore()
+     if(j===n-1){
+       for(const t of u.values)label(fmt(k,t),px(t),y+ch+10,dim,t===u.lo&&t!==u.hi?'left':t===u.hi&&t!==u.lo?'right':'center',cw<80?9:font)
+       label(title(k),x+cw/2,y+ch+(compact?25:31),ink,'center',font)
+     }
+     if(i===0&&j>0){
+       for(const t of v.values)label(fmt(l,t),x-5,py(t),dim,'right',compact?9:11)
+     }
+     used.push({x,y,k,l,u,v,diag})
+   }
+   // The upper triangle is used for a chain trace and the active grid sample.
+   const [sx,sy]=pos(1,0),end=w-R,right=end-sx,trace=keys.find(k=>k==='chi'&&result.summary[k].hi>result.summary[k].lo)||keys[0]
+   const v=axisInfo[keys.indexOf(trace)],traceH=Math.min(ch,Math.max(45,120))
+   label(name[trace]+(compact?'  链轨迹':'  ·  预热后链轨迹'),sx+4,sy+8,ink)
+   if(right>155)label(result.chains+' 链 × '+result.kept,end-3,sy+8,dim,'right',compact?10:11)
+   const ty=sy+18,dh=(traceH-19)/result.chains
+   for(let j=0;j<result.chains;j++){
+     const x=sx+4,y=ty+j*dh,steps=result.kept,cols=Math.max(1,Math.min(steps,Math.floor(right-6)))
+     const shade=[aqua,violet,gold,'#82dbaf'][j%4]
+     const z=t=>y+(1-v.normalize(t))*(dh-2)
+     for(let i=0;i<cols;i++){
+       const start=Math.floor(i*steps/cols),stop=Math.floor((i+1)*steps/cols)
+       let lo=Infinity,hi=-Infinity
+       for(let t=start;t<stop;t++){
+         const u=result.samples[j*steps+t][trace];lo=Math.min(lo,u);hi=Math.max(hi,u)
+       }
+       const X=x+(right-6)*(i+.5)/cols
+       stroke(X,z(hi),X,z(lo)+.9,shade+'b5')
+     }
+   }
+   const [bx,by]=pos(2,1),bw=end-bx
+   const selected=sample||all[0][0]
+   const legend=(x,y,col,t)=>{dot(x+4,y,3,col);label(t,x+12,y,dim,'left',compact?9.5:11)}
+   const ly=by+Math.min(9,ch*.1)
+   const long=bw>172
+   legend(bx+3,ly,aqua,long?'高概率格点 · 前 50%':'前 50%')
+   legend(bx+3,ly+16,violet,long?'高概率格点 · 至 90%':'至 90%')
+   legend(bx+3,ly+32,'#577a9c',long?'其余保留样本':'其余')
+   if(ch>68)legend(bx+3,ly+48,gold,sample?'选中样本':'点击选样')
+   if(bw>=120&&ch>=116){
+     label((sample?'选中':'高频')+' #'+selected.id,bx+6,by+76,gold)
+     label('m₁ '+selected.m1.toFixed(2)+'   m₂ '+selected.m2.toFixed(2),bx+6,by+93,ink,'left',11)
+     label('χeff '+selected.chi.toFixed(2),bx+6,by+109,ink,'left',11)
+   }
+   if(n===5&&cw>=105&&ch>65){
+     const [x,y]=pos(3,2)
+     label('接受率  '+(100*result.acceptance).toFixed(1)+'%',x+4,y+12,aqua)
+     label('最小 ESS  '+Math.round(result.ess),x+4,y+31,dim)
+     label('最大 R̂  '+(result.rhat?.toFixed(4)??'—'),x+4,y+50,dim)
+   }
+   return (x,y)=>{
+     const box=used.find(b=>x>=b.x&&x<=b.x+cw&&y>=b.y&&y<=b.y+ch)
+     if(!box)return null
+     const fx=(x-box.x)/cw,fy=1-(y-box.y)/ch
+     let best=null,d=Infinity
+     for(const [t] of all){
+       const r=(box.u.normalize(t[box.k])-fx)**2+(box.diag?0:(box.v.normalize(t[box.l])-fy)**2)
+       if(r<d){best=t;d=r}
+     }
+     return best
+   }
+ }
+})()
+
+;
+// Distances are in km before the display fit. The teaching clock
+// advances at 1/100 real speed. M is the detector-frame solar mass.
+function orbitWorld10(row,phase,f=35) {
+ const g=1.47662503805,c=299792.458
+ const {m1,m2}=row,chi=row.chi??0
+ if(![m1,m2,chi,phase,f].every(Number.isFinite)||m1<=0||m2<=0||Math.abs(chi)>1||f<=0)throw RangeError('双星样本无效')
+ f=Math.min(f,c/(Math.PI*8**1.5*g*(m1+m2)))
+ const a=Math.cbrt(g*c*c*(m1+m2)/(Math.PI*f)**2)
+ const orbit=[a*m2/(m1+m2),a*m1/(m1+m2)]
+ return {frequency:f,a,orbit,phase,chi,mass:[m1,m2],radius:[2*g*m1,2*g*m2],
+   centers:orbit.map((r,i)=>[r*Math.cos(phase)*(i?-1:1),0,-r*Math.sin(phase)*(i?-1:1)])}
+}
+function createWorld10(host,{onPick}={}){
+ const T=THREE,pi=Math.PI,tau=2*pi,d=pi/180,clamp=(x,l,h)=>Math.min(h,Math.max(l,x))
+ const vec=(...x)=>new T.Vector3(...x),U=value=>({value})
+ const toPoint=(a,b)=>vec(Math.cos(b*d)*Math.sin(a*d),Math.sin(b*d),Math.cos(b*d)*Math.cos(a*d))
+ const toSky=p=>({ra:(Math.atan2(p.x,p.z)/d+360)%360,dec:Math.asin(clamp(p.y,-1,1))/d})
+ const fmt=(x,n=1)=>Number.isFinite(x)?x.toFixed(n):'—'
+ const gpu=safeRenderer11(T,{alpha:false,antialias:true,powerPreference:'low-power'}),canvas=gpu.domElement,hud=document.createElement('canvas')
+ const ctx=hud.getContext('2d'),frame=document.createElement('div')
+ frame.style.cssText='position:relative;width:100%;height:100%;overflow:hidden;background:#05101e'
+ canvas.style.cssText=hud.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block'
+ hud.style.pointerEvents='none';canvas.style.touchAction='none';canvas.style.cursor='grab';canvas.tabIndex=0
+ canvas.setAttribute('aria-label','三维天球与后验双星。拖动旋转，滚轮缩放，点选天区，双击复位。')
+ frame.append(canvas,hud);host.append(frame)
+ gpu.autoClear=false;gpu.setClearColor(0x040e1b)
+ const state={loc:null,rows:[],weights:[],sample:null,pick:null,playing:true,mode:'both'}
+ let w=0,h=0,pixel=1,dirty=true,dead=false,drag=null,elapsed=0,phase=.23,binary,intervals,views=[]
+ const sky=new T.Scene(),stars=new T.Scene(),pair=new T.Scene(),cam=()=>new T.PerspectiveCamera(32,1,.01,200)
+ const A={camera:cam(),scene:sky},B={camera:cam(),scene:pair}
+ const add=(s,o)=>{s.add(o);return o},glow={blending:T.AdditiveBlending,transparent:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true}
+ const shader=(s,g,uniforms,vertexShader,fragmentShader,opts={})=>add(s,new T.Mesh(g,new T.ShaderMaterial({uniforms,vertexShader,fragmentShader,...opts})))
+ const fixed='void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}'
+ // Seeded decorative star field, independent of the event and chain RNG.
+ let seed=3701
+ const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
+ const stellar=new T.BufferGeometry(),coords=[],intensity=[],dpr=U(1)
+ for(let j=0;j<16000;j++){
+   const z=2*rand()-1,phi=tau*rand(),r=25+rand()*45,R=r*Math.sqrt(1-z*z)
+   coords.push(R*Math.cos(phi),r*z,R*Math.sin(phi));intensity.push(rand()**5)
+ }
+ stellar.setAttribute('position',new T.Float32BufferAttribute(coords,3))
+ stellar.setAttribute('s',new T.Float32BufferAttribute(intensity,1))
+ add(stars,new T.Points(stellar,new T.ShaderMaterial({...glow,uniforms:{dpr},vertexShader:
+ 'attribute float s;varying float v;uniform float dpr;void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_PointSize=max(1.,dpr*(1.+s*1.6));v=.17+s*.8;}',
+ fragmentShader:'varying float v;void main(){float r=length(gl_PointCoord-.5);gl_FragColor=vec4(.59,.79,1.,v*(1.-smoothstep(.03,.5,r)));}'})))
+ const heat={imageMap:U(null),dimensions:U(new T.Vector2(1,1)),threshold:U(.5),equalArea:U(0)}
+ const unit=new T.SphereGeometry(1,144,96)
+ // Native likelihood, cell centres, periodic in right ascension. Manual
+ // interpolation avoids requiring linear floating-point sampler support.
+ const globe=shader(sky,unit,heat,
+ 'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ [
+ 'varying vec3 p; uniform sampler2D imageMap;uniform vec2 dimensions;uniform float threshold,equalArea;',
+ 'float edge(float x){float s=abs(fract(x+.5)-.5);float m=clamp(fwidth(x),.0001,.21);return 1.-smoothstep(.12*m,1.08*m,s);}',
+ 'float weight(vec2 uv){vec2 f=uv*dimensions-.5;vec2 ij=floor(f),s=fract(f);vec2 delta=1./dimensions;',
+ '  vec2 a=(ij+.5)*delta,b=a+delta;',
+ '  return mix(mix(texture2D(imageMap,a).r,texture2D(imageMap,vec2(b.x,a.y)).r,s.x),',
+ '             mix(texture2D(imageMap,vec2(a.x,b.y)).r,texture2D(imageMap,b).r,s.x),s.y);}',
+ 'void main(){vec3 n=normalize(p);float inc=dot(n,normalize(cameraPosition-n));',
+ '  vec2 u=vec2(atan(n.x,n.z)/6.2831853,asin(clamp(n.y,-1.,1.))/3.14159265);',
+ '  float prob=weight(vec2(u.x,.5+mix(u.y,.5*n.y,equalArea)));',
+ '  float front=step(0.,inc),limb=pow(1.-abs(inc),3.);',
+ '  float mesh=max(edge(12.*u.x)*clamp(10.-10.*abs(n.y),0.,1.),edge(12.*u.y));',
+ '  float eq=1.-smoothstep(0.,max(.0002,1.45*fwidth(u.y)),abs(u.y));',
+ '  vec3 rgb=vec3(.018,.066,.113)+vec3(.045,.17,.25)*limb+vec3(.11,.26,.34)*mesh+vec3(.06,.21,.29)*eq;',
+ '  float t=sqrt(max(0.,prob));float inside=step(threshold,prob);',
+ '  vec3 heat=mix(vec3(.01,.54,.76),vec3(.38,.98,.97),t);',
+ '  heat=mix(heat,vec3(1.,.83,.42),smoothstep(.66,1.,prob));',
+ '  float line=1.-smoothstep(.08,.9,abs(prob-threshold)/max(.00001,fwidth(prob)));',
+ '  line*=step(.14*threshold,prob);',
+ '  rgb=mix(rgb,heat,front*(.44*t+.5*inside));rgb+=vec3(.52,.81,.84)*(front*line);',
+ '  gl_FragColor=vec4(rgb*(.25+.75*front),1.);}'
+ ].join('\n'),{...glow,forceSinglePass:false})
+ const earthMap=globalThis.__solar?.planets?.find(p=>p.data?.name==='地球')?.mesh?.material?.map
+ const earth=shader(sky,unit,{map:U(earthMap||null),present:U(earthMap?1:0)},
+ 'varying vec3 n;varying vec2 st;void main(){n=normalize(normalMatrix*normal);st=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ 'varying vec3 n;varying vec2 st;uniform sampler2D map;uniform float present;void main(){vec3 u=normalize(n);vec3 albedo=mix(vec3(.06,.31,.58),sqrt(texture2D(map,st).rgb),present);float light=.16+.96*max(dot(u,normalize(vec3(.6,.7,.33))),0.);gl_FragColor=vec4(albedo*light+vec3(.16,.48,.76)*pow(1.-abs(u.z),2.),1.);}')
+ earth.scale.setScalar(.103)
+ const rayPoints=new Float32Array(6),rayGeo=new T.BufferGeometry()
+ rayGeo.setAttribute('position',new T.BufferAttribute(rayPoints,3))
+ const ray=add(sky,new T.Line(rayGeo,new T.LineBasicMaterial({color:0xffc17b,transparent:true,opacity:.86})))
+ ray.frustumCulled=false
+ const caustic=shader(sky,new T.RingGeometry(1,1.18,192),{},fixed,
+ 'void main(){gl_FragColor=vec4(.18,.59,.92,.075);}',glow)
+ caustic.scale.setScalar(.103)
+ const BH=[],orbGeom=new T.BufferGeometry().setFromPoints(Array.from({length:256},(_,i)=>vec(Math.cos(i*tau/256),Math.sin(i*tau/256),0)))
+ const trackU={a:U(new T.Vector2()),b:U(new T.Vector2()),m:U(new T.Vector2()),angle:U(0)}
+ // A warped three-dimensional slice. This illustrates the orbital plane;
+ // the physical colour map belongs only to the other scene.
+ const grid=shader(pair,new T.PlaneGeometry(5,5,116,116),trackU,
+ ['uniform vec2 a,b,m;uniform float angle;varying vec2 p;varying float amp;',
+ 'void main(){p=position.xy;float r=length(p);float phi=atan(p.y,p.x);',
+ ' float d1=length(p-a),d2=length(p-b);',
+ ' float field=-.47*m.x/(.21+d1)-.47*m.y/(.21+d2);',
+ ' amp=sin(2.*(angle+phi)-6.*r);float y=-.04+field+.035*amp*smoothstep(.3,1.2,r);',
+ ' gl_Position=projectionMatrix*modelViewMatrix*vec4(p.x,y,p.y,1.);}'].join('\n'),
+ ['varying vec2 p;varying float amp;void main(){vec2 f=p*9.;vec2 q=abs(fract(f-.5)-.5)/max(fwidth(f),vec2(.001));',
+ ' float g=1.-smoothstep(.14,.97,min(q.x,q.y));float r=length(p);',
+ ' vec3 col=mix(vec3(.08,.29,.58),vec3(.2,.64,.85),.5+.5*amp);',
+ ' gl_FragColor=vec4(col,(.08+.55*g)*(1.-smoothstep(.45,1.95,r)));}'].join('\n'),glow)
+ grid.renderOrder=0
+ const colors=[0xffbb67,0x71e5ff]
+ for(let i=0;i<2;i++){
+   const group=add(pair,new T.Group())
+   const core=shader(group,new T.SphereGeometry(1,72,48),{},
+     'varying vec3 n;void main(){n=normalMatrix*normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+     'varying vec3 n;void main(){float a=1.-abs(normalize(n).z);gl_FragColor=vec4(vec3(.003,.009,.014)+vec3(.97,.68,.34)*pow(a,9.),1.);}')
+   const color=U(i?vec( .28,.8,1):vec(1.,.57,.2))
+   const glowRing=shader(group,new T.PlaneGeometry(4.9,4.9),{color},
+     'varying vec2 uv0;void main(){uv0=position.xy;vec4 eye=modelViewMatrix*vec4(0.,0.,0.,1.);eye.xy+=position.xy*length(modelMatrix[0].xyz);gl_Position=projectionMatrix*eye;}',
+     ['varying vec2 uv0;uniform vec3 color;void main(){float r=length(uv0);',
+      ' float halo=exp(-3.35*max(0.,r-1.)),line=exp(-28.*abs(r-1.04));',
+      ' vec3 col=color*(halo*.8+line)+vec3(1.,.93,.8)*line;gl_FragColor=vec4(col,smoothstep(.94,1.0,r));}'].join('\n'),glow)
+   glowRing.renderOrder=4
+   const disk=shader(group,new T.RingGeometry(1.,2.36,128,16),{color,angle:trackU.angle},
+     'varying vec2 p;void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+     ['varying vec2 p;uniform vec3 color;uniform float angle;void main(){float r=length(p);float th=atan(p.y,p.x);',
+      ' float q=sin(r*48.+sin(r*18.+2.*th+angle*4.)+th*4.);',
+      ' float k=(1.-smoothstep(1.0,2.36,r))*(.57+.30*q+.11*sin(26.*th+3.*angle))*clamp(1.+.66*cos(th),.3,1.6);',
+      ' gl_FragColor=vec4(color,k);}'].join('\n'),glow)
+   disk.rotation.x=-pi/2;disk.renderOrder=3
+   const arrow=add(group,new T.ArrowHelper(vec(0,1,0),vec(),2.5,colors[i],.48,.32))
+   const orbit=add(pair,new T.LineLoop(orbGeom,new T.LineBasicMaterial({color:colors[i],transparent:true,opacity:.76,depthWrite:false})))
+   const band=shader(pair,new T.RingGeometry(.2,1,192,1),{span:U(new T.Vector2()),color},
+     'uniform vec2 span;void main(){float t=length(position.xy);vec2 v=normalize(position.xy);gl_Position=projectionMatrix*modelViewMatrix*vec4(v*mix(span.x,span.y,(t-.2)/.8),.0,1.);}',
+     'uniform vec3 color;void main(){gl_FragColor=vec4(color,.16);}',glow)
+   orbit.rotation.x=band.rotation.x=-pi/2;orbit.renderOrder=2;band.renderOrder=1
+   BH.push({group,arrow,band,orbit})
+ }
+ const sourceMap=()=>globalThis.__solar?.planets?.find(p=>p.data?.name==='地球')?.mesh?.material?.map
+ let km=800
+ function intervalsFor(rows,weights){
+   if(!rows?.length||weights?.length!==rows.length)return null
+   const z=rows.map((r,i)=>({orbit:orbitWorld10(r,0).orbit,w:weights[i]})).filter(q=>q.w>0)
+   if(!z.length)return null
+   const total=z.reduce((v,q)=>v+q.w,0)
+   return [0,1].map(i=>{
+     z.sort((a,b)=>a.orbit[i]-b.orbit[i])
+     function q(p){let v=0;for(const r of z){v+=r.w;if(v>=total*p)return r.orbit[i]}}
+     return [q(.05),q(.95)]
+   })
+ }
+ function bodies(){
+   binary=state.sample?orbitWorld10(state.sample,phase):null
+   if(!binary)return
+   km=Math.max(800,binary.a*.74,Math.max(...binary.orbit)*1.16)
+   for(let i=0;i<2;i++){
+     const p=BH[i],r=binary.radius[i]/km
+     p.group.scale.setScalar(r)
+     p.group.position.fromArray(binary.centers[i]).divideScalar(km)
+     p.orbit.scale.setScalar(binary.orbit[i]/km)
+     p.arrow.visible=Math.abs(binary.chi)>1e-5
+     p.arrow.setDirection(vec(0,Math.sign(binary.chi)||1,0))
+     p.arrow.position.y=.99*(Math.sign(binary.chi)||1)
+     p.arrow.setLength(.83+Math.abs(binary.chi)*2.8,.4,.34)
+     p.band.visible=!!intervals
+     if(intervals)p.band.material.uniforms.span.value.set(intervals[i][0]/km,intervals[i][1]/km)
+     const {x,z}=p.group.position
+     trackU[i?'b':'a'].value.set(x,z)
+   }
+   trackU.m.value.set(binary.radius[0]/km,binary.radius[1]/km);trackU.angle.value=phase
+ }
+ function focus(){
+   const p=state.loc?.best
+   A.yaw=((p?.ra||0)+13)*d;A.lat=clamp((p?.dec||0)*.75*d,-1.38,1.38);A.zoom=1
+   B.yaw=.17;B.lat=.59;B.zoom=1
+ }
+ function upload(){
+   const loc=state.loc
+   heat.imageMap.value?.dispose();heat.imageMap.value=null
+   if(!loc?.ok||!loc.grid)return
+   const image=new T.DataTexture(loc.grid,loc.nx,loc.ny,T.RedFormat,T.FloatType)
+   image.wrapS=T.RepeatWrapping;image.needsUpdate=true
+   heat.imageMap.value=image
+   heat.dimensions.value.set(loc.nx,loc.ny);heat.equalArea.value=loc.coherent?0:1
+   heat.threshold.value=loc.threshold90
+   toPoint(loc.best.ra,loc.best.dec).toArray(rayPoints,3);rayGeo.attributes.position.needsUpdate=true
+   A.yaw=(loc.best.ra+13)*d;A.lat=clamp(loc.best.dec*.75*d,-1.38,1.38);A.zoom=1
+ }
+ function resize(){
+   if(dead)return
+   const width=host.clientWidth,height=host.clientHeight,ratio=Math.min(devicePixelRatio||1,2)
+   if(!width||!height)return
+   if(width!==w||height!==h||ratio!==pixel){
+     w=width;h=height;pixel=dpr.value=ratio
+     gpu.setPixelRatio(pixel);gpu.setSize(w,h,false)
+     hud.width=Math.round(w*pixel);hud.height=Math.round(h*pixel);ctx.setTransform(pixel,0,0,pixel,0,0)
+     dirty=true
+   }
+ }
+ function arrange(){
+   const split=state.mode==='both'&&binary&&state.loc?.ok,wide=w/h>1.15
+   const area=(v,x,y,width,height)=>Object.assign(v,{x,y,w:width,h:height})
+   const p=wide?Math.round(.51*w):Math.round(.50*h)
+   views=split?(wide?[area(A,0,0,p,h),area(B,p,0,w-p,h)]:[area(A,0,0,w,p),area(B,0,p,w,h-p)]):
+      [area(state.mode==='binary'||!state.loc?.ok?B:A,0,0,w,h)]
+ }
+ function draw(){
+   if(dead||!w||!h)return
+   arrange()
+   if(!earth.material.uniforms.map.value&&sourceMap()){
+     earth.material.uniforms.map.value=sourceMap();earth.material.uniforms.present.value=1
+   }
+   const text=(x,y,label,color='#b4cadb',align='left',font=12)=>{
+     ctx.font=font+'px -apple-system, "PingFang SC", sans-serif';ctx.textBaseline='middle';ctx.textAlign=align;ctx.strokeStyle='#031122ef';ctx.lineWidth=3
+     ctx.strokeText(label,x,y);ctx.fillStyle=color;ctx.fillText(label,x,y)
+   }
+   const line=(x,y,X,Y,col)=>{ctx.strokeStyle=col;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(X,Y);ctx.stroke()}
+   const ring=(x,y,r,col,l=1)=>{ctx.strokeStyle=col;ctx.lineWidth=l;ctx.beginPath();ctx.arc(x,y,r,0,tau);ctx.stroke()}
+   ctx.clearRect(0,0,w,h);gpu.setScissorTest(true)
+   for(const v of views){
+     const {x,y,w:W,h:H,camera:c,yaw,lat,zoom}=v
+     const narrow=W<340||H<295,pad=narrow?9:15,sz=narrow?10:12,small=sz-1
+     const wh=Math.max(90,Math.min(W-26,H-(narrow?54:82)))
+     c.aspect=W/H;c.zoom=wh/H*zoom;c.updateProjectionMatrix()
+     c.position.copy(toPoint(yaw/d,lat/d)).multiplyScalar(v===A?3.90:3.84)
+     c.lookAt(0,0,0);c.updateMatrixWorld(true)
+     const project=p=>{const q=p.clone().project(c);return [(q.x+1)*W/2,(1-q.y)*H/2]}
+     ctx.save();ctx.translate(x,y);ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip()
+     gpu.setViewport(x,h-H-y,W,H);gpu.setScissor(x,h-H-y,W,H)
+     gpu.clear(true,true,true);gpu.render(stars,c)
+     if(v===A){
+       caustic.quaternion.copy(c.quaternion)
+       gpu.render(sky,c)
+       const loc=state.loc
+       const visible=p=>p.dot(c.position)>.995
+       const used=[]
+       if(!narrow||W>285){
+         for(let ra=0;ra<360;ra+=30){
+           const n=toPoint(ra,0),[a,b]=project(n)
+           if(visible(n)&&a>23&&a<W-23&&b>38&&b<H-45&&used.every(t=>Math.hypot(a-t[0],b-t[1])>41)){
+             text(a,b-6,ra+'°','#8ebccb','center',small);used.push([a,b])
+           }
+         }
+         for(const [sign,tag] of [[1,'北'],[-1,'南']]){
+           const n=vec(0,sign,0),[a,b]=project(n)
+           if(visible(n)&&b>34&&b<H-34)text(a,b+8*sign,tag,'#a7c7d8','center',small)
+         }
+       }
+       for(const [p,col,r] of [[loc.best,'#ffce78',6],[state.pick,'#f1faff',8]])if(p){
+         const n=toPoint(p.ra,p.dec),[a,b]=project(n)
+         if(!visible(n))continue
+         ring(a,b,r+1.5,'#041725',2);ring(a,b,r,col,1.6)
+         for(let k=0;k<4;k++)line(a+(r+2)*Math.sin(k*pi/2),b+(r+2)*Math.cos(k*pi/2),a+(r+5)*Math.sin(k*pi/2),b+(r+5)*Math.cos(k*pi/2),col)
+       }
+       const best=state.pick||loc.best
+       text(pad,18,'定位天球','#d9edf9','left',sz+1)
+       text(W-pad,18,'90%   '+fmt(loc.area90,loc.area90<10?2:1)+' deg²','#75e3fa','right',sz)
+       text(pad,H-17,(state.pick?'点选':'峰向')+'  α '+fmt(best.ra)+'°   δ '+fmt(best.dec)+'°',state.pick?'#e3f4ff':'#ffcf87','left',sz)
+       if(!narrow)text(W-pad,H-17,visible(toPoint(best.ra,best.dec))?'赤经 →':'在背面','#95b4cb','right',small)
+     }else if(binary){
+       gpu.render(pair,c)
+       const labels=['m₁','m₂']
+       for(const [i,obj] of BH.entries()){
+         const [a,b]=project(obj.group.position),left=a<W*.5
+         const offset=clamp(wh*(binary.radius[i]/km)*.7,10,wh*.17)
+         const sign=binary.chi>0?1:-1
+         const Y=clamp(b+sign*(offset+16),40,H-40),X=clamp(a+(left?-1:1)*17,pad+36,W-pad-36)
+         const col=i?'#79e5ff':'#ffc57c'
+         if(a<0||a>W||b<24||b>H-24)continue
+         line(a,b+offset*sign,X,Y-8*sign,col+'bb')
+         text(X,Y,labels[i]+'  '+fmt(binary.mass[i])+' M☉',col,'center',sz)
+       }
+       const s=state.sample
+       text(pad,18,'双星轨道','#d9edf9','left',sz+1)
+       text(W-pad,18,'χeff  '+(s.chi==null?'未知':fmt(s.chi,2)),'#bcafff','right',sz)
+       text(pad,H-17,fmt(binary.frequency,0)+' Hz · '+fmt(binary.a,0)+' km','#d4e4ef','left',sz)
+       text(W-pad,H-17,intervals?'轨道半径 90% 带':'圆轨道示意','#97bcd0','right',small)
+     }else text(W/2,H/2,'当前记录暂无可用样本','#abc4d7','center',sz)
+     ctx.restore()
+   }
+   if(views.length>1)line(B.x,B.y,B.x||w,B.y||h,'#37607d80')
+   gpu.setScissorTest(false);dirty=false
+ }
+ function reset(){focus();phase=.23;drag=null;pointers.clear();bodies();dirty=true;draw()}
+ function set(data={}){
+   if(dead)return
+   const loc=state.loc,rows=state.rows,weights=state.weights
+   Object.assign(state,data)
+   if(state.loc!==loc)upload()
+   if(rows!==state.rows||weights!==state.weights)intervals=intervalsFor(state.rows,state.weights)
+   bodies();resize();dirty=true;draw()
+ }
+ function tick(dt=0){
+   if(dead)return
+   if(binary&&state.playing&&views.includes(B)&&Number.isFinite(dt)){
+     elapsed+=clamp(dt,0,.2)
+     if(elapsed>=1/32){
+       phase=(phase+Math.PI*binary.frequency*elapsed/100)%tau;elapsed=0;bodies();dirty=true
+     }
+   }
+   if(dirty)draw()
+ }
+ function point(e){
+   const z=canvas.getBoundingClientRect(),x=e.clientX-z.left,y=e.clientY-z.top
+   return {x,y,v:views.find(v=>x>=v.x&&y>=v.y&&x<v.x+v.w&&y<v.y+v.h)}
+ }
+ function surface(x,y){
+   const target=new T.Vector2(2*(x-A.x)/A.w-1,1-2*(y-A.y)/A.h)
+   const cursor=new T.Raycaster()
+   cursor.setFromCamera(target,A.camera)
+   return cursor.ray.intersectSphere(new T.Sphere(vec(),1),vec())
+ }
+ // Restore the current cursor direction on zoom. A near pole can leave
+ // the latitude chart; in that case allow a small residual slip.
+ function changeZoom(v,x,y,target){
+   const n=v===A&&surface(x,y)
+   const zoom=clamp(target,.6,v===A?10:2.2)
+   v.camera.zoom*=zoom/v.zoom;v.zoom=zoom;v.camera.updateProjectionMatrix()
+   if(!n)return
+   const p=surface(x,y)
+   if(!p)return
+   const east=vec(Math.cos(v.yaw),0,-Math.sin(v.yaw))
+   const front=v.camera.position.clone().normalize(),up=front.clone().cross(east)
+   const a=east.dot(p),b=up.dot(p),c=front.dot(p)
+   v.lat=clamp(Math.asin(clamp(n.y/Math.hypot(b,c),-1,1))-Math.atan2(b,c),-1.555,1.555)
+   v.yaw=Math.atan2(n.x,n.z)-Math.atan2(a,c*Math.cos(v.lat)-b*Math.sin(v.lat))
+ }
+ function select(x,y){
+   const n=surface(x,y)
+   if(!n)return
+   const p=toSky(n),z=state.loc.at(p.ra,p.dec)
+   state.pick=p;draw();onPick?.({...p,weight:z.weight,in90:z.in90})
+ }
+ const pointers=new Map()
+ const distance=()=>{const [a,b]=pointers.values();return Math.hypot(a.x-b.x,a.y-b.y)}
+ canvas.onpointerdown=e=>{
+   if(e.button!==0||pointers.size>=2)return
+   const p=point(e);if(!p.v||drag&&drag.v!==p.v)return
+   pointers.set(e.pointerId,p);canvas.setPointerCapture(e.pointerId)
+   if(!drag)drag={...p,moved:false}
+   else drag.moved=true
+   canvas.style.cursor='grabbing'
+ }
+ canvas.onpointermove=e=>{
+   if(!drag||!pointers.has(e.pointerId))return
+   const q=point(e),v=drag.v,dx=q.x-drag.x,dy=q.y-drag.y
+   if(pointers.size===2){
+     const before=distance()
+     pointers.set(e.pointerId,q)
+     const [a,b]=pointers.values()
+     if(before>1)changeZoom(v,(a.x+b.x)/2,(a.y+b.y)/2,v.zoom*distance()/before)
+     draw();return
+   }
+   if(!drag.moved&&Math.hypot(dx,dy)<3)return
+   pointers.set(e.pointerId,q)
+   const k=2.3/(Math.min(v.w,v.h)*v.zoom)
+   v.yaw-=dx*k;v.lat=clamp(v.lat+dy*k,v===A?-1.555:.11,1.555)
+   drag.x=q.x;drag.y=q.y;drag.moved=true;draw()
+ }
+ canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{
+   if(!pointers.delete(e.pointerId)||!drag)return
+   if(pointers.size){Object.assign(drag,pointers.values().next().value);return}
+   if(!drag.moved&&drag.v===A&&e.type==='pointerup')select(drag.x,drag.y)
+   drag=null;canvas.style.cursor='grab'
+ }
+ canvas.addEventListener('wheel',e=>{
+   const {x,y,v}=point(e);if(!v)return
+   e.preventDefault();changeZoom(v,x,y,v.zoom*Math.exp(clamp(-e.deltaY*.0017,-.45,.45)));draw()
+ },{passive:false})
+ canvas.ondblclick=reset
+ canvas.addEventListener('webglcontextrestored',()=>{dirty=true})
+ const observer=new ResizeObserver(()=>{if(dead)return;resize();if(dirty)draw()});observer.observe(host)
+ function dispose(){
+   if(dead)return
+   dead=true;observer.disconnect()
+   const resources=new Set()
+   for(const scene of [sky,stars,pair])scene.traverse(o=>{if(o.geometry)resources.add(o.geometry);if(o.material)resources.add(o.material)})
+   for(const obj of resources)obj.dispose()
+   heat.imageMap.value?.dispose();gpu.dispose();frame.remove()
+ }
+ focus();resize()
+ function info(){
+   return {binary,intervals,phase,mode:state.mode,views:views.map(v=>({kind:v===A?'sky':'binary',x:v.x,y:v.y,w:v.w,h:v.h,
+     yaw:v.yaw/d,lat:v.lat/d,zoom:v.zoom})),pick:state.pick}
+ }
+ return {set,tick,resize,reset,dispose,info}
+}
+
+;
+// Course exchange format. The student file holds calibrated data only.
+// Hash binds a response and the teacher's reference to identical exercise bytes.
+// It is a mix-up / corruption check, not an exam authentication mechanism.
+const course10=(()=>{
+ const ids=['H1','L1','V1'],rev='gwlab-1.0'
+ const assert=(ok,msg='文件字段不完整或格式无效')=>{if(!ok)throw Error(msg)}
+ const plain=(s,max,required=true)=>typeof s==='string'&&s.length<=max&&(!required||s.trim().length>0)&&!/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(s)
+ const idOK=id=>typeof id==='string'&&/^[0-9a-f]{64}$/.test(id)
+ const fmt=(x,d)=>Number(x.toFixed(d))
+ const rules=[
+   ['hit','全部台站是否达到符合条件',20,0,['符合','未符合']],
+   ['rho','候选或最高分模板的网络 ρ',15,.05],
+   ['dt','同一模板的 L1 − H1 峰时差 / ms',15,.05],
+   ['mc','网格后验 ℳ 中位数 / M☉',15,.05],
+   ['zero','网格 χeff 的 90% 区间是否包含零',15,0,['包含','不包含','无']],
+   ['area','相干 90% 天区面积 / 平方度',10,.02],
+   ['claim','只靠这一次搜索能否确认发现',10,0,['能','不能']]
+ ]
+ const hash=async text=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text))),x=>x.toString(16).padStart(2,'0')).join('')
+ function pack(a){
+   const b=new Uint8Array(a.length*8),v=new DataView(b.buffer)
+   for(let i=0;i<a.length;i++)v.setFloat64(8*i,a[i],true)
+   let s=''
+   for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192))
+   return btoa(s)
+ }
+ function unpack(s,n,asd=false){
+   assert(typeof s==='string'&&s.length===4*Math.ceil(n*8/3),'测量通道长度无效')
+   const b=Uint8Array.from(atob(s),x=>x.charCodeAt(0))
+   assert(b.length===n*8)
+   const v=new DataView(b.buffer),a=Float64Array.from({length:n},(_,j)=>v.getFloat64(j*8,true))
+   assert(a.every(x=>Number.isFinite(x)&&Math.abs(x)<1e-6&&(!asd||x>=0)),'应变或噪声谱不合法')
+   if(asd)assert(a.slice(140,1401).every(x=>x>1e-40),'分析频带噪声谱须为正')
+   return a
+ }
+ function fields(x){
+   assert(plain(x.title,100)&&plain(x.prompt,1200)&&[4,5,6,8].includes(x.cut),'标题、实验要求或门限不符合格式')
+   assert(['full','coarse'].includes(x.bank),'模板库无效')
+   return {title:x.title.trim(),prompt:x.prompt.trim(),cut:x.cut,bank:x.bank}
+ }
+ async function issue(set,data){
+   const channels=data.ids.map(id=>[id,pack(data.net[id].calibrated),pack(data.net[id].asd)])
+   const payload={...fields(set),channels,rotation:data.R,notch:!!data.notch,nonce:Array.from(crypto.getRandomValues(new Uint32Array(3))).join('-')}
+   return {type:'assignment',rev,id:await hash(JSON.stringify(payload)),payload}
+ }
+ function header(doc,kind){
+   assert(doc?.type===kind&&doc.rev===rev&&idOK(doc.id),'文件类型或版本不正确')
+ }
+ async function open(doc){
+   header(doc,'assignment')
+   const a=doc.payload
+   assert(a&&await hash(JSON.stringify(a))===doc.id,'作业完整性校验失败')
+   const spec=fields(a),v=a.rotation
+   assert(typeof a.notch==='boolean'&&Array.isArray(a.channels)&&[2,3].includes(a.channels.length))
+   if(Array.isArray(v)){
+     assert(v.length===9&&v.every(x=>Number.isFinite(x)&&Math.abs(x)<=1.00001))
+     const [a,b,c,d,e,f,g,h,k]=v
+     assert(a*(e*k-f*h)-b*(d*k-f*g)+c*(d*h-e*g)>0,'姿态矩阵需要右手坐标系')
+     for(let i=0;i<3;i++)for(let j=i;j<3;j++)
+       assert(Math.abs(v.slice(i*3,i*3+3).reduce((s,x,k)=>s+x*v[3*j+k],0)-Number(i===j))<1e-5,'姿态矩阵无效')
+   }else assert(Number.isFinite(v)&&v>=0&&v<=364)
+   const net={fs:4096,n:16384,dt:1/4096}
+   a.channels.forEach(([id,x,y],i)=>{
+     assert(id===ids[i],'台站顺序无效')
+     net[id]={calibrated:unpack(x,16384),asd:unpack(y,8193,true)}
+   })
+   return {...spec,id:'课堂 '+doc.id.slice(0,8),ids:ids.slice(0,a.channels.length),net,R:v,notch:a.notch,external:true}
+ }
+ function reference(result,loc){
+   const t=result.best,p=result.posts?.flat?.summary
+   return {hit:result.ok?'符合':'未符合',rho:fmt(t.score,6),dt:fmt(1000*(t.time.L1-t.time.H1),6),
+     mc:p?fmt(p.mc.mid,6):'无',zero:p?(p.chi.lo<=0&&p.chi.hi>=0?'包含':'不包含'):'无',
+     area:loc?.ok?fmt(loc.area90,6):'无',claim:'不能'}
+ }
+ function solution(doc,result,loc,truth){
+   header(doc,'assignment')
+   return {type:'key',rev,id:doc.id,title:doc.payload.title,expected:reference(result,loc),truth}
+ }
+ function validAnswers(raw,key){
+   const out={}
+   for(const [k,title,,,choices] of rules){
+     const x=raw?.[k]
+     if(choices)assert(choices.includes(x),'请回答「'+title+'」')
+     else if(x==='无'&&['mc','area'].includes(k)){}
+     else{
+       const r=typeof x==='number'||(typeof x==='string'&&x.length<=25&&/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(x.trim()))
+       assert(r&&Number.isFinite(+x)&&Math.abs(+x)<=1e7,'请核对「'+title+'」')
+     }
+     out[k]=choices||x==='无'?x:+x
+   }
+   return out
+ }
+ function readKey(x){
+   header(x,'key')
+   assert(plain(x.title,100)&&plain(x.truth,500))
+   return {type:'key',rev,id:x.id,title:x.title,truth:x.truth,expected:validAnswers(x.expected,true)}
+ }
+ function submission(doc,author,answers,note){
+   header(doc,'assignment')
+   assert(plain(author,48),'请填写学号或代号，最多 48 字')
+   assert(plain(note,5000)&&note.trim().length>=6,'请用至少六个字说明判断依据')
+   return {type:'submission',rev,id:doc.id,author:author.trim(),answers:validAnswers(answers),note:note.trim()}
+ }
+ function grade(key,submission){
+   const k=readKey(key)
+   header(submission,'submission')
+   assert(k.id===submission.id,'作业编号不匹配')
+   const {author,answers,note}=submission
+   assert(plain(author,48)&&plain(note,5000)&&note.trim().length>=6)
+   const ans=validAnswers(answers)
+   const items=rules.map(([id,label,max,delta])=>{
+     const ref=k.expected[id],value=ans[id],tol=id==='area'?Math.max(.05,Math.abs(+ref)*delta):delta
+     const ok=value===ref||typeof value==='number'&&typeof ref==='number'&&Math.abs(value-ref)<=tol+1e-9
+     return {id,label,max,value,ref,points:ok?max:0,ok}
+   })
+   return {type:'grade',rev,id:k.id,title:k.title,author,items,score:items.reduce((a,b)=>a+b.points,0),note,truth:k.truth}
+ }
+ const quote=v=>'"'+(typeof v==='string'&&/^[\s]*[=+@-]/.test(v)?"'":'')+String(v).replaceAll('"','""').replace(/[\r\n]+/g,' ')+'"'
+ function roster(grades){
+   return '\ufeff'+[['作业编号','学号或代号','百分制',...rules.map(r=>r[1]),'判断依据'],...grades.map(g=>[g.id,g.author,g.score,...g.items.map(r=>r.points),g.note])].map(r=>r.map(quote).join(',')).join('\r\n')+'\r\n'
+ }
+ function feedback(g,remark=''){
+   const lines=['# 课堂实验反馈','','    '+g.title.replace(/[\r\n]+/g,' ')+' · '+g.id.slice(0,12),'    '+g.author.replace(/[\r\n]+/g,' '),'','客观题得分 **'+g.score+' / 100**','','| 问题 | 回答 | 参考 | 得分 |','| --- | --- | --- | --- |']
+   for(const r of g.items)lines.push('| '+r.label+' | '+r.value+' | '+r.ref+' | '+r.points+' / '+r.max+' |')
+   lines.push('','## 数据揭晓','','    '+g.truth.replace(/[\r\n]+/g,' '),'','## 学生判断依据','',...g.note.replace(/\r\n?/g,'\n').split('\n').map(x=>'    '+x))
+   if(remark)lines.push('','## 教师评语','',...remark.replace(/\r\n?/g,'\n').split('\n').map(x=>'    '+x))
+   return lines.join('\n')+'\n'
+ }
+ return {issue,open,solution,readKey,submission,grade,reference,roster,feedback,rules,fields,hash}
+})()
+
+;
+// All numerical inputs to the teaching views are either samples or calibrated
+// strain records. Never synthesize data using published catalogue summaries.
+const defaults10={active:false,page:'world',mode:'both',id:'GW150914',axes:'intrinsic',seed:1701,
+  chains:4,steps:6000,burn:1000,thin:2,index:0,prior:'flat',source:null}
+function check10(input){
+ const choices={page:['world','corner','catalog','class','teacher'],mode:['both','sky','binary'],
+   id:[...catalog10.events.filter(r=>r.strain).map(r=>r.id),'sim'],axes:['intrinsic','mass','all'],prior:Object.keys(menus9.prior)}
+ const limits={seed:[0,999999],chains:[2,8],steps:[100,50000],burn:[0,49960],thin:[1,10],index:[0,399999]}
+ const o={}
+ for(const k in defaults10){
+   const x=input?.[k],lim=limits[k]
+   if(k==='source'){o.source=x===null?null:check9(x);continue}
+   if(typeof x!==typeof defaults10[k]||choices[k]&&!choices[k].includes(x)||lim&&(!Number.isInteger(x)||x<lim[0]||x>lim[1]))throw Error('课堂参数无效 '+k)
+   o[k]=x
+ }
+ if(o.burn>o.steps-40||o.index>=o.chains*Math.ceil((o.steps-o.burn)/o.thin)||o.id==='sim'&&!o.source||
+   o.source&&(o.source.data==='real'?o.id!=='GW150914':o.id!=='sim'))throw Error('课堂场景不兼容，请检查数据、样本和预热步数。')
+ return o
+}
+const fmt10=(x,d=2)=>Number.isFinite(x)?x.toFixed(d):'—'
+const safe10=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const rows10=(titles,rows)=>'<table><thead><tr>'+titles.map(t=>'<th>'+safe10(t)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+safe10(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+const options10=(obj,v)=>Object.entries(obj).map(([k,name])=>'<option value="'+safe10(k)+'" '+(String(v)===k?'selected':'')+'>'+safe10(name)+'</option>').join('')
+const download10=(obj,name)=>saveContent(JSON.stringify(obj,null,2),'json','application/json;charset=utf-8',name)
+const indent10=x=>String(x).replace(/\r\n?/g,'\n').split('\n').map(v=>'    '+v).join('\n')
+const read10=async(file,limit=16*1024*1024)=>{
+ if(!file||!file.size||file.size>limit)throw Error('文件为空或超过 '+Math.round(limit/1024)+' KB。')
+ return (await file.text()).replace(/^\ufeff/,'')
+}
+function simInput10(o){
+ const list=o.triple?['H1','L1','V1']:['H1','L1']
+ const v=simulate8(imrModel(o),skySites8(o.day,o.ra,o.dec,o.psi),{gain:o.gain,scale:o.scale,seed:o.seed,peak:o.peak,inject:o.data==='sim'})
+ const net={n:v.n,fs:v.fs,dt:v.dt}
+ for(const k of list){
+   const {calibrated,asd,lag,plus,cross}=v[k]
+   net[k]={calibrated,asd,lag,plus,cross}
+ }
+ return {id:o.data==='empty'?'模拟 · 纯噪声':'模拟注入',net,ids:list,R:o.day,notch:false}
+}
+function run10(dataset,options={},notify=()=>{}){
+ const {net,ids,R}=dataset
+ const o={...base9,...options,notch:dataset.notch??options.notch??true}
+ if(typeof R==='number'&&o.data==='real')o.data='empty'
+ const real=o.data==='real'&&ids.length===2
+ const url=URL.createObjectURL(new Blob([$('engine9').textContent],{type:'text/javascript'}))
+ const worker=new Worker(url)
+ URL.revokeObjectURL(url)
+ let timer,rejectPending
+ const promise=new Promise((resolve,reject)=>{
+   rejectPending=reject
+   timer=setTimeout(()=>reject(Error('推断超时，请选择粗网格或重试。')),90000)
+   let result
+   worker.onerror=e=>reject(Error(e.message||'无法启动计算线程，请在本机 Chrome 中打开。'))
+   worker.onmessage=({data})=>{
+     if(data.error)return reject(Error(data.error))
+     if(data.result){
+       result=data.result
+       if(!result.ok||R==null)return resolve({result,loc:null})
+       notify('正在计算相干天区')
+       worker.postMessage({job:'sky',day:R,amplitude:o.amplitude,real})
+     }else if(data.loc)resolve({result,loc:coherentMap9(data.loc)})
+   }
+   notify('正在搜索模板库　'+menus9.bank[o.bank])
+   worker.postMessage({job:'run',net,ids,o,source:o,earth:earth3data})
+ }).finally(()=>{clearTimeout(timer);worker.terminate()})
+ return {promise,cancel:()=>rejectPending(new DOMException('切换数据','AbortError'))}
+}
+function pdf10(result,loc,prior){
+ const t=result.best,p=result.posts[prior]?.summary,f=fmt10
+ const a='网络 ρ '+f(t.score,4)+'，L1 − H1 '+f((t.time.L1-t.time.H1)*1000,4)+' ms。'
+ if(!result.ok)return a+'没有满足门限与时差约束的共同模板。'
+ const val=(k,v)=>k+' '+f(v.mid)+' ['+f(v.lo)+', '+f(v.hi)+']'
+ return a+'模板 '+t.id+'。探测器系质量以太阳质量为单位。\n\n'+Object.entries(p).map(([k,v])=>'- '+val(k,v)).join('\n')+
+   (loc?.ok?'\n\n相干 90% 条件天区 '+f(loc.area90,3)+' 平方度，最高点 ('+f(loc.best.ra,3)+'°, '+f(loc.best.dec,3)+'°)。':'\n\n无可用定位。')
+}
+
+;
+// The teacher and learner keep separate ephemeral state. Nothing is persisted
+// in scene files. A task is graded from the measurements in its own package.
+function classroom10({ui,msg,analyse,visit,evidence,report,current}){
+ const c=course10,val=k=>ui(k).value,txt=(k,v)=>ui(k).textContent=v
+ let task=null,practice=null,key=null,grades=[],busy=false,serial=0
+ const guard=fn=>async e=>{
+   msg('')
+   try{await fn(e)}catch(err){if(err.name!=='AbortError')msg(err.message)}
+ }
+ const file=(id,fn)=>ui(id).onchange=guard(async e=>{
+   const f=e.target.files[0];if(!f)return
+   e.target.value=''
+   await fn(JSON.parse(await read10(f,2**21)))
+ })
+ const feedback=(g,notes,idx)=>saveContent(c.feedback(g,notes),'md','text/markdown;charset=utf-8','GW-feedback-'+g.id.slice(0,8)+'-'+idx)
+ const breakdown=g=>'<h3>'+safe10(g.author)+'　'+g.score+' / 100</h3><div class="u-scroll">'+rows10(['项目','回答','参考','分数'],g.items.map(a=>[a.label,a.value,a.ref,a.points+' / '+a.max]))+'</div><p>'+safe10(g.truth)+'</p>'
+ const resetAnswers=()=>{
+   ui('answers').innerHTML=c.rules.map(([k,title,max,,opts])=>'<label><span>'+title+' <small>'+max+' 分</small></span>'+
+     (opts?'<select id="gw-u-ans-'+k+'"><option value="">请选择</option>'+options10(Object.fromEntries(opts.map(t=>[t,t])))+'</select>':'<input id="gw-u-ans-'+k+'" autocomplete="off" maxlength="25">')+'</label>').join('')
+   txt('feedback','');ui('note').value=''
+ }
+ resetAnswers()
+ const rng=()=>crypto.getRandomValues(new Uint32Array(1))[0]/4294967296
+ function make(kind){
+   if(kind.startsWith('GW'))return {data:{...catalog10.load(kind),notch:true},truth:'GWOSC '+kind+' 实测应变，H1 与 L1 双站。'}
+   const positive=kind==='positive'||kind==='mix'&&rng()<.5
+   const opt={...base9,data:positive?'sim':'empty',peak:+(1.45+1.1*rng()).toFixed(5),seed:Math.floor(1e6*rng())}
+   return {data:simInput10(opt),truth:(positive?'无自旋双黑洞注入，峰时 '+opt.peak+' s，α 25°，δ 15°':'纯噪声，无信号注入')+'。H1、L1、V1，模拟日 120.75，噪声种子 '+opt.seed+'。'}
+ }
+ function ready(){
+   const ok=!!(task&&current(task.id))
+   ui('submit').disabled=ui('student-report').disabled=!ok
+   if(!task)return
+   ui('evidence').innerHTML=ok?'<h3>本次实验数据</h3>'+evidence()+'<div class="u-row"><button data-go10="world">三维星空</button><button data-go10="corner">MCMC 角图</button></div>':
+     '<p>本次作业需要重新载入。已填写的内容保留。</p><button id="gw-u-resume">继续本题</button>'
+   if(!ok)ui('resume').onclick=guard(()=>start(task,practice,true))
+ }
+ async function start(doc,trial=null,again=false){
+   if(busy)throw Error('请等待当前作业计算完毕。')
+   const data=await c.open(doc)
+   busy=true
+   try{
+     task=doc;practice=trial
+     if(!again)resetAnswers()
+     ui('submit').disabled=ui('student-report').disabled=true
+     txt('submit',practice?'提交并揭晓':'导出答卷 JSON')
+     ui('taskinfo').innerHTML='<h3>'+safe10(data.title)+'</h3><p class="u-accent">'+safe10(data.prompt)+'</p><p>'+data.id+'　·　单站门限 '+data.cut+'　·　'+menus9.bank[data.bank]+'</p>'
+     txt('evidence','正在检索所有台站的应变…')
+     const res=await analyse(data,doc.id)
+     if(trial&&!trial.key)trial.key=c.solution(doc,res.result,res.loc,trial.truth)
+   }finally{busy=false;ready()}
+ }
+ file('task',doc=>start(doc))
+ ui('practice').onclick=guard(async()=>{
+   const {data,truth}=make('mix')
+   await start(await c.issue({title:'三站随机盲测',prompt:'根据测量判断有无符合候选。提交后对照注入情况，解释判断的局限。',bank:'full',cut:5},data),{truth})
+ })
+ const answer=()=>{
+   if(!task||!current(task.id))throw Error('请先载入本次作业。')
+   return c.submission(task,val('author'),Object.fromEntries(c.rules.map(([k])=>[k,val('ans-'+k).trim()])),val('note'))
+ }
+ ui('submit').onclick=guard(()=>{
+   const a=answer()
+   if(!practice){download10(a,'GW-submission-'+task.id.slice(0,8));txt('feedback','答卷已生成。请把答卷 JSON 和实验报告交给教师。');return}
+   const g=c.grade(practice.key,a)
+   ui('feedback').innerHTML=breakdown(g)+'<button id="gw-u-practice-feedback">下载练习反馈</button>'
+   ui('practice-feedback').onclick=()=>feedback(g,'自主练习',1)
+   ui('feedback').scrollIntoView({block:'nearest'})
+ })
+ ui('student-report').onclick=guard(()=>report(answer(),task))
+ ui('issue').onclick=guard(async()=>{
+   ui('issue').disabled=true
+   try{
+     const spec=c.fields({title:val('name'),prompt:val('prompt'),bank:val('bank'),cut:+val('cut')})
+     const {data,truth}=make(val('kind'))
+     txt('issued','正在核算由学生文件独立读回的测量结果…')
+     const doc=await c.issue(spec,data),bundle=await c.open(doc)
+     const {result,loc}=await run10(bundle,{cut:spec.cut,bank:spec.bank}).promise
+     const privateKey=c.solution(doc,result,loc,truth),id=doc.id.slice(0,8)
+     ui('issued').innerHTML='<p>'+safe10(spec.title)+' · '+id+'</p><div class="u-row"><button id="gw-u-save-task" class="u-primary">学生作业 ↓</button><button id="gw-u-save-key">教师答案 · 保密 ↓</button></div><details><summary>教师预览</summary><p>'+safe10(truth)+'</p>'+rows10(['题目','参考值'],c.rules.map(([k,title])=>[title,privateKey.expected[k]]))+'</details>'
+     ui('save-task').onclick=()=>download10(doc,'GW-assignment-'+id)
+     ui('save-key').onclick=()=>download10(privateKey,'GW-private-'+id)
+   }catch(err){txt('issued','未生成作业。');throw err}
+   finally{ui('issue').disabled=false}
+ })
+ file('key',doc=>{
+   key=c.readKey(doc);grades=[];serial++;txt('grades','')
+   txt('keyinfo',key.title+' · '+key.id.slice(0,8));ui('batch').disabled=false
+ })
+ ui('batch').onchange=guard(async e=>{
+   const files=Array.from(e.target.files);e.target.value=''
+   if(!files.length)return
+   const version=++serial,graded=[],errors=[]
+   for(const f of files){
+     try{graded.push(c.grade(key,JSON.parse(await read10(f,128*1024))))}
+     catch(err){errors.push(f.name+'　'+err.message)}
+   }
+   if(serial!==version)return
+   grades=graded
+   ui('grades').innerHTML='<p>本批已评分 '+graded.length+' 份，拒收 '+errors.length+' 份。同一代号多次作答按文件分别计分。</p>'+
+     errors.map(s=>'<p class="u-warn">'+safe10(s)+'</p>').join('')+
+     (graded.length?'<button id="gw-u-roster" class="u-primary">导出成绩 CSV</button>':'')+
+     graded.map((g,i)=>'<div class="u-grade">'+breakdown(g)+'<p>学生说明　'+safe10(g.note)+'</p><label>评语<textarea id="gw-u-remark-'+i+'" rows="2" maxlength="2500"></textarea></label><button id="gw-u-send-'+i+'">下载个人反馈</button></div>').join('')
+   if(graded.length)ui('roster').onclick=()=>saveContent(c.roster(grades),'csv','text/csv;charset=utf-8','GW-grades-'+key.id.slice(0,8))
+   graded.forEach((g,i)=>ui('send-'+i).onclick=()=>feedback(g,val('remark-'+i),i+1))
+ })
+ return {ready,get id(){return task?.id},get busy(){return busy}}
+}
+
+;

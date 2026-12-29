@@ -1,0 +1,21 @@
+// A separate experiment with its own acquisition clock and offline data.
+// Do not route these calibrated records into the synthetic forward sensor.
+@@include(observation/fit.js)@@
+function getGW150914(){return @@include(data/gw150914.json)@@}
+function gwNetwork22(){return @@include(data/network.json)@@}
+function gwQ22(){return @@include(data/q.json)@@}
+function gwOrbit22(){return @@include(data/orbit.json)@@}
+function gwProjection23(){return @@include(data/projection.json)@@}
+function gwHorizons23(){return @@include(data/horizons.json)@@}
+function gwPropagation23(){return @@include(data/propagation.json)@@}
+function gwVolume24(){return @@include(data/volume.json)@@}
+function fieldWasm24(){return "@@base64(science24/field.wasm)@@"}
+function cases24(){return {"0180":{"sha":"011f5d57088494dd518f807ed83f00ba3d7a71f2494e59a78028bce95dbcd8bd","file":"0180-011f5d570884.bin","embedded24":""},"0306":{"sha":"09169317400c76324e632fd6e55eb15ca1509413b7877e4e0738d90239dadf79","file":"0306-09169317400c.bin","embedded24":""}}}
+@@include(science24/fields.js)@@
+@@include(science23/horizons/horizons.js)@@
+@@include(science23/scene.js)@@
+@@include(science23/replay.js)@@
+@@include(observation/views22.js)@@
+@@include(observation/science.js)@@
+@@include(observation/viewer.js)@@
+;

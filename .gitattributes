@@ -1,0 +1,6 @@
+# Preserve original binary and embedded source bytes on all platforms.
+* -text
+*.bin binary
+*.wasm binary
+*.webp binary
+src/vendor/h5wasm.js binary

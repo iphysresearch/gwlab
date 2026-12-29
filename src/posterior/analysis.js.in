@@ -1,0 +1,961 @@
+// Conditional coherent sky map, fixed intrinsic waveform and sky-independent
+// time window. Quadrature noise has unit variance in each detector.
+// Inputs are the complex matched-filter series and the reference template
+// norms, with the same time and phase origins in every detector.
+function coherent9(day,real,stations,opts={}){
+ const ids=['H1','L1','V1'].filter(id=>stations?.[id]),D=ids.length
+ const fail=warning=>({ok:false,coherent:true,ids,warning,best:null,mirror:null,ring:false,area90:null,grid:null,nx:0,ny:0})
+ if(D<2)return fail('相干定位至少需要两个有效台站。')
+ if(real&&ids.includes('V1'))return fail('GW150914 只有 H1、L1 两站数据。')
+ const amplitude=opts.amplitude??.6,fs=4096,deg=Math.PI/180
+ if(!Number.isFinite(amplitude)||amplitude<.1||amplitude>3)return fail('偏振振幅先验宽度超出范围。')
+ const st=ids.map(id=>stations[id])
+ let loud=0,snr2=0
+ for(let i=0;i<D;i++){
+   const {time,norm,snr,re,im}=st[i]
+   if(![time,norm,snr].every(Number.isFinite)||time<.1||time>3.9||!(norm>0&&snr>0)||re?.length!==fs*4||im?.length!==fs*4)
+     return fail('请提供同一模板的有效复匹配时序、峰值、峰时和归一化。')
+   if(snr>st[loud].snr)loud=i
+   snr2+=snr*snr
+ }
+ const snr=Math.sqrt(snr2)
+ const ref=Math.round(fs*st[loud].time),half=112,pad=92,nt=2*half,N=nt+2*pad
+ // Set phase-major fractional delay tables on the short data segment.
+ // 16-point Lagrange interpolation, nearest 1/1024-sample delay.
+ const Q=1024,L=16,first=ref-half-pad,terms=N*3
+ const coef=new Float64Array(L),den=new Float64Array(L)
+ for(let j=0;j<L;j++){
+   let v=1
+   for(let k=0;k<L;k++)if(j!==k)v*=j-k
+   den[j]=1/v
+ }
+ function phaseTable(s){
+   const out=new Float64Array(terms*Q)
+   for(let p=0;p<Q;p++){
+     const u=7+p/Q
+     let x=1
+     for(let j=0;j<L;j++)x*=u-j
+     if(p===0)coef[7]=1
+     else for(let j=0;j<L;j++)coef[j]=x*den[j]/(u-j)
+     let dest=p*terms
+     for(let k=0;k<N;k++){
+       let a=0,b=0
+       for(let j=0;j<L;j++){
+         const i=first+k+j-7
+         a+=coef[j]*s.re[i];b+=coef[j]*s.im[i]
+       }
+       out[dest++]=a;out[dest++]=b;out[dest++]=a*a+b*b
+     }
+   }
+   return out
+ }
+ const data=[]
+ for(const s of st){
+   for(let k=first-7;k<first+N+8;k++)if(!Number.isFinite(s.re[k]+s.im[k]))return fail('相干时窗中存在无效采样。')
+   coef.fill(0);data.push(phaseTable(s))
+ }
+ // Recover the celestial arm vectors and delays once, using three
+ // orthogonal source directions. Polarization basis angle is immaterial
+ // for the isotropic two-polarization Gaussian prior.
+ const axes=[[0,0],[90,0],[0,90]].map(([a,b])=>skySites8(day,a,b,0,real))
+ const arms=ids.map((id,i)=>({
+    x:axes.map(z=>z[id].muX),y:axes.map(z=>z[id].muY),
+    t:axes.map(z=>z[id].lag*fs*Q),scale:amplitude*st[i].norm
+ }))
+ const [u,v,w]=data
+ const A=new Float64Array(3),B=new Float64Array(3),T=new Int32Array(3)
+ let peakTime,peakRho
+ function index(q){return (q&(Q-1))*terms+3*(pad+Math.floor(q/Q))}
+ function evaluate(ca,sa,cb,sb,os){
+   const X=ca*cb,Y=sa*cb
+   for(let i=0;i<D;i++){
+     const {x,y,t,scale}=arms[i]
+     const xp=x[0]*sa-x[1]*ca,xq=x[2]*cb-(x[0]*ca+x[1]*sa)*sb
+     const yp=y[0]*sa-y[1]*ca,yq=y[2]*cb-(y[0]*ca+y[1]*sa)*sb
+     A[i]=.5*scale*(xp*xp-xq*xq-yp*yp+yq*yq);B[i]=scale*(xp*xq-yp*yq)
+     T[i]=Math.round(t[0]*X+t[1]*Y+t[2]*sb)
+   }
+   // P=G(I+G^T G)^-1 G^T. Cauchy-Binet avoids subtracting large
+   // near-equal numbers when two detectors see the same polarization.
+   const a=A[0],b=A[1],c=A[2],d=B[0],e=B[1],f=B[2]
+   const ab=a*e-b*d,bc=b*f-c*e,ac=a*f-c*d
+   const aa=a*a+d*d,bb=b*b+e*e,cc=c*c+f*f
+   const det=1+aa+bb+cc+ab*ab+bc*bc+ac*ac
+   const p0=(aa+ab*ab+ac*ac)*.5/det,p1=(bb+ab*ab+bc*bc)*.5/det,p2=(cc+ac*ac+bc*bc)*.5/det
+   const p01=(a*b+d*e+ac*bc)/det,p02=(a*c+d*f-ab*bc)/det,p12=(b*c+e*f+ab*ac)/det
+   let top=-Infinity,sum=0,imax=0
+   // Streaming log-sum-exp over a common geocentric time. Negligible
+   // contributions more than 40 log units down need no exponential.
+   for(let phase=0;phase<Q;phase+=Q/os){
+     let i=index(T[0]+phase),j=index(T[1]+phase),k=index(T[2]+phase)
+     const end=i+3*nt
+     for(;i<end;i+=3,j+=3,k+=3){
+       const ur=u[i],ui=u[i+1],vr=v[j],vi=v[j+1]
+       let value=p0*u[i+2]+p1*v[j+2]+p01*(ur*vr+ui*vi)
+       if(D===3)value+=p2*w[k+2]+p02*(ur*w[k]+ui*w[k+1])+p12*(vr*w[k]+vi*w[k+1])
+       if(value>top){
+         sum=1+sum*Math.exp(top-value);top=value;imax=nt-(end-i)/3+phase/Q
+       }else if(value>top-40)sum+=Math.exp(value-top)
+     }
+   }
+   peakTime=(ref-half+imax)/fs;peakRho=Math.sqrt(2*top)
+   return top+Math.log(sum/(nt*os))-Math.log(det)
+ }
+ // Sweep the entire sky at one degree. Refine the signal-bearing set
+ // and an extra one-cell border. At low SNR the set can cover the whole
+ // sphere. Then a uniform mesh replaces the refinement.
+ const coarse=new Float64Array(360*180),active=new Uint8Array(coarse.length)
+ let maximum=-Infinity
+ for(let j=0;j<180;j++){
+   const b=(j-89.5)*deg,cb=Math.cos(b),sb=Math.sin(b)
+   for(let i=0;i<360;i++){
+     const a=(i+.5)*deg,q=evaluate(Math.cos(a),Math.sin(a),cb,sb,1)
+     coarse[j*360+i]=q
+     if(q>maximum)maximum=q
+   }
+ }
+ const cut=maximum-17-.004*snr2
+ let count=0
+ for(let p=0;p<coarse.length;p++)if(coarse[p]>=cut){
+   const j=p/360|0,i=p%360
+   for(let y=Math.max(0,j-1);y<=Math.min(179,j+1);y++)for(let x=i-1;x<=i+1;x++){
+     const k=y*360+(x+360)%360
+     if(!active[k]){active[k]=1;count++}
+   }
+ }
+ const timeOversample=opts.timeOversample??Math.min(32,Math.max(1,2**Math.ceil(Math.log2(snr/11))))
+ let scale=snr>44?8:snr>15?4:2
+ while(scale>1&&count*scale*scale*timeOversample>730000)scale>>=1
+ const resolution=opts.resolution??scale
+ if(![1,2,4,8,16,32,64].includes(timeOversample)||![1,2,4,8].includes(resolution))return fail('相干求积网格无效。')
+ const nx=360*resolution,ny=180*resolution,n=nx*ny
+ const grid=new Float32Array(n),sin=new Float64Array(nx),cos=new Float64Array(nx),sizes=new Float64Array(ny)
+ for(let i=0;i<nx;i++){
+   const a=(i+.5)*deg/resolution
+   sin[i]=Math.sin(a);cos[i]=Math.cos(a)
+ }
+ let best=null,peak=-Infinity
+ const samples=new Uint32Array(count*resolution*resolution)
+ let used=0
+ // Keep log weights close to zero before conversion to Float32.
+ for(let j=0;j<ny;j++){
+   const b=((j+.5)/resolution-90)*deg,cb=Math.cos(b),sb=Math.sin(b)
+   sizes[j]=cb*2*Math.sin(.5*deg/resolution)/(deg*resolution)
+   const base=Math.floor(j/resolution)*360
+   for(let x=0;x<360;x++)if(active[base+x]){
+     for(let i=x*resolution;i<(x+1)*resolution;i++){
+       const score=evaluate(cos[i],sin[i],cb,sb,timeOversample)
+       const p=j*nx+i
+       if(score>peak){
+          peak=score;best={ra:(i+.5)/resolution,dec:b/deg,geoTime:peakTime,rho:peakRho}
+       }
+       grid[p]=score-maximum;samples[used++]=p
+     }
+   }
+ }
+ if(!best||!Number.isFinite(peak))return fail('当前时段无法形成相干天图。')
+ let mass=0
+ for(let j=0;j<used;j++){
+   const p=samples[j],weight=Math.exp(Math.min(0,grid[p]-(peak-maximum)))
+   grid[p]=weight;mass+=weight*sizes[Math.floor(p/nx)]
+ }
+ samples.sort((a,b)=>grid[b]-grid[a])
+ let area90=0,integral=0,m=0
+ while(m<used&&integral<.9*mass){
+   const p=samples[m++],area=sizes[Math.floor(p/nx)]
+   area90+=area;integral+=area*grid[p]
+ }
+ const threshold90=(grid[samples[m-1]]+(m<used?grid[samples[m]]:0))*.5
+ const resolved=m>=16&&snr<=350
+ const warning=(D===2?'双站相干响应仍有方向简并，峰值对振幅先验敏感。':'相干峰只对应当前模板，两偏振振幅已边缘化。')+
+     (resolved?'':'峰区接近网格极限，面积和峰位仅供示意。')
+ return {ok:true,coherent:true,ids,warning,ring:false,best,mirror:null,grid,nx,ny,threshold90,area90,amplitude,
+     resolved,logPeak:peak,skyIntegral:mass,areaPixels:m,timeOversample,resolution,
+     reference:ids[loud],interval:[(ref-half)/fs,(ref+half)/fs],evaluated:used}
+}
+
+// Restore a cheap inverse-projection lookup after structured cloning.
+// Interpolate in density, not in probability per cell.
+function coherentMap9(loc){
+ if(!loc?.ok)return loc
+ const {grid,nx,ny,threshold90}=loc
+ function at(ra,dec){
+   const x=(ra/360-Math.floor(ra/360))*nx-.5,y=Math.min(ny-1,Math.max(0,(dec+90)*ny/180-.5))
+   const i=Math.floor(x),j=Math.floor(y),u=x-i,v=y-j
+   const l=(i+nx)%nx,r=(i+1)%nx,s=j*nx,t=Math.min(ny-1,j+1)*nx
+   const weight=(1-v)*((1-u)*grid[s+l]+u*grid[s+r])+v*((1-u)*grid[t+l]+u*grid[t+r])
+   return {weight,in90:weight>=threshold90,deltaLogL:weight>0?-Math.log(weight):Infinity}
+ }
+ return {...loc,at}
+}
+
+;
+// Three known electromagnetic candidate directions, unknown intrinsic frequency,
+// initial phase and amplitude. Work with the complex X2 envelope near 3 mHz.
+// The frequency search receives data and a response dictionary only.
+const separate9=(()=>{
+ const N=256,days=120,T=86400*days,df=1/T,carrier=.003,day0=108,unit=1e-22,tau=2*Math.PI
+ const catalog=[
+   {name:'A',lon:39,lat:-12,inc:36,psi:22},
+   {name:'B',lon:232,lat:24,inc:57,psi:52},
+   {name:'C',lon:138,lat:-38,inc:52,psi:12}
+ ]
+ const span=12,sub=8,side=24,pad=16
+ const zeros=(n=N)=>new Float64Array(n)
+ const vec=(n=N)=>({r:zeros(n),i:zeros(n)})
+ const clone=z=>({r:z.r.slice(),i:z.i.slice()})
+ const dot=(a,b)=>{
+   let r=0,i=0
+   for(let k=0;k<N;k++){r+=a.r[k]*b.r[k]+a.i[k]*b.i[k];i+=a.r[k]*b.i[k]-a.i[k]*b.r[k]}
+   return {r,i}
+ }
+ const norm=a=>dot(a,a).r,abs2=z=>z.r*z.r+z.i*z.i
+ function add(a,b,r,i){
+   for(let k=0;k<N;k++){
+     a.r[k]+=r*b.r[k]-i*b.i[k]
+     a.i[k]+=i*b.r[k]+r*b.i[k]
+   }
+   return a
+ }
+ // Same acceleration and optical-path amplitudes as the v0.8 TDI exercise.
+ // Equal-arm independent secondary-noise approximation for the noise only.
+ function asd(f){
+   const c=299792458,w=tau*f,x=w*3e9/c
+   const a=3e-15*Math.hypot(1,.0004/f)*Math.hypot(1,(f/.008)**2)/(w*c)
+   const o=8e-12*w*Math.hypot(1,(.002/f)**2)/c
+   return Math.abs(8*Math.sin(2*x)*Math.sin(x))*Math.sqrt(2*(1+Math.cos(x)**2)*a*a+o*o)
+ }
+ // For a real carrier Re[z exp(iωt)], the physical positive-frequency Fourier
+ // integral is T/2 times the normalized complex DFT of its slow envelope.
+ const sigma=Float64Array.from({length:N},(_,k)=>asd(carrier+df*(k<N/2?k:k-N))/Math.sqrt(T))
+ function whiten(z){
+   fft7(z.r,z.i)
+   for(let k=0;k<N;k++){z.r[k]/=N*sigma[k];z.i[k]/=N*sigma[k]}
+   return z
+ }
+ function envelope(z){
+   const a=clone(z)
+   for(let k=0;k<N;k++){a.r[k]*=N*sigma[k];a.i[k]*=N*sigma[k]}
+   fft7(a.r,a.i,true)
+   return a
+ }
+ const rms=z=>Math.sqrt(norm(envelope(z))/(2*N))
+ function spectrum(z){
+   const a=envelope(z),b=vec(N*pad)
+   b.r.set(a.r);b.i.set(a.i)
+   fft7(b.r,b.i)
+   return Float64Array.from({length:2*side*pad+1},(_,j)=>{
+     const i=(N*pad+j-side*pad)%(N*pad)
+     return Math.hypot(b.r[i],b.i[i])/N
+   })
+ }
+ // The underlying signal model has no packet edge. Phase refers to the SSB
+ // at t=0. Ecliptic basis follows the west/north convention of skyAt.
+ function response(d,f){
+   const ang=x=>x*Math.PI/180,a=ang(d.lon),b=ang(d.lat),c=ang(d.psi),mu=Math.cos(ang(d.inc))
+   const n={x:Math.cos(a)*Math.cos(b),y:Math.sin(a)*Math.cos(b),z:Math.sin(b)}
+   const west=[Math.sin(a),-Math.cos(a),0],north=[-Math.cos(a)*Math.sin(b),-Math.sin(a)*Math.sin(b),Math.cos(b)]
+   const rotate=(u,v)=>Object.fromEntries(['x','y','z'].map((k,i)=>[k,u*west[i]+v*north[i]]))
+   const sky={ecl:{n,p:rotate(Math.cos(c),Math.sin(c)),q:rotate(-Math.sin(c),Math.cos(c))}}
+   function phasor(phase){
+     const model={fixed:true,f0:f,at(t){
+       const phi=tau*f*t+phase
+       return {plus:.5*(1+mu*mu)*Math.cos(phi),cross:mu*Math.sin(phi)}
+     }}
+     return spaceTwin6(model,sky,day0,{x:0,y:0,z:0})
+   }
+   const u=phasor(0),v=phasor(-Math.PI/2),z=vec()
+   for(let k=0;k<N;k++){
+     const t=T*k/N,r=u.x2(t),i=v.x2(t),phi=tau*f*t,C=Math.cos(phi),S=Math.sin(phi)
+     z.r[k]=r*C+i*S;z.i[k]=i*C-r*S
+   }
+   return z
+ }
+ // Interpolate the slowly varying transfer function, NOT the carrier phase.
+ // Injection uses direct calls to spaceTwin6 at the true frequency.
+ const bases=[]
+ function template(id,bin){
+   const [l,m,h]=bases[id]??(bases[id]=[-span,0,span].map(b=>response(catalog[id],carrier+b*df)))
+   const z=vec(),x=bin/span,u=x*(x-1)/2,v=1-x*x,w=x*(x+1)/2
+   for(let k=0;k<N;k++){
+     const r=(u*l.r[k]+v*m.r[k]+w*h.r[k])*unit,i=(u*l.i[k]+v*m.i[k]+w*h.i[k])*unit
+     const phi=tau*bin*k/N,C=Math.cos(phi),S=Math.sin(phi)
+     z.r[k]=C*r-S*i;z.i[k]=C*i+S*r
+   }
+   return {id,bin,z:whiten(z)}
+ }
+ const dictionary=catalog.map(()=>new Map())
+ function coarse(id,b){
+   const cache=dictionary[id]
+   if(!cache.has(b))cache.set(b,template(id,b/sub))
+   return cache.get(b)
+ }
+ // QR in the weighted complex Fourier space. Maintain the projected data
+ // residual and the orthonormal basis to profile any new direction exactly.
+ function fit(data,atoms){
+   const res=clone(data),basis=[],R=[],coeff=[]
+   for(const atom of atoms){
+     const u=clone(atom.z),column=[]
+     for(const q of basis){
+       const v=dot(q,u);column.push(v);add(u,q,-v.r,-v.i)
+     }
+     const len=Math.sqrt(norm(u))
+     if(!(len>1e-7*Math.sqrt(norm(atom.z))))throw Error('候选波形近线性相关')
+     for(let k=0;k<N;k++){u.r[k]/=len;u.i[k]/=len}
+     const v=dot(u,res)
+     add(res,u,-v.r,-v.i)
+     basis.push(u);column.push({r:len,i:0});R.push(column);coeff.push(v)
+   }
+   for(let j=atoms.length-1;j>=0;j--){
+     const v=coeff[j];v.r/=R[j][j].r;v.i/=R[j][j].r
+     for(let k=0;k<j;k++){
+       const a=R[j][k]
+       coeff[k].r-=a.r*v.r-a.i*v.i;coeff[k].i-=a.r*v.i+a.i*v.r
+     }
+   }
+   return {res,basis,coeff}
+ }
+ function projected(q,z){
+   let n=norm(z)
+   for(const u of q.basis)n-=abs2(dot(u,z))
+   return Math.max(0,n)
+ }
+ function winner(q,ids,previous){
+   function gain(a){
+     const n=projected(q,a.z)
+     return n>1e-14*norm(a.z)?abs2(dot(a.z,q.res))/n:-Infinity
+   }
+   let best=previous,score=previous?gain(previous):-Infinity
+   function visit(a){
+     const g=gain(a)
+     if(g>score){score=g;best=a}
+     return g
+   }
+   for(const id of ids)for(let b=-span*sub;b<=span*sub;b++)visit(coarse(id,b))
+   const id=best.id
+   let left=Math.max(-span,best.bin-1/sub),right=Math.min(span,best.bin+1/sub)
+   const u=.5*(Math.sqrt(5)-1),probe=x=>visit(template(id,x))
+   let x=right-u*(right-left),y=left+u*(right-left),p=probe(x),r=probe(y)
+   for(let k=0;k<26;k++){
+     if(p>r){right=y;y=x;r=p;x=right-u*(right-left);p=probe(x)}
+     else{left=x;x=y;p=r;y=left+u*(right-left);r=probe(y)}
+   }
+   return best
+ }
+ const omit=(a,j)=>a.filter((_,i)=>i!==j)
+ function polish(data,atoms){
+   for(let sweep=0;sweep<14;sweep++){
+     let shift=0
+     for(let j=0;j<atoms.length;j++){
+       const old=atoms[j],partial=fit(data,omit(atoms,j))
+       atoms[j]=winner(partial,[old.id],old)
+       shift=Math.max(shift,Math.abs(old.bin-atoms[j].bin))
+     }
+     if(shift<2e-7)break
+   }
+   return fit(data,atoms)
+ }
+ function solve(data,steps){
+   const original=norm(data),history=[{step:0,name:null,f:null,rms:rms(data),removed:0}]
+   let atoms=[],q=fit(data,atoms),leading
+   for(let step=1;step<=steps;step++){
+     const rest=catalog.map((_,i)=>i).filter(i=>!atoms.some(a=>a.id===i))
+     const next=winner(q,rest)
+     atoms.push(next)
+     if(step===1)leading=next
+     q=step===1?fit(data,atoms):polish(data,atoms)
+     // Retry the last two directions in the opposite order to reduce alias locking.
+     if(step===3){
+       const alt=[leading,winner(fit(data,[leading]),[next.id])]
+       const pair=polish(data,alt)
+       alt.splice(1,0,winner(pair,[atoms[1].id]))
+       const candidate=polish(data,alt)
+       if(norm(candidate.res)<norm(q.res)){q=candidate;atoms=alt}
+     }
+     history.push({step,name:catalog[next.id].name,f:carrier+atoms[step-1].bin*df,
+       rms:rms(q.res),removed:Math.max(0,1-norm(q.res)/original)})
+   }
+   return {atoms,q,history}
+ }
+ function inject(opt){
+   const rand=random7(opt.seed,'sep9-lines'),center=(rand()-.5)*5
+   const clean=vec(),truth=[]
+   for(let id=0;id<opt.count;id++){
+     const d=catalog[id],bin=center+(id-(opt.count-1)/2)*opt.gap,f=carrier+bin*df
+     const amp=unit*[3.8,2.4,1.7][id],phase=tau*rand(),u=response(d,f)
+     truth.push({...d,f,amp,phase})
+     for(let k=0;k<N;k++){
+       const p=tau*bin*k/N+phase,c=Math.cos(p),s=Math.sin(p)
+       clean.r[k]+=amp*(c*u.r[k]-s*u.i[k]);clean.i[k]+=amp*(s*u.r[k]+c*u.i[k])
+     }
+   }
+   const noise=vec(),rng=random7(opt.seed,'sep9-noise')
+   for(let k=0;k<N;k++){
+     const a=opt.noise*Math.sqrt(-2*Math.log(rng())),phase=tau*rng()
+     noise.r[k]=a*Math.cos(phase);noise.i[k]=a*Math.sin(phase)
+   }
+   whiten(clean)
+   return {truth,clean,noise,data:add(clone(clean),noise,1,0)}
+ }
+ let cache
+ return function separate9(opts={}){
+   const opt={count:3,gap:1.6,noise:1,seed:1701,steps:3,...opts}
+   const {count,gap,noise,seed,steps}=opt
+   if(![2,3].includes(count)||!Number.isFinite(gap)||gap<0||gap>6||
+      !Number.isFinite(noise)||noise<0||noise>5||!Number.isInteger(seed)||seed<0||seed>999999||
+      !Number.isInteger(steps)||steps<0||steps>3)throw RangeError('太极多源分离参数无效')
+   const key=[count,gap,noise,seed].join('/')
+   if(cache?.key!==key)cache={key,...inject(opt)}
+   const {truth,clean,noise:background,data}=cache
+   const {atoms,q,history}=solve(data,steps)
+   const components=[],found=atoms.map((a,j)=>{
+     const v=q.coeff[j],s=projected(fit(data,omit(atoms,j)),a.z)
+     components.push(spectrum(add(vec(),a.z,v.r,v.i)))
+     return {...catalog[a.id],f:carrier+a.bin*df,amp:unit*Math.sqrt(abs2(v)),
+       phase:(Math.atan2(v.i,v.r)+tau)%tau,snr:noise?Math.sqrt(s*abs2(v))/noise:null}
+   })
+   const notes=[]
+   if(!noise)notes.push('未加噪声，信噪比无定义。')
+   if(found.some(x=>x.snr!==null&&x.snr<5))notes.push('有弱分量，增加拟合项可能吸收噪声。')
+   if(found.some((x,i)=>found.some((y,j)=>i!==j&&Math.abs(x.f-y.f)<df)))notes.push('有频差小于 1/T 的候选，结果依赖方向先验。')
+   const last=history[steps]
+   return {days,carrier,df,day0,history,removed:last.removed,rms:last.rms,noiseRms:rms(background),
+     freq:Float64Array.from({length:2*side*pad+1},(_,j)=>carrier+df*(j/pad-side)),
+     raw:spectrum(data),fit:spectrum(add(clone(data),q.res,-1,0)),residual:spectrum(q.res),
+     clean:spectrum(clean),noiseSpectrum:spectrum(background),components,truth:truth.map(a=>({...a})),found,warning:notes.join('')}
+ }
+})()
+
+;
+const palette9=['#70e5f5','#ffc17b','#b8a4ff','#8de2b9']
+function frame9(canvas,{o,R,P,M,B,D,pick,truth,dwdScale="log"}){
+ const {width:w,height:h}=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio,2),c=canvas.getContext('2d')
+ if(!w||!h)return
+ const small=w<570,tiny=w<390,fs=small?10:12,txt='#dbeeff',sub='#9db7ce',line='#274055',ink=palette9
+ canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)
+ c.setTransform(dpr,0,0,dpr,0,0)
+ function label(t,x,y,color=sub,align='left',size=fs){
+   c.font=size+'px -apple-system,"PingFang SC",sans-serif';c.textAlign=align;c.textBaseline='middle';c.fillStyle=color;c.fillText(t,x,y)
+ }
+ function rule(x,y,X,Y,color=line,dash=[]){
+   c.strokeStyle=color;c.lineWidth=1;c.setLineDash(dash);c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.stroke();c.setLineDash([])
+ }
+ function rectangle(x,y,W,H,color){c.fillStyle=color;c.fillRect(x,y,W,H)}
+ function curve(a,x,y,color,thickness=1.5,fill=false){
+   c.beginPath()
+   for(let i=0;i<a.length;i++)c[i?'lineTo':'moveTo'](x(i),y(a[i]))
+   if(fill){c.lineTo(x(a.length-1),y(0));c.lineTo(x(0),y(0));c.closePath();c.fillStyle=color;c.fill()}
+   else{c.strokeStyle=color;c.lineWidth=thickness;c.stroke()}
+ }
+ function marker(x,y,color){
+   c.save();c.translate(x,y);c.rotate(Math.PI/4)
+   c.strokeStyle='#081524';c.lineWidth=4;c.strokeRect(-4,-4,8,8)
+   c.strokeStyle=color;c.lineWidth=2;c.strokeRect(-4,-4,8,8);c.restore()
+ }
+ if(o.page==='map'&&M?.ok)return drawMap8(c,w,h,M,truth,pick)
+ if(o.page!=='space'&&(!R||!R.ok&&['post','map'].includes(o.page)||o.page==='map'&&!M?.ok)){
+   label(M?.warning||'没有满足条件的共同模板',w/2,h/2-15,ink[1],'center',small?14:18)
+   label('检查门限或更换输入，再进行推断。',w/2,h/2+15,sub,'center')
+   return
+ }
+ const L=small?45:62,W=w-L-(small?18:30)
+ if(o.page==='bank'){
+   const rows=R.rows,axes=d=>[...new Set(rows.map(r=>r[d]))].sort((a,b)=>a-b)
+   const X=axes('mc'),Y=axes('chi'),top=38,bottom=h*.585,dx=W/X.length,dy=(bottom-top)/Y.length
+   const bins=new Map(),cx=x=>L+dx*(X.indexOf(x)+.5),cy=y=>bottom-dy*(Y.indexOf(y)+.5)
+   for(const z of rows){
+     const k=z.mc+','+z.chi
+     if(!bins.has(k)||bins.get(k).score<z.score)bins.set(k,z)
+   }
+   const scores=[...bins.values()].map(r=>r.score),lo=Math.min(...scores),hi=Math.max(...scores)
+   const colors=[[11,32,56],[17,61,94],[19,109,145],[39,176,187],[123,224,210],[255,210,124],[255,137,70]]
+   const paint=v=>{
+     const z=Math.min(5.9999,6*v),j=Math.floor(z)
+     return 'rgb('+colors[j].map((a,k)=>Math.round(a+(colors[j+1][k]-a)*(z-j))).join(',')+')'
+   }
+   label('有效自旋  χeff',L,18,txt)
+   const sw=small?65:125
+   for(let j=0;j<sw;j++)rectangle(L+W-sw-28+j,14,1.3,8,paint(j/sw))
+   label('ρ  '+lo.toFixed(1),L+W-sw-34,18,sub,'right');label(hi.toFixed(1),L+W+3,18,sub,'right')
+   Y.forEach((y,j)=>{
+     if(!small||j%2===0||y===0)label(y.toFixed(2),L-8,cy(y),y===0?txt:sub,'right')
+     X.forEach((x,i)=>{
+       const z=bins.get(x+','+y)
+       const p=(z.score-lo)/Math.max(1e-9,hi-lo)
+       rectangle(L+i*dx+1,cy(y)-dy/2+1,dx-2,dy-2,paint(p))
+       if(w>720&&dy>=20&&p>.62&&z.id!==R.best.id&&z.id!==pick?.id)label(z.score.toFixed(1),cx(x),cy(y),p>.66?'#072738':'#d6faff','center',11)
+     })
+   })
+   X.forEach((x,i)=>{if(!small||i%3===0)label(x.toFixed(small?1:2),cx(x),bottom+14,sub,'center',small?10:11)})
+   label('啁啾质量  ℳ / M☉    ·    按模板格点排列',L+W/2,bottom+32,sub,'center')
+   marker(cx(R.best.mc),cy(R.best.chi),'#fff')
+   if(pick?.mc!=null){
+     c.strokeStyle=ink[1];c.lineWidth=2;c.strokeRect(cx(pick.mc)-dx/2+1,cy(pick.chi)-dy/2+1,dx-2,dy-2)
+   }
+   const y0=bottom+73,y1=h-28,k=R.stations.H1.k,half=small?300:440
+   const max=Math.ceil(1.12*Math.max(...R.ids.map(id=>R.best.snr[id])))
+   label(R.ok?'最佳符合模板的匹配信噪比':'最高分模板的匹配信噪比',L,y0-16,txt)
+   const toY=v=>y1-v/max*(y1-y0)
+   for(const d of [0,max/2,max]){rule(L,toY(d),L+W,toY(d));label(d,L-7,toY(d),sub,'right')}
+   const ticks=small?4:8
+   for(let j=0;j<=ticks;j++){
+     const x=L+j*W/ticks
+     rule(x,y0,x,y1)
+     label(((k-half+2*half*j/ticks)/4096).toFixed(3),x,y1+15,sub,j===ticks?'right':j?'center':'left')
+   }
+   R.ids.forEach((id,i)=>curve(R.stations[id].rho.subarray(k-half,k+half+1),j=>L+j*W/(2*half),toY,ink[i]))
+   if(o.cut<=max)rule(L,toY(o.cut),L+W,toY(o.cut),'#ffffff85',[3,4])
+   return (x,y)=>x>=L&&x<L+W&&y>=top&&y<bottom?bins.get(X[Math.floor((x-L)/dx)]+','+Y[Math.floor((bottom-y)/dy)]):null
+ }
+ if(o.page==='post'&&o.joint){
+   // The cells represent probability mass, not density. Keep every
+   // grid point visible on the nonuniform bank axes.
+   const xs=P.summary.mc.values,ys=P.summary.chi.values
+   const n=xs.length,m=ys.length,prob=new Float64Array(n*m)
+   R.rows.forEach((r,j)=>prob[ys.indexOf(r.chi)*n+xs.indexOf(r.mc)]+=P.weights[j])
+   const max=Math.max(...prob),top=56,bottom=h-102,dx=W/n,dy=(bottom-top)/m
+   label('χeff  ·  已对质量比 q 求和',L,22,txt)
+   label('最重格 '+(100*max).toFixed(1)+'%',L+W,22,ink[1],'right')
+   const mx=new Float64Array(n),my=new Float64Array(m)
+   for(let j=0;j<m;j++)for(let i=0;i<n;i++){
+     const v=prob[j*n+i],u=Math.sqrt(v/max)
+     const x=L+i*dx,y=bottom-(j+1)*dy
+     mx[i]+=v;my[j]+=v
+     const r=Math.round(12+234*u*u),g=Math.round(37+179*u),b=Math.round(61+423*u-360*u*u)
+     rectangle(x+1,y+1,dx-2,dy-2,'rgb('+r+','+g+','+b+')')
+     if(!small&&dy>=19&&v>.005)label((100*v).toFixed(1)+'%',x+dx/2,y+dy/2,u>.55?'#08283a':txt,'center',11)
+   }
+   ys.forEach((y,j)=>{if(!small||j%2===0||!y)label(y.toFixed(2),L-7,bottom-(j+.5)*dy,sub,'right')})
+   const maxM=Math.max(...mx)
+   xs.forEach((x,i)=>{
+     const H=42*mx[i]/maxM
+     rectangle(L+i*dx+1,h-51-H,dx-2,H,ink[0])
+     if(!small||i%3===0)label(x.toFixed(small?1:2),L+(i+.5)*dx,h-36,sub,'center',small?10:11)
+   })
+   rule(L,h-51,L+W,h-51)
+   label('啁啾质量 ℳ / M☉   ·   下方为边缘概率',L+W/2,h-15,txt,'center')
+   if(pick?.prob!=null){
+     c.lineWidth=2;c.strokeStyle='#ffe0a6'
+     c.strokeRect(L+pick.i*dx+1,bottom-(pick.j+1)*dy+1,dx-2,dy-2)
+   }
+   return (x,y)=>{
+     const i=Math.floor((x-L)/dx),j=Math.floor((bottom-y)/dy)
+     if(i<0||i>=n||j<0||j>=m)return null
+     return {i,j,mc:xs[i],chi:ys[j],prob:prob[j*n+i]}
+   }
+ }
+ if(o.page==='post'){
+   const dims=['m1','m2','mc','chi'],names=['主星质量  m₁','次星质量  m₂','啁啾质量  ℳ','有效自旋  χeff']
+   const cols=small?1:2,ww=w/cols,hh=h/(4/cols)
+   dims.forEach((name,i)=>{
+     const axis=P.summary[name],{lo,mid,hi,values,prob}=axis
+     const X=(i%cols)*ww,Y=Math.floor(i/cols)*hh,x0=X+(small?22:36),x1=X+ww-(small?20:30),y0=Y+(small?30:52),y1=Y+hh-(small?23:37)
+     const n=name==='chi'?Math.max(1,values.length):name==='mc'?values.length:small?21:29
+     const bars=Array(n).fill(0),byIndex=['mc','chi'].includes(name)
+     const first=values[0],last=values.at(-1),index=v=>byIndex?values.indexOf(v):Math.min(n-1,Math.floor(n*(v-first)/(last-first)))
+     values.forEach((v,j)=>bars[index(v)]+=prob[j])
+     const max=Math.max(...bars),dx=(x1-x0)/n
+     label(names[i]+(i===3?'':' / M☉'),x0,Y+(small?15:23),txt,'left',small?11:14)
+     label(mid.toFixed(2)+'  ['+lo.toFixed(2)+', '+hi.toFixed(2)+']',x1,Y+(small?15:23),ink[i],'right',small?10:12)
+     for(let j=0;j<=2;j++)rule(x0,y1-(y1-y0)*j/2,x1,y1-(y1-y0)*j/2)
+     const left=index(lo),right=index(hi)
+     rectangle(x0+left*dx,y0,(right-left+1)*dx,y1-y0,ink[i]+'13')
+     bars.forEach((v,j)=>{
+       const H=(y1-y0)*v/max*.92,wide=Math.min(dx*.81,39)
+       rectangle(x0+(j+.5)*dx-wide/2,y1-H,wide,H,j>=left&&j<=right?ink[i]:ink[i]+'76')
+     })
+     const x=x0+(index(mid)+.5)*dx
+     rule(x,y0-2,x,y1,'#f6fbffdc',[3,4])
+     for(let j=0;j<n;j++){
+       if(n>1&&j!==0&&j!==n-1&&j!==Math.floor(n/2))continue
+       const v=byIndex?values[j]:first+(last-first)*j/(n-1)
+       label(v.toFixed(i===3?2:1),x0+(j+.5)*dx,y1+14,sub,n===1?'center':j===0?'left':j===n-1?'right':'center')
+     }
+   })
+   return
+ }
+ if(o.page==='far'&&B){
+   const trials=B.trial,max=Math.ceil(Math.max(10,...trials.map(t=>t.raw))+.5),n=small?14:26
+   const y0=47,y1=h*.60,bins=Array(n).fill(0),pass=bins.slice(),dx=W/n
+   for(const v of trials){
+     if(v.raw>0)bins[Math.floor(n*v.raw/max)]++
+     if(v.score>0)pass[Math.floor(n*v.score/max)]++
+   }
+   const peak=Math.max(2,...bins,...pass),scale=Math.ceil(peak/4)*4
+   label('时间相容的背景次数',L,20,txt);label('无相容峰 '+trials.filter(t=>!t.raw).length+' 组',L+W,20,sub,'right')
+   for(let i=0;i<=4;i++){const y=y1-i*(y1-y0)/4;rule(L,y,L+W,y);label(scale*i/4,L-7,y,sub,'right')}
+   for(let i=0;i<n;i++){
+     for(const [a,col,frac] of [[bins,'#2f788f',.87],[pass,ink[1],.48]]){
+       const H=(y1-y0)*a[i]/scale
+       rectangle(L+(i+.5-frac/2)*dx,y1-H,dx*frac,H,col)
+     }
+   }
+   const ticks=small?4:8
+   for(let i=0;i<=ticks;i++)label((max*i/ticks).toFixed(1),L+i*W/ticks,y1+14,sub,'center')
+   label('网络统计量  ρ',L+W/2,y1+33,txt,'center')
+   const base=h-30,bh=base-y1-76
+   label('逐次时移 · 通过单站门限的最高分',L,y1+58,txt)
+   rule(L,base,L+W,base);rule(L,base-bh,L+W,base-bh)
+   const M=Math.max(max,R.score*1.1)
+   for(let i=0;i<trials.length;i++){
+     const X=L+W*(i+.5)/trials.length,H=bh*trials[i].score/M
+     rectangle(X-1,base-H-1,2,H+2,trials[i].ok?ink[1]:'#52859a')
+   }
+   if(R.ok){
+     const y=base-bh*R.score/M
+     rule(L,y,L+W,y,ink[0],[4,4]);label(R.score.toFixed(1),L-7,y,ink[0],'right')
+   }
+   label('1',L,base+15);label(trials.length+' 次',L+W,base+15,sub,'right')
+   return
+ }
+@@include(dwd24/graph.js)@@}
+
+;
+const base9={active:false,joint:false,page:'bank',data:'real',bank:'full',prior:'flat',sky:'coherent',amplitude:.6,
+ triple:true,notch:true,cut:5,lo:35,hi:350,blocks:6,scale:1,seed:1701,peak:2,gain:80,day:120.75,
+ inc:45,psi:20,ra:25,dec:15,distFactor:1,truth:false,spinSeed:1701,count:3,gap:1.6,noise:1,steps:3}
+const menus9={page:{bank:'模板库搜索',far:'背景误警率',post:'参数后验',map:'相干定位',space:'太极多源'},
+ data:{sim:'双黑洞 · 无自旋',plus:'双黑洞 · χ = +0.10',minus:'双黑洞 · χ = −0.10',empty:'仅噪声',real:'GW150914'},
+ bank:{full:'全库 · 1001',coarse:'粗网格 · 140',zero:'零自旋 · 91'},
+ prior:{flat:'平坦 ℳ、q、χ',lowSpin:'低自旋 · σ = 0.05',uniformMass:'分量质量平坦'},
+ sky:{coherent:'相干响应',timing:'仅到时差'},amplitude:[.3,.6,1.2],blocks:[4,5,6],count:[2,3],steps:[0,1,2,3],
+ lo:[20,25,35,50,80,120],hi:[150,200,250,350,400]}
+function check9(raw){
+ const limits={scale:[.1,5],cut:[0,50],seed:[0,999999],spinSeed:[0,999999],peak:[1.35,2.65],gain:[0,150],
+   day:[0,364],inc:[0,180],psi:[0,180],ra:[0,360],dec:[-90,90],distFactor:[.1,10],noise:[0,5],gap:[0,6]}
+ const out={}
+ for(const [k,v] of Object.entries(base9)){
+   const a=raw?.[k],range=limits[k],choices=menus9[k]
+   if(typeof a!==typeof v||typeof a==='number'&&!Number.isFinite(a)||
+     range&&(a<range[0]||a>range[1])||choices&&!(Array.isArray(choices)?choices.includes(a):Object.hasOwn(choices,a))||
+     ['seed','spinSeed'].includes(k)&&!Number.isInteger(a))throw Error('科学推断参数无效 '+k)
+   out[k]=a
+ }
+ return out
+}
+function infer9(lab,stop){
+ let dwdScale='log';
+ const host=$('i'),ui=k=>$('i-'+k),all=q=>Array.from(host.querySelectorAll(q))
+ const text=(k,v)=>ui(k).textContent=v,html=(k,v)=>ui(k).innerHTML=v,colors=palette9
+ const f=(x,d=2)=>Number.isFinite(x)?x.toFixed(d):'—',exp=x=>Number.isFinite(x)?x.toExponential(2):'—'
+ const key=(i,v)=>'<span class="i-key" style="color:'+colors[i]+'">'+v+'</span>'
+ const note=v=>'<p>'+v+'</p>',hot=v=>'<p class="i-hot">'+v+'</p>',head=v=>'<h3>'+v+'</h3>'
+ const flex=(a,b)=>'<div class="i-flex">'+a+b+'</div>',metric=(a,b)=>flex(a,'<span class="i-num">'+b+'</span>')
+ const button=(k,v)=>'<button data-action9="'+k+'">'+v+'</button>'
+ const table=(titles,rows)=>'<table><thead><tr>'+titles.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+ const select=(k,name,choices=menus9[k],unit='')=>'<label>'+name+'<select aria-label="'+(name||k)+'" data-key9="'+k+'">'+
+   (Array.isArray(choices)?choices.map(x=>[x,x]):Object.entries(choices)).map(([v,label])=>'<option value="'+v+'" '+(String(o[k])===String(v)?'selected':'')+'>'+label+unit+'</option>').join('')+'</select></label>'
+ const box=(k,label)=>'<label><input data-key9="'+k+'" type="checkbox" '+(o[k]?'checked':'')+'>'+label+'</label>'
+ const slider=(k,label,min,max,step)=>'<label>'+label+'<input data-key9="'+k+'" type="range" aria-label="'+label+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+o[k]+'"><output>'+o[k]+'</output></label>'
+ let o={...base9},R=null,B=null,D=null,coh=null,timing=null,worker=null,job='',progress='',failure='',inverse,pick
+ const log=[],space=()=>o.page==='space',real=()=>o.data==='real',post=()=>R?.posts[o.prior],map=()=>o.sky==='timing'?timing:coh
+ const truth=()=>o.truth&&!real()&&o.data!=='empty'?{ra:o.ra,dec:o.dec}:null
+ const ready=()=>space()?!!D:!!R&&(o.page==='bank'||o.page==='far'&&!!B||o.page==='post'&&R.ok||o.page==='map'&&map()?.ok)
+ const reset=()=>{
+   worker?.terminate();worker=null;R=B=coh=timing=null;job=progress=failure='';pick=null
+ }
+ function launch(){
+   const ids=real()||!o.triple?['H1','L1']:['H1','L1','V1']
+   const data=real()?search8.observed():simulate8(imrModel(o),skySites8(o.day,o.ra,o.dec,o.psi),{gain:o.gain,scale:o.scale,seed:o.seed,peak:o.peak,inject:o.data==='sim'})
+   const net={n:16384,fs:4096,dt:1/4096}
+   for(const id of ids){
+     const {calibrated,asd,lag,plus,cross}=data[id]
+     net[id]={calibrated,asd,lag,plus,cross,off:real()?search8.series(id):null}
+   }
+   const url=URL.createObjectURL(new Blob([$('engine9').textContent],{type:'text/javascript'}))
+   const active=worker=new Worker(url)
+   URL.revokeObjectURL(url)
+   active.onerror=e=>{if(active===worker){failure=e.message||'计算线程出错';job='';render()}}
+   active.onmessage=({data:d})=>{
+     if(active!==worker)return
+     if(d.progress){progress='离源记录 '+d.progress+' / '+d.total;busy();return}
+     job=progress=''
+     if(d.error){failure=d.error;render();return}
+     if(d.result)R=d.result
+     if(d.background)B=d.background
+     if(d.loc)coh=coherentMap9(d.loc)
+     update()
+   }
+   job='run';active.postMessage({job,net,ids,o,source:o,earth:earth3data})
+ }
+ function update(){
+   if(!o.active)return
+   try{
+     if(space()){
+       D=separate9({seed:o.spinSeed,gap:o.gap,noise:o.noise,count:o.count,steps:o.steps})
+     }else if(!failure&&!job){
+       if(!R)launch()
+       else if(o.page==='far'&&B?.n!==o.blocks){
+         B=null;job='far';worker.postMessage({job,blocks:o.blocks})
+       }else if(o.page==='map'&&R.ok){
+         if(!timing)timing=localize8(o.day,real(),Object.fromEntries(R.ids.map(id=>[id,{time:R.stations[id].time,sigma:R.stations[id].sigma}])))
+         if(o.sky==='coherent'&&(!coh||coh.ok&&coh.amplitude!==o.amplitude)){
+           coh=null;job='sky';worker.postMessage({job,day:o.day,amplitude:o.amplitude})
+         }
+       }
+     }
+   }catch(e){failure=e.message;job=''}
+   render()
+ }
+ function busy(){
+   const title={run:'正在搜索模板库',far:'正在计算错时背景',sky:'正在积分相干天图'}
+   const visible=!space()&&(failure||!R||job==='far'&&o.page==='far'||job==='sky'&&o.page==='map'&&o.sky==='coherent')
+   ui('busy').hidden=!visible
+   if(visible){
+     text('busy',failure?'计算失败 · '+failure:title[job]+(progress?'　'+progress:''))
+     if(!failure)ui('busy').appendChild(document.createElement('progress'))
+   }
+   for(const id of ['report','csv','log'])ui(id).disabled=!ready()||!!failure
+ }
+ function draw(){
+   if(!o.active)return
+   inverse=null
+   if(!ui('busy').hidden){text('legend','');return}
+   const M=map()
+   inverse=frame9(ui('plot'),{o,R,B,D,P:post(),M,truth:truth(),pick,dwdScale})
+   let legend=''
+   if(space()){
+     const scaleText=dwdScale==='log'?'对数':'线性'
+     ui('plot').setAttribute('aria-label','太极 X₂ 分数频率幅度谱，'+scaleText+'纵轴，联合拟合残差与模拟纯噪声对照')
+     legend='<div class="i-dwd-keys"><span class="i-key" style="color:#d5e5f5">合成观测</span>'+
+       D.found.map((v,i)=>key(i,'拟合 '+v.name)).join('')+key(3,'残差')+'<span class="i-dwd-dash">纯噪声</span></div>'
+     const val=x=>x===0?'0':exp(x)
+     if(pick?.j!=null){
+       const j=pick.j
+       legend+='<div class="i-dwd-read" role="status"><span>'+f(D.freq[j]*1000,7)+' mHz</span><span>观测 '+val(D.raw[j])+'</span><span>残差 '+val(D.residual[j])+'</span><span>纯噪声 '+val(D.noiseSpectrum[j])+'</span></div>'
+     }
+     legend+='<div class="i-dwd-help">'+(o.noise===0?'噪声倍率为 0，纯噪声幅度为 0。':'橙色虚线为本次注入的纯噪声谱。')+(dwdScale==='log'?'对数轴不显示零值。':'')+'点选频率读取幅度。</div>'
+   }else if(o.page==='bank'&&R){
+     legend=R.ids.map((k,i)=>key(i,k)).join('')+'<span>时间 / s</span>'
+     const z=pick||R.best
+     legend+='<span>'+(pick?'点选':'◇ 峰值')+'　ℳ '+f(z.mc)+'　q '+f(z.q)+'　χ '+f(z.chi)+'　ρ '+f(z.score)+'</span>'
+   }else if(o.page==='post'&&R?.ok&&o.joint)legend=pick?.prob!=null?'ℳ '+f(pick.mc)+' M☉　χeff '+f(pick.chi)+'　联合概率 '+f(pick.prob*100,4)+'%':'点选单元格查看联合概率。颜色按概率的平方根缩放。'
+   else if(o.page==='post'&&R?.ok)legend='<span>浅色带为 90% 等尾区间，虚线为中位数</span><span>各图按峰值独立缩放</span>'
+   else if(o.page==='far'&&B)legend=key(0,'前景分数')+key(1,'通过单站门限')+'<span>蓝色柱为仅检验到时</span>'
+   else if(o.page==='map'&&M?.ok){
+     const t=pick?M.at(pick.ra,pick.dec):null
+     legend=t?'<span>赤经 '+f(pick.ra)+'°　赤纬 '+f(pick.dec)+'°</span><span>相对权重 '+exp(t.weight)+'　'+(t.in90?'90% 区内':'90% 区外')+'</span>':
+       '<span>点击天图查询方向</span><span>均匀天空先验 · 等面积投影</span>'
+   }
+   html('legend',legend)
+ }
+ const rows=()=>R.ids.map((id,i)=>[key(i,id),f(R.best.snr[id]),f(R.best.time[id],6)])
+ function render(){
+   if(!o.active)return
+   const page=o.page
+   all('[data-mode9]').forEach(b=>b.classList.toggle('on',b.dataset.mode9===(space()?'space':real()?'real':'sim')))
+   all('[data-page9]').forEach(b=>b.classList.toggle('on',b.dataset.page9===page))
+   ui('nav').hidden=space()
+   const names={bank:'哪组双黑洞最符合数据？',far:'噪声会产生多强的候选？',post:'质量与自旋的后验分布',map:'联合约束引力波来向',space:'从混合信号中分离双白矮星'}
+   text('name',names[page]);ui('plot').setAttribute('aria-label',names[page])
+   text('tag',space()?'太极 X₂ 模拟观测 · 120 天 · 3 mHz 附近':(real()?'GWOSC 实测 · H1 + L1 · GPS 1126259460 起':menus9.data[o.data]+' · '+(o.triple?'H1 + L1 + V1':'H1 + L1')+' 模拟')+' · '+o.lo+'–'+o.hi+' Hz')
+   let bar='',params='',result='',task='',next=''
+   const station=real()?box('notch','剔除已知窄谱线'):box('triple','加入 V1 模拟站')
+   const gate=slider('cut','单站门限',0,50,.5)
+   const trialInfo=()=>note('全部所选台站须通过单站门限，且同一模板的成对时差均不超过各自基线光行时间。')
+   const status=()=>R?(R.ok?metric('符合候选 · 网络 ρ',f(R.score)):hot('未找到符合候选。可降低门限或检查信号。')):''
+   if(page==='bank'){
+     bar=select('bank','')
+     params=head('搜索设置')+(!real()?select('data','注入',{sim:'无自旋',plus:'χ = +0.10',minus:'χ = −0.10',empty:'仅噪声'})+slider('scale','噪声倍率',.1,5,.1):'')+
+       select('lo','低频截止',menus9.lo,' Hz')+select('hi','高频截止',menus9.hi,' Hz')+gate+station
+     if(!real())params+=flex('种子 '+o.seed,button('new','换噪声'))+note(o.data==='empty'?'此记录无波形注入。':'注入 36 + 29 M☉，距离 '+f(410*o.distFactor,0)+' Mpc，倾角 '+f(o.inc,1)+'°。')
+     if(R){
+       const r=R.best
+       result=status()+table(['台站','峰值 SNR','峰时 / s'],rows())+
+       head(R.ok?'最佳符合模板':'最高分模板 · 未符合')+
+       table(['m₁ / M☉','m₂ / M☉','q','χeff'],[[f(r.m1),f(r.m2),f(r.q),f(r.chi)]])+
+       note(R.rows.filter(v=>v.ok).length+' / '+R.rows.length+' 个模板通过筛选。上图各格取质量比 q 中的最高分，未应用符合筛选。')+trialInfo()
+     }
+     task='点选色块查看模板参数。对比全库和零自旋库，再检查噪声产生同等强度候选的频率。';next='估计背景 →'
+   }else if(page==='far'){
+     bar=select('blocks','离源块数')
+     params=head('错时配对')+select('bank','模板库')+gate+station+
+       note(real()?'使用事件窗外互不重叠的 4 秒记录。复用原测站噪声谱。':'按当前台站的噪声谱生成独立的 4 秒纯噪声块。')+
+       note('每站使用不同数据块，逐个模板重新检查符合条件。每组取 1.8 秒搜索窗内的最高符合分。')
+     if(R)result=status()
+     if(B){
+       const count=B.count
+       result+=table(['背景检验','数值'],[['错时组合',B.trial.length],['名义搜索时长',f(B.live,1)+' s'],['通过门限与时差',B.passes],['达到前景分数',count??'—']])+
+        (count==null?note('缺少前景候选，无法报告候选误警率。'):count?metric('经验误警率',f(B.rate,4)+' Hz'):hot('未见背景超越。当前样本无法分辨更低误警率。'))+
+        metric('1 / 背景时长',f(B.resolution,4)+' Hz')+note('错时组合复用数据，彼此相关。此尺度不是置信上限，不能据此声称发现。')
+     }
+     params+=button('accident','复现纯噪声误警')
+     task='把单站门限调至 2.5，比较过阈次数。增加背景块数，观察能分辨的误警率尺度。';next='查看后验 →'
+   }else if(page==='post'){
+     const p=post()
+     bar=select('prior','')
+     params=head('贝叶斯估计')+select('bank','模板库')+box('joint','联合分布 · ℳ 与 χeff')+station+
+       note('在每个格点对各站到时及正交振幅分别边缘化，乘以先验密度和网格体积后归一化。')+
+       note('质量使用观测者系。两个黑洞取相同的轴向无量纲自旋 χeff。')
+     if(p){
+       const fields={m1:'m₁',m2:'m₂',mc:'ℳ',q:'q',chi:'χeff'}
+       result=head('边缘后验')+table(['参数','中位数','5%','95%'],Object.entries(fields).map(([k,t])=>{
+         const v=p.summary[k];return [t,f(v.mid),f(v.lo),f(v.hi)]
+       }))+metric('有效网格点数',f(p.ess,1))+
+       (o.bank==='zero'?hot('此库将自旋固定为 0。区间为零不能用来判定自旋。'):'')+
+       (p.ess<5?hot('后验集中在少数格点，区间受网格分辨率限制。'):'')+
+       (Math.max(...Object.values(p.edge))>.1?hot('部分边缘格点权重较大，检查参数范围。'):'')+
+       note('柱高为每个格点或分箱的后验概率，ℳ、χ 按不等间距的模板格点排列。')
+     }else if(R)result=status()+gate
+     task='更换低自旋先验，检查哪些区间移动。有效格点数越小，越要谨慎解释过窄的区间。';next='相干定位 →'
+   }else if(page==='map'){
+     bar=select('sky','')
+     params=head('网络响应')+station+(o.sky==='coherent'?select('amplitude','振幅先验 σ'):'')+
+      note(o.sky==='coherent'?'固定最佳符合模板，利用各站复匹配时序和天线响应，联合积分公共到时和两偏振振幅。':'只使用最佳符合模板的各站峰时和计时误差。')+
+      (!real()&&o.data!=='empty'?box('truth','标出注入真值'):'')
+     const v=map()
+     if(R)result=status()+table(['台站','峰值 SNR','峰时 / s'],rows())
+     if(v?.ok){
+       result+=metric('90% 天区',f(v.area90,2)+' deg²')+(!v.ring?note('最高点　赤经 '+f(v.best.ra,2)+'°　赤纬 '+f(v.best.dec,2)+'°'):'')+
+         note(v.warning)+(truth()?hot('真值 ('+f(o.ra,1)+'°, '+f(o.dec,1)+'°) 位于 90% 区域'+(v.at(o.ra,o.dec).in90?'内':'外')+'。'):'')
+     }else if(R&&!R.ok)result+=gate
+     task='切换「仅到时差」比较天区。双站定位对振幅先验敏感，三站也可能出现多个可行方向。';next='重新搜索'
+   }else{
+     bar='<label>纵轴<select aria-label="幅度谱纵轴" id="gw-dwd-scale"><option value="log" '+(dwdScale==='log'?'selected':'')+'>对数</option><option value="linear" '+(dwdScale==='linear'?'selected':'')+'>线性</option></select></label>'+select('steps','拟合分量数')
+     params=head('银河系低频模拟')+select('count','注入源数')+slider('gap','相邻频差 × T',0,6,.1)+slider('noise','噪声倍率',0,5,.1)+
+       flex('种子 '+o.spinSeed,button('new','换一组'))+box('truth','标出注入频率')+
+       note('使用三个已知候选方向及给定倾角、偏振。逐个搜索未知频率，再联合拟合振幅与相位。')
+     if(D)result=metric('已解释白化功率',f(D.removed*100,1)+'%')+
+      (D.found.length?table(['源','偏移 / μHz','条件 SNR',o.truth?'误差 × T':'应变'],D.found.map((z,i)=>{
+        const a=D.truth.find(t=>t.name===z.name)
+        return [key(i,z.name),f((z.f-D.carrier)*1e6,4),f(z.snr,1),o.truth?(a?f((z.f-a.f)/D.df,3):'未注入'):exp(z.amp)]
+      })):'')+
+      note('残差 RMS '+exp(D.rms)+'<br>纯噪声 RMS '+exp(D.noiseRms))+
+      note('1/T = '+f(D.df*1e6,4)+' μHz。运动调制会让谱峰偏离质心频率。')+(D.warning?hot(D.warning):'')
+     task='从 0 项开始逐次拟合。试着把注入源数降为 2，观察第 3 项是否只吸收了噪声。';next=o.steps<3?'再拟合一项':'从零项开始'
+   }
+   html('parameters',params);html('result',result);html('bar',bar);text('next',next);text('task',task)
+   busy();draw()
+ }
+ function page(p){
+   o.page=p;pick=null;host.scrollTop=0;update()
+ }
+ function show(yes,restored=false){
+   const incoming=lab.active&&yes&&!restored?lab.state():null
+   o.active=yes;host.hidden=!yes;$('r-infer').classList.toggle('on',yes);$('r').classList.toggle('infer9',yes)
+   if(!yes){reset();return}
+   stop();document.querySelectorAll('#gw-header [data-tour]').forEach(e=>e.classList.remove('on'))
+   if(incoming){
+     if(incoming.mode==='tdi')o.page='space'
+     else{
+       for(const k of ['triple','seed','scale','gain','peak','lo','hi','cut','notch'])o[k]=incoming[k]
+       for(const k of ['inc','ra','dec','day','psi','distFactor'])o[k]=s[k]
+       o.data=incoming.mode==='real'?'real':incoming.inject?'sim':'empty';o.page='bank'
+     }
+     o.truth=false
+   }
+   host.scrollTop=0;update()
+ }
+ host.addEventListener('click',e=>{
+   const b=e.target.closest('button')
+   if(!b)return
+   const {mode9:mode,page9:p,action9:k}=b.dataset
+   if(p)return page(p)
+   if(mode==='space')return page('space')
+   if(mode){
+     if((mode==='real')!==real()){reset();o.data=mode;o.truth=false}
+     return page('bank')
+   }
+   if(k==='accident'){reset();o={...base9,data:'empty',triple:false,cut:2.5,active:true};page('far');return}
+   if(k==='new'){
+     const seed=Math.floor(Math.random()*1e6)
+     if(space())o.spinSeed=seed
+     else{reset();o.seed=seed}
+     update()
+   }
+ })
+ host.addEventListener('input',e=>{
+   if(e.target.type==='range')e.target.nextElementSibling.textContent=e.target.value
+ })
+ host.addEventListener('change',e=>{
+   const b=e.target,k=b.dataset.key9
+   if(b.id==='gw-dwd-scale'){
+     dwdScale=b.value==='linear'?'linear':'log';draw();return
+   }
+   if(!k)return
+   o[k]=b.type==='checkbox'?b.checked:typeof o[k]==='number'?+b.value:b.value
+   if(['triple','data','bank','cut','lo','hi','notch','scale'].includes(k))reset()
+   if(k==='amplitude')coh=null
+   if(k==='blocks')B=null
+   pick=null;update()
+   if(b.type==='range')host.querySelector('[data-key9="'+k+'"]')?.focus({preventScroll:true})
+ })
+ ui('reset').onclick=()=>{
+   const p=o.page,data=real()?'real':'sim'
+   dwdScale='log'
+   reset();o={...base9,data,page:p,active:true};update()
+ }
+ ui('next').onclick=()=>{
+   if(space()){o.steps=(o.steps+1)%4;update()}
+   else page({bank:'far',far:'post',post:'map',map:'bank'}[o.page])
+ }
+ ui('plot').onclick=e=>{
+   if(!inverse)return
+   const rect=ui('plot').getBoundingClientRect()
+   pick=inverse(e.clientX-rect.left,e.clientY-rect.top);draw()
+ }
+ new ResizeObserver(()=>{if(o.active)draw()}).observe(ui('plot'))
+ function csv(){
+   if(!ready())return ''
+   const a=[],p=post(),v=map()
+   if(space()){
+     a.push(['f_Hz','observed_X2','fit_X2','residual_X2','true_sum_X2',...D.found.map(t=>'recovered_'+t.name),'pure_noise_X2'])
+     D.freq.forEach((x,i)=>a.push([x,D.raw[i],D.fit[i],D.residual[i],D.clean[i],...D.components.map(r=>r[i]),D.noiseSpectrum[i]]))
+   }else if(o.page==='far'){
+     a.push([...R.ids.map(id=>id+'_block'),'timing_max','passing_max','passes','winner_id','at_or_above_candidate','live_s'])
+     for(const t of B.trial)a.push([...t.indices,t.raw,t.score,+t.ok,t.best,R.ok?+(t.ok&&t.score>=R.score):'',1.8])
+   }else if(o.page==='map'){
+     a.push(['RA_deg','Dec_deg','relative_weight','in90','area_deg2'])
+     // Sample the display at equal solid-angle grid centres. This is a
+     // compact map for plotting; the reported integral uses native grids.
+     const nx=720,ny=360
+     for(let j=0;j<ny;j++){
+       const dec=Math.asin(2*(j+.5)/ny-1)*180/Math.PI
+       for(let i=0;i<nx;i++){
+         const ra=(i+.5)*360/nx,z=v.at(ra,dec)
+         a.push([ra,dec,z.weight,+z.in90,4*Math.PI*(180/Math.PI)**2/(nx*ny)])
+       }
+     }
+   }else{
+     a.push(['id','m1_Msun','m2_Msun','Mc_Msun','q','chi_eff','rho_network','passed','winner','logL','posterior_probability','prior',...R.ids.flatMap(id=>[id+'_snr',id+'_time_s'])])
+     R.rows.forEach((z,i)=>a.push([z.id,z.m1,z.m2,z.mc,z.q,z.chi,z.score,+z.ok,+(R.ok&&z.id===R.best.id),z.logL,p?.weights[i],o.prior,...R.ids.flatMap(id=>[z.snr[id],z.time[id]])]))
+   }
+   return a.map(r=>r.join(',')).join('\r\n')+'\r\n'
+ }
+ const file=()=> 'GWLab-v09-'+(space()?'taiji':o.data)+'-'+o.page
+ function describe(){
+   if(space())return '太极 X₂，120 天，'+o.count+' 源，频差 '+o.gap+'/T，噪声 ×'+o.noise+'，种子 '+o.spinSeed+'。拟合 '+o.steps+' 项，解释 '+f(D.removed*100)+'% 白化功率，残差 RMS '+exp(D.rms)+'。'+D.found.map(z=>z.name+' '+f(z.f*1000,7)+' mHz').join('，')
+   const r=R.best,p=post(),v=map()
+   const ref=menus9.data[o.data]+'，'+R.ids.join('+')+'，'+menus9.bank[o.bank]+'，'+o.lo+'–'+o.hi+' Hz，门限 '+o.cut+'。'+(real()?'':('噪声 ×'+o.scale+'，种子 '+o.seed+'。'))
+   const hit=R.ok?'模板 '+r.id+'，网络 ρ '+f(R.score,4)+'，m₁ / m₂ 为 '+f(r.m1)+' / '+f(r.m2)+' M☉，χeff '+f(r.chi)+'。':'没有符合候选。'
+   if(o.page==='far')return ref+hit+B.trial.length+' 组错时，名义 '+f(B.live,1)+' s，超越 '+(B.count??'不适用')+'，1/T = '+f(B.resolution,5)+' Hz。'+(B.rate?'经验 FAR '+f(B.rate,5)+' Hz。':'')
+   if(o.page==='map')return ref+hit+menus9.sky[o.sky]+(o.sky==='coherent'?'，振幅先验 σ '+o.amplitude:'')+'，90% 天区 '+f(v.area90)+' 平方度。'+v.warning
+   if(o.page==='post')return ref+hit+menus9.prior[o.prior]+'。'+Object.entries(p.summary).map(([k,z])=>k+' '+f(z.mid)+' ['+f(z.lo)+', '+f(z.hi)+']').join('，')
+   return ref+hit
+ }
+ ui('log').onclick=()=>{
+   const entry=describe(),li=document.createElement('li')
+   li.textContent=entry;ui('history').append(li);log.push(entry);text('total',log.length);text('log','已记 '+log.length)
+ }
+ ui('report').onclick=()=>{
+   const lines=['# 引力波天文学 · 科学推断 v0.9','',describe(),'']
+   if(space()){
+     lines.push('候选方向、偏振、倾角预设。频率由数据搜索。仅为低频教学模拟。','')
+     D.found.forEach(z=>lines.push('- '+z.name+'　'+z.f+' Hz，振幅 '+exp(z.amp)+'，相位 '+f(z.phase,4)+' rad，条件 SNR '+f(z.snr)))
+   }else{
+     if(real())lines.push('[GWOSC GW150914](https://gwosc.org/events/GW150914/) 双站校准应变。GPS 1126259460 起 4 秒。','')
+     lines.push('每站对同一模板独立取峰，时间相对分析窗起点。','')
+     for(const k of R.ids)lines.push('- '+k+'　'+f(R.best.snr[k],4)+'，'+f(R.best.time[k],7)+' s')
+     lines.push('','错时复用数据，零计数不代表零误警率。质量与自旋采用离散网格，内禀参数与固定模板的相干天区分别推断。')
+   }
+   lines.push('','## 参数','','    '+JSON.stringify(check9(o)))
+   if(log.length)lines.push('','## 对照记录','',...log.map((s,i)=>(i+1)+'. '+s))
+   if(ui('notes').value)lines.push('','## 我的结论','',...ui('notes').value.split('\n').map(x=>'    '+x))
+   saveContent(lines.join('\n')+'\n','md','text/markdown;charset=utf-8',file())
+ }
+ ui('csv').onclick=()=>saveContent(csv(),'csv','text/csv;charset=utf-8',file())
+ return {show,csv,get active(){return o.active},state:()=>check9(o),restore(a){reset();o={...(a||base9)}},
+   hint:()=> 'JSON 保存当前实验参数，导入后会重新计算。CSV 导出'+({bank:'全库各站峰值和网格权重。',post:'全库似然和当前先验下的后验概率。',map:'等面积重采样天图，面积估计使用原生网格。',far:'各组错时配对与计数。',space:'混合、重建、残差和纯噪声幅度谱。'}[o.page])}
+}
+
+;

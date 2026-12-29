@@ -1,0 +1,72 @@
+#gw #gw-event [hidden]{display:none!important}
+#gw #gw-event .sc-head,#gw .sc-bar,#gw .sc-key,#gw .sc-bar label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#gw #gw-event .sc-head{border-bottom:1px solid #223a4b;margin:10px 0 12px;padding-bottom:10px;justify-content:space-between}
+#gw #gw-event .sc-head .gw-evstamp{margin:0;padding:0;border:0;color:#91acbf}
+#gw #gw-event .sc-head button,#gw #gw-science button,#gw #gw-science select{font-size:13px;padding:5px 10px;min-height:31px;line-height:1.35;border-radius:6px}
+#gw #gw-science select{min-width:0;max-width:100%;color:#d8edf8;background:#0c2132;border:1px solid #31536b}
+#gw #gw-event [aria-pressed=true]{color:#92edff;background:#103746;border-color:#4798ad}
+#gw #gw-event #gw-science [data-det=L1][aria-pressed=true]{color:#ffd090;background:#362a20;border-color:#ae8152}
+#gw #gw-science{font-size:13px;line-height:1.48;color:#a8c3d6}
+#gw .sc-bar{gap:8px 19px;margin:0 0 13px}
+#gw .sc-bar #gw-szoom{margin-left:auto}
+#gw .sc-body{display:grid;grid-template-columns:minmax(0,1fr) 319px;gap:22px}
+#gw .sc-plots,#gw .sc-side{min-width:0}
+#gw .sc-side{border-left:1px solid #233c4e;padding-left:19px;display:flex;flex-direction:column;gap:8px}
+#gw .sc-side p,#gw .sc-clock{font-size:12px;line-height:1.55;color:#a4bed1;margin:0}
+#gw .sc-clock{text-align:center}
+#gw .sc-title{border-top:1px solid #233c4e;padding-top:10px;margin-top:2px}
+#gw #gw-science .sc-key{justify-content:flex-start;gap:2px 12px;font-size:12px}
+#gw #gw-science b,#gw #gw-science strong{color:#e9f7ff;font-size:13px}
+#gw .sc-key output{margin-left:auto}
+#gw .sc-key>span:is(.sk-h,.sk-l,.sk-data,.sk-med,.sk-sum,.sk-cross,.sk-plus):before{content:'';display:inline-block;vertical-align:middle;width:12px;height:2px;background:currentColor;margin-right:4px}
+#gw #gw-sband2,#gw #gw-sband{color:#d7bcff}
+#gw #gw-sband2:not(:empty):before,#gw #gw-sband:not(:empty):before{content:'';display:inline-block;background:#a876df88;border:1px solid #d7bcff66;width:10px;height:7px;vertical-align:middle;margin-right:4px}
+#gw #gw-sdelay,#gw #gw-stime,#gw .sk-h,#gw .sk-plus{color:#69e1ff}
+#gw .sk-cross,#gw .sk-l{color:#ffbf74}
+#gw .sk-sum{color:#f4f9ff}
+#gw .sk-med{color:#e3c1ff}
+#gw #gw-spkH,#gw #gw-spkL{font-size:17px;font-weight:600}
+#gw #gw-science #gw-spsdcsv{font-size:12px;padding:4px 8px;min-height:26px}
+#gw #gw-science canvas{height:clamp(96px,14vh,153px);margin:3px 0 8px}
+#gw #gw-science #gw-swhite{height:clamp(126px,17vh,189px)}
+#gw #gw-science #gw-sres{height:clamp(72px,9.2vh,112px)}
+#gw #gw-science #gw-sasd{height:109px;margin:0}
+#gw #gw-science input[type=range]{display:block;width:100%;margin:3px 0;accent-color:#72d9f7}
+#gw #gw-science #gw-sindex{margin:5px 0 5px 26px;width:calc(100% - 26px)}
+#gw #gw-science #gw-sbin{margin:0}
+#gw #gw-science .gw-evidence{margin-top:10px}
+#gw #gw-science .gw-evidence summary{font-size:13px}
+@media (max-width:900px){
+ #gw .sc-body{grid-template-columns:minmax(0,1fr);gap:12px}
+ #gw .sc-side{border-left:0;border-top:1px solid #233c4e;padding:12px 0 0}
+ #gw .sc-side .ev-metrics th,#gw .sc-side .ev-metrics td{padding:5px}
+ #gw #gw-science #gw-sasd{height:132px}
+ #gw #gw-event .sc-head{margin:6px 0 10px}
+ #gw .sc-bar{gap:7px 10px}
+ #gw #gw-science #gw-szoom{margin-left:0}
+ #gw #gw-event .sc-head button,#gw #gw-science button,#gw #gw-science select{min-height:34px;padding:5px 7px}
+}
+@media(max-width:630px){
+ #gw #gw-event .sc-head .gw-evstamp{display:none}
+ #gw #gw-event .sc-head .ev-actions,#gw .sc-bar .ev-actions{width:100%}
+ #gw #gw-science .sc-key{column-gap:7px;font-size:11px}
+ #gw #gw-science .sc-key b{font-size:12px}
+ #gw #gw-science .sc-bar label{font-size:12px;gap:5px}
+ #gw #gw-science #gw-szoom{font-size:12px;margin-left:auto}
+ #gw #gw-science .sc-clock{font-size:11px}
+ #gw #gw-science .sc-key #gw-sdatum{display:none}
+ #gw #gw-science #gw-spsd{font-size:12px}
+ #gw #gw-science .sc-side label{flex-wrap:wrap}
+}
+#gw #gw-sparams{white-space:pre-line}
+@media (min-width:382px) and (max-width:630px){
+ #gw .sc-bar .ev-actions{width:auto;flex:1}
+ #gw #gw-science #gw-szoom{order:0}
+ #gw #gw-science .sc-bar label{order:1}
+}
+@media(max-width:382px){
+ #gw #gw-sband2{display:none}
+ #gw #gw-event .gw-evtop small{font-size:10px}
+ #gw #gw-event .gw-evtop h2{font-size:17px}
+ #gw #gw-event .gw-evtop button{font-size:12px;padding-inline:6px}
+}

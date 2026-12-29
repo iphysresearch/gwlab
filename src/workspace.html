@@ -1,0 +1,10 @@
+@@include(vendor/solar-shell.html)@@
+
+<style id="taiji-style">@@include(taiji/overlay.css)@@</style>
+<script>window.__TAIJI_DATA__=@@include(data/taiji-orbits.json)@@;</script>
+<script type="module" id="taiji-overlay">@@include(taiji/overlay.js)@@</script>@@include(ui/views.html)@@<style>@@include(ui/layout.css)@@</style>
+<script>@@include(vendor/jsfive.js)@@</script>
+<script>@@include(vendor/h5wasm.js)@@</script>
+<script type="module">@@include(app/main.js.in)@@</script><script id="gw-engine9" type="text/plain">@@include(workers/inference.js.in)@@</script><script id="gw-hdf5-worker15" type="text/plain">@@include(vendor/h5wasm.js)@@@@include(workers/hdf5.js)@@</script><script id="gw-healpix-worker16" type="text/plain">@@include(vendor/h5wasm.js)@@@@include(workers/healpix.js)@@</script>
+</body>
+</html>

@@ -1,0 +1,548 @@
+
+<div id="gw">
+<header id="gw-header" class="r-header">
+  <a class="gw-brand" href="../" target="_top" aria-label="GWLab 实验室首页" title="返回实验室首页">
+    <svg aria-hidden="true" width="32" height="32" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="20" cy="20" r="17" stroke-opacity=".4"/><path d="M2 21h7l3-6 4 12 5-20 4 25 4-16 3 5h6"/></svg>GWLab
+  </a>
+  <span id="gw-current" aria-live="polite">三维场景</span>
+  <nav id="gw-nav" aria-label="三维场景">
+    <button data-go="solar">太阳系</button><button data-go="earth">地球台网</button><button data-go="ground">地面台站</button>
+    <button data-go="space">太极编队</button><button data-go="field">时空响应</button><button data-go="source">波源近景</button>
+  </nav>
+  <details class="r-scene-menu" name="gw-nav-group">
+    <summary>三维场景</summary>
+    <nav class="r-menu-panel" aria-label="切换三维场景">
+      <button data-scene22="source">波源近景</button>
+      <button data-scene22="field">时空响应</button>
+      <button data-scene22="earth">地球台网</button>
+      <button data-scene22="ground">地面台站</button>
+      <button data-scene22="solar">太阳系</button>
+      <button data-scene22="space">太极编队</button>
+    </nav>
+  </details>
+  <details class="r-workspace-menu" name="gw-nav-group">
+    <summary>实验工作区</summary>
+    <nav class="r-menu-panel" aria-label="实验工作区">
+      <div class="r-menu-label">观测与分析</div>
+      <button id="gw-observe" data-route="gw150914">GW150914 双站实测</button>
+      <button id="gw-r-lab" data-route="discovery">发现实验</button>
+      <button id="gw-r-infer" data-route="inference">科学推断</button>
+      <button id="gw-r-chain" data-route="chain">测量链</button>
+      <button id="gw-r-joint" data-route="joint">地空联测</button>
+      <button id="gw-r-teach" data-route="teach">课堂实验</button>
+      <div class="r-menu-label">三维漫游</div>
+      <button data-tour="ground" data-route="ground">地面漫游</button>
+      <button data-tour="space" data-route="space">太极漫游</button>
+      <button id="gw-enterRoam">从当前场景进入漫游</button>
+    </nav>
+  </details>
+  <details class="r-tool-menu" name="gw-nav-group">
+    <summary>工具</summary>
+    <div class="r-menu-panel">
+      <button id="gw-r-file">场景文件</button>
+      <button id="gw-r-exit">返回三维场景</button>
+      <button id="gw-info">模型说明</button>
+      <div id="gw-switchscene">
+       <div class="r-menu-label">载入示例</div>
+       <button id="gw-default">双站时差</button>
+       <button id="gw-tox">太极 TDI</button>
+      </div>
+      <button id="gw-hide">收起面板</button>
+    </div>
+  </details>
+</header>
+<section id="gw-r" hidden aria-label="连续三维漫游">
+ <div id="gw-r-hit" aria-label="三维场景，拖动旋转，滚动沿路线移动" tabindex="0"></div>
+ <div id="gw-r-labels"></div>
+
+ <div id="gw-j" hidden>
+ <div class="j-grid">
+  <main class="j-main">
+   <section class="j-picture">
+    <canvas id="gw-j-stage" aria-label="波源方向和地空基线所在的剖面，地球和星座分别放大"></canvas>
+    <div class="j-ribbon">
+     <div><div class="j-eyebrow">地心与太极质心 · 假设历元下的时差</div>
+     <h1 id="gw-j-arrival"></h1></div>
+     <div class="j-baseline"><div id="gw-j-km"></div><div id="gw-j-light"></div><div id="gw-j-angle"></div></div>
+    </div>
+    <button class="j-earth" id="gw-j-atE" title="跳至该波面经过地心的时刻">地球<span></span></button>
+    <button class="j-fleet" id="gw-j-atT" title="跳至该波面经过星座质心的时刻">太极星座<span></span></button>
+    <div id="gw-j-plane">基线剖面 · 两端已放大</div>
+   </section>
+   <div class="j-flight">
+    <button id="gw-j-sweep">演示传播</button>
+    <span class="j-timeE">地心</span><input id="gw-j-fraction" type="range" min="0" max="10000" step="1" value="0" aria-label="同一波面在地心与星座质心之间的传播进度"><span class="j-timeT">太极</span>
+    <div class="j-switch"><button id="gw-j-together">同一时刻</button><button id="gw-j-align">同一波面</button></div>
+   </div>
+   <section class="j-plot">
+    <div class="j-summary"><strong>地空响应</strong><span id="gw-j-explain"></span><button id="gw-j-help">模型说明</button></div>
+    <div id="gw-j-signals">
+     <div class="j-id"><div><em>地心 h₊</em><em>太极 h₊</em></div><div><em>H1 差分</em><em>L1 差分</em></div><div><select id="gw-j-channel" aria-label="空间曲线通道"><option value="y">单向 y</option><option value="X">一代 X</option><option value="X2">二代 X₂</option></select></div></div>
+     <canvas id="gw-j-lines" aria-label="点击或拖动选择事件波面，两地双通道与星间读数"></canvas>
+     <div class="j-values"><div><em id="gw-j-he"></em><em id="gw-j-ht"></em></div><div><em id="gw-j-h1"></em><em id="gw-j-l1"></em></div><div id="gw-j-yx"></div></div>
+    </div>
+    <div class="j-ticks" id="gw-j-axis"></div>
+    <div class="j-scrub"><button id="gw-j-play">播放事件</button><select id="gw-j-rate" aria-label="事件演示速度"><option value="0.25">¼ 速</option><option value="1">1 速</option><option value="4">4 速</option></select>
+    <input id="gw-j-time" type="range" min="0" max="1000000" step="1" aria-label="波面标签秒"><output id="gw-j-sec"></output><button id="gw-j-peak">到峰值</button></div>
+   </section>
+  </main>
+  <div class="j-side">
+   <section>
+    <div class="j-line"><strong>波源与方向</strong><button id="gw-j-reset">恢复默认</button></div>
+    <select id="gw-j-source" aria-label="联测波源"></select>
+    <div class="j-line j-meta"><span id="gw-j-mass"></span><span id="gw-j-freq"></span></div>
+    <label class="j-param">赤经 α<input id="gw-j-ra" type="range" step=".01" min="0" max="360"><output id="gw-j-raV"></output></label>
+    <label class="j-param">赤纬 δ<input id="gw-j-dec" type="range" step=".01" min="-90" max="90"><output id="gw-j-decV"></output></label>
+    <label class="j-param">偏振 ψ<input id="gw-j-psi" type="range" min="0" max="180"><output id="gw-j-psiV"></output></label>
+    <label class="j-param">倾角 ι<input id="gw-j-inc" type="range" min="0" max="180"><output id="gw-j-incV"></output></label>
+    <label class="j-param">轨道日<input id="gw-j-day" type="range" min="0" max="364" step="0.01"><output id="gw-j-dayV"></output></label>
+    <div class="j-line"><span>事件原点</span><span id="gw-j-utc"></span></div>
+    <div class="j-line j-quick"><button id="gw-j-max">沿基线</button><button id="gw-j-null">垂直基线</button><button id="gw-j-flip">反转来向</button></div>
+   </section>
+   <section>
+    <div class="j-line"><strong class="j-timeE">地面干涉仪</strong><select id="gw-j-site" aria-label="联测台站"><option>H1</option><option>L1</option></select></div>
+    <div class="j-line">X / Y 臂长 <b id="gw-j-length"></b></div>
+    <div class="j-line">相对地心到时 <b id="gw-j-siteLag"></b></div>
+    <div class="j-line">X 臂等效变化 <b id="gw-j-dx"></b></div>
+    <div class="j-line">有限臂 − 长波 <b id="gw-j-correction"></b></div>
+    <div class="j-line"><span id="gw-j-gNote"></span><button id="gw-j-mirror">查看端镜 ↗</button></div>
+   </section>
+   <section>
+    <div class="j-line"><strong class="j-timeT">太极星座</strong><select id="gw-j-pair" aria-label="联测单向链路"></select></div>
+    <div class="j-line">运动端点光时 <b id="gw-j-delay"></b></div>
+    <div class="j-line">单向频移 y <b id="gw-j-y"></b></div>
+    <div class="j-line">一代 X <b id="gw-j-X"></b></div>
+    <div class="j-line">二代 X₂ <b id="gw-j-X2"></b></div>
+    <div class="j-line"><span id="gw-j-sNote"></span><button id="gw-j-bench">MOSA 剖面 ↗</button></div>
+   </section>
+   <details id="gw-j-details"><summary>时钟与光路细节</summary><div id="gw-j-table"></div></details>
+  </div>
+ </div>
+</div>
+<section id="gw-c" hidden aria-label="波源与仪器测量链">
+ <div class="c-layout">
+  <div class="c-main">
+   <div class="c-stage">
+    <div class="c-source">
+     <div id="gw-c-world"></div>
+     <div class="c-title"><h1 id="gw-c-title"></h1><div id="gw-c-par"></div></div>
+     <button id="gw-c-resetView" title="拖动旋转，滚轮缩放，双击复位">视角复位</button>
+     <div class="c-shade"><strong id="gw-c-freq"></strong><span id="gw-c-stage"></span><small>源区示意 · 形变放大</small></div>
+    </div>
+    <div class="c-opt">
+     <div class="c-row"><strong id="gw-c-which"></strong><button class="bare7" id="gw-c-inspect">进入仪器 ↗</button></div>
+     <div class="c-map"><canvas id="gw-c-map" aria-label="选中仪器的光路与测量位置"></canvas></div>
+     <div class="c-pairs">
+      <span id="gw-c-ka"></span><output id="gw-c-va"></output>
+      <span id="gw-c-kb"></span><output id="gw-c-vb"></output>
+      <span id="gw-c-kc"></span><output id="gw-c-vc"></output>
+     </div>
+    </div>
+   </div>
+   <div class="c-player">
+    <button id="gw-c-play">播放事件</button>
+    <select id="gw-c-speed" aria-label="演示速度"><option value="0.1">0.1 倍</option><option value="0.25">0.25 倍</option><option value="1">1 倍</option><option value="2">2 倍</option><option value="4">4 倍</option></select>
+    <input type="range" min="0" max="1000000" id="gw-c-time" aria-label="选取参考波面">
+    <output id="gw-c-timeText"></output><button id="gw-c-peak">到峰值</button>
+   </div>
+   <section class="c-scope">
+    <div class="c-shead">
+     <div class="c-tabs"><button id="gw-c-wave">时域读出</button><button id="gw-c-budget">噪声预算</button></div>
+     <span class="c-delay" id="gw-c-delay"></span>
+     <button class="bare7" id="gw-c-link">查看传播 ↗</button>
+    </div>
+    <div class="c-graph" id="gw-c-timed">
+     <div class="c-key"><div><span class="cc1">入射 h₊</span><span class="cc2">入射 h×</span></div><div id="gw-c-driver" class="cc3"></div><div><span class="cc1">理想相位</span><span class="cc4">测量相位</span></div></div>
+     <div class="c-trace"><canvas id="gw-c-trace" aria-label="拖动波形可同步选时"></canvas><div id="gw-c-axis"></div></div>
+     <div class="c-key c-number"><div><span class="cc1" id="gw-c-hp"></span><span class="cc2" id="gw-c-hc"></span></div><div class="cc3" id="gw-c-drive"></div><div><span class="cc1" id="gw-c-ideal"></span><span class="cc4" id="gw-c-read"></span></div></div>
+    </div>
+    <div id="gw-c-bchart" hidden>
+     <div class="c-bgraph"><canvas id="gw-c-bspec" aria-label="输出相位各分量单侧幅度谱密度"></canvas></div>
+     <div id="gw-c-list"></div>
+    </div>
+    <div class="c-row c-summary"><span id="gw-c-note"></span><button class="bare7" id="gw-c-csv">导出时序 CSV ↓</button></div>
+   </section>
+  </div>
+  <div class="c-side">
+   <section class="c-evt">
+    <div class="c-row"><strong>波源与仪器</strong><button class="bare7" id="gw-c-help">模型说明</button></div>
+    <select id="gw-c-kind" aria-label="波源"></select>
+    <div class="c-row"><label id="gw-c-station" for="gw-c-site">地面台站</label><select id="gw-c-site" aria-label="台站或星间链路"></select></div>
+    <label class="c-tune">距离<input id="gw-c-dist" aria-label="相对距离的对数" type="range" min="-1" max="1" step=".01"><output id="gw-c-dText"></output></label>
+    <details id="gw-c-coords"><summary id="gw-c-sky">天球坐标</summary>
+     <label class="c-tune">赤经 α<input type="range" min="0" max="360" id="gw-c-ra"><output id="gw-c-raV"></output></label>
+     <label class="c-tune">赤纬 δ<input type="range" min="-90" max="90" id="gw-c-dec"><output id="gw-c-decV"></output></label>
+     <label class="c-tune">偏振 ψ<input type="range" min="0" max="180" id="gw-c-psi"><output id="gw-c-psiV"></output></label>
+     <label class="c-tune">倾角 ι<input type="range" min="0" max="180" id="gw-c-inc"><output id="gw-c-incV"></output></label>
+     <label class="c-tune">轨道日<input type="range" min="0" max="364" step=".25" id="gw-c-day"><output id="gw-c-dayV"></output></label>
+     <div id="gw-c-epoch"></div>
+    </details>
+   </section>
+   <section class="c-knobs">
+    <div class="c-row"><strong id="gw-c-tuning"></strong><button id="gw-c-reset" class="bare7">恢复参数</button></div>
+    <label class="c-tune"><span id="gw-c-knob1"></span><input type="range" id="gw-c-q1"><output id="gw-c-val1"></output></label>
+    <label class="c-tune"><span id="gw-c-knob2"></span><input type="range" id="gw-c-q2"><output id="gw-c-val2"></output></label>
+    <div id="gw-c-units"></div>
+    <label class="c-tune">噪声幅度<input id="gw-c-scale" type="range" min="-2" max="1" step=".05"><output id="gw-c-nText"></output></label>
+    <div class="c-row c-check"><label><input type="checkbox" id="gw-c-inject">注入信号</label><label><input type="checkbox" id="gw-c-noise">叠加噪声</label><button id="gw-c-reroll" title="只改变噪声种子">换噪声</button></div>
+    <div class="c-row c-seed"><label for="gw-c-seed">噪声种子</label><input type="number" min="0" max="999999" step="1" id="gw-c-seed"></div>
+   </section>
+   <section class="c-curve">
+    <div class="c-row"><strong>参考应变灵敏度</strong><span>1 / √Hz</span></div>
+    <div class="c-fgraph"><canvas id="gw-c-asd" aria-label="参考方向的应变噪声幅度谱密度"></canvas></div>
+    <div class="c-row"><span id="gw-c-probe"></span><output id="gw-c-strain"></output></div>
+    <div class="c-row c-snr"><span>模板信噪比 <small id="gw-c-band"></small></span><output id="gw-c-rho"></output></div>
+    <div id="gw-c-limit"></div>
+   </section>
+  </div>
+ </div>
+</section>
+<section id="gw-d" aria-label="发现引力波实验" hidden>
+ <div class="d-wrap">
+  <div class="d-row d-top">
+   <div class="d-seg" aria-label="数据来源">
+    <button data-mode8="sim">模拟注入</button><button data-mode8="real">实测 · GW150914</button><button data-mode8="tdi">太极 TDI</button>
+   </div>
+   <div class="d-row" id="gw-d-steps">
+    <button data-step8="source"><i>01</i> 波源与反馈</button><button data-step8="search"><i>02</i> 时频与匹配</button><button data-step8="sky"><i>03</i> 到时定位</button>
+   </div>
+  </div>
+  <div class="d-body">
+   <div class="d-view">
+    <div class="d-row d-heading">
+     <div><div id="gw-d-caption"></div><h2 id="gw-d-title"></h2></div>
+     <div class="d-row" id="gw-d-controls"></div>
+    </div>
+    <div id="gw-d-plots">
+     <div id="gw-d-world" hidden></div>
+     <div id="gw-d-loop" hidden></div>
+     <canvas id="gw-d-chart" aria-label="拖动选择读数时刻，或在天图点击选择方向"></canvas>
+    </div>
+    <div id="gw-d-caption2" class="d-row"></div>
+    <div id="gw-d-time" class="d-row">
+     <button id="gw-d-run">▶</button><input id="gw-d-seek" type="range" min="0" max="1" step="any" aria-label="时间游标">
+     <span id="gw-d-now"></span><button id="gw-d-peak">到峰值</button>
+    </div>
+    <div class="d-row d-foot"><div id="gw-d-note"></div><button id="gw-d-next"></button></div>
+   </div>
+   <div class="d-rail">
+    <div id="gw-d-params"></div>
+    <div id="gw-d-results"></div>
+    <div class="d-row d-tools"><button id="gw-d-reset">重置</button><button id="gw-d-log">记一笔</button><button id="gw-d-report">记录 ↓</button><button id="gw-d-export">CSV ↓</button></div>
+   </div>
+  </div>
+  <details id="gw-d-book">
+   <summary>实验笔记 · <span id="gw-d-counter">0</span> 次记录</summary>
+   <p>点击「记一笔」保留当次设置和测量结果，切换实验后仍可比较。笔记只在当前页面保留，请用「记录 ↓」保存。</p>
+   <ol id="gw-d-history"></ol>
+   <textarea id="gw-d-notes" maxlength="6000" rows="3" aria-label="实验笔记" placeholder="改变了哪个参数？哪些量保持不变？你的证据是什么？"></textarea>
+  </details>
+ </div>
+</section>
+<section id="gw-i" aria-label="引力波天文学科学推断" hidden>
+ <div class="i-wrap">
+  <div class="i-flex i-head">
+   <div class="i-mode">
+    <button data-mode9="real">实测 GW150914</button><button data-mode9="sim">模拟注入</button><button data-mode9="space">太极多源</button>
+   </div>
+   <div id="gw-i-nav">
+    <button data-page9="bank">模板库搜索</button><button data-page9="far">背景误警率</button><button data-page9="post">参数后验</button><button data-page9="map">相干定位</button>
+   </div>
+  </div>
+  <div class="i-grid">
+   <div class="i-main">
+    <div class="i-flex i-title">
+     <div><h2 id="gw-i-name"></h2><p id="gw-i-tag"></p></div>
+     <div class="i-flex" id="gw-i-bar"></div>
+    </div>
+    <div id="gw-i-pane">
+     <canvas id="gw-i-plot" role="img"></canvas>
+     <div id="gw-i-busy" role="status" hidden></div>
+    </div>
+    <div class="i-flex" id="gw-i-legend"></div>
+    <div class="i-flex i-teach"><div id="gw-i-task"></div><button id="gw-i-next"></button></div>
+   </div>
+   <div class="i-rail">
+    <div id="gw-i-parameters"></div>
+    <div id="gw-i-result" aria-live="polite"></div>
+    <div class="i-flex i-tools">
+     <button id="gw-i-reset">重置</button><button id="gw-i-log">记一笔</button><button id="gw-i-report">报告 ↓</button><button id="gw-i-csv">CSV ↓</button>
+    </div>
+   </div>
+  </div>
+  <details id="gw-i-book"><summary>推断笔记 · <span id="gw-i-total">0</span> 次对照</summary>
+   <p>用「记一笔」保留结果。报告包含当前设置、对照和个人笔记。重载页面前请下载，JSON 只保存实验场景。</p>
+   <ol id="gw-i-history"></ol>
+   <textarea id="gw-i-notes" rows="4" maxlength="6000" aria-label="推断笔记" placeholder="哪条证据最有说服力？改变模板库或先验后，哪些结论仍然成立？"></textarea>
+  </details>
+ </div>
+</section>
+<div id="gw-u" hidden>
+<div class="u-wrap">
+ <div class="u-row u-nav">
+  <div class="u-row u-tabs" id="gw-u-mainnav17" role="tablist" aria-label="实验主流程"><button class="u-tab u-tab-main" id="gw-u-nav-explore17" data-tab17="explore" data-tab10="world" role="tab" aria-selected="true"><span class="u-step">01</span><span>探索事件</span></button><button class="u-tab u-tab-main" id="gw-u-nav-single17" data-tab17="single" data-tab10="corner" role="tab" aria-selected="false"><span class="u-step">02</span><span>单事件分析</span></button><button class="u-tab u-tab-main" id="gw-u-nav-multi17" data-tab17="multi" data-tab10="catalog" role="tab" aria-selected="false"><span class="u-step">03</span><span>多事件比较</span></button><button class="u-tab u-tab-main" id="gw-u-nav-class17" data-tab17="class" data-tab10="class" role="tab" aria-selected="false"><span class="u-step">04</span><span>完成实验</span></button><details class="u-more u-tools17" id="gw-u-tools17"><summary>数据</summary><div class="u-more-menu"><button class="u-tab" id="gw-u-tool-import17" data-tab17="tools-data" data-tab10="catalog" role="tab">导入与数据</button><button class="u-tab" id="gw-u-tool-diagnostics17" data-tab17="diagnostics" data-tab10="catalog" role="tab">诊断</button></div></details></div>
+  <div class="u-row" id="gw-u-control"><select id="gw-u-event" aria-label="数据事件"></select><button id="gw-u-csv">样本 CSV ↓</button><button id="gw-u-report">实验报告 ↓</button></div>
+ </div>
+ <div id="gw-u-route17" class="u-route17" role="status" aria-live="polite"><strong id="gw-u-route17-name">探索事件</strong><span id="gw-u-route17-source">选择事件后开始分析</span></div>
+ <div id="gw-u-message" role="alert" hidden></div>
+ <div id="gw-u-banner" class="u-row" hidden><span id="gw-u-btext"></span><button data-go10="class">返回作答 →</button></div>
+ <div id="gw-u-lab">
+  <div class="u-grid">
+   <div class="u-main">
+    <div class="u-row u-between u-title"><div><h2 id="gw-u-title"></h2><div class="u-sub" id="gw-u-meta"></div></div>
+     <div class="u-row" id="gw-u-views"><select id="gw-u-mode" aria-label="显示模式"><option value="both">天球与双星</option><option value="sky">仅天球</option><option value="binary">仅双星</option></select><button id="gw-u-play">暂停</button><button id="gw-u-reset">复位</button></div>
+     <div class="u-row" id="gw-u-chart"><select id="gw-u-axes" aria-label="角图坐标"><option value="intrinsic">ℳ · q · χeff</option><option value="mass">m₁ · m₂ · χeff</option><option value="all">全部五维</option></select><button id="gw-u-apply-world" class="u-primary">查看双星 →</button></div>
+    </div>
+    <div id="gw-u-stage">
+     <div id="gw-u-world"></div>
+     <canvas id="gw-u-corner" aria-label="MCMC 后验角图"></canvas>
+     <div id="gw-u-empty" hidden></div>
+     <div id="gw-u-busy" role="status">准备数据</div>
+    </div>
+    <div id="gw-u-track">
+     <div class="u-row"><span id="gw-u-which"></span><input id="gw-u-sample" type="range" min="0" value="0" aria-label="选择后验样本"><button id="gw-u-back" aria-label="上一个样本">‹</button><button id="gw-u-next" aria-label="下一个样本">›</button></div>
+     <div id="gw-u-values"></div>
+    </div>
+    <p id="gw-u-tip"></p>
+   </div>
+   <div class="u-rail">
+    <div id="gw-u-info"></div>
+    <div id="gw-u-tune" hidden>
+     <h3>采样设置</h3>
+     <label>网格先验<select id="gw-u-prior"></select></label>
+     <div class="u-fields"><label>每链步数<input id="gw-u-steps" type="number" min="100" max="50000"></label><label>预热步数<input id="gw-u-burn" type="number" min="0"></label>
+     <label>链数<input id="gw-u-chains" type="number" min="2" max="8"></label><label>抽稀间距<input id="gw-u-thin" type="number" min="1" max="10"></label><label>种子<input id="gw-u-seed" type="number" min="0" max="999999"></label><button id="gw-u-run" class="u-primary">重新采样</button></div>
+    </div>
+    <div id="gw-u-stats"></div>
+   </div>
+  </div>
+  <div class="u-row u-between" id="gw-u-records" hidden>
+   <div class="u-row"><button id="gw-u-record">＋ 记录对照</button><span id="gw-u-total" role="status"></span></div>
+   <button id="gw-u-undo" hidden>撤回上条</button>
+  </div>
+  <ol id="gw-u-log"></ol>
+  <details id="gw-u-extra"><summary>查看逐站峰值、网格后验和计算条件</summary><div id="gw-u-raw"></div></details>
+ </div>
+ <div id="gw-u-catalog" hidden>
+  <div class="u-grid"><div><div class="u-row u-between u-title"><div><h2>多事件比较</h2><span class="u-sub">GWTC-1 事件目录　／　O1 + O2　／　11 场并合　／　源参考系质量</span></div><input id="gw-u-find" placeholder="筛选事件名或 BBH / BNS" aria-label="筛选事件"></div>
+  <div id="gw-u-events" class="u-scroll"></div><p>选取一行查看公布的区间。带有「应变」标记的三场双黑洞并合可在本机重新分析。其余条目只显示目录数值。</p>
+  <details class="u-source-note"><summary>数据来源与版权说明</summary><p>事件目录来自 GWOSC 的 GWTC-1 高置信度目录。分析使用 H1 和 L1，包括 GW170814。请在研究或演示材料中保留数据来源与许可说明。</p></details>
+  <details id="gw-u-localdata" class="u-localdata"><summary>真实后验与太极数据</summary><div class="u-data-head"><label>已发布后验事件<select id="gw-u-pe-event" aria-label="已发布后验事件"></select></label><span id="gw-u-pe-badge" class="u-data-badge"></span></div><div id="gw-u-pe-meta"></div><canvas id="gw-u-realcorner" aria-label="已发布后验样本预览"></canvas><div class="u-data-head"><label>X 参数<select id="gw-u-pe-x"><option value="chirp_mass_source">chirp mass source / M_sun</option><option value="mass_1_detector">m1 detector / M_sun</option><option value="mass_2_detector">m2 detector / M_sun</option></select></label><label>Y 参数<select id="gw-u-pe-y"><option value="chi_eff">chi_eff</option><option value="mass_ratio">mass ratio</option><option value="luminosity_distance_mpc">D_L / Mpc</option></select></label><label>可信度<select id="gw-u-pe-level"><option value="0.5">50%</option><option value="0.9" selected>90%</option><option value="0.95">95%</option></select></label><button id="gw-u-pe-redraw">重绘联合区域</button></div><canvas id="gw-u-realjoint" aria-label="二维联合可信区域"></canvas><div id="gw-u-joint-status" class="u-data-note"></div><canvas id="gw-u-real3d" aria-label="三维天区后验可信体"></canvas><canvas id="gw-u-healpix" aria-label="HEALPix 天区概率图"></canvas><div id="gw-u-healpix-status" class="u-data-note"></div><div class="u-data-head u-3d-controls"><label>三维可信度 <input id="gw-u-3d-level" type="range" min="0.5" max="0.99" step="0.01" value="0.9"><output id="gw-u-3d-level-value">90%</output></label><label>Z 切片 <input id="gw-u-3d-slice" type="range" min="0" max="1" step="0.01" value="0.5"><output id="gw-u-3d-slice-value">50%</output></label><button id="gw-u-3d-reset">复位三维视角</button></div><div id="gw-u-3d-status" class="u-data-note"></div><div id="gw-u-pe-summary"></div><div id="gw-u-taiji-meta"></div><div class="u-data-head"><label>导入后验 JSON/HDF5 manifest<input id="gw-u-pe-import" type="file" accept=".json,.h5,.hdf5,application/json" aria-label="导入后验文件"></label><span id="gw-u-pe-import-status" class="u-data-note"></span></div><p class="u-warn">联合区域是二维样本网格上的 HPD 近似，不能替代完整参数空间后验。HDF5 由内置 h5wasm 读取 compound posterior_samples，按真实字段映射并保留抽样步长。三维和二维可信区间是样本网格的教学近似，不能替代完整 HEALPix 或高维后验。</p></details>
+  </div><div class="u-rail"><div id="gw-u-details"></div>
+  <div><h3>导入校准应变</h3><p>CSV 或 JSON，4096 Hz，H1、L1 必填，V1 可选。文件上限 16 MiB。</p><input id="gw-u-upload" type="file" accept=".csv,.json" aria-label="外部应变文件">
+  <details><summary>数据列和时间约定</summary><p>4 秒 CSV 需 t_s、H1_strain、L1_strain、freq_Hz、H1_asd、L1_asd。32 秒数据只需时序，由离源窗估计噪声。JSON 提供 fs 和各站的 strain、asd 数组。可提供 gps_start。缺少可用地球姿态时关闭定位。</p></details></div></div></div>
+ </div>
+ <div id="gw-u-class" hidden>
+  <div class="u-title u-row u-between"><div><h2>完成实验</h2><span class="u-sub">独立读数，记录证据，再提交结论</span></div><button id="gw-u-practice" class="u-primary">随机盲测练习</button></div>
+  <div class="u-split"><div><h3>接收作业</h3><input type="file" accept=".json" id="gw-u-task" aria-label="打开教师作业"><p>选择教师发放的作业 JSON，或开始一次自测。所有处理都在本机完成。换题会清空本次作答，离开页面前请导出。</p>
+   <div id="gw-u-taskinfo"></div><div id="gw-u-evidence"></div>
+  </div>
+  <div><h3>实验记录与判断</h3><label>学号或代号<input id="gw-u-author" maxlength="48" placeholder="可使用匿名代号"></label>
+   <div id="gw-u-answers"></div>
+   <p>使用平坦先验的网格中位数和 90% 区间。无后验或定位时，相应项目填「无」。未符合时仍需记录最高分模板的 ρ 和峰时差。</p>
+   <label>判断依据与不确定性<textarea id="gw-u-note" rows="3" maxlength="5000" placeholder="比较网格与采样结果，说明误差来源和结论边界。"></textarea></label>
+   <div class="u-row"><button id="gw-u-submit" class="u-primary" disabled>导出答卷 JSON</button><button id="gw-u-student-report" disabled>导出实验报告</button></div>
+   <div id="gw-u-feedback"></div>
+  </div></div>
+ </div>
+ <div id="gw-u-teacher" hidden>
+  <div class="u-title"><h2>教师工作台</h2><div class="u-sub">离线发卷与批阅　／　教师保留答案文件，只发放学生作业</div></div>
+  <div class="u-split">
+   <div><h3>布置实验</h3>
+    <label>实验标题<input id="gw-u-name" value="从双站与三站应变判断引力波候选" maxlength="100"></label>
+    <label>实验要求<textarea id="gw-u-prompt" rows="3" maxlength="1200">检验各台站是否符合。若有候选，比较网格和两组不同种子的采样结果，在天球上寻找可能方向。解释还需要哪些证据。</textarea></label>
+    <label>数据来源<select id="gw-u-kind"><option value="mix">随机盲测 · 有信号或仅噪声</option><option value="positive">模拟 · 三站注入</option><option value="negative">模拟 · 三站纯噪声</option><option>GW150914</option><option>GW170104</option><option>GW170814</option></select></label>
+    <div class="u-fields"><label>单站门限<select id="gw-u-cut"><option>4</option><option selected>5</option><option>6</option><option>8</option></select></label><label>模板库<select id="gw-u-bank"><option value="full">全库 · 1001</option><option value="coarse">粗网格 · 140</option></select></label></div>
+    <button id="gw-u-issue" class="u-primary">生成作业与答案</button><div id="gw-u-issued"></div>
+    <p>所有题目按当前测量结果计分。是否注入只供讲评。ρ、时差和啁啾质量允许绝对误差 0.05，面积容差取 2% 与 0.05 平方度中较大者。文字说明留给教师评阅。</p>
+    <p>文件摘要用于防止混卷，无法认证身份。练习模式答后揭晓，正式作业由教师离线批改。刷新后需重新载入文件。</p>
+   </div>
+   <div><h3>批量评分</h3><label>1　导入教师答案 JSON<input id="gw-u-key" type="file" accept=".json"></label><div id="gw-u-keyinfo"></div>
+    <label>2　选择一份或多份学生答卷<input id="gw-u-batch" type="file" accept=".json" multiple disabled></label>
+    <div id="gw-u-grades"></div>
+   </div>
+  </div>
+ </div>
+</div>
+</div>
+
+ <div class="r-map">
+   <div class="r-caption"><span id="gw-r-count"></span>　/　跨尺度漫游</div>
+   <h1 id="gw-r-title"></h1><div id="gw-r-scale"></div>
+   <div id="gw-r-stops"></div>
+   <button id="gw-r-inspect">在此实验 ↗</button>
+ </div>
+ <section class="r-scope" id="gw-r-scope" aria-label="事件监视器">
+   <div class="r-between"><strong>事件监视器</strong><span id="gw-r-status">时刻锁定</span><button id="gw-r-closeScope" aria-label="收起事件监视器">收起 ×</button></div>
+   <select id="gw-r-source" aria-label="选择模拟事件"></select>
+   <div class="r-between"><span id="gw-r-mass"></span><span id="gw-r-distance"></span></div>
+   <div class="r-dd" id="gw-r-param"></div>
+   <div class="r-between"><span>引力波频率</span><b id="gw-r-f"></b></div>
+   <div class="r-between"><span>相位 φ / 2π 取余</span><b id="gw-r-phase"></b></div>
+   <div class="r-between r-pol"><span>h₊</span><b id="gw-r-hp"></b></div>
+   <div class="r-between r-pol2"><span>h×</span><b id="gw-r-hc"></b></div>
+   <canvas id="gw-r-plot" aria-label="两偏振波形，拖动白线改变事件时刻"></canvas>
+   <div class="r-between"><span id="gw-r-ref"></span><b id="gw-r-time"></b></div>
+   <div class="r-between r-clock"><button id="gw-r-tick">播放波形</button><button id="gw-r-peak">到峰值</button></div>
+   <div id="gw-r-clockNote"></div>
+   <div class="r-break"></div>
+   <div class="r-between"><strong id="gw-r-probe">观测点</strong><select id="gw-r-site" aria-label="地面目标台站"><option>H1</option><option>L1</option></select><select id="gw-r-receiver" aria-label="选择太极单向读数"></select></div>
+   <div class="r-between"><span id="gw-r-ka"></span><b id="gw-r-va"></b></div>
+   <canvas id="gw-r-response" hidden aria-label="探测器响应，逐图归一，横轴与双偏振同步"></canvas>
+   <div class="r-between"><span id="gw-r-kb"></span><b id="gw-r-vb"></b></div>
+   <div class="r-between"><span id="gw-r-kc"></span><b id="gw-r-vc"></b></div>
+   <div class="r-between" id="gw-r-meter" hidden><span>测量相位</span><b id="gw-r-phase7"></b></div>
+   <div class="r-dd" id="gw-r-hint"></div>
+   <button id="gw-r-dwd" hidden>换为双白矮星 · 3 mHz</button>
+ </section>
+ <div class="r-float">
+   <button id="gw-r-camera" title="恢复推荐镜头">视角复位</button>
+   <button id="gw-r-open" aria-controls="gw-r-scope" aria-expanded="false">事件与读数</button>
+ </div>
+ <div class="r-foot">
+   <div class="r-captionline"><span id="gw-r-desc"></span><span class="r-mouse">拖动旋转　·　滚轮漫游</span></div>
+   <div class="r-row">
+     <button id="gw-r-play">开始漫游</button><button id="gw-r-reverse" title="反向漫游">返回起点</button>
+     <select id="gw-r-speed" aria-label="漫游速度"><option value="0.5">½ 速</option><option value="1" selected>1 速</option><option value="2">2 速</option><option value="4">4 速</option></select>
+     <div class="r-track"><input id="gw-r-path" aria-label="三维漫游进度" type="range" min="0" max="40000" step="1" value="0"><div id="gw-r-marks"></div></div>
+     <button id="gw-r-back" aria-label="上一尺度">‹</button><button id="gw-r-next" aria-label="下一尺度">›</button>
+   </div>
+ </div>
+</section>
+<div id="gw-hit"></div><div id="gw-labels"></div>
+
+<div id="gw-caption"><div id="gw-category"></div><h1 id="gw-title"></h1><div id="gw-note"></div>
+ <div class="gw-actions"><button id="gw-opts" hidden>读出</button><button id="gw-inside" hidden>进入臂腔</button></div>
+ <div id="gw-chapter" hidden>
+   <div class="gw-row"><strong id="gw-stage"></strong><span id="gw-tpeak"></span></div>
+   <div class="gw-row"><button id="gw-inspiral">旋近</button><button id="gw-merge">慢放并合</button><button id="gw-ring">振铃</button></div>
+ </div></div>
+<div id="gw-solar"><button id="gw-earth">飞向地球</button><button id="gw-follow">跟随太极</button><button data-go="earth">进入地球台网</button><button data-go="space">进入星座</button></div>
+<button id="gw-more" hidden>查看链路</button><div id="gw-stations">
+  <div class="gw-miniHead"><span>测站</span><span data-tex="F_+">F₊</span><span data-tex="F_\times">F×</span><span>相对地心</span></div>
+  <button data-site="H1"><strong>H1</strong><span></span><span></span><span></span></button>
+  <button data-site="L1"><strong>L1</strong><span></span><span></span><span></span></button>
+  <div id="gw-stationCtl"><button id="gw-align">按到达时差对齐</button><button id="gw-stationMap">返回地球</button></div>
+</div>
+<div id="gw-optics" hidden>
+ <div class="gw-row"><b>差分读出</b><div><button data-site-sel="H1">H1</button><button data-site-sel="L1">L1</button></div></div>
+ <p id="gw-opLabel"></p>
+ <div class="gw-row"><span>X 臂等效变化</span><output id="gw-dx"></output></div>
+ <div class="gw-row"><span>双臂几何差分</span><output id="gw-diff"></output></div>
+ <div class="gw-row"><span id="gw-senseLabel">光学响应</span><output id="gw-sensed"></output></div>
+ <div class="gw-row"><span>叠加后读出</span><output id="gw-noisy"></output></div>
+ <div class="gw-divider"></div>
+ <button id="gw-bg">切换到实测背景</button><div id="gw-pole" class="gw-row"><button data-pole="arm">臂腔 42 Hz</button><button data-pole="coupled" id="gw-coupled">耦合腔</button></div>
+ <div class="gw-row"><label><input type="checkbox" id="gw-inject" checked>注入信号</label><button id="gw-reseed">换一组噪声</button></div>
+ <label id="gw-noiseLabel" for="gw-noise">模拟白噪声 <span data-tex="\sigma">σ</span> <output id="gw-std"></output></label>
+ <input type="range" min="0" max="8" step=".25" value="1" id="gw-noise">
+</div>
+<div id="gw-links">
+ <div class="gw-miniHead"><strong>三臂 · 六路单向读数</strong><span data-tex="y = \Delta\nu / \nu">y = Δν / ν</span></div>
+ <div id="gw-channels"></div>
+ <div id="gw-xsum"><b>X</b><span></span></div>
+ <div id="gw-refdelay"></div>
+</div>
+<div id="gw-quick"><button id="gw-loadlow">切换到双白矮星 · 3 mHz</button></div>
+<button type="button" hidden id="gw-scene">场景文件</button>
+<button id="gw-adjust" aria-controls="gw-box" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 5h3m5 0h10M1 15h10m5 0h3"/><circle cx="6.5" cy="5" r="2.5"/><circle cx="13.5" cy="15" r="2.5"/></svg><span id="gw-adjust-label">波源参数</span></button>
+<aside id="gw-box" hidden aria-labelledby="gw-adjust-title">
+ <div class="gw-row adjust-top"><strong id="gw-adjust-title">波源参数</strong><button id="gw-adjust-close" aria-label="收起场景参数">收起 ×</button></div>
+ <div class="gw-row"><b>引力波源</b><button id="gw-visit">查看波源 ↗</button></div>
+ <select aria-label="选择引力波源" id="gw-kind">
+ <option value="imr" selected>双黑洞 · 旋近、并合与振铃</option><option value="mbhb">大质量双黑洞 · MBHB</option><option value="dwd">银河系双白矮星 · DWD</option><option value="bbh">恒星级双黑洞 · 牛顿旋近</option><option value="bns">双中子星 · BNS</option><option value="cw">自转中子星 · 连续波</option>
+ </select>
+ <div class="gw-row gw-meta"><span id="gw-masses"></span><span id="gw-f"></span></div>
+ <label class="gw-ctrl waveParam">光度距离<input aria-describedby="gw-dhint" id="gw-dist" type="range" min="-1" max="1" step=".05" value="0"><output id="gw-dval"></output></label>
+ <div class="gw-row" id="gw-amp-row"><span>正面峰值 <span data-tex="h_{0,\mathrm{max}}">h₀</span></span><output id="gw-amp-val"></output></div>
+ <p id="gw-dhint">固定探测器系质量，距离只缩放应变 <span data-tex="h\propto D_L^{-1}">h ∝ 1/Dᴸ</span>。相位和频率不变，拖动时锁定时刻。</p>
+ <label class="gw-ctrl waveParam"><span>倾角 <span data-tex="\iota">ι</span></span><input id="gw-inc" type="range" min="0" max="180" value="45"><output id="gw-ival"></output></label>
+ <button id="gw-waveToggle" hidden>距离与倾角</button><div id="gw-sky">
+ <div class="gw-divider"></div>
+ <div class="gw-row"><b id="gw-ref">天球方向</b><button id="gw-frame">切换局部角度</button></div>
+ <div id="gw-global">
+ <label class="gw-ctrl"><span>赤经 <span data-tex="\alpha">α</span></span><input id="gw-ra" type="range" min="0" max="360" step=".1" value="25"><output id="gw-aval"></output></label>
+ <label class="gw-ctrl"><span>赤纬 <span data-tex="\delta">δ</span></span><input id="gw-dec" type="range" min="-90" max="90" step=".1" value="15"><output id="gw-bval"></output></label>
+ </div><div id="gw-local">
+ <label class="gw-ctrl"><span>天顶角 <span data-tex="\theta">θ</span></span><input id="gw-theta" type="range" min="0" max="180" value="25"><output id="gw-tval"></output></label>
+ <label class="gw-ctrl"><span>方位角 <span data-tex="\phi">φ</span></span><input id="gw-phi" type="range" min="0" max="360" value="10"><output id="gw-pval"></output></label>
+ </div><label class="gw-ctrl"><span>偏振角 <span data-tex="\psi">ψ</span></span><input id="gw-psi" type="range" min="0" max="180" value="20"><output id="gw-sval"></output></label>
+ </div>
+ <div id="gw-sourceNav" hidden>
+ <div class="gw-divider"></div>
+ <b>跟随信号</b>
+ <button data-go="field">观察质点环形变 <span>↗</span></button>
+ <button data-go="earth">比较 H1 与 L1 <span>↗</span></button>
+ <button id="gw-measure">进入地面臂腔 <span>↗</span></button>
+ <button id="gw-real">GW150914 实测对照 <span>↗</span></button>
+ </div>
+ <div id="gw-epoch">
+ <div class="gw-divider"></div>
+ <div class="gw-row"><b>观测快照 · UTC</b><button id="gw-sweep">演播一昼夜</button></div>
+ <div class="gw-dates"><input type="date" min="2023-11-22" max="2024-11-19" aria-label="快照日期" id="gw-date"><input type="time" aria-label="UTC 时间" step="60" id="gw-utc"></div>
+ <div class="gw-row gw-steps"><button id="gw-prev">−1 h</button><input id="gw-hour" aria-label="日内时间" type="range" min="0" max="1439" step="1"><button id="gw-next">+1 h</button></div>
+ </div>
+ <div id="gw-taiji">
+ <div class="gw-divider"></div>
+ <div class="gw-row"><b>太极 · TCB 相对日</b><button id="gw-utcToggle">展开 UTC</button></div>
+ <div class="gw-row gw-chan"><button data-chan="y">单链路 y</button><button data-chan="x">一代 X</button><button data-chan="strain">δL/L</button></div>
+ <label class="gw-ctrl">轨道日<input id="gw-day" type="range" min="0" max="364" step=".01" value="60"><output id="gw-dayval"></output></label>
+ <div id="gw-pairs" role="group" aria-label="选择单向读数，各星均可收发"><button data-pair="0">1 → 2</button><button data-pair="1">2 → 3</button><button data-pair="2">3 → 1</button><button id="gw-rev" title="读取同一臂的反向信号">反向</button></div>
+ <div class="gw-row gw-meta"><span id="gw-length"></span><span id="gw-delay"></span></div>
+ <button id="gw-xflight">沿两条虚拟光路飞行 · 4×</button><button id="gw-flash">发射单程光脉冲 · 1×</button>
+ <div class="gw-row"><button id="gw-zoom">单星近景</button><button id="gw-orbit">一年臂长图</button></div>
+ </div>
+ <div class="gw-divider"></div>
+ <div class="gw-row"><label><input id="gw-visible" type="checkbox" checked><span id="gw-switch">显示波场</span></label><button id="gw-reset">视角复位</button></div>
+ <label id="gw-gainrow" class="gw-ctrl">形变增益<input id="gw-gain" type="range" min="0" max="150" value="75"><output id="gw-gval"></output></label>
+ <details id="gw-ground-shape" hidden><summary>地面共同形变</summary>
+  <div class="gw-ground-read"><span>h₊ <b id="gw-ground-plus">—</b></span><span>h× <b id="gw-ground-cross">—</b></span><span>显示放大 <b id="gw-ground-gain">—</b></span></div>
+  <div class="gw-ground-read"><span>hxx <b id="gw-ground-xx">—</b></span><span>hxy <b id="gw-ground-xy">—</b></span><span>hyy <b id="gw-ground-yy">—</b></span></div>
+  <canvas id="gw-ground-profile" aria-label="地面和两条干涉仪臂的共同形变剖面"></canvas>
+  <div class="gw-ground-note">青色和橙色线与地面、建筑、真空管和端镜使用同一矩阵。剖面图为归一化示意，数值读出保留真实 h 与显示放大。</div>
+  <div class="gw-ground-read"><span>X 投影 <b id="gw-ground-armx">—</b></span><span>Y 投影 <b id="gw-ground-army">—</b></span><span>剪切 <b id="gw-ground-shear">—</b></span></div>
+ </details>
+</aside>
+<div id="gw-msg"></div>
+<div id="gw-deck">
+  <div class="gw-transport">
+    <div class="gw-row"><button id="gw-play">暂停</button><button id="gw-start" aria-label="回到波形开头">回起点</button><select id="gw-rate" aria-label="播放速度"><option value="0.25">¼ 速</option><option value="1" selected>1 速</option><option value="3">3 速</option><option value="8">8 速</option></select></div>
+    <div class="gw-row"><span id="gw-time"></span><span class="gw-meta" id="gw-speed"></span></div>
+    <input type="range" id="gw-timebar" aria-label="波形时间" min="0" max="100000" step="1" value="0">
+  </div>
+  <div id="gw-graph"><div class="gw-row"><div id="gw-legend"></div><small id="gw-range"></small><button hidden id="gw-focus">放大峰区</button></div><canvas id="gw-plot" aria-label="引力波双偏振和探测器几何投影，点击切换时刻"></canvas></div>
+  <div class="gw-readout"><div id="gw-obs"></div><div id="gw-result"></div><div id="gw-extra"></div></div>
+</div>
+@@include(observation/dialog.html)@@<dialog id="gw-files">
+ <div class="gw-row"><h2>场景文件</h2><button id="gw-closefiles">关闭 ×</button></div>
+ <p>保存当前的波源、仪器、天球方向、UTC 快照、波形游标和镜头。导入后暂停在所选时刻，方便跨设备复现实验。</p>
+ <div class="gw-row gw-fileBtns"><button id="gw-save">保存 JSON</button><button id="gw-import">导入 JSON</button><button id="gw-csv">导出读数 CSV</button></div>
+ <input type="file" hidden id="gw-input" accept=".json,application/json">
+ <p id="gw-files-msg" role="status">文件只在当前浏览器内处理。读数 CSV 对应当前模拟。实测数据从 GW150914 面板另行下载。</p>
+ </dialog>
+ <dialog id="gw-modal"><div class="gw-row"><h2>模型与精度</h2><button id="gw-close">关闭 ×</button></div>
+<p><b>测量链 · 共用波形</b>　网格将质量加权的软化势和迟滞两偏振投影放大。双星运动跟随主模的半相位，形变、并合外观和仪器光点是示意，未求解强场时空。点击时域曲线选取波面 u，仪器以接收时钟等间隔采样。入射波、有限臂和单向频移取游标时刻的精确模型值，测量相位在有效数据段内作局部插值。切换到联测时保留 u 和天球参数，采用同一波面对齐。</p>
+<p><b>地面测量链</b>　有限臂响应分别进入两个共振光腔。按每次往返的幅反射因子叠加延迟光路，输出两臂差分反射相位。采用 1064 nm 激光和理想无损端镜。连续波预热 0.26 秒，有限波形按记录前零驱动起算。腔内等效变化仅描述光学响应。散粒和辐射压用独立相干光模型，热噪声与地震残余为教学谱，未模拟信号回收腔、压缩光及控制环。</p>
+<p><b>太极测量链</b>　对运动光路 y 积分得到相位，每段减去任意直流项。正向以发射星至接收星为正，检验质量相位为 2π/λ 乘以发射端迟滞位移减接收端位移。叠加光学测距噪声。假设激光频噪、钟噪和轨道拍频已去除。这里的噪声只用于毫赫兹单向链路，地空联测的 X 和 X₂ 保留理想响应。</p>
+<p><b>噪声与灵敏度</b>　按各分量的单侧功率谱和固定种子合成带限高斯噪声。各行独立缩放，同一行共享纵轴。「注入信号」及「叠加噪声」只控制最终相位。应变灵敏度取相位噪声除以最优参考方向增益。模板信噪比按真实天区的理想输出、每端 2.5% 余弦窗和所选噪声谱计算，不随随机种子改变。点击频谱选频，双击恢复跟随。噪声曲线和信噪比用于教学，不作实际任务预报。</p>
+<p><b>地空联测 · 假设历元</b>　以 2023-11-22 00:00 UTC 作为太极相对 TCB 第 0 日，假定太阳系质心 J2000 黄道坐标。太极轨道缺少可证的绝对历元，显示值用于模型实验，不能作为任务预报。轨道日滑杆设定事件原点。基线长度与光时取此原点。地球与太极图标分别放大，视角跟随基线与来波所在平面。网格只表示方向，亮线是所选波面。波向角在所选波面经过地心时计算，基线由地心指向太极。点「沿基线」或「垂直基线」会自动调整赤经、赤纬。换到另一时刻后，几何关系会随轨道改变。</p>
+<p><b>两条时间轴</b>　下方 u 是引力波在固定参考地心位置的波形时间标签。求解 u = t + n·[r(t) − r地心(0)]/c，n 指向源。地心与太极质心各自得到同一波面的到时 t，单位为距事件原点的 TCB 秒。时差取太极减地心。点击两端名称或拖动上方进度条，改变共同接收时刻。「演示传播」按时间从早到晚推进该波面，「同一波面」分别在两地到时取样。下方「播放事件」改换波面，1 速约 24 秒扫完窗口。图中各行独立归一，虚线为第二条曲线，读数保留物理量。</p>
+<p><b>动态仪器</b>　联测与新版漫游使用相同计算。按接收时刻旋转地球，用实际台站臂向和 LAL 臂长积分单次往返光路。有限臂差分为 x − y，x 和 y 为两臂等效分数变化。X 臂等效变化是 x 乘臂长。近景位移按画面比例放大，不代表悬挂系统真实闭环运动。地面毫赫兹仅供几何对照。太极按每段发射与接收时间迭代运动端点，沿延迟路径逐段组合一代 X 和二代 X₂。采用慢运动双脉冲近似，不含完整相对论时钟、仪器噪声或灵敏度评估。仅对毫赫兹源开放太极读出，高频源仍计算两地到时。轨道或非周期波形不足时显示窗外。局部角度不能用于地空时差，进入联测时恢复所存赤经赤纬。</p>
+<p><b>快照实验台及旧场景</b>　保留 v0.5 的单独实验用于比较，沿用以下近似和数据。快照台使用冻结几何和地面长波投影，光学处理与实测对照在该模式中进行。返回联测后恢复运动几何。</p>
+<p><b>旧版漫游</b>　镜头进度与波形时钟独立。青色和紫色为两种偏振，金色为当前台站的差分应变或选中的单向频移。各图独立归一，两条白线对应同一游标。地面路线按地心时间扣除到达时延，空间路线使用星座质心的相对时间标签。同一游标可跨视图追踪相位，不能用来推算地球与太极的绝对到达时差。理想局部坐标没有天球定位或地心时差。跨尺度用相机配准与实时三维场景过渡。行星、台站地形、卫星外观、光点速度与镜面位移均有示意性放大。</p>
+<p><b>原页与近景</b>　太阳系保留原有轨道动画与太极图层。该视角用相位映射，行星大小和光点运行速度均为示意。进入局部视图后原场景冻结，返回可继续。可拖动旋转、滚轮缩放，空格暂停波形。点底部曲线切换时刻。新版观测快照与太阳系原有相位动画分开，切回原页不会改变快照。</p>
+<p><b>波源与时间</b>　完整双黑洞用 LALSimulation 的 IMRPhenomT 主模，观测者系质量 36 + 29 倍太阳质量，无自旋，采样率 8,192 Hz。时间零点取正面包络峰值。旋近、并合、振铃的分界和合并后外观均为示意，未做数值相对论视界演化。其他黑洞与双中子星预设用牛顿阶旋近并在设定的截止频率停止。双白矮星近似单色。质量均为红移后质量。连续波为 200 Hz 的三轴转子，1 kpc 时参考振幅为 10⁻²⁵。距离只改变振幅。星体半径、光环和波纹为示意，镜头角度不改变物理倾角。波形窗口终点暂停，重播需点击播放。</p>
+<p><b>地面臂腔</b>　内部展示 X 臂两镜与四级悬挂，输入镜为位移参考。下方读出为双臂差分。选择「注入事件前实测背景」时，另用双黑洞投影加上事件前的 H1 或 L1 校准应变背景，信号与背景分别做同等 35–350 Hz 双向带通及陷波。此模式跳过模拟光学腔。观测快照控制模拟投影，背景采集时刻固定。单位直流增益的单极点传递函数 H(f) = 1 / (1 + i f/fₚ)。臂腔取 42 Hz，耦合腔举例采用 O1 的 H1 335 Hz、L1 390 Hz。有限波形从零状态开始，连续波按稳态初始化。读出端另加每秒 4,096 个独立高斯样本，σ 为每样本标准差。取消注入仅移除读出中的信号，几何与光学曲线仍作对照。没有模拟完整闭环标定或实测噪声谱。</p>
+<p><b>太极收发与读出</b>　三条臂均双向传光。青、橙光束分开绘制以区分方向，光点随波形游标示意流向，单程脉冲另按所选链路光时演示。单向 y 是选定方向的分数频移，反向读数独立。每星两套可移动光学组件（MOSA），每套包括收发望远镜、光学平台和包含检验质量的引力基准传感器（GRS）。</p>
+<p><b>MOSA 剖面</b>　星间读出将远星来光与本地激光拍频。参考读出将同星另一平台经光纤送来的光与本地激光拍频。检验质量读出使用同一对光束，本地光另经检验质量反射。图中用三组四象限光电探测器代表三类读出，电信号送相位计。布局与光束间距为原理示意，省略冗余端口、完整光学设计和闭环控制。参考 Olaf Hartwig（2021）LISA 博士论文图 3.5、3.6 与 5.1，非太极工程图。</p>
+<p><b>实测对照</b>　GW150914 使用独立的 2015 年实测时间轴。实测、模拟和光学读出均单独标记。对齐只影响曲线显示，未做事件参数估计。</p>
+<p><b>时空响应</b>　自由质点以局域正交标架中 δx ≈ ½ hᵀᵀ x 表示相对位移。沿传播方向排布的不同质点环取不同延迟相位，横向半径及纵向间隔分别示意。形变增益按本段峰值归一，改变显示幅度不改变物理读数。双星与实验室共用相位标签，未模拟宇宙尺度的绝对传播时间。</p>
+<p><b>地球与站址</b>　H1 Hanford、L1 Livingston 使用 LAL 7.7.0 地固站址与实际单位臂向。站标可点击。日期与时刻为模拟快照，日照为示意。三维台站仍为放大示意，连线表示站对，入射箭头表示波的传播方向。地球光照使用 ERFA 太阳方向。界面同时显示地理位置、F₊、F× 与相对地心时延。双站曲线以地心时标绘制，Δt = tL1 − tH1，负值表示 L1 先收到。“对齐”只去掉传播延迟。在天球模式下，台网、台站和仪器以同一个地心游标 t 取样，台站波形使用 t − τ。对齐只影响台网曲线。台站窗口外的读数留空。在「进入臂腔」中可对高频源加入单极点光学响应和可复现的模拟噪声。</p>
+<p><b>快照与坐标</b>　赤经、赤纬固定在地心天球轴系，偏振沿用 LAL 约定。地球变换来自 ERFA IAU 2006/2000A 与 IERS B 地球姿态，6 小时采样后分离地球自转角插值。地球演播只更新快照，地固视角中来向和投影随时间变化。局部模式可复现理想正交臂的方向实验。</p>
+<p><b>太极时间</b>　轨道源文件没有可证的绝对 UTC。仅为联动，将相对 TCB 第 0 天对应到 2023-11-22 00:00:00 UTC，使用 J2000 黄道轴向假设。使用第 0–364 天日样本，禁止跨边界外推。该映射不能用于地空绝对到达时差。快照改变不会推进波源演化。</p>
+<p><b>光行时间</b>　以接收时刻 t 迭代 cτ = |rⱼ(t) − rᵢ(t − τ)|，忽略引力时延。表首不足 12 秒时显示同刻 L/c。单程光脉冲暂停波形并按 1 倍时间走完冻结几何。Triangle 提供的速度与位置导数存在共模差，另列原始 PN2 参考光时作比较。</p>
+<p><b>空间测量</b>　选单向 y 或以 1 号星为顶点的一代 Michelson X。采用固定不等臂与传播时延 L/c，波源使用解析式在波形窗口附近延拓。两者是无量纲分数频移。虚拟光路演示按冻结臂 L/c 累加，青色 12131 与橙色 13121 各有四段，二者总光时相等。演示时单独冻结几何形变，波形与光路计时分开。δL/L 是长波几何投影。仅对两组毫赫兹源启用这组空间演示；光时面板中的运动端点解不代入冻结臂 TDI。未模拟二代 TDI、激光噪声或轨道长期调制。</p>
+<p><b>素材</b>　基于所提供的《全景三维太阳系-太极版》，原页署名晨昏线漫游，近景轨道基于 Triangle-Simulator e6c7d0d，旧太阳系仍保持原有相位演示。保留原始声明，仅作本地原型验证。精度与版本详见配套规划。</p>
+</dialog>
+</div>
+

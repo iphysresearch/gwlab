@@ -1,0 +1,53 @@
+<dialog id="gw-event" aria-labelledby="gw-event-name">
+ <div class="gw-row gw-evtop"><div><small>GWOSC　/　双站实测</small><h2 id="gw-event-name">GW150914</h2></div>
+ <div class="gw-row"><button id="gw-evCSV">下载 CSV</button><button id="gw-evClose" autofocus>关闭 ×</button></div></div>
+ <div class="sc-head"><div class="ev-actions"><button id="gw-snew" aria-controls="gw-compare21">白化与后验</button><button id="gw-snet" aria-controls="gw-network22">相干与时频</button><button id="gw-smerger" aria-controls="gw-merger22">三维并合</button><button id="gw-sold" aria-controls="gw-manual">时差与拟合</button></div><div class="gw-evstamp">2015-09-14　09:50:45.4 UTC　 ·　GPS 1126259462.4　 ·　4,096 Hz</div></div>
+ @@include(observation/science.html)@@
+ <div hidden id="gw-manual">
+ <div id="gw-evlayout">
+  <div id="gw-evplots">
+   <div class="gw-row gw-evlegend"><b>双站应变</b><span class="gw-cyan">H1</span><span id="gw-llabel">L1</span><output id="gw-evscale"></output></div>
+   <canvas id="gw-record" aria-label="双站应变，点选或拖动同步游标"></canvas>
+   <div class="gw-row gw-evlegend"><b id="gw-spectitle">H1 时频图</b><span>滤波后</span><div class="gw-key">−40 dB<i></i>0</div></div>
+   <canvas id="gw-spectrum" aria-label="滤波应变的短时傅里叶时频图"></canvas>
+   <div class="gw-row gw-evlegend"><b id="gw-fitlabel">H1 滤波应变</b><span class="ev-template">IMRPhenomT 拟合</span><output id="gw-simscale"></output></div>
+   <canvas id="gw-compare" aria-label="所选台站实测与同频带模拟波形叠加"></canvas>
+   <div class="gw-row gw-evlegend"><b id="gw-residlabel">H1 残差</b><span>滤波应变 − 拟合波形</span><output id="gw-residscale"></output></div>
+   <canvas id="gw-residual" aria-label="所选台站实测减去拟合模板，纵轴与叠加图一致"></canvas>
+   <div id="gw-evtime">时间 / ms · 零点为滤波 H1 的 |h| 最大样本</div>
+   <div class="gw-row" id="gw-evread"><output id="gw-probe"></output><output id="gw-hprobe"></output><output id="gw-lprobe"></output></div>
+   <input type="range" min="-250" max="70" step="0.01" value="-42" aria-label="观测游标，毫秒" id="gw-scan">
+  </div>
+  <div id="gw-evctrl">
+   <div class="gw-row"><b>双站时差　L1 − H1</b><output id="gw-lag"></output></div>
+   <input type="range" min="-10" max="10" step="any" id="gw-lags" value="-6.9" aria-label="试探时差 L1 减 H1，毫秒">
+   <div class="gw-row ev-actions"><button id="gw-zero">原始到时</button><button id="gw-shift">文献值</button><button id="gw-best">相关峰</button></div>
+   <p id="gw-propdelay"></p>
+   <div class="gw-row"><label><input id="gw-flip" type="checkbox" checked> 反转 L1 对照</label><span>Pearson r　<strong id="gw-corr"></strong></span></div>
+   <canvas id="gw-coeff" aria-label="滤波后双站 Pearson 相关曲线，点击试探时差"></canvas>
+   <div class="gw-row"><label for="gw-window">分析窗 / ms</label><select id="gw-window"><option value="0">−200 到 +40</option><option value="1">−100 到 +20</option><option value="2">−250 到 +20</option></select></div>
+   <div class="gw-row"><span>首图与读数</span><div class="ev-actions"><button data-series="raw">原始应变</button><button data-series="filtered">滤波后</button></div></div>
+   <div class="gw-row ev-section"><b>时频与模板拟合</b><div class="ev-actions"><button data-fit-site="H1">H1</button><button data-fit-site="L1">L1</button></div></div>
+   <div class="gw-row"><span>模板峰时</span><strong id="gw-modeltime"></strong></div>
+   <table class="ev-metrics">
+    <thead><tr><th>拟合结果</th><th class="gw-cyan">H1</th><th class="ev-warm">L1</th></tr></thead>
+    <tbody>
+     <tr><th>幅度系数 g</th><td id="gw-ampcal"></td><td id="gw-ampcalL"></td></tr>
+     <tr><th>相位 φ</th><td id="gw-phasecal"></td><td id="gw-phasecalL"></td></tr>
+     <tr><th>匹配度 M</th><td id="gw-match"></td><td id="gw-matchL"></td></tr>
+     <tr><th>残差 RMS 比</th><td id="gw-resid"></td><td id="gw-residL"></td></tr>
+    </tbody>
+   </table>
+   <p id="gw-evmethod"></p>
+   <button id="gw-evSource">查看固定模板模拟 ↗</button>
+  </div>
+ </div>
+ <details class="gw-evidence"><summary>时间基准、拟合方法与数据来源</summary>
+ <p id="gw-process"></p>
+ <p>Δt = t(L1) − t(H1)。以 H1 为参考，在 t + Δt 读取 L1，非整数样本采用四点三次插值。阴影表示左闭右开的分析窗。相关峰在 ±40 个整数采样点内搜索 H1 与 −L1 的最大 Pearson r。反转只影响首图、读数与相关曲线。其余图使用所选站的原极性。</p>
+ <p>数据和模拟均经 35–350 Hz 双向带通与六段带阻。时频图使用 192 点 Hann 窗（46.9 ms），以本图最大幅度为 0 dB。模拟为探测器系 36 + 29 M☉、零自旋、410 Mpc、倾角 45° 的 IMRPhenomT 主模。以 H1 的残差平方和最小为准，在 ±40 ms 内按 ¼ 采样间隔搜索模板包络峰时。两站共用同一峰时和当前时差。虚线标出模型峰。</p>
+ <p>对每站的滤波应变 d，分别最小二乘拟合 m = a·q₀ + b·q₉₀。两个基底取相同 h₊ 振幅下的余弦与正弦分量。g = √(a²+b²)，φ = atan2(−b,a)。M = ⟨d,m⟩/(‖d‖ ‖m‖)，残差 RMS 比 = ‖d−m‖/‖d‖。内积为窗内等权样本点积，未按噪声功率谱加权。拟合包含探测器投影、模型偏差和噪声，不能用于仪器重新标定、显著性检验或源参数估计。</p>
+ <p id="gw-evidence"><a href="https://gwosc.org/events/GW150914/" target="_blank" rel="noopener">GWOSC · LIGO LOSC_4_V2</a>　<a href="https://doi.org/10.7935/K5MW2F23" target="_blank" rel="noopener">数据 DOI</a>　<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>　<a href="https://arxiv.org/pdf/1602.03837#page=2" target="_blank" rel="noopener">发现论文图 1</a>　原始应变已标定，本站裁切并提供滤波对照。</p>
+ </details>
+ </div>
+</dialog>

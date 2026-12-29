@@ -1,0 +1,761 @@
+// DFT conventions: X[k] = sum x[j] exp(-2 pi i j k / N), inverse divided by N.
+function fft7(re,im,inverse=false){
+ const n=re.length
+ if(!n||n!==im.length||(n&(n-1)))throw RangeError('FFT 需要两个等长的 2 的幂次序列')
+ for(let i=1,j=0;i<n;i++){
+   let bit=n>>1
+   while(j&bit){j^=bit;bit>>=1}
+   j^=bit
+   if(i<j){
+     const x=re[j],y=im[j]
+     re[j]=re[i];im[j]=im[i];re[i]=x;im[i]=y
+   }
+ }
+ for(let m=2;m<=n;m*=2){
+   const step=(inverse?2:-2)*Math.PI/m
+   for(let k=0;k<m/2;k++){
+     const c=Math.cos(step*k),s=Math.sin(step*k)
+     for(let a=k;a<n;a+=m){
+       const b=a+m/2,x=re[b]*c-im[b]*s,y=re[b]*s+im[b]*c
+       re[b]=re[a]-x;im[b]=im[a]-y;re[a]+=x;im[a]+=y
+     }
+   }
+ }
+ if(inverse)for(let i=0;i<n;i++){re[i]/=n;im[i]/=n}
+}
+// Counter-mixed independent seeds, reproducible even when a channel is toggled.
+function random7(seed,key){
+ let a=0x811c9dc5
+ for(const c of key+'#'+seed)a=Math.imul(a^c.charCodeAt(0),0x1000193)
+ return ()=>{
+   a=(a+0x6d2b79f5)|0
+   let z=Math.imul(a^a>>>15,a|1)
+   z^=z+Math.imul(z^z>>>7,z|61)
+   return (((z^z>>>14)>>>0)+.5)/4294967296
+ }
+}
+// Real Gaussian series with target one-sided PSD=A^2. Omit DC & Nyquist.
+function gaussian7(n,dt,seed,stream,asd){
+ const re=new Float64Array(n),im=new Float64Array(n),rand=random7(seed,stream)
+ const sigma=.5*Math.sqrt(n/dt)
+ for(let k=1;k<n/2;k++){
+   const r=sigma*asd[k]*Math.sqrt(-2*Math.log(rand())),p=2*Math.PI*rand()
+   re[n-k]=re[k]=r*Math.cos(p)
+   im[k]=r*Math.sin(p);im[n-k]=-im[k]
+ }
+ fft7(re,im,true)
+ return re
+}
+// Finite-window, single-channel template norm. Taper only the signal to
+// suppress artificial contributions from truncation, no claim of detection.
+function norm7(phase,dt,asd){
+ const n=phase.length,re=new Float64Array(n),im=new Float64Array(n)
+ let count=0
+ for(let i=0;i<n;){
+   if(!Number.isFinite(phase[i])){i++;continue}
+   const a=i
+   while(i<n&&Number.isFinite(phase[i]))i++
+   count+=i-a
+   const length=Math.max(1,Math.ceil((i-a)*.025))
+   for(let j=a;j<i;j++){
+     const t=Math.min(j-a,i-1-j,length)/length
+     re[j]=phase[j]*.5*(1-Math.cos(Math.PI*t))
+   }
+ }
+ fft7(re,im)
+ const perBin=new Float64Array(n/2)
+ let sum=0,bins=0
+ for(let k=1;k<n/2;k++)if(asd[k]>0&&Number.isFinite(asd[k])){
+   sum+=perBin[k]=4*dt/n*(re[k]**2+im[k]**2)/asd[k]**2
+   bins++
+ }
+ return {rho:count>=8&&bins?Math.sqrt(sum):NaN,perBin,count,bins}
+}
+
+// Timing-only localization. Coordinates in degrees, times in seconds.
+// Input data: earth3data from v6/ground_reference.js. ERFA and LAL values
+// for the independent 2015 rotation and V1 are checked by verify8/sky.py.
+const timingSky8=(()=>{
+ const c=299792458,pi=Math.PI,d=pi/180
+ const realR=[-0.7721657939302379,0.6354199609061023,0.0012082905992330752,-0.6354192765265065,-0.7721667378854977,0.0009337675299433646,0.0015263363377995178,-4.674779229346402e-05,0.9999988340553342]
+ const virgo={xyz:[4546374.099,842989.697626,4378576.96241],u:[-0.70045821479,0.20848948619,0.68256166277],v:[-0.05379255368,-0.96908180549,0.24080451708]}
+ const dot=(u,v)=>u[0]*v[0]+u[1]*v[1]+u[2]*v[2]
+ const add=(a,b,t=1)=>a.map((x,i)=>x+b[i]*t),mul=(a,t)=>a.map(x=>x*t)
+ const len=u=>Math.hypot(...u),unit=u=>mul(u,1/len(u))
+ const cross=(u,v)=>[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]]
+ const cap=x=>Math.max(-1,Math.min(1,x))
+ function row(m,u){return [0,3,6].map(i=>m[i]*u[0]+m[i+1]*u[1]+m[i+2]*u[2])}
+ function normal(a,b){
+   if(!Number.isFinite(a)||!Number.isFinite(b)||Math.abs(b)>90)throw Error('天球坐标无效')
+   return [Math.cos(a*d)*Math.cos(b*d),Math.sin(a*d)*Math.cos(b*d),Math.sin(b*d)]
+ }
+ function rotation(day,real){
+   if(Array.isArray(day))return u=>row(day,u)
+   if(real)return u=>row(realR,u)
+   if(!Number.isFinite(day)||day<0||day>earth3data.end)throw RangeError('天球姿态时间越界')
+   const z=day/earth3data.step,j=Math.min(Math.floor(z),earth3data.samples.length-2)
+   const a=earth3data.samples[j],b=earth3data.samples[j+1],r=a.map((x,i)=>x+(b[i]-x)*(z-j))
+   const P=r.slice(10,19),R=r.slice(1,10),cs=Math.cos(r[0]),sn=Math.sin(r[0])
+   return v=>{
+     const [x,y,h]=row(R,v)
+     return row(P,[cs*x+sn*y,cs*y-sn*x,h])
+   }
+ }
+ function detectors(real){return real?earth3data.sites:{...earth3data.sites,V1:virgo}}
+ function sites(day,ra,dec,psi,real=false){
+   if(!Number.isFinite(psi))throw Error('偏振角无效')
+   const a=d*ra,b=d*dec,p=d*psi,rot=rotation(day,real),n=rot(normal(ra,dec))
+   const w=[Math.sin(a),-Math.cos(a),0],north=[-Math.cos(a)*Math.sin(b),-Math.sin(a)*Math.sin(b),Math.cos(b)]
+   const P=rot(add(mul(w,Math.cos(p)),north,Math.sin(p)))
+   const Q=rot(add(mul(north,Math.cos(p)),w,-Math.sin(p)))
+   const arm=u=>{const X=dot(u,P),Y=dot(u,Q);return {a:(X*X-Y*Y)/2,b:X*Y}}
+   const out={}
+   for(const [id,{u,v,xyz}] of Object.entries(detectors(real))){
+     const x=arm(u),y=arm(v)
+     out[id]={plus:x.a-y.a,cross:x.b-y.b,lag:-dot(xyz,n)/c,x,y,muX:dot(n,u),muY:dot(n,v),xyz:xyz.slice(),u:u.slice(),v:v.slice()}
+   }
+   return out
+ }
+ // Equal-area integration: take x along the sharpest constrained sky axis.
+ // On each azimuthal ring, the ellipse condition gives an interval in y.
+ const steps=256,cs=new Float64Array(steps),sn=new Float64Array(steps)
+ for(let i=0;i<steps;i++){cs[i]=Math.cos(pi*(i+.5)/steps);sn[i]=Math.sin(pi*(i+.5)/steps)}
+ function area(q,X,Y,sx,sy){
+   const root=Math.sqrt(q)
+   if(!sy)return 2*pi*(cap(X+root*sx)-cap(X-root*sx))
+   const minY=Math.max(0,Math.abs(Y)-root*sy)
+   if(minY>=1)return 0
+   const bound=Math.sqrt(1-minY*minY)
+   const low=Math.max(-bound,X-root*sx),high=Math.min(bound,X+root*sx)
+   if(high<=low)return 0
+   let sum=0
+   const mid=(low+high)/2,half=(high-low)/2
+   for(let j=0;j<steps;j++){
+     const x=mid+half*cs[j],r=Math.sqrt(1-x*x)
+     const h=sy*Math.sqrt(Math.max(0,q-((x-X)/sx)**2))
+     sum+=sn[j]*(Math.acos(cap((Y-h)/r))-Math.acos(cap((Y+h)/r)))
+   }
+   return Math.min(4*pi,2*sum*half*pi/steps)
+ }
+ // Integrate likelihood over nested chi-square sublevel areas. Independent
+ // of the display raster, including for narrow sky rings and near the poles.
+ function hpd(qmin,upper,X,Y,sx,sy){
+   const n=768,dq=Math.min(36,upper-qmin)/n
+   const cumulative=new Float64Array(n+1)
+   let last=0
+   for(let i=1;i<=n;i++){
+     const next=Math.max(last,area(qmin+i*dq,X,Y,sx,sy))
+     cumulative[i]=cumulative[i-1]+Math.exp(-.5*(i-.5)*dq)*(next-last)
+     last=next
+   }
+   const goal=.9*cumulative[n]
+   let j=1
+   while(j<n&&cumulative[j]<goal)j++
+   const cut=dq*(j-1+(goal-cumulative[j-1])/(cumulative[j]-cumulative[j-1]))
+   return {threshold90:Math.exp(-cut/2),area90:area(qmin+cut,X,Y,sx,sy)/(d*d),deltaChi90:cut}
+ }
+ function locate(day,real,obs){
+   const ids=['H1','L1','V1'].filter(id=>obs?.[id]!=null),pairs=[]
+   const reject=warning=>({ok:false,ids,pairs,warning,best:null,mirror:null,area90:null,threshold90:null,grid:null,nx:0,ny:0,at:null})
+   if(ids.length<2)return reject('至少需要两站的有效到时。')
+   if(real&&ids.includes('V1'))return reject('GW150914 只有 H1 和 L1 两站数据。')
+   if(ids.some(k=>!Number.isFinite(obs[k].time)||!Number.isFinite(obs[k].sigma)||obs[k].sigma<=0))return reject('站点到时或计时不确定度无效。')
+   const rot=rotation(day,real),D=detectors(real),r={}
+   const axes=[[1,0,0],[0,1,0],[0,0,1]].map(rot)
+   const ws=ids.map(k=>1/obs[k].sigma**2),sum=ws.reduce((a,b)=>a+b)
+   for(const k of ids)r[k]=axes.map(axis=>-dot(axis,D[k].xyz)/c)
+   const rays=[],weights=[]
+   let upper=0
+   for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){
+      const a=ids[i],b=ids[j],delta=obs[b].time-obs[a].time
+      const ray=add(r[b],r[a],-1),limit=len(ray),sigma=Math.hypot(obs[a].sigma,obs[b].sigma)
+      pairs.push({a,b,delta,limit,sigma,ok:Math.abs(delta)<=limit+1e-12})
+      rays.push(ray);weights.push(ws[i]*ws[j]/sum)
+      upper+=weights.at(-1)*(limit+Math.abs(delta))**2
+   }
+   if(pairs.some(v=>!v.ok))return reject('实测时差超出基线光时。请核对峰值是否来自同一事件。')
+   if(!(upper>0&&Number.isFinite(upper)))return reject('计时不确定度超出数值范围。')
+   // Profile out the common arrival time. Pairwise weights account for
+   // the covariance induced by reusing one station in multiple baselines.
+   function chi(x,y,z){
+     let value=0
+     for(let j=0;j<pairs.length;j++){
+        const v=rays[j],error=x*v[0]+y*v[1]+z*v[2]-pairs[j].delta
+        value+=weights[j]*error*error
+     }
+     return value
+   }
+   const pos=n=>({ra:(Math.atan2(n[1],n[0])/d+360)%360,dec:Math.asin(cap(n[2]))/d,chi2:chi(...n)})
+   const e1=unit(rays[0]),X0=pairs[0].delta/pairs[0].limit
+   let best,mirror=null,warning,X,Y=0,sx,sy=0,ring=ids.length===2
+   if(ring){
+     X=cap(X0);sx=pairs[0].sigma/pairs[0].limit
+     const e2=unit(cross(e1,Math.abs(e1[2])<.9?[0,0,1]:[1,0,0]))
+     best=pos(add(mul(e1,X),e2,Math.sqrt(1-X*X)))
+     warning='两站时差只确定一条环带，环上方向等价。'
+   }else{
+     const e3=unit(cross(e1,rays[1])),e2=cross(e3,e1)
+     const Y0=(pairs[1].delta-dot(e1,rays[1])*X0)/dot(e2,rays[1])
+     let aa=0,bb=0,ab=0
+     for(let j=0;j<rays.length;j++){
+       const x=dot(e1,rays[j]),y=dot(e2,rays[j]),w=weights[j]
+       aa+=w*x*x;bb+=w*y*y;ab+=w*x*y
+     }
+     const theta=.5*Math.atan2(2*ab,aa-bb),cs0=Math.cos(theta),sn0=Math.sin(theta)
+     const a1=add(mul(e1,cs0),e2,sn0),a2=add(mul(e2,cs0),e1,-sn0)
+     X=cs0*X0+sn0*Y0;Y=cs0*Y0-sn0*X0
+     const A=aa*cs0**2+bb*sn0**2+2*ab*sn0*cs0,B=bb*cs0**2+aa*sn0**2-2*ab*sn0*cs0
+     sx=1/Math.sqrt(A);sy=1/Math.sqrt(B)
+     if(!Number.isFinite(sx+sy))return reject('台站约束退化。')
+     if(X*X+Y*Y<=1+1e-12){
+       const p=add(mul(a1,X),a2,Y),h=Math.sqrt(Math.max(0,1-X*X-Y*Y))
+       best=pos(unit(add(p,e3,h)))
+       if(h>1e-7)mirror=pos(unit(add(p,e3,-h)))
+       warning=mirror?'三站时差存在两个等价镜像解。':'两个时差解在台站平面上重合。'
+     }else{
+       // Best point on the unit disk when noise moves the unconstrained
+       // estimate outside the physical sky.
+       let lo=0,hi=A*Math.hypot(X,Y)
+       for(let i=0;i<64;i++){
+         const h=(lo+hi)/2
+         if((X*A/(A+h))**2+(Y*B/(B+h))**2>1)lo=h
+         else hi=h
+       }
+       best=pos(unit(add(mul(a1,X*A/(A+hi)),a2,Y*B/(B+hi))))
+       if(best.chi2>9)return reject('三组时差无法由同一方向解释，最小 χ² 超过 9。')
+       warning='时差环未精确相交，显示受天球约束的最小 χ² 解。'
+     }
+   }
+   const stats=hpd(best.chi2,upper,X,Y,sx,sy)
+   const weight=q=>Math.exp(-.5*Math.max(0,q-best.chi2))
+   function at(ra,dec){
+     const n=normal(ra,dec),chi2=chi(...n),w=weight(chi2)
+     return {chi2,weight:w,in90:chi2<=best.chi2+stats.deltaChi90,delays:rays.map(r=>dot(n,r))}
+   }
+   const nx=720,ny=360,grid=new Float32Array(nx*ny)
+   const xx=new Float64Array(nx),yy=new Float64Array(nx)
+   for(let i=0;i<nx;i++){const a=2*pi*(i+.5)/nx;xx[i]=Math.cos(a);yy[i]=Math.sin(a)}
+   for(let j=0;j<ny;j++){
+     const z=2*(j+.5)/ny-1,r=Math.sqrt(1-z*z)
+     for(let i=0;i<nx;i++)grid[j*nx+i]=weight(chi(xx[i]*r,yy[i]*r,z))
+   }
+   return {ok:true,ids,pairs,best,mirror,ring,warning,...stats,at,nx,ny,grid}
+ }
+ return {sites,locate}
+})()
+function skySites8(day,ra,dec,psi,real=false){return timingSky8.sites(day,ra,dec,psi,real)}
+function localize8(day,real,obs){return timingSky8.locate(day,real,obs)}
+
+// Frozen by inference/bank.py. 1024 Hz, little-endian float32.
+const bankData9=@@include(data/public-imr-bank.json)@@;
+
+// Frozen IMRPhenomT grid. Only dependencies: bankData9, fft7.
+const bank9=(()=>{
+ const fs=4096,n=16384,m=4096,sr=1024,up=16,pi=Math.PI
+ const {mc,q,chi,left,right}=bankData9
+ const size=left+right
+ const tables=[],meta=[],u=x=>new Float64Array(x)
+ let bytes
+ for(const a of mc)for(const b of q)for(const c of chi){
+   const id=meta.length,M=a*(1+b)**.2/b**.6,base=a===mc[6]&&b===q[4]
+   meta.push({id,mc:a,q:b,chi:c,m1:base?36:M,m2:base?29:M*b})
+ }
+ function templates(bank='full'){
+   if(bank==='full')return meta.slice()
+   if(bank==='coarse')return meta.filter(t=>!(mc.indexOf(t.mc)%2)&&!(q.indexOf(t.q)%2)&&[0,2,5,8,10].includes(chi.indexOf(t.chi)))
+   if(bank==='zero')return meta.filter(t=>t.chi===0)
+   throw RangeError('模板库无效')
+ }
+ function spectrum(id){
+   if(!Number.isInteger(id)||!meta[id])throw RangeError('模板编号无效')
+   if(tables[id])return tables[id]
+   if(!bytes){
+     const s=atob(bankData9.b64),a=new Uint8Array(s.length)
+     if(a.length!==meta.length*size*4)throw Error('冻结模板长度不符')
+     for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i)
+     bytes=new DataView(a.buffer)
+   }
+   const r=u(m),q=u(m)
+   for(let i=0;i<size;i++)r[(i-left+m)%m]=4*bytes.getFloat32(4*(id*size+i),true)
+   fft7(r,q)
+   return tables[id]={r:r.slice(0,1601),q:q.slice(0,1601)}
+ }
+ function wave(id){
+   const h=spectrum(id),r=u(n),q=u(n),cross=u(n),b=u(n)
+   r[0]=h.r[0]
+   for(let k=1;k<=1600;k++){
+     r[k]=r[n-k]=h.r[k];q[k]=h.q[k];q[n-k]=-q[k]
+     cross[k]=cross[n-k]=q[k];b[k]=-r[k];b[n-k]=r[k]
+   }
+   const time=r.slice()
+   fft7(time,q.slice(),true);fft7(cross,b,true)
+   return {r,q,time,cross}
+ }
+ const bad=[[34,37],[39,42],[58,62],[118,122],[178,182],[328,335]]
+ function prepare(st,lo,hi,notch){
+   const a=st.calibrated.slice(),b=u(n),p=u(1601),r=u(1601),z=u(1601),ks=[]
+   if(a.length!==n||st.asd.length!==n/2+1)throw RangeError('需要 4 秒校准时序与 0.25 Hz 网格的噪声谱')
+   let mean=0
+   for(const x of a)mean+=x/n
+   for(let j=0;j<n;j++)a[j]=(a[j]-mean)*.5*(1-Math.cos(pi*Math.min(1,j/2048,(n-j-1)/2048)))
+   fft7(a,b)
+   for(let k=Math.ceil(4*lo);k<=4*hi;k++){
+     const f=k/4,s=st.asd[k]
+     if(!(s>0)||notch&&bad.some(([x,y])=>x<=f&&f<=y))continue
+     ks.push(k);p[k]=1/(s*s);r[k]=a[k]*p[k];z[k]=b[k]*p[k]
+   }
+   if(!ks.length||!Number.isFinite(mean))throw RangeError('时序或噪声谱无效')
+   return {ks,p,r,z,carrier:Math.round((ks[0]+ks[ks.length-1])*.5)}
+ }
+ // 32-point centered Lagrange interpolation AFTER shifting the passband to
+ // baseband. The support is at most ±190.125 Hz with a 1024 Hz sample rate.
+ const taps=32
+ const kernels=Array.from({length:up},(_,p)=>{
+   const w=u(taps)
+   for(let i=0;i<taps;i++){
+     w[i]=1
+     for(let j=0;j<taps;j++)if(j!==i)w[i]*=(15+p/up-j)/(i-j)
+   }
+   return w
+ })
+ const first=Math.ceil(1.2*sr*up),last=3*sr*up
+ // Uniform discrete time prior. Gaussian priors for the two coefficients of
+ // a UNIT-NORM template. No detector-dependent physical distance inferred.
+ const alpha=.5*400/401
+ function peaks(a,b,quick){
+   const power=u(3*sr+1)
+   let peak2=0
+   for(let j=first>>4;j<=3*sr;j++){
+     const v=power[j]=a[j]*a[j]+b[j]*b[j]
+     peak2=Math.max(peak2,v)
+   }
+   const threshold=quick?.52*peak2:Math.max(9,.52*peak2-90)
+   // Search peaks on the same subgrid used for high-likelihood intervals.
+   // Refine the largest peak locally with a quadratic fit in |rho|.
+   let max=-1,k=0,sum=0,base=-Infinity
+   const at=i=>{
+     const j=i>>4,p=i%up
+     if(p===0)return power[j]
+     const w=kernels[p]
+     let x=0,y=0
+     for(let h=0,l=j-15;h<taps;h++,l++){x+=w[h]*a[l];y+=w[h]*b[l]}
+     return x*x+y*y
+   }
+   const consider=(i,v,mult)=>{
+     if(v>max){k=i;max=v}
+     if(quick)return
+     const g=alpha*v
+     if(g>base){sum=sum*Math.exp(base-g)+mult;base=g}
+     else sum+=mult*Math.exp(g-base)
+   }
+   for(let j=first>>4;j<3*sr;j++){
+     const start=Math.max(j*up,first),stop=(j+1)*up
+     if(Math.max(power[j],power[j+1])>=threshold||j===(first>>4)){
+       for(let i=start;i<stop;i++)consider(i,at(i),1)
+     }else if(!quick){
+       // Replace the low-weight interior by the local trapezoid, assigning
+       // (up+1)/2 and (up-1)/2 discrete samples to the two endpoints.
+       if(power[j]>=.52*peak2||power[j+1]>=.52*peak2){
+         for(let i=start;i<stop;i++)consider(i,at(i),1)
+       }else{
+         consider(start,power[j],(up+1)*.5)
+         consider(stop,power[j+1],(up-1)*.5)
+       }
+     }
+   }
+   consider(last,power[last>>4],1)
+   let snr=Math.sqrt(max),time=k
+   if(k>first&&k<last&&max>0){
+     const A=Math.sqrt(at(k-1)),B=Math.sqrt(at(k+1)),curv=A+B-2*snr
+     if(curv<0){
+       const d=Math.min(.5,Math.max(-.5,.5*(A-B)/curv))
+       time+=d;snr+=.25*(B-A)*d
+     }
+   }
+   return {time:time/(sr*up),snr,logL:quick?null:base+Math.log(sum/(last-first+1))-Math.log(401)}
+ }
+ function match(d,h,x,y,quick,real){
+   const full=x.length===n,M=x.length
+   x.fill(0);y.fill(0)
+   let w=0,w1=0,w2=0
+   for(let j=0;j<d.ks.length;j++){
+     const k=d.ks[j],f=k/4,a=h.r[k],b=h.q[k],p=(a*a+b*b)*d.p[k]
+     const c=full?k:(k-d.carrier+m)%m
+     w+=p;w1+=p*f;w2+=p*f*f
+     x[c]=d.r[k]*a+d.z[k]*b
+     y[c]=d.z[k]*a-d.r[k]*b
+   }
+   const norm=Math.sqrt(4*w/(n*fs)),scale=4*M/(n*fs*norm)
+   if(!(norm>0&&Number.isFinite(norm)))throw Error('模板范数无效')
+   fft7(x,y,true)
+   for(let i=0;i<M;i++){x[i]*=scale;y[i]*=scale}
+   if(!full)return peaks(x,y,quick)
+   const rho=u(n),sigmaF=Math.sqrt(Math.max(0,w2/w-(w1/w)**2))
+   for(let i=0;i<n;i++)rho[i]=Math.hypot(x[i],y[i])
+   return {re:x,im:y,rho,norm,sigmaF}
+ }
+ const limits={H1L1:.010012846152223925,H1V1:.027287979933844225,L1V1:.026448341016726492}
+ function rank(rows,ids,cut=5){
+   if(!rows.length||!Array.isArray(ids)||![2,3].includes(ids.length)||new Set(ids).size!==ids.length||
+      !ids.every(id=>['H1','L1','V1'].includes(id))||!Number.isFinite(cut)||cut<0||cut>100)throw RangeError('模板、台站或门限无效')
+   const pairs=[]
+   for(let i=1;i<ids.length;i++)for(let j=0;j<i;j++){
+     const a=ids[j],b=ids[i];pairs.push([a,b,limits[a+b]||limits[b+a]])
+   }
+   let best=null,any=null
+   for(const t of rows){
+     let sum=0,ok=true
+     for(const id of ids){
+       const x=t.snr[id]
+       if(!Number.isFinite(x)||!Number.isFinite(t.time[id]))throw RangeError('台站匹配结果无效')
+       ok=ok&&x>=cut;sum+=x*x
+     }
+     for(const [a,b,lim] of pairs)ok=ok&&Math.abs(t.time[b]-t.time[a])<=lim+1e-12
+     t.score=Math.sqrt(sum);t.ok=ok
+     if(!any||t.score>any.score)any=t
+     if(ok&&(!best||t.score>best.score))best=t
+   }
+   return {ok:!!best,score:best?.score??0,best:best||any}
+ }
+ function run(net,ids,o={},real=false,quick=false){
+   const {lo=35,hi=350,notch=true,bank='full',cut=5}=o
+   if(!Number.isFinite(lo)||!Number.isFinite(hi)||lo<20||lo>120||hi<150||hi>400)throw RangeError('频带越界')
+   const d=ids.map(id=>prepare(net[id],lo,hi,real&&notch))
+   const x=u(m),y=u(m)
+   const rows=templates(bank).map(t=>{
+     const h=spectrum(t.id),snr={},time={}
+     let logL=0
+     for(let j=0;j<ids.length;j++){
+       const v=match(d[j],h,x,y,quick,real)
+       snr[ids[j]]=v.snr;time[ids[j]]=v.time
+       if(!quick)logL+=v.logL
+     }
+     return {...t,snr,time,logL:quick?null:logL}
+   })
+   const result=rank(rows,ids,cut),stations={}
+   if(!quick)ids.forEach((id,j)=>{
+     const r=result.best,s=match(d[j],spectrum(r.id),u(n),u(n),false,real)
+     s.time=r.time[id];s.snr=r.snr[id];s.k=Math.round(s.time*fs)
+     s.sigma=Math.hypot(1/(2*pi*Math.max(s.snr,.05)*s.sigmaF),real?.00035:.00015)
+     s.phase=Math.atan2(s.im[s.k],s.re[s.k])
+     stations[id]=s
+   })
+   return {...result,rows,ids:ids.slice(),stations}
+ }
+ function posterior(rows,prior='flat'){
+   if(!['flat','lowSpin','uniformMass'].includes(prior)||!rows.length||rows.some(t=>!Number.isFinite(t.logL)))throw Error('需要完整模板似然及有效先验')
+   const dims=['mc','q','chi'],axes={}
+   for(const dim of dims)axes[dim]=Array.from(new Set(rows.map(t=>t[dim]))).sort((a,b)=>a-b)
+   function width(dim,x){
+     const a=axes[dim],i=a.indexOf(x)
+     return a.length===1?1:((a[i+1]??x)-(a[i-1]??x))/2
+   }
+   const logs=rows.map(t=>{
+     const priorLog=prior==='lowSpin'?-.5*(t.chi/.05)**2:prior==='uniformMass'?Math.log(t.m1*t.m1/t.mc):0
+     return t.logL+priorLog
+   })
+   const best=Math.max(...logs),map=rows[logs.indexOf(best)]
+   const weights=rows.map((t,i)=>Math.exp(logs[i]-best)*width('mc',t.mc)*width('q',t.q)*width('chi',t.chi))
+   let sum=0,sum2=0
+   for(const w of weights)sum+=w
+   for(let i=0;i<weights.length;i++){weights[i]/=sum;sum2+=weights[i]**2}
+   const summary={},edge={}
+   for(const dim of [...dims,'m1','m2']){
+     const bins=new Map()
+     rows.forEach((t,i)=>bins.set(t[dim],(bins.get(t[dim])||0)+weights[i]))
+     const values=Array.from(bins.keys()).sort((a,b)=>a-b),prob=values.map(x=>bins.get(x))
+     if(dims.includes(dim))edge[dim]=prob.length===1?0:prob[0]+prob[prob.length-1]
+     function quantile(v){let z=0;for(let i=0;i<values.length;i++)if((z+=prob[i])>=v)return values[i];return values[values.length-1]}
+     summary[dim]={lo:quantile(.05),mid:quantile(.5),hi:quantile(.95),values,prob}
+   }
+   return {weights,summary,edge,ess:1/sum2,map}
+ }
+ return {run,rank,posterior,templates,wave}
+})()
+
+// Each trial is the loudest common-template foreground statistic in one
+// 1.8 s search window. Recombine different off-source records, keeping all
+// templates from a station together. The permutations are NOT independent.
+function background9(blocks,ids,cut,score,detected){
+ const trial=[],n=blocks.length,m=blocks[0]?.length,three=ids.length===3
+ if(!m||n<ids.length||blocks.some(a=>a.length!==m||a.some((r,i)=>r.id!==blocks[0][i].id)))throw Error('背景块数或模板数无效')
+ const mixed=blocks[0].map(row=>({id:row.id,snr:{},time:{}}))
+ for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(j!==i){
+   for(let k=0;k<(three?n:1);k++){
+     if(three&&(k===i||k===j))continue
+     const indices=three?[i,j,k]:[i,j]
+     for(let p=0;p<ids.length;p++){
+       const id=ids[p],source=blocks[indices[p]]
+       for(let l=0;l<m;l++){
+         mixed[l].time[id]=source[l].time[id];mixed[l].snr[id]=source[l].snr[id]
+       }
+     }
+     const raw=bank9.rank(mixed,ids,0),rawScore=raw.ok?raw.score:0
+     const passed=bank9.rank(mixed,ids,cut)
+     trial.push({indices,raw:rawScore,score:passed.ok?passed.score:0,ok:passed.ok,best:passed.ok?passed.best.id:null})
+   }
+ }
+ const count=detected?trial.filter(v=>v.ok&&v.score>=score).length:null
+ const live=trial.length*1.8
+ return {n,m,trial,live,count,detected,resolution:1/live,rate:count?count/live:null,passes:trial.filter(v=>v.ok).length}
+}
+function offSource9(net,ids,o,real,index){
+ // Raw 32 s: hold out [12,20) s. Six disjoint 4 s records remain.
+ const start=[0,4,8,20,24,28][index]
+ if(real&&start==null)throw RangeError('离源数据不足')
+ const output={fs:4096,n:16384,dt:1/4096}
+ for(const id of ids){
+   const {asd,off}=net[id]
+   const calibrated=real?off.slice(start*4096,(start+4)*4096):
+     gaussian7(16384,1/4096,o.seed,'sky9:background:'+index+':'+id,asd)
+   output[id]={calibrated,asd}
+ }
+ return output
+}
+// Blind-in-recovery positive/negative spin exercise. Delay the two
+// quadratures on the native FFT grid. Use the calibrated strain stream.
+function spinInjection9(net,ids,source,opts){
+ const target=opts.data==='plus'?.1:-.1
+ const ref=bank9.templates('full').find(x=>Math.abs(x.q-29/36)<1e-6&&Math.abs(x.mc-28.09556)<.001&&Math.abs(x.chi-target)<1e-6)
+ if(!ref)throw Error('未找到自旋教学波形')
+ const w=bank9.wave(ref.id),ci=Math.cos(source.inc*Math.PI/180),n=net.n
+ for(const id of ids){
+   const {plus,cross,lag}=net[id],r=new Float64Array(n),q=r.slice()
+   const A=.5*(1+ci*ci)*plus/source.distFactor,B=ci*cross/source.distFactor
+   for(let k=1;k<=1600;k++){
+     const angle=-2*Math.PI*(opts.peak+lag)*k/4
+     const a=A*w.r[k]+B*w.q[k],b=A*w.q[k]-B*w.r[k]
+     r[k]=r[n-k]=a*Math.cos(angle)-b*Math.sin(angle)
+     q[k]=b*Math.cos(angle)+a*Math.sin(angle);q[n-k]=-q[k]
+   }
+   fft7(r,q,true)
+   for(let j=0;j<n;j++)net[id].calibrated[j]+=r[j]
+ }
+}
+
+// Conditional coherent sky map, fixed intrinsic waveform and sky-independent
+// time window. Quadrature noise has unit variance in each detector.
+// Inputs are the complex matched-filter series and the reference template
+// norms, with the same time and phase origins in every detector.
+function coherent9(day,real,stations,opts={}){
+ const ids=['H1','L1','V1'].filter(id=>stations?.[id]),D=ids.length
+ const fail=warning=>({ok:false,coherent:true,ids,warning,best:null,mirror:null,ring:false,area90:null,grid:null,nx:0,ny:0})
+ if(D<2)return fail('相干定位至少需要两个有效台站。')
+ if(real&&ids.includes('V1'))return fail('GW150914 只有 H1、L1 两站数据。')
+ const amplitude=opts.amplitude??.6,fs=4096,deg=Math.PI/180
+ if(!Number.isFinite(amplitude)||amplitude<.1||amplitude>3)return fail('偏振振幅先验宽度超出范围。')
+ const st=ids.map(id=>stations[id])
+ let loud=0,snr2=0
+ for(let i=0;i<D;i++){
+   const {time,norm,snr,re,im}=st[i]
+   if(![time,norm,snr].every(Number.isFinite)||time<.1||time>3.9||!(norm>0&&snr>0)||re?.length!==fs*4||im?.length!==fs*4)
+     return fail('请提供同一模板的有效复匹配时序、峰值、峰时和归一化。')
+   if(snr>st[loud].snr)loud=i
+   snr2+=snr*snr
+ }
+ const snr=Math.sqrt(snr2)
+ const ref=Math.round(fs*st[loud].time),half=112,pad=92,nt=2*half,N=nt+2*pad
+ // Set phase-major fractional delay tables on the short data segment.
+ // 16-point Lagrange interpolation, nearest 1/1024-sample delay.
+ const Q=1024,L=16,first=ref-half-pad,terms=N*3
+ const coef=new Float64Array(L),den=new Float64Array(L)
+ for(let j=0;j<L;j++){
+   let v=1
+   for(let k=0;k<L;k++)if(j!==k)v*=j-k
+   den[j]=1/v
+ }
+ function phaseTable(s){
+   const out=new Float64Array(terms*Q)
+   for(let p=0;p<Q;p++){
+     const u=7+p/Q
+     let x=1
+     for(let j=0;j<L;j++)x*=u-j
+     if(p===0)coef[7]=1
+     else for(let j=0;j<L;j++)coef[j]=x*den[j]/(u-j)
+     let dest=p*terms
+     for(let k=0;k<N;k++){
+       let a=0,b=0
+       for(let j=0;j<L;j++){
+         const i=first+k+j-7
+         a+=coef[j]*s.re[i];b+=coef[j]*s.im[i]
+       }
+       out[dest++]=a;out[dest++]=b;out[dest++]=a*a+b*b
+     }
+   }
+   return out
+ }
+ const data=[]
+ for(const s of st){
+   for(let k=first-7;k<first+N+8;k++)if(!Number.isFinite(s.re[k]+s.im[k]))return fail('相干时窗中存在无效采样。')
+   coef.fill(0);data.push(phaseTable(s))
+ }
+ // Recover the celestial arm vectors and delays once, using three
+ // orthogonal source directions. Polarization basis angle is immaterial
+ // for the isotropic two-polarization Gaussian prior.
+ const axes=[[0,0],[90,0],[0,90]].map(([a,b])=>skySites8(day,a,b,0,real))
+ const arms=ids.map((id,i)=>({
+    x:axes.map(z=>z[id].muX),y:axes.map(z=>z[id].muY),
+    t:axes.map(z=>z[id].lag*fs*Q),scale:amplitude*st[i].norm
+ }))
+ const [u,v,w]=data
+ const A=new Float64Array(3),B=new Float64Array(3),T=new Int32Array(3)
+ let peakTime,peakRho
+ function index(q){return (q&(Q-1))*terms+3*(pad+Math.floor(q/Q))}
+ function evaluate(ca,sa,cb,sb,os){
+   const X=ca*cb,Y=sa*cb
+   for(let i=0;i<D;i++){
+     const {x,y,t,scale}=arms[i]
+     const xp=x[0]*sa-x[1]*ca,xq=x[2]*cb-(x[0]*ca+x[1]*sa)*sb
+     const yp=y[0]*sa-y[1]*ca,yq=y[2]*cb-(y[0]*ca+y[1]*sa)*sb
+     A[i]=.5*scale*(xp*xp-xq*xq-yp*yp+yq*yq);B[i]=scale*(xp*xq-yp*yq)
+     T[i]=Math.round(t[0]*X+t[1]*Y+t[2]*sb)
+   }
+   // P=G(I+G^T G)^-1 G^T. Cauchy-Binet avoids subtracting large
+   // near-equal numbers when two detectors see the same polarization.
+   const a=A[0],b=A[1],c=A[2],d=B[0],e=B[1],f=B[2]
+   const ab=a*e-b*d,bc=b*f-c*e,ac=a*f-c*d
+   const aa=a*a+d*d,bb=b*b+e*e,cc=c*c+f*f
+   const det=1+aa+bb+cc+ab*ab+bc*bc+ac*ac
+   const p0=(aa+ab*ab+ac*ac)*.5/det,p1=(bb+ab*ab+bc*bc)*.5/det,p2=(cc+ac*ac+bc*bc)*.5/det
+   const p01=(a*b+d*e+ac*bc)/det,p02=(a*c+d*f-ab*bc)/det,p12=(b*c+e*f+ab*ac)/det
+   let top=-Infinity,sum=0,imax=0
+   // Streaming log-sum-exp over a common geocentric time. Negligible
+   // contributions more than 40 log units down need no exponential.
+   for(let phase=0;phase<Q;phase+=Q/os){
+     let i=index(T[0]+phase),j=index(T[1]+phase),k=index(T[2]+phase)
+     const end=i+3*nt
+     for(;i<end;i+=3,j+=3,k+=3){
+       const ur=u[i],ui=u[i+1],vr=v[j],vi=v[j+1]
+       let value=p0*u[i+2]+p1*v[j+2]+p01*(ur*vr+ui*vi)
+       if(D===3)value+=p2*w[k+2]+p02*(ur*w[k]+ui*w[k+1])+p12*(vr*w[k]+vi*w[k+1])
+       if(value>top){
+         sum=1+sum*Math.exp(top-value);top=value;imax=nt-(end-i)/3+phase/Q
+       }else if(value>top-40)sum+=Math.exp(value-top)
+     }
+   }
+   peakTime=(ref-half+imax)/fs;peakRho=Math.sqrt(2*top)
+   return top+Math.log(sum/(nt*os))-Math.log(det)
+ }
+ // Sweep the entire sky at one degree. Refine the signal-bearing set
+ // and an extra one-cell border. At low SNR the set can cover the whole
+ // sphere. Then a uniform mesh replaces the refinement.
+ const coarse=new Float64Array(360*180),active=new Uint8Array(coarse.length)
+ let maximum=-Infinity
+ for(let j=0;j<180;j++){
+   const b=(j-89.5)*deg,cb=Math.cos(b),sb=Math.sin(b)
+   for(let i=0;i<360;i++){
+     const a=(i+.5)*deg,q=evaluate(Math.cos(a),Math.sin(a),cb,sb,1)
+     coarse[j*360+i]=q
+     if(q>maximum)maximum=q
+   }
+ }
+ const cut=maximum-17-.004*snr2
+ let count=0
+ for(let p=0;p<coarse.length;p++)if(coarse[p]>=cut){
+   const j=p/360|0,i=p%360
+   for(let y=Math.max(0,j-1);y<=Math.min(179,j+1);y++)for(let x=i-1;x<=i+1;x++){
+     const k=y*360+(x+360)%360
+     if(!active[k]){active[k]=1;count++}
+   }
+ }
+ const timeOversample=opts.timeOversample??Math.min(32,Math.max(1,2**Math.ceil(Math.log2(snr/11))))
+ let scale=snr>44?8:snr>15?4:2
+ while(scale>1&&count*scale*scale*timeOversample>730000)scale>>=1
+ const resolution=opts.resolution??scale
+ if(![1,2,4,8,16,32,64].includes(timeOversample)||![1,2,4,8].includes(resolution))return fail('相干求积网格无效。')
+ const nx=360*resolution,ny=180*resolution,n=nx*ny
+ const grid=new Float32Array(n),sin=new Float64Array(nx),cos=new Float64Array(nx),sizes=new Float64Array(ny)
+ for(let i=0;i<nx;i++){
+   const a=(i+.5)*deg/resolution
+   sin[i]=Math.sin(a);cos[i]=Math.cos(a)
+ }
+ let best=null,peak=-Infinity
+ const samples=new Uint32Array(count*resolution*resolution)
+ let used=0
+ // Keep log weights close to zero before conversion to Float32.
+ for(let j=0;j<ny;j++){
+   const b=((j+.5)/resolution-90)*deg,cb=Math.cos(b),sb=Math.sin(b)
+   sizes[j]=cb*2*Math.sin(.5*deg/resolution)/(deg*resolution)
+   const base=Math.floor(j/resolution)*360
+   for(let x=0;x<360;x++)if(active[base+x]){
+     for(let i=x*resolution;i<(x+1)*resolution;i++){
+       const score=evaluate(cos[i],sin[i],cb,sb,timeOversample)
+       const p=j*nx+i
+       if(score>peak){
+          peak=score;best={ra:(i+.5)/resolution,dec:b/deg,geoTime:peakTime,rho:peakRho}
+       }
+       grid[p]=score-maximum;samples[used++]=p
+     }
+   }
+ }
+ if(!best||!Number.isFinite(peak))return fail('当前时段无法形成相干天图。')
+ let mass=0
+ for(let j=0;j<used;j++){
+   const p=samples[j],weight=Math.exp(Math.min(0,grid[p]-(peak-maximum)))
+   grid[p]=weight;mass+=weight*sizes[Math.floor(p/nx)]
+ }
+ samples.sort((a,b)=>grid[b]-grid[a])
+ let area90=0,integral=0,m=0
+ while(m<used&&integral<.9*mass){
+   const p=samples[m++],area=sizes[Math.floor(p/nx)]
+   area90+=area;integral+=area*grid[p]
+ }
+ const threshold90=(grid[samples[m-1]]+(m<used?grid[samples[m]]:0))*.5
+ const resolved=m>=16&&snr<=350
+ const warning=(D===2?'双站相干响应仍有方向简并，峰值对振幅先验敏感。':'相干峰只对应当前模板，两偏振振幅已边缘化。')+
+     (resolved?'':'峰区接近网格极限，面积和峰位仅供示意。')
+ return {ok:true,coherent:true,ids,warning,ring:false,best,mirror:null,grid,nx,ny,threshold90,area90,amplitude,
+     resolved,logPeak:peak,skyIntegral:mass,areaPixels:m,timeOversample,resolution,
+     reference:ids[loud],interval:[(ref-half)/fs,(ref+half)/fs],evaluated:used}
+}
+
+// Restore a cheap inverse-projection lookup after structured cloning.
+// Interpolate in density, not in probability per cell.
+function coherentMap9(loc){
+ if(!loc?.ok)return loc
+ const {grid,nx,ny,threshold90}=loc
+ function at(ra,dec){
+   const x=(ra/360-Math.floor(ra/360))*nx-.5,y=Math.min(ny-1,Math.max(0,(dec+90)*ny/180-.5))
+   const i=Math.floor(x),j=Math.floor(y),u=x-i,v=y-j
+   const l=(i+nx)%nx,r=(i+1)%nx,s=j*nx,t=Math.min(ny-1,j+1)*nx
+   const weight=(1-v)*((1-u)*grid[s+l]+u*grid[s+r])+v*((1-u)*grid[t+l]+u*grid[t+r])
+   return {weight,in90:weight>=threshold90,deltaLogL:weight>0?-Math.log(weight):Infinity}
+ }
+ return {...loc,at}
+}
+
+// One local worker per changed foreground. No network, eval or queued cross-event output.
+let earth3data,net9,ids9,settings9,real9,result9
+const blocks9=[]
+self.onmessage=({data})=>{
+ const {job}=data,send=payload=>self.postMessage({job,...payload})
+ try{
+   if(job==='run'){
+     blocks9.length=0
+     const {net,ids,o,source,earth}=data
+     earth3data=earth;net9=net;ids9=ids;settings9=o;real9=o.data==='real'
+     if(['plus','minus'].includes(o.data))spinInjection9(net,ids,source,o)
+     result9=bank9.run(net,ids,o,real9)
+     const winners={}
+     for(const id of ids){
+       const {time,k,snr,norm,rho,sigma,sigmaF}=result9.stations[id]
+       winners[id]={time,k,snr,norm,rho,sigma,sigmaF}
+     }
+     const posts={}
+     if(result9.ok)for(const prior of ['flat','lowSpin','uniformMass'])posts[prior]=bank9.posterior(result9.rows,prior)
+     send({result:{...result9,stations:winners,posts}})
+   }else if(job==='sky'){
+     if(!result9.ok)throw Error('没有符合候选')
+     send({loc:coherent9(data.day,data.real??real9,result9.stations,{amplitude:data.amplitude})})
+   }else if(job==='far'){
+     const b=data.blocks
+     while(blocks9.length<b){
+       const bg=offSource9(net9,ids9,settings9,real9,blocks9.length)
+       const trial=bank9.run(bg,ids9,settings9,real9,true)
+       blocks9.push(trial.rows)
+       send({progress:blocks9.length,total:b})
+     }
+     send({background:background9(blocks9.slice(0,b),ids9,settings9.cut,result9.score,result9.ok)})
+   }
+ }catch(e){send({error:String(e.message||e)})}
+}

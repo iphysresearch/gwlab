@@ -1,0 +1,104 @@
+<section id="gw-network22" hidden>
+ <div class="sc-body">
+  <div class="sc-plots">
+   <div class="sc-key"><b>双站相干重建</b><span class="sk-h">H1</span><span class="sk-l">L1</span><span class="sk-med">共享模板拟合</span><output>白化应变 / σ</output></div>
+   <canvas id="gw-nH" aria-label="H1 白化数据与相干重建"></canvas>
+   <canvas id="gw-nL" aria-label="L1 白化数据与相干重建"></canvas>
+   <div class="sc-key"><b id="gw-qtlabel">实测时频图</b><span class="qscale">0<i></i>64</span><output id="gw-qraw"></output></div>
+   <canvas id="gw-qbefore" aria-label="实测 Q 变换，点击选择时间与频率"></canvas>
+   <div class="sc-key"><b>扣除相干信号后</b><span>同一能量色标</span><output id="gw-qres"></output></div>
+   <canvas id="gw-qafter" aria-label="相干残差 Q 变换，点击选择时间与频率"></canvas>
+   <div class="sc-clock"><output id="gw-ntime"></output> · 所有曲线相对 GPS 1126259462.4，保留站间时差</div>
+   <input id="gw-nindex" type="range" aria-label="相干重建时间游标">
+   <div class="sc-clock">点击时频图读取能量。颜色越亮，局部能量越强。</div>
+  </div>
+  <div class="sc-side">
+   <div class="n-top"><b>相干信噪比 <span data-tex="\rho_\mathrm{coh}"></span></b><strong id="gw-npeak"></strong></div>
+   <canvas id="gw-nrho" aria-label="地心时间轴的相干信噪比与搜索区间"></canvas>
+   <div class="n-line">地心到时 <output id="gw-ngeo"></output></div>
+   <div class="n-line">共同时间修正 <output id="gw-nlag"></output></div>
+   <div class="n-line">幅度系数与相位修正 <output id="gw-nfit"></output></div>
+   <div class="n-line"><span>独立拟合增量 <span data-tex="\Delta\rho^2"></span></span><output id="gw-ndeficit"></output></div>
+   <p>固定两站的相对响应，共同拟合一次幅度、相位和到时。上图阴影为搜索窗。</p>
+   <div class="n-top sc-title"><b>残差一致性检验</b><span>256 组对照</span></div>
+   <div class="n-line">双站相关系数 <output id="gw-nraw"></output></div>
+   <canvas id="gw-nhist" aria-label="重拟合后的背景相关系数分布，竖线为观测残差"></canvas>
+   <div class="n-line">背景中央 90% <output id="gw-ninterval"></output></div>
+   <div class="n-line">双侧尾部比例 <output id="gw-ntail"></output></div>
+   <p id="gw-nverdict"></p>
+   <button id="gw-qcsv">下载时频能量 CSV</button>
+  </div>
+ </div>
+ <details class="gw-evidence"><summary>相干假设、Q 变换与残差对照方法</summary>
+  <p>在选定后验样本的赤经、赤纬、偏振和轨道取向下，按各自的天线方向因子和几何延迟投影至两站。逐站白化，保持原极性。地心模板时刻前后各 5 ms 按 0.025 ms 间隔搜索，对两站联合求一个复幅度。公共相位是波形的正交分量修正，不直接等同于双星轨道相位。得到的是固定模板下的相干重建，不能独立恢复任意两种偏振。</p>
+  <p><span data-tex="\rho_\mathrm{coh}=\frac{|\sum_I z_I|}{\sqrt{\sum_I (h_I|h_I)}}"></span>，其中 <span data-tex="z_I"></span> 是台站模板与数据在候选时刻的复噪声加权内积。<span data-tex="\Delta\rho^2=\rho_\mathrm{ind}^2-\rho_\mathrm{coh}^2"></span> 比较在同一时刻允许两站独立复幅度后的增量。模板来自同一事件，读数不可用作独立搜索显著性。</p>
+  <p>在完整 4 s 频谱上对实测和扣除相干信号后的残差做常 Q 变换。采用 72 个对数频率层，在 35–448 Hz 之间使用双平方频窗 <span data-tex="W=(1-u^2)^2"></span>，其中 <span data-tex="u=Q(f-f_0)/(\sqrt{11}f_0)"></span>，当 |u| ≥ 1 时权重为零。Q 越大，频率分辨率越高、时间窗越宽。能量按理想平稳白噪声期望值 1 归一，两图共用对数压缩色标，超过 64 饱和。</p>
+  <p>在 H1 参考时钟的 [−150, +50) ms 内，按所选样本的站间延迟对齐 L1，用有符号 Pearson 相关比较扣除前后。对照为 GWOSC 同时段的 256 对互不重叠的 4 s 窗，各注入拟合信号并执行相同重拟合，避开事件与本地 Welch 训练段。使用目录谱时没有核实其训练段是否重叠。竖线为观测残差，阴影是背景中央 90%。尾部比例 <span data-tex="(1+N_{\lvert r_\mathrm{bg}\rvert\ge\lvert r_\mathrm{res}\rvert})/257"></span> 只检验该相关统计量，不能证明噪声独立、高斯或无剩余信号。</p>
+ </details>
+</section>
+<section id="gw-merger22" hidden>
+ <div class="m-run">
+  <b id="gw-mrun"></b><span><span data-tex="q"></span> <output id="gw-mq"></output></span>
+  <span><span data-tex="(\chi_{1z},\chi_{2z})"></span> <output id="gw-mspins"></output></span>
+  <span title="辐射峰前 80 至峰后 10 ms，双站拼接未白化投影的归一内积">NR 与后验波形相关系数 <output id="gw-magreement"></output></span>
+  <span id="gw-mload" role="status"></span>
+ </div>
+ <div class="sc-body">
+  <div class="sc-plots">
+   <div class="m-scene">
+    <canvas id="gw-mcanvas" aria-label="SXS 三维视界与波传播。拖动旋转，双击复位"></canvas>
+    <div><b id="gw-mstage"></b><span id="gw-mclock"></span></div>
+    <small id="gw-mname"></small>
+    <output id="gw-mprobe" hidden></output>
+   </div>
+   <div class="m-section" id="gw-mslicewrap" hidden>
+    <label for="gw-mslice">剖切深度</label><input type="range" id="gw-mslice" min="-95" max="100" step="1" value="32">
+    <output id="gw-msliced"></output><button id="gw-msliceall">完整体积</button>
+   </div>
+   <div class="m-transport">
+    <button id="gw-mplay">播放</button><button id="gw-mback" aria-label="上一采样点">−1 帧</button><button id="gw-mnext" aria-label="下一采样点">+1 帧</button>
+    <button id="gw-mcommon" title="首个可见共同视界的采样帧">共同视界初现</button><button id="gw-mpeak">辐射峰</button>
+    <select id="gw-mspeed" aria-label="每秒播放的物理时间"><option value="5">5 ms/s</option><option value="20" selected>20 ms/s</option><option value="60">60 ms/s</option></select>
+   </div>
+   <div class="sc-key"><b>双站白化应变 / <span data-tex="\sigma"></span></b><span class="sk-sum">实测</span><span class="sk-med">后验样本</span><span class="sk-nr">NR</span><span id="gw-mband"></span><output id="gw-mgeo"></output></div>
+   <canvas id="gw-mwave" aria-label="H1、L1 实测、后验区间和 NR 投影，点按或拖动定位"></canvas>
+   <input id="gw-mindex" type="range" min="0" max="916" aria-label="地心等效时刻">
+   <div class="sc-clock">地心等效时刻 / ms　·　参考 GPS 1126259462.4　·　拖动画面旋转，双击复位</div>
+  </div>
+  <div class="sc-side">
+   <div class="n-top"><b>表观视界</b><output id="gw-mtime"></output></div>
+   <table class="nr-table"><thead><tr><th>视界</th><th data-tex="A/M_0^2"></th><th id="gw-mrange">曲率范围</th></tr></thead><tbody>
+    <tr id="gw-mbodyA"><th class="sk-h">A</th><td id="gw-mareaA"></td><td id="gw-mfieldA"></td></tr>
+    <tr id="gw-mbodyB"><th class="sk-l">B</th><td id="gw-mareaB"></td><td id="gw-mfieldB"></td></tr>
+    <tr id="gw-mbodyC"><th>C</th><td id="gw-mareaC"></td><td id="gw-mfieldC"></td></tr>
+   </tbody></table>
+   <p id="gw-mnote"></p>
+   <div class="n-top sc-title"><b>引力波传播</b><button id="gw-mfront">查看波前</button></div>
+   <div class="n-line"><span>六个提取球 · <span data-tex="RM\,\Psi_{4,22}"></span></span><output id="gw-mshelltime"></output></div>
+   <canvas id="gw-mshells" aria-label="六个半径上曲率波的实部和包络峰，点击时间定位"></canvas>
+   <p id="gw-mshellnote"></p>
+   <div class="n-top sc-title"><b>后验样本</b><span id="gw-mrow"></span></div>
+   <div class="n-line">探测器系质量 <output id="gw-mmass"></output></div>
+   <div class="n-line">光度距离 <output id="gw-mdistance"></output></div>
+   <div class="n-line">后验辐射频率 <output id="gw-mfreq"></output></div>
+   <div class="n-line">L1 − H1 <output id="gw-moffset"></output></div>
+   <table class="nr-table"><thead><tr><th>站点</th><th>到时 / ms</th><th>实测</th><th>后验</th><th>NR</th></tr></thead>
+   <tbody><tr><th class="sk-h">H1</th><td id="gw-mH"></td><td id="gw-mHd"></td><td id="gw-mHp"></td><td id="gw-mHn"></td></tr>
+   <tr><th class="sk-l">L1</th><td id="gw-mL"></td><td id="gw-mLd"></td><td id="gw-mLp"></td><td id="gw-mLn"></td></tr></tbody></table>
+   <p>切换 NR 仅改变绿色对照波形与三维场。各模拟对齐同一后验辐射峰，表中应变以 <span data-tex="\sigma"></span> 为单位。</p>
+  </div>
+ </div>
+ <details class="gw-evidence"><summary>数值相对论的来源、对时方法与物理限制</summary>
+  <p><b>三个不同的时钟。</b> 选择一条 GWTC-2.1 后验样本，以其探测器系总质量定义 <span data-tex="\mathcal{T}=GM_{\rm det}/c^3"></span>。将 SXS 与后验的 <span data-tex="|h_{22}|"></span> 峰对齐，令 <span data-tex="\Delta u/M=(t_{\rm geo}-t_{\rm peak})/\mathcal{T}"></span>。图中的地心时刻相对 GPS 1126259462.4，每帧 1/4096 秒。台站时刻 <span data-tex="t_I=t_{\rm geo}+\tau_I"></span>，插值到对应台站采样点。后验可信带按选中样本的延迟平移。</p>
+  <p><b>模拟来源。</b> SXS Collaboration · CC BY 4.0 · v1　
+  <a href="https://zenodo.org/records/1215528" target="_blank" rel="noopener">0305 / Lev6</a> ·
+  <a href="https://zenodo.org/records/1214859" target="_blank" rel="noopener">0180 / Lev4</a> ·
+  <a href="https://zenodo.org/records/1214432" target="_blank" rel="noopener">0306 / Lev4</a>。各组保留原始质量比和自旋。模拟初始质量为 <span data-tex="M_0"></span>，弛豫质量为 <span data-tex="M"></span>。用 <span data-tex="t_{\rm code}/M=(u_{\rm peak}+\Delta u)/M"></span> 配对近区切片。<span id="gw-mcode"></span>“共同视界初现”定位到不早于首条记录的第一个采样点。</p>
+  <p>网格来自 HorizonsDump，按关键帧插值并自动调整镜头比例。轮廓和轨迹取模拟坐标，面积取 <span data-tex="A=16\pi M_{\rm irr}^2"></span>。可切换二维内禀标量曲率 <span data-tex="M_0^2\,{}^{(2)}R"></span> 与电型 Weyl 法向分量 <span data-tex="M_0^2 E_{ij}n^i n^j"></span>。原网格极值在表中显示，颜色表示曲率，明暗辅助辨形。共同表观视界 C 与 A、B 可短暂共存。缺失的切片留空。</p>
+  <p><b>近区体绘制 · 解析参照。</b> 由视界中心、瞬时质量及轴向自旋构造 Kerr 外场，沿视线累积颜色和透明度。单体色标为 <span data-tex="\mathcal K=M_0^4\lvert K+iP\rvert=48M_0^4m^2/(r^2+a^2\cos^2\theta)^3"></span> 的常用对数，K 和 P 分别为 Kretschmann 与 Pontryagin 标量。在双体阶段仅叠加两个模长，忽略相互作用，所得强度无整体时空不变量含义。C 首现后改用单 Kerr 近似。剖切面沿视线移动，正值朝观察者。</p>
+  <p><b>光线追迹 · 冻结切片。</b> 从距原点 <span data-tex="160\,M_0"></span> 的像平面反向积分零测地线。静止单体采用 Kerr–Schild 度规。双体用每个洞的 <span data-tex="f_i=2m_ir_i/\Sigma_i"></span> 和 Kerr–Schild 空间方向 <span data-tex="l_i"></span> 构造近似哈密顿量，<span data-tex="F=1+\sum_i f_i"></span>，<span data-tex="H=(\sqrt{F|p|^2-\sum_i f_i(l_i\cdot p)^2}+\sum_i f_i l_i\cdot p)/F"></span>。忽略光行时内的轨道演化与速度，不具备动态 NR 四维度规。背景经纬网和星光为校准图案，深黑为到达单体外视界半径 1.009 倍的截断面，深灰为步数用尽。预览用中点法，暂停后以四阶 Runge–Kutta 细化。暂停细化后，悬停或点按可查看该像素的积分结果、步数和最大相对能量漂移。不能据此判定真实事件视界。</p>
+  <p><b>波区体绘制 · 数值数据。</b> 对 14 个有限半径提取球，使用全部五个 <span data-tex="\ell=2"></span> 模态与自旋权 −2 球谐重建 <span data-tex="M^2\Re\Psi_4"></span>。对同一提取时刻先求各球推迟时间，再在相同推迟时间内插相邻壳层的模态，球外留空。蓝负橙正，固定色标，透明度随绝对值增大。暂停细化后悬停或点按可查剖面上的局部值，画面颜色则沿整条视线积分。仅含四极辐射，未使用全空间度规网格。</p>
+  <p><b>提取区。</b> 以 100 号提取球的迟滞时钟为锚，按面积半径、平均 lapse 和龟坐标校正反解提取坐标时刻 <span data-tex="T"></span>。六个球在同一 <span data-tex="T"></span> 取值。波前视图仅绘制 <span data-tex="\Re[RM\Psi_{4,22}e^{2i\varphi}]"></span> 的方位变化，环间留空。球编号近似为代码坐标半径，色标共用。提取区和近区用不同切片联动，此时间约定不能测量视界到远区的因果间隔。</p>
+  <p><b>远场。</b> 取质心修正、二阶外推的应变模态 <span data-tex="2\leq\ell\leq4,\;m\ne0"></span>，用自旋权 −2 球谐合成。沿用样本的倾角、距离和天线响应。共同方位角由辐射峰前 80 至峰后 10 ms 内两站 NR 与后验投影的平方差最小化确定，未对实测分别调幅或调相。上方相关系数为该窗口内双站未白化 NR 和后验投影拼接后的归一内积，与 PSD 选择无关，不代表探测显著性。两站使用各自的噪声谱在 20–896 Hz 同步白化。NR 仅用于类比，无法唯一还原该次事件的近区几何。</p>
+ </details>
+</section>
