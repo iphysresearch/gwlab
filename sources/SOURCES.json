@@ -6,7 +6,7 @@
       "id": "gwlab-v1.7",
       "kind": "local-legacy-bundle",
       "path": "legacy/gwlab-v1.7.html",
-      "sha256": "923b94e4f5a20cb8e42ea424ed851b7b18588c0c059e34d65a0ffa9e9437987a"
+      "sha256": "cf2d146b04a8743ebc275b565501f7bb33b4874761e8c91d60bd7177ac116fea"
     },
     {
       "id": "gwosc-catalog",
@@ -405,6 +405,33 @@
       "kind": "Independent finite-domain numerical experiment",
       "url": "https://github.com/iphysresearch/gwlab/tree/main/nr",
       "audit": "components/nr/audit.json"
+    },
+    {
+      "id": "Z4c-26",
+      "kind": "Independent three-grid comparison, target plunge, MOTS candidates",
+      "url": "https://github.com/iphysresearch/gwlab/tree/main/nr",
+      "audit": "components/nr/evidence/comparison.json"
+    },
+    {
+      "id": "AthenaK-CCE",
+      "kind": "Superrest h22 at null infinity, N128 and N192",
+      "license": "CC0-1.0",
+      "notice": "licenses/AthenaK-CCE-CC0.txt",
+      "url": "https://github.com/dradice/athenak-tutorial-gw150914/tree/1a343eac9ec82aa1e7bad26f80799b7ae32cc38b/data",
+      "doi": "10.1088/1361-6382/adfffa",
+      "audit": "components/nr/evidence/cce.json"
+    },
+    {
+      "id": "TDI",
+      "kind": "Triangle positions, six simulated directed phase readouts, synthetic noise",
+      "url": "https://github.com/TriangleDataCenter/Triangle-Simulator/tree/e6c7d0d6caa29232139d8b8a6947c211f6a676d7",
+      "method": "https://arxiv.org/abs/2212.05967",
+      "sha256": "74e809b9aa93dce875d7ba244f0c90007bf5e42b5b2d4ce1aa4901b4aae2d3c6"
+    },
+    {
+      "id": "gallery",
+      "kind": "Six captures of running GWLab scenes",
+      "path": "gallery/"
     }
   ]
 }
