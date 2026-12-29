@@ -1,0 +1,23 @@
+ <section id="gw-r-dws" aria-labelledby="gw-r-dwsTitle" hidden>
+   <div class="dws-title">
+     <strong id="gw-r-dwsTitle">差分波前传感 · DWS</strong>
+     <button id="gw-r-dwsClose" aria-label="关闭波前指向">×</button>
+   </div>
+   <div class="dws-sub">星间读出　/　四象限相位差　<span>mrad</span></div>
+   <div class="dws-face">
+     <div class="dws-sensor" aria-label="从入射侧观察四象限探测器">
+       <div>D<output id="gw-r-dwsD"></output></div>
+       <div>A<output id="gw-r-dwsA"></output></div>
+       <div>C<output id="gw-r-dwsC"></output></div>
+       <div>B<output id="gw-r-dwsB"></output></div>
+     </div>
+     <div class="dws-diff">
+       <span>右 − 左</span><output id="gw-r-dwsH"></output>
+       <span>上 − 下</span><output id="gw-r-dwsV"></output>
+     </div>
+   </div>
+   <div class="dws-row"><span>入射光相对本地光的倾角</span><button id="gw-r-dwsZero">归零</button></div>
+   <label>水平<input aria-label="水平倾角" id="gw-r-dwsX" type="range" min="-100" max="100" value="40"><output id="gw-r-dwsXval" for="gw-r-dwsX"></output></label>
+   <label>垂直<input aria-label="垂直倾角" id="gw-r-dwsY" type="range" min="-100" max="100" value="-20"><output id="gw-r-dwsYval" for="gw-r-dwsY"></output></label>
+   <p>平面波示例，波长 1064 nm。各象限取样点距两轴均为 0.5 mm。差分取两侧相位均值之差，不计入星间频移和 TDI。</p>
+ </section>

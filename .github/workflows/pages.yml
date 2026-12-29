@@ -1,0 +1,111 @@
+name: GWLab Pages
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: 'Rollback to a full 40-character SHA from main history, or leave empty for current main'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+# Finish a deployment in progress before releasing the next verified build.
+concurrency:
+  group: gwlab-pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Select a pinned source revision
+        shell: bash
+        env:
+          REVISION: ${{ inputs.revision }}
+        run: |
+          if [[ -n "$REVISION" ]]; then
+            [[ "$REVISION" =~ ^[0-9a-f]{40}$ ]] || { echo 'Use a full lowercase commit SHA'; exit 1; }
+            git merge-base --is-ancestor "$REVISION" "$GITHUB_SHA" || { echo 'Revision is outside main history'; exit 1; }
+            git checkout --detach "$REVISION"
+            # The imported NR24 baseline predates the CI harness.
+            if [[ ! -f package-lock.json ]]; then
+              git restore --source="$GITHUB_SHA" -- tests package.json package-lock.json
+            fi
+          fi
+          echo "GWLab source $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
+      - name: Assemble and verify static release
+        run: |
+          python3 build.py --out dist
+          (cd dist && sha256sum --check --strict MANIFEST.sha256)
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Install browser
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npx --no-install playwright install --with-deps "$BROWSER"
+      - name: Check homepage, GW150914, HDF5 workers and fallback
+        shell: bash
+        env:
+          BROWSER: ${{ matrix.browser }}
+          LIBGL_ALWAYS_SOFTWARE: '1'
+        run: |
+          python3 -m http.server 8173 --bind 127.0.0.1 --directory dist &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          site=http://127.0.0.1:8173/
+          curl --retry 6 --retry-connrefused --fail --silent --show-error -o /dev/null "$site"
+          if [[ "$BROWSER" == firefox ]]; then
+            # Use a display for Firefox software WebGL on Linux.
+            export HEADED=1
+            xvfb-run -a npm run smoke -- "$site"
+            xvfb-run -a npm run workers -- "$site"
+            if [[ -f nr/dynamic.wasm ]]; then xvfb-run -a node tests/dynamic.cjs "$site"; fi
+          else
+            npm run smoke -- "$site"
+            npm run workers -- "$site"
+            if [[ -f nr/dynamic.wasm ]]; then
+              node nr/rays.cjs
+              node tests/dynamic.cjs "$site"
+            fi
+          fi
+      - name: Stage only tested static files
+        if: github.ref == 'refs/heads/main' && matrix.browser == 'chromium'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: dist
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - name: Deploy verified GWLab
+        id: pages
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

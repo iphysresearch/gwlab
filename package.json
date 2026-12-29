@@ -1,0 +1,11 @@
+{
+  "name": "gwlab-browser-checks",
+  "private": true,
+  "scripts": {
+    "smoke": "node tests/smoke.cjs",
+    "workers": "node tests/verify.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1"
+  }
+}

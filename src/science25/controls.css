@@ -1,0 +1,8 @@
+#gw #gw-science #gw-zcontrols{padding:9px 0 5px;border-bottom:1px solid #223e52;font-size:12px;color:#afc8dc;font-variant-numeric:tabular-nums}
+#gw-zcontrols .z-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:2px 0 5px}
+#gw-zcontrols .z-row b{color:#87e8f3}
+#gw-zangle{margin-right:auto}
+#gw #gw-science #gw-zcontrols button{font-size:12px;padding:4px 9px}
+#gw #gw-science #gw-zindex{flex:1;min-width:80px;width:auto;accent-color:#83e2ef}
+#gw-zcontrols .z-key{justify-content:space-between;line-height:1.6}
+#gw-zlegend[data-scale="curved"]::before{content:"";display:inline-block;height:6px;width:74px;margin-right:6px;border-radius:3px;background:linear-gradient(90deg,#0b2676,#32cbe2 48%,#f49941 77%,#fffac1)}

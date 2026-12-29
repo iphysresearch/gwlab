@@ -1,6 +1,6 @@
 # 工作区构建
 
-在项目根目录运行以下命令。Python 3.9 及以上版本可直接完成 NR24 基线构建，全程读取仓库内的公开文件。
+在项目根目录运行以下命令。Python 3.9 及以上版本可直接完成 NR25 构建，全程读取仓库内的公开文件。
 
 ```sh
 python3 build.py --out dist
@@ -27,7 +27,7 @@ python3 -m http.server --bind 127.0.0.1 --directory dist 8000
 
 如果项目根目录提供 `augment.py`，构建器会先将静态组件拷贝至暂存目录，再调用 `augment.apply(html, out)`，将返回的字符串写成 `legacy/gwlab-v1.7.html`。可选的 `augment.finalize(out)` 随后生成本次发布的元数据。使用 `--baseline` 可跳过这些扩展，核对原始静态文件及组装页面与 NR24 参考清单的一致性。直接修改基线文件后，核对会明确列出差异。
 
-使用独立空目录做基线检查，避免不同版本的文件混在一起。
+以下指令在单独的 nr24 标签检出目录中运行。主分支修改过的源码会触发预期的基线差异。
 
 ```sh
 baseline=$(mktemp -d)

@@ -36,7 +36,7 @@
       if(route()==='#gw150914'&&view==='merger'){
         const pos=query.get('frame'),field=query.get('field'),nr=query.get('nr');
         if(/^[0-9]{1,3}$/.test(pos)&&Number(pos)<=916)input(el('mindex'),pos,'input');
-        if(['ricci','enn','wave','rays','volume','radiation'].includes(field))input(el('nrfield'),field,'change');
+        if(['ricci','enn','wave','rays','volume','radiation','curved','dynamic'].includes(field))input(el('nrfield'),field,'change');
         if(['0180','0305','0306'].includes(nr))input(el('nrcase'),nr,'change');
       }
     } catch (err) {

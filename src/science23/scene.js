@@ -169,6 +169,7 @@ function createNR23(canvas,H,fields){
   last=[t,model,k,ex,limit,{...extra,playing:false,commit:null}]
   if(!resize())return
   const {A,B,C}=model
+  if(zMode25(k))return fields.zdraw(yaw,tilt,extra)
   const kind=['rays','volume','radiation'].indexOf(k)
   if(kind>=0)return fields.draw(model,kind,yaw,tilt,extra)
   fields.hide()
@@ -238,5 +239,5 @@ function createNR23(canvas,H,fields){
  canvas.onlostpointercapture=canvas.onpointerup=canvas.onpointercancel=e=>{if(e.pointerId===drag?.id)drag=null}
  canvas.ondblclick=()=>{yaw=.42;tilt=.77;if(last)draw(...last)}
  canvas.style.touchAction='none';canvas.style.cursor='grab'
- return {draw,setCase:h=>{H=h}}
+ return {draw,angle:(az,polar)=>{yaw=az;tilt=polar},setCase:h=>{H=h}}
 }

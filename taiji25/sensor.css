@@ -1,0 +1,48 @@
+#gw #gw-r #gw-r-dwsToggle{background:#0e3246;color:#9ceaff;border-color:#376078}
+#gw #gw-r #gw-r-dwsToggle[aria-expanded=true]{color:#041721;background:#9ceaff}
+#gw #gw-r-dws{
+ position:absolute;z-index:7;pointer-events:auto;overscroll-behavior:contain;
+ top:calc(var(--experiment-head,64px) + 20px);right:22px;
+ background:#081927fa;border:1px solid #34576d;border-radius:15px;padding:12px 16px;
+ width:min(310px,calc(100vw - 26px));box-sizing:border-box;color:#cbe4f2;
+ max-height:calc(100dvh - var(--experiment-head,64px) - 162px);overflow:auto;scrollbar-width:thin;
+ font-size:13px;line-height:1.5;font-variant-numeric:tabular-nums;box-shadow:0 10px 32px #0004
+}
+#gw #gw-r-dws :is(.dws-title,.dws-face,.dws-row,label){display:flex;justify-content:space-between;align-items:center;gap:9px}
+#gw #gw-r-dws strong{font-size:16px;color:#edf6fd}
+#gw #gw-r-dws button{font-size:12px;line-height:1;padding:6px 10px;min-height:31px;color:#a5e9f8}
+#gw #gw-r-dws #gw-r-dwsClose{font-size:20px;padding:3px 8px}
+#gw #gw-r-dws :is(.dws-sub,p){color:#a5bfd2;font-size:12px;margin:3px 0 0}
+#gw #gw-r-dws .dws-face{padding-block:14px 18px;justify-content:space-around}
+#gw #gw-r-dws .dws-sensor{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:2px;overflow:hidden;border-radius:50%;height:155px;width:155px;background:#030e18;border:2px solid #456277;box-shadow:0 0 0 3px #06111c,0 0 0 4px #2d485b}
+#gw #gw-r-dws .dws-sensor div{text-align:center;color:#fff;text-shadow:0 1px 2px #051421;font-size:11px;padding-top:6px;line-height:14px}
+#gw #gw-r-dws .dws-sensor div:nth-child(-n+2){padding-top:30px}
+#gw #gw-r-dws .dws-sensor div:nth-child(odd){padding-left:14px}
+#gw #gw-r-dws .dws-sensor div:nth-child(even){padding-right:14px}
+#gw #gw-r-dws .dws-diff{font-size:12px;color:#b8d1e2}
+#gw #gw-r-dws output{font:13px/1.5 ui-monospace,monospace;display:block;color:#f2fbff}
+#gw #gw-r-dws .dws-diff output{font-size:18px;min-width:69px}
+#gw #gw-r-dws .dws-diff output+span{display:block;margin-top:9px}
+#gw #gw-r-dws .dws-row{border-top:1px solid #234255;padding-top:9px}
+#gw #gw-r-dws label{min-height:34px;white-space:nowrap;cursor:pointer}
+#gw #gw-r-dws label output{min-width:72px;text-align:right;color:#a2e9fe}
+#gw #gw-r-dws input{flex:auto;min-width:0;width:80px;height:24px;margin:0;accent-color:#81eaff}
+@media(max-width:900px),(max-height:610px){
+ #gw #gw-r-dws{top:calc(var(--experiment-head,56px) + 12px);right:11px;max-height:calc(100dvh - var(--experiment-head,56px) - 25px)}
+ #gw #gw-r-dws .dws-title{position:sticky;top:-12px;background:#081927;padding:3px 0}
+}
+
+#gw #gw-r-dws .dws-sensor output{font-size:12px;line-height:16px}
+@media(max-height:530px) and (min-width:610px){
+ #gw #gw-r:has(#gw-r-dwsToggle:not([hidden])) .r-float{top:auto;bottom:105px;left:18px;right:auto;flex-direction:row}
+ #gw #gw-r-dws{width:310px;padding-block:7px}
+ #gw #gw-r-dws .dws-title{top:-7px}
+ #gw #gw-r-dws .dws-face{padding:8px 0 12px}
+ #gw #gw-r-dws .dws-sensor{height:126px;width:126px}
+ #gw #gw-r-dws .dws-sensor div{padding-top:2px}
+ #gw #gw-r-dws .dws-sensor div:nth-child(-n+2){padding-top:19px}
+ #gw #gw-r-dws .dws-sensor output{font-size:11px}
+ #gw #gw-r-dws label{min-height:29px}
+ #gw #gw-r-dws .dws-sub{margin:0}
+ #gw #gw-r-dws .dws-row{padding-top:3px}
+}

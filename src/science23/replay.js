@@ -7,6 +7,17 @@ function setupReplay23(state,tools){
  const gtime=(j)=>M.rows[state.ref].peakMs+(j-peak)*dt
  const toframe=ms=>clamp(peak+Math.round((ms-M.rows[state.ref].peakMs)/dt),0,last)
  const mode=()=>$('nrfield').value
+ function window25(){
+  const unit=D.rows[state.ref].massMs/dt
+  const at=Math.round(peak+unit*(D.peakPsiU-D.peakU))
+  return [Math.ceil(peak-unit*zOrigin25(D)),Math.floor(peak+unit*(zEnd25-zOrigin25(D))),at]
+ }
+ function reset25(){seek(window25()[2])}
+ $('zreset').onclick=reset25
+ $('zindex').oninput=e=>seek(+e.target.value)
+ for(const [key,polar] of [['zpolar',0],['zoblique',60],['zedge',90]]){
+  $(key).onclick=()=>{stop();scene.angle(Math.PI/2,polar*Math.PI/180);render()}
+ }
  const mag=(x,n=2)=>Number.isFinite(x)?x.toFixed(n):'—'
  function cubic(values,x){
   const j=Math.floor(x),d=x-j
@@ -108,7 +119,7 @@ function setupReplay23(state,tools){
    D=gwProjection23();W=gwPropagation23()
    H=decodeHorizons23(gwHorizons23());V=decodeVolume24(gwVolume24())
    bank.set(id,{D,W,H,V})
-   fields=createFields24($('mcanvas'))
+   fields=fields25($('mcanvas'))
    scene=createNR23($('mcanvas'),H,fields)
   }
   const {P,ref,site,t,level}=state,nr=D.rows[ref],m=P.refs[ref]
@@ -116,28 +127,42 @@ function setupReplay23(state,tools){
    if(loaded===-1)frame=toframe(t[state.i]-m.det[site].delay)
    loaded=ref
   }
+  for(const opt of $('nrfield').options)if(zMode25(opt.value))opt.disabled=id!=='0305'
+  if(id!=='0305'&&zMode25(mode()))$('nrfield').value='ricci'
   const a=evaluate(frame),k=mode(),f=k==='enn'?'enn':'ricci',common=!!a.ah.C
   const gap=!a.ah.A&&!a.ah.B&&!common,far=k==='wave'||k==='radiation'
   const slice=Number($('mslice').value)/100
-  const extra={id,ref,frame,mode:k,V,W,du:a.du,slice,playing,limits:[a.ex.rings[0].R,a.ex.rings.at(-1).R]}
-  const asyncFrame=playing&&['volume','radiation','rays'].includes(k)
+  const z=zMode25(k),zt=z?zOrigin25(D)+a.du:null
+  const extra={id,ref,frame,mode:k,V,W,zt,du:a.du,slice,playing,limits:[a.ex.rings[0].R,a.ex.rings.at(-1).R]}
+  const asyncFrame=playing&&(z||['volume','radiation','rays'].includes(k))
   // During playback commit all clocks and readouts together with the image.
   if(asyncFrame)extra.commit=()=>{if(playing&&frame===extra.frame)present()}
   scene.draw(a.code,a.ah,k,a.ex,W.maxAbs,extra)
   if(!asyncFrame)present()
   function present(){
   state.setI(nearest(a[site].ms))
-  write('mname',D.sxs+' / Lev'+D.lev)
-  write('mrun',({'0305':'参考模拟','0180':'等质量 · 无自旋对照','0306':'高自旋对照'})[id])
+  write('mname',z?'GWLab · Z4c / BY25':D.sxs+' / Lev'+D.lev)
+  $('zcontrols').hidden=!z
+  if(z){
+   const [lo,hi]=window25()
+   const inside=frame>=lo&&frame<=hi
+   Object.assign($('zindex'),{min:lo,max:hi,value:clamp(frame,lo,hi)})
+   $('zindex').setAttribute('aria-valuetext',inside?zt.toFixed(3)+' M':'网格外')
+   $('zindex').disabled=!inside
+   write('ztime',inside?'T / M  '+zt.toFixed(3):'超出时段')
+   $('zlegend').dataset.scale=k
+   write('zlegend',k==='curved'?'log₁₀ 𝒦　−3.5 至 +0.65':'黑 · 低 lapse　紫灰 · 回溯到起点')
+  }
+  write('mrun',({'0305':z?'SXS 波形参照':'参考模拟','0180':'等质量 · 无自旋对照','0306':'高自旋对照'})[id])
   write('mq',mag(D.q,3))
   write('mspins','('+D.spins.map(x=>Math.abs(x)<.0005?'0':fmt(x,3)).join(', ')+')')
   write('magreement',mag(nr.agreement,3))
   write('mcode','当前模拟 M / M₀ = '+mag(D.codeMass,7)+'，共同表观视界首见于 t / M₀ = '+mag(D.common,3)+'。')
-  $('mslicewrap').hidden=!['volume','radiation'].includes(k)
-  write('msliced',fmt(slice*(k==='volume'?8:196),1)+(k==='volume'?' M₀':' M'))
+  $('mslicewrap').hidden=!['volume','radiation','curved'].includes(k)
+  write('msliced',fmt(slice*(k==='volume'?8:k==='curved'?5.6:196),1)+(k==='volume'?' M₀':' M'))
   $('mindex').value=frame;$('mindex').setAttribute('aria-valuetext',fmt(a.g,3)+' ms')
   $('mback').disabled=frame===0;$('mnext').disabled=frame===last
-  write('mstage',k==='wave'?'辐射曲率':k==='radiation'?'四极辐射 · NR':gap?'视界记录缺失':k==='volume'?'曲率强度 · 近似':k==='rays'?'零测地线 · 近似':common?(a.ah.A?'三视界共存':'共同视界 C'):'双视界 A · B')
+  write('mstage',z?(k==='dynamic'?'时变光线':'数值曲率体'):k==='wave'?'辐射曲率':k==='radiation'?'四极辐射 · NR':gap?'视界记录缺失':k==='volume'?'曲率强度 · 近似':k==='rays'?'零测地线 · 近似':common?(a.ah.A?'三视界共存':'共同视界 C'):'双视界 A · B')
   write('mclock','距辐射峰 '+fmt(a.g-gtime(peak),3)+' ms')
   write('mgeo','地心 '+fmt(a.g,3)+' ms')
   write('mrow','#'+m.index)
@@ -157,11 +182,13 @@ function setupReplay23(state,tools){
    write('mfield'+name,mag(o[f+'Min'],3)+' … '+mag(o[f+'Max'],3))
   }
   const remarks={
+   dynamic:'观察者半径 5 M。每步更新度规，星图放在 5.1 M 球面。紫灰区光线缺少更早数据，黑区为数值截断。角度只影响成像。双站与视界仍按 SXS 0305 对照。',
+   curved:'从独立 Z4c 网格的空间度规与外曲率重建真空 Weyl 不变量。拖动剖切，悬停读取数值。网格间距 0.3 M，暗区含掩膜。右表为 SXS 参考值。',
    volume:common?'以 C 的质量与自旋计算单体 Kerr 曲率强度。颜色为对数刻度，明暗随累积深度变化。':'用 A、B 各自的 Kerr 曲率模长之和近似强场分布。未计入相互作用项。暗区为截断内部。',
    rays:(common?'以 C 的质量与自旋近似静止 Kerr 遗迹。':'固定 A、B 当前的位置、质量和自旋，用近似双体度规追迹。')+'黑色为到达截断面，深灰为步数用尽。星空为网格测试图。',
    radiation:'14 个 SXS 提取球 · 五个四极模。蓝负橙正，剖切观察传播中的曲率波。内球无数据，沿视线可见后方壳层。'
   }
-  write('mnote',gap?'本帧缺少视界记录。保留远区提取数据和双站波形，不补绘近区。':remarks[k]||(k==='wave'?'环的颜色表示曲率波实部，蓝负橙正。各个半径共用色标，表格仍显示近区视界。':common?(a.ah.A?'半透明的 C 包围 A 与 B。三个表观视界在这次切片中共存。':'仅显示外层共同视界。个体视界轨迹已停止记录。'):'视界来自数值网格，色标为表面曲率。轨迹与标尺使用模拟坐标。'))
+  write('mnote',z?remarks[k]:gap?'本帧缺少视界记录。保留远区提取数据和双站波形，不补绘近区。':remarks[k]||(k==='wave'?'环的颜色表示曲率波实部，蓝负橙正。各个半径共用色标，表格仍显示近区视界。':common?(a.ah.A?'半透明的 C 包围 A 与 B。三个表观视界在这次切片中共存。':'仅显示外层共同视界。个体视界轨迹已停止记录。'):'视界来自数值网格，色标为表面曲率。轨迹与标尺使用模拟坐标。'))
   write('mshelltime','T / M  '+mag(a.ex.T,2))
   write('mshellnote','横轴为距辐射峰的 Δu / M。橙点标出包络峰，从 100 到 '+W.shells.at(-1).r+' 号球相隔 '+mag(nr.massMs*W.shells.at(-1).dT,2)+' ms。提取区与近区分开对时。')
   for(const s of ['H1','L1']){
@@ -207,16 +234,17 @@ function setupReplay23(state,tools){
  $('msliceall').onclick=()=>{$('mslice').value=100;stop();render()}
  $('mplay').onclick=()=>{
   if(playing)return stop()
-  if(frame===last){frame=0;render()}
+  const [lo,hi]=zMode25(mode())?window25():[0,last]
+  if(frame>=hi||frame<lo){frame=lo;render()}
   playing=true;write('mplay','暂停')
   let prev=performance.now(),pos=frame
   function tick(now){
    if(!playing||$('merger22').hidden||!$('event').open||document.hidden)return stop()
    if(fields.busy()){prev=now;raf=requestAnimationFrame(tick);return}
    pos+=Math.max(0,now-prev)*.001*Number($('mspeed').value)/dt;prev=now
-   const next=Math.min(last,Math.floor(pos))
+   const next=Math.min(hi,Math.floor(pos),zMode25(mode())?frame+1:last)
    if(next!==frame){frame=next;render()}
-   if(frame>=last&&!fields.busy())return stop()
+   if(frame>=hi&&!fields.busy())return stop()
    raf=requestAnimationFrame(tick)
   }
   raf=requestAnimationFrame(tick)
@@ -224,10 +252,19 @@ function setupReplay23(state,tools){
  $('mback').onclick=()=>seek(frame-1);$('mnext').onclick=()=>seek(frame+1)
  $('mpeak').onclick=()=>seek(peak)
  $('mcommon').onclick=()=>{
-  if(['wave','radiation'].includes(mode()))$('nrfield').value='ricci'
+  if(zMode25(mode())||['wave','radiation'].includes(mode()))$('nrfield').value='ricci'
   seek(Math.ceil(D.rows[state.ref].ahFrame))
  }
- $('nrfield').onchange=()=>{stop();render()}
+ $('nrfield').onchange=()=>{
+  stop()
+  if(zMode25(mode())&&id==='0305'){
+   const [lo,hi,zero]=window25()
+   if(frame<lo||frame>hi)frame=mode()==='dynamic'?zero:lo+6
+   $('mspeed').value='1'
+   if(mode()==='curved')$('mslice').value=100
+  }
+  render()
+ }
  $('mfront').onclick=()=>{
   if(['wave','radiation'].includes(mode())){$('nrfield').value='ricci';seek(frame)}
   else{
@@ -250,6 +287,7 @@ function setupReplay23(state,tools){
   for(const s of ['H1','L1'])cols.push(...['white_data','white_posterior','white_nr','nr_strain'].map(x=>s+'_'+x))
   for(const k of ['A','B','C'])cols.push(...['x','y','z','area','mass','ricciMin','ricciMax','ennMin','ennMax'].map(x=>k+'_'+x))
   for(const shell of W.shells)cols.push(...['areal_over_M','RMPsi4_re','RMPsi4_im'].map(x=>'R'+shell.r+'_'+x))
+  cols.push('BY25_T_over_M_at_observer','BY25_window')
   const rows=[cols.join(',')]
   for(let j=0;j<=last;j++){
    const v=evaluate(j),g=v.g,f=v.freq
@@ -260,6 +298,8 @@ function setupReplay23(state,tools){
    for(const s of ['H1','L1'])line.push(v[s].data,v[s].pred,v[s].nr,v[s].nrStrain)
    for(const o of [v.ah.A,v.ah.B,v.ah.C])line.push(...(o?[o.x,o.y,o.z,o.area,o.mass,o.ricciMin,o.ricciMax,o.ennMin,o.ennMax]:Array(9).fill(null)))
    for(const shell of v.ex.rings)line.push(shell.R,shell.re,shell.im)
+   const t=zOrigin25(D)+v.du,ok=id==='0305'&&t>=0&&t<=zEnd25
+   line.push(ok?t:null,ok?'independent-Psi422-peak':'')
    rows.push(line.join(','))
   }
   download(rows,'SXS'+id+'-'+ps+'-'+a.index)

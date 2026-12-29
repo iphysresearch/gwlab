@@ -1,0 +1,173 @@
+{
+  "file": "curvature.py",
+  "sha256": "de18ad7897a682d06ea0fd221b30715bbf654aa916c254f80db0dff8b2b70d6a",
+  "numpy": "2.3.2",
+  "flat": {
+    "maxError": 0,
+    "nonVacuumTrace": 6,
+    "momentumNorm": 2
+  },
+  "isotropic": [
+    {
+      "case": "Schwarzschild",
+      "h": 0.16666666666666666,
+      "H": 1.0623678185311264e-05,
+      "momentum": 0.0,
+      "absolute_modulus_error_over_peak": 0.0005967501821403219,
+      "K_error_over_peak": 0.0005967501821403219,
+      "P_plus_error_over_peak": 0.0,
+      "P_minus_error_over_peak": 0.0,
+      "fixed_box_absKP_max_error_over_peak": 0.0005967501821403219,
+      "fixed_box_absKP_L2_error": 0.0003407660292696736
+    },
+    {
+      "case": "Schwarzschild",
+      "h": 0.08333333333333333,
+      "H": 1.2797362616903674e-06,
+      "momentum": 0.0,
+      "absolute_modulus_error_over_peak": 4.9768396832077325e-05,
+      "K_error_over_peak": 4.9768396832077325e-05,
+      "P_plus_error_over_peak": 0.0,
+      "P_minus_error_over_peak": 0.0,
+      "fixed_box_absKP_max_error_over_peak": 3.726312084150564e-05,
+      "fixed_box_absKP_L2_error": 2.0074671481308915e-05
+    },
+    {
+      "case": "Schwarzschild",
+      "h": 0.041666666666666664,
+      "H": 1.0717625958944765e-07,
+      "momentum": 0.0,
+      "absolute_modulus_error_over_peak": 3.651832682966606e-06,
+      "K_error_over_peak": 3.651832682966606e-06,
+      "P_plus_error_over_peak": 0.0,
+      "P_minus_error_over_peak": 0.0,
+      "fixed_box_absKP_max_error_over_peak": 2.3298248002201014e-06,
+      "fixed_box_absKP_L2_error": 1.2178291347454134e-06,
+      "convergence_order": 4.042992740561729
+    }
+  ],
+  "schwarzschildKs": [
+    {
+      "case": "Kerr",
+      "h": 0.16666666666666666,
+      "H": 0.00015422735163933554,
+      "momentum": 3.598310692176513e-05,
+      "absolute_modulus_error_over_peak": 0.0006894206013167122,
+      "K_error_over_peak": 0.0006894206013171294,
+      "P_plus_error_over_peak": 9.403948171860038e-08,
+      "P_minus_error_over_peak": 9.403948171860038e-08,
+      "fixed_box_absKP_max_error_over_peak": 0.0006894206013167122,
+      "fixed_box_absKP_L2_error": 0.00024010975880995103
+    },
+    {
+      "case": "Kerr",
+      "h": 0.08333333333333333,
+      "H": 3.078142409643214e-05,
+      "momentum": 3.870956659371903e-06,
+      "absolute_modulus_error_over_peak": 8.484298779345855e-05,
+      "K_error_over_peak": 8.484298779345855e-05,
+      "P_plus_error_over_peak": 5.910599336341739e-10,
+      "P_minus_error_over_peak": 5.910599336341739e-10,
+      "fixed_box_absKP_max_error_over_peak": 4.359482291411016e-05,
+      "fixed_box_absKP_L2_error": 1.3660299546908966e-05
+    },
+    {
+      "case": "Kerr",
+      "h": 0.041666666666666664,
+      "H": 3.0058538343369356e-06,
+      "momentum": 3.240658273165052e-07,
+      "absolute_modulus_error_over_peak": 6.93539997364925e-06,
+      "K_error_over_peak": 6.93539997364925e-06,
+      "P_plus_error_over_peak": 3.020898836770324e-12,
+      "P_minus_error_over_peak": 3.020898836770324e-12,
+      "fixed_box_absKP_max_error_over_peak": 2.7322790615463623e-06,
+      "fixed_box_absKP_L2_error": 8.123229728349422e-07,
+      "convergence_order": 4.071791864594923
+    }
+  ],
+  "spinningKs": [
+    {
+      "case": "Kerr",
+      "h": 0.16666666666666666,
+      "H": 0.000573510751813,
+      "momentum": 6.249460302954029e-05,
+      "absolute_modulus_error_over_peak": 0.0015955965630108987,
+      "K_error_over_peak": 0.0015952950709224767,
+      "P_plus_error_over_peak": 0.00018773075676876237,
+      "P_minus_error_over_peak": 0.7402550491245344,
+      "fixed_box_absKP_max_error_over_peak": 0.0015955965630108987,
+      "fixed_box_absKP_L2_error": 0.000567297250048746
+    },
+    {
+      "case": "Kerr",
+      "h": 0.08333333333333333,
+      "H": 7.211477025992341e-05,
+      "momentum": 1.1229854639118622e-05,
+      "absolute_modulus_error_over_peak": 0.00015194685491525678,
+      "K_error_over_peak": 0.00015198518769343815,
+      "P_plus_error_over_peak": 1.6847313240289714e-05,
+      "P_minus_error_over_peak": 0.7842084059402339,
+      "fixed_box_absKP_max_error_over_peak": 0.00010163681439870313,
+      "fixed_box_absKP_L2_error": 3.114864549659236e-05
+    },
+    {
+      "case": "Kerr",
+      "h": 0.041666666666666664,
+      "H": 6.120532215270202e-06,
+      "momentum": 1.183437519147116e-06,
+      "absolute_modulus_error_over_peak": 1.1105105848682402e-05,
+      "K_error_over_peak": 1.1105329150906461e-05,
+      "P_plus_error_over_peak": 1.2470692178710094e-06,
+      "P_minus_error_over_peak": 0.8130026382442486,
+      "fixed_box_absKP_max_error_over_peak": 6.378923895864864e-06,
+      "fixed_box_absKP_L2_error": 1.8083347713278716e-06,
+      "convergence_order": 4.106435739622783
+    }
+  ],
+  "rotatedSkewKs": [
+    {
+      "case": "Kerr",
+      "h": 0.16666666666666666,
+      "H": 0.0002099556898263466,
+      "momentum": 8.630933095302634e-05,
+      "absolute_modulus_error_over_peak": 0.0010691090674915448,
+      "K_error_over_peak": 0.0010284850383150902,
+      "P_plus_error_over_peak": 0.0003880519711019028,
+      "P_minus_error_over_peak": 0.626436844267843,
+      "fixed_box_absKP_max_error_over_peak": 0.0010691090674915448,
+      "fixed_box_absKP_L2_error": 0.00047970749572127166
+    },
+    {
+      "case": "Kerr",
+      "h": 0.08333333333333333,
+      "H": 5.9458780645393894e-05,
+      "momentum": 1.537560936200668e-05,
+      "absolute_modulus_error_over_peak": 0.00016463537323641465,
+      "K_error_over_peak": 0.00016256981044836423,
+      "P_plus_error_over_peak": 3.8932471648739974e-05,
+      "P_minus_error_over_peak": 0.5981411444088198,
+      "fixed_box_absKP_max_error_over_peak": 6.52600793177047e-05,
+      "fixed_box_absKP_L2_error": 2.6489440922411253e-05
+    },
+    {
+      "case": "Kerr",
+      "h": 0.041666666666666664,
+      "H": 6.372515505170817e-06,
+      "momentum": 1.7943034750242706e-06,
+      "absolute_modulus_error_over_peak": 1.4461717451436019e-05,
+      "K_error_over_peak": 1.4532173409892037e-05,
+      "P_plus_error_over_peak": 2.882700971192779e-06,
+      "P_minus_error_over_peak": 0.5934647253471189,
+      "fixed_box_absKP_max_error_over_peak": 4.052308153866327e-06,
+      "fixed_box_absKP_L2_error": 1.5601043348552739e-06,
+      "convergence_order": 4.085702974654356
+    }
+  ],
+  "benchmark_70_cube_s": [
+    0.014894874766469002,
+    0.014723999425768852,
+    0.01483125053346157,
+    0.015196957625448704
+  ],
+  "ok": true
+}

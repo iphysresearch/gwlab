@@ -125,3 +125,5 @@
  #gw #gw-science #gw-merger22 .m-section{gap:5px}
 }
 #gw #gw-science #gw-merger22 #gw-mprobe{position:absolute;pointer-events:none;bottom:42px;left:50%;transform:translateX(-50%);max-width:96%;width:max-content;padding:4px 9px;border:1px solid #395769;border-radius:5px;background:#031221e5;color:#d4eff8;font:11px/1.5 ui-monospace,monospace;text-align:center}
+
+@@include(science25/controls.css)@@
