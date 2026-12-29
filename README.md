@@ -16,7 +16,7 @@ NR26 新增[共同面候选](https://iphysresearch.github.io/gwlab/workspace.htm
 
 运行 `python3 build.py --out dist` 后，用 `python3 -m http.server 8000 --bind 127.0.0.1 --directory dist` 启动。请从 [本地入口](http://127.0.0.1:8000/) 访问，时变模式需要安全上下文。详见 [构建说明](BUILDING.md)。
 
-主分支在 Chromium 和 Firefox 通过后才发布 dist。需要回滚时，在 [GWLab Pages](https://github.com/iphysresearch/gwlab/actions/workflows/pages.yml) 的 Run workflow 选择 main，输入历史提交的完整 SHA。上版是 [nr24](https://github.com/iphysresearch/gwlab/tree/nr24)，提交为 `07a78b815f11ca084a35dfafedac85627d898b56`。不修改个人主站。
+主分支在 Chromium 和 Firefox 通过后才发布 dist。需要回滚时，在 [GWLab Pages](https://github.com/iphysresearch/gwlab/actions/workflows/pages.yml) 的 Run workflow 选择 main，输入历史提交的完整 SHA。NR26 的前一版为 [nr25](https://github.com/iphysresearch/gwlab/tree/nr25)，提交为 `32b61c833b226bd897f15d79a7d0d8fe79e078d9`。更早的 [nr24](https://github.com/iphysresearch/gwlab/tree/nr24) 仍可单独构建。不修改个人主站。
 
 ## 权利和来源
 

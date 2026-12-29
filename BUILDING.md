@@ -1,6 +1,6 @@
 # 工作区构建
 
-在项目根目录运行以下命令。Python 3.9 及以上版本可直接完成 NR25 构建，全程读取仓库内的公开文件。
+在项目根目录运行以下命令。Python 3.9 及以上版本可直接完成 NR26 构建，全程读取仓库内的公开文件。
 
 ```sh
 python3 build.py --out dist
@@ -17,6 +17,8 @@ python3 -m http.server --bind 127.0.0.1 --directory dist 8000
 | `src/workspace.html`、`src/app/main.js.in` | 嵌入页面和脚本的组装顺序 |
 | `src/observation/` | 双站实测、后验与相干分析、并合视图及样式 |
 | `src/science23/`、`src/science24/` | 视界、共用时钟、体绘制和光线追迹 |
+| `nr/`、`src/science25/`、`src/science26/` | [独立演化、MOTS、约束与 CCE](nr/STUDY.md)，分档数据和 WebAssembly |
+| `static/tdi/`、`static/gallery/` | 独立时延干涉实验和画廊预览 |
 | `src/ground/`、`src/taiji/`、`src/taiji24/`、`src/instrument/` | 地基台站、星座、双向光束和测量链 |
 | `src/posterior/`、`src/workers/`、`src/dwd24/` | 本地后验处理、计算线程和多源频谱 |
 | `src/data/`、`src/vendor/` | 早期公开版内嵌数据、运行库与原有太阳系组件。保留各自的版权和许可声明 |
@@ -34,3 +36,20 @@ baseline=$(mktemp -d)
 python3 build.py --baseline --out "$baseline"
 (cd "$baseline" && shasum -a 256 --check MANIFEST.sha256)
 ```
+
+## NR26 浏览器检查
+
+本地装好 Node.js 和 Playwright 浏览器并启动上述 HTTP 服务后，以下检查会访问真实工作区和 TDI 页面。Chrome 稳定通道可设置 `CHROME_CHANNEL=chrome`。未设置时使用 Playwright 自带的 Chromium。精细光线测试耗时更长，可另设 `FULL_DETAIL=1` 运行 study.cjs。
+
+```sh
+npm ci --ignore-scripts
+npx --no-install playwright install chromium firefox
+node tests/tdi-model.cjs
+for browser in chromium firefox; do
+  for name in smoke verify dynamic study tdi gallery; do
+    BROWSER=$browser node tests/$name.cjs http://127.0.0.1:8000/
+  done
+done
+```
+
+旧构建目录可能包含已更名的网格文件。若构建器发现未管理文件，请用空目录输出，并保留旧版本供回退。
