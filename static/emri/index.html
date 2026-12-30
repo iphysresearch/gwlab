@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="从近心进动到毫赫兹波形，观察恒星级致密天体绕大质量黑洞旋近。调节轨道，读取相对论测地线，并用公开的 FEW 通量表追踪轨道演化。">
+<title>极端质量比旋近 · EMRI · GWLab</title>
+<link rel="icon" href="../gw.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./lab.mjs"></script>
+</head>
+<body>
+<header><div class="nav wrap">
+ <a href="../" class="logo"><img alt="" src="../gw.svg" width="34" height="34">GWLab</a>
+ <a class="context" href="../workspace.html#space">空基探测</a>
+ <nav><a href="#methods">模型与文献</a><button id="save" disabled>波形 CSV ↓</button></nav>
+</div></header>
+<main class="wrap">
+ <section class="intro">
+  <div><h1>极端质量比旋近 <span>EMRI</span></h1>
+   <p>跟随一颗恒星级黑洞，看它每次掠过大质量黑洞时，近心点会转过多远。</p></div>
+  <div class="tabs" role="group" aria-label="初始轨道">
+   <button data-preset="flower" aria-pressed="true">近心进动</button>
+   <button data-preset="whirl" aria-pressed="false">近心绕转</button>
+   <button data-preset="wide" aria-pressed="false">远距旋近</button>
+  </div>
+ </section>
+ <p id="status" role="status">加载并校验 FEW 相对论通量表…</p>
+ <noscript>此交互实验需要启用 JavaScript。</noscript>
+ <div id="lab" hidden>
+  <div class="layout">
+   <section class="stage panel">
+    <div class="scene">
+     <canvas id="orbitView" tabindex="0" aria-label="六个径向周期的 Schwarzschild 测地线。拖动调整视角，使用方向键旋转，双击复位。"></canvas>
+     <div class="legend"><b>轨道投影</b><span>Schwarzschild · 无自旋</span></div>
+     <div class="tools"><button id="view" title="只更改相机角度">俯视</button><button id="kepler" aria-pressed="false">牛顿对照</button></div>
+     <div class="labels"><span><i></i>致密天体</span><span><i></i>近心点</span><span id="keyOrbit" hidden><i></i>牛顿椭圆</span></div>
+     <span id="camera">拖动旋转 · 双击复位</span>
+    </div>
+    <div class="transport">
+      <button id="play">播放</button>
+      <button id="back" aria-label="上一个近心点" title="上一个近心点">‹</button>
+      <input id="cursor" aria-label="局部轨道时间" type="range" min="0" max="4096" step="1" value="0">
+      <button id="next" aria-label="下一个近心点" title="下一个近心点">›</button>
+      <output id="stamp" for="cursor"></output>
+      <select id="speed" aria-label="每个径向周期的演示时长"><option value="16">慢放</option><option value="8" selected>常速</option><option value="3">快放</option></select>
+    </div>
+    <div class="measure">
+     <div>当前半径 <var>r</var><strong id="radius"></strong></div>
+     <div>径向周期 <var>T</var><sub>r</sub><strong id="period"></strong></div>
+     <div>每周期进动 <a href="#orbitRef" title="测地线公式">[1]</a><strong id="shift"></strong></div>
+     <div>每周期绕转<strong id="turns"></strong></div>
+    </div>
+   </section>
+   <section class="panel knobs">
+    <div class="row"><h2>起始条件</h2><button class="reset" id="reset">恢复默认</button></div>
+    <div class="slider"><label for="p">半通径 <var>p</var></label><output id="pText" for="p"></output><input type="range" id="p" min="7.6" max="25" step=".05" value="10"></div>
+    <div class="slider"><label for="e">偏心率 <var>e</var></label><output id="eText" for="e"></output><input type="range" id="e" min=".05" max=".65" step=".01" value=".55"></div>
+    <p class="hint" id="margin"></p>
+    <div class="slider"><label for="mass">中心黑洞 <var>M</var></label><output id="massText" for="mass"></output><input type="range" id="mass" min="5.5" max="7" step=".05" value="6"></div>
+    <div class="slider"><label for="mu">小天体 <var>μ</var></label><output id="muText" for="mu"></output><input type="range" id="mu" min="2" max="30" step="1" value="10"></div>
+    <div class="slider"><label for="distance">光度距离 <var>D</var><sub>L</sub></label><output id="distanceText" for="distance"></output><input type="range" id="distance" min="100" max="2000" step="10" value="1000"></div>
+    <div class="slider"><label for="inclination">视线倾角 <var>ι</var></label><output id="inclinationText" for="inclination"></output><input type="range" id="inclination" min="0" max="180" step="1" value="42"></div>
+    <p class="hint" id="ratio"></p>
+   </section>
+  </div>
+  <div class="sceneNote"><p>一次播放固定一条测地线，展示六个径向周期。球面半径取 2 <var>r</var><sub>g</sub>，光晕和小天体尺寸放大。拖动只改变示意视角。</p><a href="#orbitRef">轨道方程 [1]</a></div>
+  <div class="charts">
+   <section class="panel analysis">
+    <div class="row"><h2>旋近时间轴</h2><a href="#fluxRef">FEW 通量 [2]</a></div>
+    <p>选择一次观测。上方轨道与局部信号会跳到这段旋近中的同一时刻。</p>
+    <div class="row values"><b class="aqua" id="pNow"></b><b class="gold" id="eNow"></b><output id="epochText" for="epoch"></output></div>
+    <canvas id="track" aria-label="半通径与偏心率随旋近时间的变化，点击选择当地轨道"></canvas>
+    <input id="epoch" type="range" min="0" max="1000" step="1" value="0" aria-label="旋近演化的时间位置">
+    <div class="row ends"><span id="trackUnit">横轴</span><span id="stopTime"></span></div>
+    <div class="row"><span id="localInfo"></span><button id="history">轨道 CSV ↓</button></div>
+    <p class="hint">终点保留 0.25 的稳定边界余量，不代表并合。时间轴按轨道平均通量演化，每个窗口从新的近心点计时。</p>
+   </section>
+   <section class="panel analysis">
+    <div class="row"><h2>局部引力波</h2><div class="tabs" role="group" aria-label="选择信号视图"><button id="time" aria-pressed="true">时域</button><button id="fft" aria-pressed="false">频谱</button></div></div>
+    <p>局部测地线的四极辐射近似 <a href="#waveRef">[3]</a>，未经过探测器投影。</p>
+    <div class="row values"><b class="aqua" id="plus"></b><b class="gold" id="cross"></b><span id="unit"></span></div>
+    <canvas id="strain" aria-label="正与叉偏振的应变或振幅谱，可点按读数"></canvas>
+    <div class="row frequencies"><span>径向 <var>f</var><sub>r</sub> <b id="fr"></b></span><span>方位 <var>f</var><sub>φ</sub> <b id="fp"></b></span></div>
+    <p class="hint" id="waveNote"></p>
+   </section>
+  </div>
+  <section class="guide">
+   <h2>动手看三个现象</h2>
+   <div class="columns">
+    <article><button data-lesson="flower">01　椭圆为什么转动？ ↗</button><p>叠加牛顿椭圆，连续点击“下一个近心点”。半径每次相同，方位却不同。试着增大半通径，让进动逐渐减弱。</p></article>
+    <article><button data-lesson="whirl">02　近心点附近绕了几圈？ ↗</button><p>在稳定边界附近观察一次从近心点回到近心点的过程。小天体能多次绕过中心，波形上会出现成串的振荡。</p></article>
+    <article><button data-lesson="wide">03　质量怎样改变时间？ ↗</button><p>固定初始轨道，将中心质量从 100 万太阳质量改为 1000 万。比较径向周期与谱峰位置，再将光度距离减半，只观察应变振幅。</p></article>
+   </div>
+   <p id="lessonText" role="status"></p>
+  </section>
+ </div>
+ <section id="methods">
+  <h2>模型、数据与适用范围</h2>
+  <p>恒星级致密天体绕大质量黑洞运行，逐渐通过引力辐射失去能量和角动量。极小的质量比把缓慢旋近与快速绕转分开。<a href="https://arxiv.org/abs/1703.09722">Babak 等，2017 · EMRI 与空间引力波探测 ↗</a></p>
+  <article id="orbitRef"><h3>[1]　局部轨道</h3>
+   <p>取 <var>r</var><sub>g</sub> = GM/c²，<var>t</var><sub>g</sub> = GM/c³。半通径 <var>p</var> 以 <var>r</var><sub>g</sub> 为单位。Schwarzschild 背景中，稳定偏心束缚轨道满足 <var>p</var> &gt; 6 + 2<var>e</var>。从近心点起算相对论近点参数 <var>χ</var>，积分方位角与坐标时间。</p>
+   <div class="math">
+    <math><mfrac><mi>r</mi><msub><mi>r</mi><mi>g</mi></msub></mfrac><mo>=</mo><mfrac><mi>p</mi><mrow><mn>1</mn><mo>+</mo><mi>e</mi><mi>cos</mi><mi>χ</mi></mrow></mfrac></math>
+    <math><mfrac><mrow><mi>d</mi><mi>φ</mi></mrow><mrow><mi>d</mi><mi>χ</mi></mrow></mfrac><mo>=</mo><msqrt><mfrac><mi>p</mi><mrow><mi>p</mi><mo>−</mo><mn>6</mn><mo>−</mo><mn>2</mn><mi>e</mi><mi>cos</mi><mi>χ</mi></mrow></mfrac></msqrt></math>
+    <math><mi>Δ</mi><mi>ϖ</mi><mo>=</mo><mi>Δ</mi><mi>φ</mi><mo>−</mo><mn>2</mn><mi>π</mi></math>
+   </div>
+   <p><a href="https://arxiv.org/pdf/1506.04742#page=3">Hopper 等，2015，式 (2.3)–(2.7) ↗</a>　质量换算使用 <a href="https://arxiv.org/abs/1510.07674">IAU 2015 B3 名义太阳质量参数 ↗</a>。输入均为探测器系质量，未通过距离重新估计红移。画面为坐标投影，未模拟透镜、吸积盘或自旋。</p>
+  </article>
+  <article id="fluxRef"><h3>[2]　绝热旋近</h3>
+   <p>取 FEW 的 50 × 33 个通量表点，含视界和无穷远贡献。在 <var>y</var> = ln(<var>p</var> − 2<var>e</var> − 2.1) 与 <var>e</var> 上作双三次样条插值（not-a-knot 边界），恢复能量和角动量通量。用守恒量对轨道要素的雅可比求变化率，再以递减的 <var>p</var> 为自变量作四阶 Runge–Kutta 积分。时间轴显示到 <var>p</var> − 6 − 2<var>e</var> = 0.25，接近边界时绝热近似可能失效。</p>
+   <p><a href="https://doi.org/10.5281/zenodo.15624459">Chapman-Bird 等，FEW 数据 v2 ↗</a>　<a href="./FluxNewMinusPNScaled_fixed_y_order.dat" download>原始通量表 ↓</a>　<a href="./FEW-LICENSE.txt">MIT 许可</a>　<a href="https://arxiv.org/abs/2104.04582">Katz 等，2021，IV A ↗</a>　<a href="https://github.com/BlackHolePerturbationToolkit/FastEMRIWaveforms/blob/8b6bb70f965ffec121e8cd25475b66d65d81d31a/src/few/trajectory/ode/flux.py#L153-L179">FEW 归一化约定 ↗</a></p>
+  </article>
+  <article id="waveRef"><h3>[3]　辐射与频谱</h3>
+   <p>将测地线坐标映射为平直三维空间中的轨迹，利用解析时间导数构造投影质量四极矩。令 X = r cos φ cos ι，Y = r sin φ。下式使用有量纲的长度和时间，叉偏振符号取决于基矢约定。</p>
+   <div class="math">
+    <math><msub><mi>h</mi><mo>+</mo></msub><mo>=</mo><mfrac><mrow><mi>G</mi><mi>μ</mi></mrow><mrow><msup><mi>c</mi><mn>4</mn></msup><msub><mi>D</mi><mi>L</mi></msub></mrow></mfrac><mfrac><msup><mi>d</mi><mn>2</mn></msup><mrow><mi>d</mi><msup><mi>t</mi><mn>2</mn></msup></mrow></mfrac><mo>(</mo><msup><mi>X</mi><mn>2</mn></msup><mo>−</mo><msup><mi>Y</mi><mn>2</mn></msup><mo>)</mo></math>
+    <math><msub><mi>h</mi><mo>×</mo></msub><mo>=</mo><mfrac><mrow><mn>2</mn><mi>G</mi><mi>μ</mi></mrow><mrow><msup><mi>c</mi><mn>4</mn></msup><msub><mi>D</mi><mi>L</mi></msub></mrow></mfrac><mfrac><msup><mi>d</mi><mn>2</mn></msup><mrow><mi>d</mi><msup><mi>t</mi><mn>2</mn></msup></mrow></mfrac><mi>X</mi><mi>Y</mi></math>
+   </div>
+   <p>用六个径向周期的 4096 点等时序列计算单边振幅谱，施加周期 Hann 窗并校正相干增益。轨道演化依赖相对论通量，局部波形只保留四极项。不同窗口不连续拼相位，未加入传播尾项、自力修正、噪声或仪器响应，不能替代精密 EMRI 模板。<a href="https://arxiv.org/abs/gr-qc/0607007">Babak 等，2007 · 数值近似波形 ↗</a></p>
+   <p>进一步阅读　<a href="https://arxiv.org/abs/2008.06071">Chua 等，2021 ↗</a>　<a href="https://arxiv.org/abs/2307.12585">Speri 等，2024 ↗</a>　<a href="https://doi.org/10.5281/zenodo.3969004">FEW 软件 ↗</a>　<a href="https://bhptoolkit.org/">Black Hole Perturbation Toolkit ↗</a></p>
+  </article>
+ </section>
+</main>
+<footer class="wrap row"><a href="../">← 实验室首页</a><a href="../sources/#emri">数据与文献 ↗</a><a href="../workspace.html?view=mosa#space">观察太极 MOSA ↗</a></footer>
+</body>
+</html>

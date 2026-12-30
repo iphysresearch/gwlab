@@ -53,6 +53,8 @@ function paintMots26(canvas,yaw,tilt,args){
  c.textAlign='right';c.fillText('A = '+h.area.toFixed(3)+' M²',w-14*s,b-43*s)
 }
 function setupStudy26(canvas,seek,show){
+ setupLong27(canvas)
+ const moving=setupMesh27(canvas)
  const {comparison:{frames},cce}=study26
  const palette=['#ffba7c','#78e4df','#bba9ff']
  const exp=x=>x.toExponential(2).replace('e-','e−')
@@ -102,6 +104,7 @@ function setupStudy26(canvas,seek,show){
   const isTarget=key26()==='target',end=frames.at(-1).t
   const present=zt>=0&&zt<=clock26().times.at(-1)
   const compareT=isTarget?du+origin:zt
+  moving(compareT)
   const row=near26(frames,compareT)
   const series=frames.map(p=>diff?p[key].norms:p[key].p90)
   const lines=series[0].map((_,j)=>frames.map((p,i)=>[p.t,series[i][j]]))

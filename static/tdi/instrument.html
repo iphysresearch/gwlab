@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>从六台激光器到 A、E、T · 太极仪器级 TDI · GWLab</title>
+<meta name="description" content="沿 6 个光学平台的 18 路合成测量，逐级消除平台与激光噪声，查看二代时延干涉 XYZ 和 AET 的响应。">
+<link rel="icon" href="../gw.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./instrument.css">
+</head>
+<body>
+<header><div class="wrap nav">
+ <a class="logo" href="../"><img alt="" src="../gw.svg">GWLab</a>
+ <a class="space" data-target="mosa" href="../workspace.html?view=mosa#space">太极 MOSA</a>
+ <nav><a data-target="tdi" href="./">时延拼接 ↗</a><a class="methods-link" href="#method">测量方程</a><button disabled id="export">数据 CSV ↓</button></nav>
+</div></header>
+<main class="wrap">
+ <div id="journey" hidden><b></b><span></span><a href="../workspace.html?view=mosa#space" data-target="mosa">返回 MOSA ↗</a><a href="../workspace.html#solar" data-target="solar">太阳系 ↗</a><a href="./instrument.html">独立实验</a></div>
+ <section class="intro">
+  <div><h1>六台激光器，十八路读出 <span>TDI</span></h1><p>太极尺度仪器仿真 · 在同一段观测里，逐级追踪噪声从哪里来、在哪里抵消。</p></div>
+  <div class="tabs stages" aria-label="干涉测量预处理">
+   <button data-stage="isi">1　星间相位</button><button data-stage="xi">2　校正平台</button><button data-stage="eta" aria-pressed="true">3　合成激光</button>
+  </div>
+ </section>
+ <div id="status" role="status">正在重建十八路相位…</div>
+ <p id="missing" hidden></p>
+ <noscript>请启用 JavaScript 运行此页。</noscript>
+ <div id="lab" aria-busy="true">
+  <div class="overview">
+   <section class="schematic">
+    <div class="row"><h2>太极星座</h2><span id="dayLabel"></span></div>
+    <svg id="triangle" viewBox="0 0 580 323" role="group" aria-label="太极星座示意。选择六个激光器中的任一个查看收发两端与本地读数。">
+     <defs>
+      <pattern id="smallGrid" patternUnits="userSpaceOnUse" width="21" height="21"><circle cx="10" cy="10" r=".85" fill="#2c4d64"/></pattern>
+      <radialGradient id="aura"><stop stop-color="#104054" stop-opacity=".76"/><stop offset="1" stop-color="#0a1f30" stop-opacity="0"/></radialGradient>
+      <linearGradient id="portShell" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#224962"/><stop offset="1" stop-color="#0b2035"/></linearGradient>
+      <filter id="bloom" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="3.8"/></filter>
+     </defs>
+     <rect width="100%" height="100%" fill="url(#smallGrid)"/>
+     <circle cx="290" cy="178" r="238" fill="url(#aura)"/>
+     <g fill="none" stroke="#224961"><circle cx="290" cy="174" r="89" stroke-dasharray="3 6"/><circle cx="290" cy="174" r="75"/></g>
+     <g id="diagramLines"></g><g id="diagramNodes"></g>
+     <g text-anchor="middle"><text id="legname" x="290" y="159">2 → 1</text><text id="light" x="290" y="187"></text><text id="beat" x="290" y="209"></text></g>
+    </svg>
+    <div class="mapkey"><span>星间收发</span><span>本地参考</span><span>检验质量</span></div>
+    <div class="row foot"><small>点击激光器切换平台，光路示意不按比例。</small><a data-target="mosa" href="../workspace.html?view=mosa#space">看 MOSA ↗</a></div>
+   </section>
+   <section class="chain">
+    <div class="row"><h2 id="portLabel">本地光学平台</h2><label>激光器 <select id="port" aria-label="本地激光器编号"></select></label></div>
+    <div id="portRead"></div>
+    <div class="row subtraction"><small>去除本地激光相位</small><span>TMI − RFI　<output id="move"></output></span></div>
+    <div class="row heading"><h2 id="noiseTitle">噪声经过了哪些处理？</h2><a href="https://arxiv.org/pdf/2211.02539#page=6" target="_blank" rel="noopener">Nam 等 · 式 8–12 ↗</a></div>
+    <div id="stageTable"></div>
+    <p id="lesson"></p>
+   </section>
+  </div>
+  <div class="observe">
+   <section class="plot">
+    <div class="row"><h2>二代组合输出</h2><div class="tabs"><button data-view="time">时域</button><button data-view="spectrum">幅度谱</button></div></div>
+    <div id="channels" class="tabs" aria-label="选择时延干涉通道"></div>
+    <div id="legend"></div>
+    <canvas id="waves" aria-label="所选通道的合成相位和各噪声分量。点击时域图更新光标。"></canvas>
+    <div class="cursor"><button id="play">播放</button><input type="range" id="time" min="0" max="2047" value="512" aria-label="相对接收时刻"><output id="elapsed"></output></div>
+    <p id="caption"></p>
+    <div class="row heading"><h2>通道还相关吗？</h2><a href="https://arxiv.org/pdf/2303.15929#page=8" target="_blank" rel="noopener">Hartwig 等 · 式 2.26 ↗</a></div>
+    <div class="matrices"><div id="xyz"></div><div id="aet"></div></div>
+    <p>只用噪声分量计算单次记录的零时延 Pearson 相关，灰线表示方差为零。正交变换保持平方和，运动臂与不同噪声会使 A、E、T 仍然相关。单次样本相关不等同于频域相干度。</p>
+   </section>
+   <section class="params">
+    <div class="row"><h2>仪器设置</h2><button id="reset">恢复初始</button></div>
+    <div class="tabs preset"><button data-run="all">全部</button><button data-run="bench">仅平台</button><button data-run="clock">仅时钟</button><button data-run="laser">仅激光</button></div>
+    <p>预设只切换噪声，不改变波源。滑块给出单个输入在 4096 s 记录中的 RMS。</p>
+    <div id="sliders"></div>
+    <div class="row control"><label for="geometry">星座</label><select id="geometry"><option value="orbit">运动臂</option><option value="frozen">静态不等臂</option><option value="equal">理想等臂</option></select></div>
+    <div class="row control"><span id="seed"></span><button id="shuffle">更换噪声实现</button></div>
+    <p>时钟校正直接扣除给定比例的已知注入。真实任务需额外的时钟边带或等效校正信息。<a href="https://arxiv.org/abs/2005.02430" target="_blank" rel="noopener">时钟噪声研究 ↗</a></p>
+   </section>
+  </div>
+  <section class="readouts">
+   <div class="row"><h2>十八路拍频相位</h2><span id="rawTime"></span></div>
+   <p>同一接收时刻，单位 rad。选中行与上方光路联动。下标首位为本星，末位为对星。表中相位已扣除所选的时钟注入比例。</p>
+   <div class="scroll"><table><thead><tr><th>激光器</th><th>收光方向</th><th>ISI 星间</th><th>RFI 参考</th><th>TMI 检验质量</th><th>ξ</th><th>η</th></tr></thead><tbody id="measurements"></tbody></table></div>
+   <p id="audit"></p>
+  </section>
+  <details id="method"><summary>测量方程、适用范围与数据出处</summary>
+   <article>
+    <h3>从六束光到两个中间变量</h3>
+    <p>使用 <a href="https://arxiv.org/pdf/2211.02539#page=6" target="_blank" rel="noopener">Nam 等，式 8–12</a> 的等波长和统一拍频符号约定，简化到相位域。在本页 ij 表示航天器 i 上面向 j 的光学平台，实际收光方向为 j → i。k 为第三颗星。D 表示按真实光行时向过去采样，合成时用估计的延时。下式省略了每台相位计的时钟与读出误差。</p>
+    <div class="formula" tabindex="0"><math><msub><mi>S</mi><mi>ij</mi></msub><mo>=</mo><msub><mi>D</mi><mi>ij</mi></msub><msub><mi>p</mi><mi>ji</mi></msub><mo>−</mo><msub><mi>p</mi><mi>ij</mi></msub><mo>+</mo><msub><mi>B</mi><mi>ij</mi></msub><mo>+</mo><msub><mi>D</mi><mi>ij</mi></msub><msub><mi>B</mi><mi>ji</mi></msub><mo>+</mo><msub><mi>G</mi><mi>ij</mi></msub></math></div>
+    <div class="formula" tabindex="0"><math><msub><mi>R</mi><mi>ij</mi></msub><mo>=</mo><msub><mi>p</mi><mi>ik</mi></msub><mo>−</mo><msub><mi>p</mi><mi>ij</mi></msub><mo>,</mo><mspace width="1em"/><msub><mi>U</mi><mi>ij</mi></msub><mo>=</mo><msub><mi>R</mi><mi>ij</mi></msub><mo>+</mo><mn>2</mn><mo>(</mo><msub><mi>B</mi><mi>ij</mi></msub><mo>+</mo><msub><mi>δ</mi><mi>ij</mi></msub><mo>)</mo></math></div>
+    <p>S、R、U 是 ISI、RFI 和 TMI。p 是独立激光相位，B 和 δ 是带符号的平台及检验质量投影位移乘以 2π/λ。检验质量取正的方向定义为增加本地反射读出的方向，波长取 1064 nm。G 是引力波引起的星间相位。</p>
+    <div class="formula" tabindex="0"><math><msub><mi>ξ</mi><mi>ij</mi></msub><mo>=</mo><msub><mi>S</mi><mi>ij</mi></msub><mo>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>[</mo><msub><mi>U</mi><mi>ij</mi></msub><mo>−</mo><msub><mi>R</mi><mi>ij</mi></msub><mo>+</mo><msub><mover><mi>D</mi><mo>^</mo></mover><mi>ij</mi></msub><mo>(</mo><msub><mi>U</mi><mi>ji</mi></msub><mo>−</mo><msub><mi>R</mi><mi>ji</mi></msub><mo>)</mo><mo>]</mo></math></div>
+    <p>定义本地差分 rᵢⱼ = (Rᵢⱼ − Rᵢₖ)/2。当 j 是 i 的循环后继，ηᵢⱼ = ξᵢⱼ + D̂ᵢⱼ rⱼᵢ。否则 ηᵢⱼ = ξᵢⱼ − rᵢⱼ。这样每星只剩一个有效激光相位。三个处理阶段均用相同的二代光路拼接，只有最后一档为完整的 η 组合。</p>
+    <h3>传播与通道</h3>
+    <p><a href="https://github.com/TriangleDataCenter/Triangle-Simulator/tree/e6c7d0d6caa29232139d8b8a6947c211f6a676d7" target="_blank" rel="noopener">Triangle Simulator 星历</a>提供日心黄道系位置，运动臂延迟逐段迭代求解。参照 <a href="https://arxiv.org/abs/gr-qc/0209011" target="_blank" rel="noopener">Cornish 与 Rubbo</a>，沿光程积分平面引力波。在独立实验里使用固定方向、倾角 45° 的单频信号。来自漫游的双白矮星为周期信号，大质量双黑洞采用最低阶旋近模型和沿光程四点 Gauss 求积，超出模拟窗口的引力波相位留空。</p>
+    <p>每个顶点从接收时刻回溯两条往返路径 ABBA 与 BAAB，取前者减后者。A 指向循环后继，B 指向另一颗星。与文献中的整体符号差异不影响幅度。参见 <a href="https://arxiv.org/abs/2212.05967" target="_blank" rel="noopener">Tinto 等，二代 TDI</a>。通道变换遵循 <a href="https://arxiv.org/pdf/2303.15929#page=8" target="_blank" rel="noopener">Hartwig 等，式 2.26</a>。</p>
+    <div class="formula" tabindex="0"><math><mi>A</mi><mo>=</mo><mfrac><mrow><mi>Z</mi><mo>−</mo><mi>X</mi></mrow><msqrt><mn>2</mn></msqrt></mfrac><mo>,</mo><mspace width=".7em"/><mi>E</mi><mo>=</mo><mfrac><mrow><mi>X</mi><mo>−</mo><mn>2</mn><mi>Y</mi><mo>+</mo><mi>Z</mi></mrow><msqrt><mn>6</mn></msqrt></mfrac><mo>,</mo><mspace width=".7em"/><mi>T</mi><mo>=</mo><mfrac><mrow><mi>X</mi><mo>+</mo><mi>Y</mi><mo>+</mo><mi>Z</mi></mrow><msqrt><mn>3</mn></msqrt></mfrac></math></div>
+    <h3>噪声假设与数值精度</h3>
+    <p>每星共用一个合成时钟偏差 q，在线性近似下引起 −2π fₕₑₜ q 的拍频相位误差。示例光频偏置按 12、13、23、21、31、32 顺序取 5、12、3、17、7、15 MHz。星间拍频再按记录中点的光行时导数估算多普勒项。本地两台干涉仪使用相同拍频。此处未求解边带、时钟同步与锁相环，详见 <a href="https://arxiv.org/abs/2005.02430" target="_blank" rel="noopener">Hartwig 与 Bayle</a>。</p>
+    <p>采样间隔 2 s，记录 2048 点。各激光、时钟、平台、检验质量与读出噪声独立生成，单个噪声使用 16 个离散谐波，约 0.49–23.68 mHz，随机相位由种子确定。两页共用几何、波源和各输入尺度，切换到六激光器模型时会重新生成噪声。激光相位由频率噪声积分。用连续谐波按实际延时求值，按三角差公式合并几乎相同的激光相位。未引入插值、光纤非互易性、抗混叠、臂间平台耦合或真实电子学。仪器参数为合成示例，不代表太极任务灵敏度。</p>
+   </article>
+  </details>
+ </div>
+</main>
+<footer class="wrap"><a href="../" >← 实验室首页</a><a href="../sources/#tdi">数据与文献 ↗</a><a href="./" data-target="tdi">逐步拼接光路 ↗</a></footer>
+<script src="../components/journey27.js"></script>
+<script type="module" src="./instrument.mjs"></script>
+</body>
+</html>

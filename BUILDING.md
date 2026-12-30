@@ -1,6 +1,6 @@
 # 工作区构建
 
-在项目根目录运行以下命令。Python 3.9 及以上版本可直接完成 NR26 构建，全程读取仓库内的公开文件。
+在项目根目录运行以下命令。Python 3.9 及以上版本可直接完成 NR27 构建，全程读取仓库内的公开文件。
 
 ```sh
 python3 build.py --out dist
@@ -18,7 +18,9 @@ python3 -m http.server --bind 127.0.0.1 --directory dist 8000
 | `src/observation/` | 双站实测、后验与相干分析、并合视图及样式 |
 | `src/science23/`、`src/science24/` | 视界、共用时钟、体绘制和光线追迹 |
 | `nr/`、`src/science25/`、`src/science26/` | [独立演化、MOTS、约束与 CCE](nr/STUDY.md)，分档数据和 WebAssembly |
-| `static/tdi/`、`static/gallery/` | 独立时延干涉实验和画廊预览 |
+| `nr/amr27/`、`nr/long27/`、`src/science27/` | 移动网格、七档 SpEC 视界对照及坐标时间交互 |
+| `static/tdi/`、`static/components/journey27.js` | 原理与仪器 TDI、联动参数白名单和同标签页恢复 |
+| `static/emri/`、`static/gallery/` | EMRI、FEW 表及许可、九项实验截图 |
 | `src/ground/`、`src/taiji/`、`src/taiji24/`、`src/instrument/` | 地基台站、星座、双向光束和测量链 |
 | `src/posterior/`、`src/workers/`、`src/dwd24/` | 本地后验处理、计算线程和多源频谱 |
 | `src/data/`、`src/vendor/` | 早期公开版内嵌数据、运行库与原有太阳系组件。保留各自的版权和许可声明 |
@@ -37,19 +39,30 @@ python3 build.py --baseline --out "$baseline"
 (cd "$baseline" && shasum -a 256 --check MANIFEST.sha256)
 ```
 
-## NR26 浏览器检查
+## NR27 浏览器检查
 
 本地装好 Node.js 和 Playwright 浏览器并启动上述 HTTP 服务后，以下检查会访问真实工作区和 TDI 页面。Chrome 稳定通道可设置 `CHROME_CHANNEL=chrome`。未设置时使用 Playwright 自带的 Chromium。精细光线测试耗时更长，可另设 `FULL_DETAIL=1` 运行 study.cjs。
 
 ```sh
 npm ci --ignore-scripts
 npx --no-install playwright install chromium firefox
+python3 nr/amr27/verify.py
+node tests/sources.cjs dist
 node tests/tdi-model.cjs
+node tests/tdi-instrument-model.cjs
+node tests/emri-model.cjs
 for browser in chromium firefox; do
-  for name in smoke verify dynamic study tdi gallery; do
+  for name in smoke verify dynamic study amr tdi tdi-instrument emri journey gallery; do
     BROWSER=$browser node tests/$name.cjs http://127.0.0.1:8000/
   done
 done
 ```
 
 旧构建目录可能包含已更名的网格文件。若构建器发现未管理文件，请用空目录输出，并保留旧版本供回退。
+
+## 独立科学复算
+
+- [移动网格和共同面](nr/amr27/README.md)记录 AthenaK 编译、初值、演化与重启差异。CI 只复核已发布的诊断文件。
+- [长旋近坐标相位和共同面面积](nr/long27/README.md)列出各档输入和独立复算方法。
+- EMRI 的交叉检验使用 [SciPy 参考积分](tests/emri-reference.py)。前端使用未经修改的 FEW 原始表，发布前核对其 SHA-256。
+- 联动入口使用 `journey=1`，同一标签页保存白名单内的公开模拟参数。禁用会话存储时使用 URL 传递这些参数。普通直达链接使用各自的默认设置。

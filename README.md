@@ -1,23 +1,75 @@
 # GWLab · 引力波探测虚拟实验室
 
-[进入实验室](https://iphysresearch.github.io/gwlab/)　·　[时变光线](https://iphysresearch.github.io/gwlab/workspace.html?view=merger&field=dynamic&frame=773#gw150914)　·　[双星曲率体](https://iphysresearch.github.io/gwlab/workspace.html?view=merger&field=curved&frame=754#gw150914)　·　[太极 MOSA](https://iphysresearch.github.io/gwlab/workspace.html?view=mosa#space)
+[中文](#zh) · [English](#en) · [打开实验室 / Launch GWLab](https://iphysresearch.github.io/gwlab/) · [数据与文献 / Sources](https://iphysresearch.github.io/gwlab/sources/)
 
-首页的六张实拍预览直达太阳系、MOSA、时延干涉、时变光线、近区曲率和双白矮星分离。打开[太极 TDI 实验室](https://iphysresearch.github.io/gwlab/tdi/)，在时序图中比较直接差分、一代和二代组合，再切换星座运动、中心星和测距偏差。使用六条单向相位读数，每星一台等效激光器，噪声为可复现的合成窄带过程。抑制比受频带、重采样与等效模型限制，不能用作任务灵敏度。参见[二代 TDI](https://arxiv.org/abs/2212.05967)和[独立光时核对](tests/tdi-precision.json)。
+[![旋进轨道 · EMRI](static/gallery/emri.webp)](https://iphysresearch.github.io/gwlab/emri/)
 
-NR26 新增[共同面候选](https://iphysresearch.github.io/gwlab/workspace.html?view=merger&field=mots&frame=769#gw150914)、四套近场网格、约束残差、成像步长核验与两组真实长时程 CCE 波形。[数值研究](nr/STUDY.md)说明数据来源和误差。三档演化尚未证实收敛。公开长波形与短程近场独立对时。
+<a id="zh"></a>
+## 中文
 
-在 GW150914 双站实测中选择三维并合与 SXS 0305，再用「三维场」切换独立 Z4c 演化、SXS 表观视界、外部辐射或解析对照。拖动旋转，双击复位。网格时段滑块可单步核对波形和观察时刻。紫灰区域表示光线回溯到了数据起点，黑色为低 lapse 截断。两者都不能作为事件视界的测量结果。
+GWLab 是一个在浏览器中运行的引力波虚拟实验室。可以从太阳系进入太极星座，沿一条双向激光链路走进可移动光学组件（MOSA），也可以从 GW150914 的双站观测回看双黑洞并合。首页有九个可直接进入的实验。
 
-**数据边界**　H1/L1 使用 GWOSC 实测，后验来自 GWTC-2.1。绿色投影及右表视界来自 SXS。新网格来自另一次短程双星演化，只与 0305 做峰值对时。模拟并未重建这次观测唯一对应的时空。详见 [网格来源、对时与误差](nr/README.md)。
+### 从一个问题开始
 
-**空间探测**　每臂双向收发。太极漫游的 MOSA 剖面分开标注望远镜、光学平台和检验质量。在「波前指向」中调整两轴倾角，用四象限相对相位观察差分读数。理想平面波点采样未引入实际光斑、反馈、像差或倾斜到光程耦合，原有 TDI 和频移数值保持独立。
+| 问题 | 建议操作 |
+| --- | --- |
+| 同一波前如何经过三颗卫星？ | 打开[太阳系](https://iphysresearch.github.io/gwlab/workspace.html#solar)，选择「太极漫游」，再进入 [MOSA](https://iphysresearch.github.io/gwlab/workspace.html?view=mosa#space)。从场景里的「TDI 时序」或「18 路读出」继续，可保留波源、观测时刻和仪器设置。 |
+| 多次延时如何抵消激光噪声？ | 在[光路时序](https://iphysresearch.github.io/gwlab/tdi/)比较一、二代组合，在[仪器实验](https://iphysresearch.github.io/gwlab/tdi/instrument.html)切换平台、时钟和激光噪声，查看 6 台激光器、18 路相位测量以及 X/Y/Z 和 A/E/T。 |
+| 小天体为什么没有回到同一个近心点？ | 在 [EMRI 实验](https://iphysresearch.github.io/gwlab/emri/)调整质量、偏心率和半通径，观察轨道进动、慢旋近、局部波形与谐波谱。 |
+| 两台探测器看到了什么？ | 比较 [H1 / L1 实测与后验](https://iphysresearch.github.io/gwlab/workspace.html#gw150914)，再对照[动态光线追迹](https://iphysresearch.github.io/gwlab/workspace.html?view=merger&field=dynamic&frame=773#gw150914)和[曲率体](https://iphysresearch.github.io/gwlab/workspace.html?view=merger&field=curved&frame=754#gw150914)。 |
+| 加密网格能否证明结果收敛？ | 检查[移动网格](https://iphysresearch.github.io/gwlab/workspace.html?view=merger&field=mots&frame=769&study=amr#gw150914)的约束与候选面，独立比较 [SXS 七档长旋近](https://iphysresearch.github.io/gwlab/workspace.html?view=merger&field=mots&frame=769&study=long#gw150914)。 |
 
-## 开发与部署
+### 如何解释结果
 
-运行 `python3 build.py --out dist` 后，用 `python3 -m http.server 8000 --bind 127.0.0.1 --directory dist` 启动。请从 [本地入口](http://127.0.0.1:8000/) 访问，时变模式需要安全上下文。详见 [构建说明](BUILDING.md)。
+- **观测与模拟。** 实测应变来自 GWOSC，后验来自 GWTC-2.1。SXS 视界、CCE 波形和本项目的 Z4c 近场计算各有独立时钟。并合界面采用约定的峰值对时。黑色低 lapse 截断与回溯到数据起点的紫灰区域均不能用于测量事件视界。
+- **数值证据。** [移动网格](nr/amr27/README.md)包含三档 16 M 短程演化及一组不同初值的 18 M 先导。3000 M 的两档任务只做了建网检查。共同边缘外俘获面（MOTS）候选通过残差筛选，最外性仍未证明。[七档公开视界记录](nr/long27/README.md)可追踪约 13.42 圈，档间差异未显示稳定收敛阶。
+- **空间仪器。** 每臂双向收发。仪器实验合成星间、检验质量与参考干涉仪读数，时钟校正使用已知注入。正交组合在不等臂或非对称噪声下仍可相关。指向读数使用理想化四象限模型。跨页联动支持双白矮星及有限时窗的大质量双黑洞，独立链接开启新的默认实验。
+- **EMRI。** 采用无自旋 Schwarzschild 测地线与 [FEW 通量表](https://doi.org/10.5281/zenodo.15624459)进行绝热演化。快照波形为四极近似，未覆盖最后俯冲，不支持跨快照相干模板推断。
 
-主分支在 Chromium 和 Firefox 通过后才发布 dist。需要回滚时，在 [GWLab Pages](https://github.com/iphysresearch/gwlab/actions/workflows/pages.yml) 的 Run workflow 选择 main，输入历史提交的完整 SHA。NR26 的前一版为 [nr25](https://github.com/iphysresearch/gwlab/tree/nr25)，提交为 `32b61c833b226bd897f15d79a7d0d8fe79e078d9`。更早的 [nr24](https://github.com/iphysresearch/gwlab/tree/nr24) 仍可单独构建。不修改个人主站。
+### 运行、复核与回退
 
-## 权利和来源
+按下方[构建命令](#run)启动。发布只包含静态文件。GitHub Actions 在 Chromium 和 Firefox 验证后发布到独立的项目站。通过 [Pages 工作流](https://github.com/iphysresearch/gwlab/actions/workflows/pages.yml)选择 main，填写历史提交的完整 SHA 即可重新构建旧版。NR27 的回退版本为 [nr26](https://github.com/iphysresearch/gwlab/tree/nr26)，提交见下方。
 
-仓库公开供查看和版本追溯。各依赖、科学数据、原太阳系组件与纹理保留各自权利和使用条件。公开仓库不另授予统一的再分发或商用许可。请阅读 [第三方声明](static/licenses/THIRD_PARTY.md)、[补充许可](notices/)、[AthenaK 声明](nr/AthenaK-LICENSE.txt) 及发布版的 [数据清单](https://iphysresearch.github.io/gwlab/sources/SOURCES.json)。请勿把未发表数据、私有模板、凭据或报告原件提交到仓库。
+请按[来源页](https://iphysresearch.github.io/gwlab/sources/)的具体条目引用。各数据、软件、原始太阳系组件及纹理保留各自使用条件，公开仓库没有统一授予再分发或商用许可。不要将未发表数据、私有模板和凭据提交到公开仓库。
+
+---
+
+<a id="en"></a>
+## English
+
+GWLab is a browser-based gravitational-wave laboratory. Follow a wavefront from a solar-system view into the Taiji constellation and its movable optical sub-assembly (MOSA), or compare the two detectors that observed GW150914. The home gallery opens nine experiments directly.
+
+### Choose a question
+
+| Question | Experiment |
+| --- | --- |
+| How does a wavefront reach three spacecraft? | Open the [Solar System](https://iphysresearch.github.io/gwlab/workspace.html#solar), select 太极漫游, and enter [MOSA](https://iphysresearch.github.io/gwlab/workspace.html?view=mosa#space). The scene's TDI links carry the source, epoch and instrument settings into the next view. |
+| How does time-delay interferometry suppress laser noise? | Compare generations of [delayed light paths](https://iphysresearch.github.io/gwlab/tdi/). Switch individual noise sources on and off in the [six-laser experiment](https://iphysresearch.github.io/gwlab/tdi/instrument.html) and examine 18 phase readouts, X/Y/Z and A/E/T. |
+| Why does the periapsis move? | Change masses, eccentricity and semi-latus rectum in the [extreme mass-ratio inspiral experiment](https://iphysresearch.github.io/gwlab/emri/). Compare precession, secular evolution and local harmonic spectra. |
+| What did each detector measure? | Compare [H1/L1 strain and posterior waveforms](https://iphysresearch.github.io/gwlab/workspace.html#gw150914), [time-dependent ray tracing](https://iphysresearch.github.io/gwlab/workspace.html?view=merger&field=dynamic&frame=773#gw150914) and the [curvature volume](https://iphysresearch.github.io/gwlab/workspace.html?view=merger&field=curved&frame=754#gw150914). |
+| Do the results converge with resolution? | Inspect [moving mesh refinement](https://iphysresearch.github.io/gwlab/workspace.html?view=merger&field=mots&frame=769&study=amr#gw150914) and compare [seven SXS resolutions](https://iphysresearch.github.io/gwlab/workspace.html?view=merger&field=mots&frame=769&study=long#gw150914) separately. |
+
+### Interpreting the results
+
+- **Observations and simulations.** GWOSC supplies strain and GWTC-2.1 supplies posterior samples. The SXS horizons, CCE strain and independent Z4c evolution use separate clocks. The merger display aligns specified peaks. Neither the low-lapse cutoff nor the earliest available slice measures the event horizon.
+- **Numerical evidence.** [Moving AMR](nr/amr27/README.md) covers three 16 M plunges and a separate 18 M pilot. Only the initial meshes were checked for the two 3000 M configurations. The residual tests select candidate marginally outer trapped surfaces without proving outermostness. [Seven public horizon series](nr/long27/README.md) span about 13.42 orbits in the common window. Their differences do not establish a convergence order.
+- **Space instrumentation.** Every arm carries both directions. The model synthesizes inter-spacecraft, test-mass and reference measurements. Clock correction uses known injections. Orthogonal A/E/T combinations can remain correlated for unequal arms or asymmetric noise. The pointing model uses ideal quadrant samples. Linked sessions support double white dwarfs and finite-duration massive binaries. Direct links open independent defaults.
+- **EMRIs.** Bound Schwarzschild geodesics evolve adiabatically using [FEW flux data](https://doi.org/10.5281/zenodo.15624459). The local quadrupole snapshots omit the final plunge and do not provide a phase-coherent template across windows.
+
+<a id="run"></a>
+### 本地构建 / Local build
+
+Python 3.9+ · [构建与测试 / Build and test guide](BUILDING.md)
+
+```sh
+python3 build.py --out dist
+python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
+```
+
+Open [localhost](http://127.0.0.1:8000/). GitHub Actions tests Chromium and Firefox before deploying the static site. To roll back, run [GWLab Pages](https://github.com/iphysresearch/gwlab/actions/workflows/pages.yml) on main with the full historical SHA. The previous release is [nr26](https://github.com/iphysresearch/gwlab/tree/nr26) at `9531844de6cbae2f255e587eb1bb6b57ebb5e82d`.
+
+### 署名与使用条件 / Attribution and terms
+
+Cite the individual datasets and methods on the [sources page](https://iphysresearch.github.io/gwlab/sources/). Each dataset, dependency, original solar-system component and texture retains its own terms. Public access provides no blanket commercial or redistribution license. Keep credentials, unpublished data and private templates out of this repository.
+
+[来源清单 / Provenance](https://iphysresearch.github.io/gwlab/sources/SOURCES.json) · [第三方声明 / Third-party notices](static/licenses/THIRD_PARTY.md) · [补充许可 / Notices](notices/) · [AthenaK](nr/AthenaK-LICENSE.txt) · [FEW](static/emri/FEW-LICENSE.txt)

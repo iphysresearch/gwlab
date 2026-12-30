@@ -37,7 +37,7 @@ def main():
   entries=[{'path':x['path'],'sha256':sha(a.root/x['path']),'bytes':(a.root/x['path']).stat().st_size} if x['path']=='sources/SOURCES.json' else x for x in entries]
   lines=[f"{x['sha256']}  {x['path']}" for x in entries];manifest='\n'.join(lines)+'\n';(a.root/'MANIFEST.sha256').write_text(manifest,encoding='utf-8')
  msha=hashlib.sha256(manifest.encode()).hexdigest()
- release={'schema':'gwlab-pages-release/v2','version':a.version,'artifact':'componentized-static','entrypoint':'index.html','manifest':{'path':'MANIFEST.sha256','sha256':msha},'revision':'gw150914-nr-26','api_modes':['static'],'files':entries,'licenses':['licenses/THIRD_PARTY.md'],'sources':['sources/SOURCES.json'],'total_bytes':sum(x['bytes'] for x in entries)}
+ release={'schema':'gwlab-pages-release/v2','version':a.version,'artifact':'componentized-static','entrypoint':'index.html','manifest':{'path':'MANIFEST.sha256','sha256':msha},'revision':'gw150914-nr-27','api_modes':['static'],'files':entries,'licenses':['licenses/THIRD_PARTY.md','emri/FEW-LICENSE.txt'],'sources':['sources/SOURCES.json'],'total_bytes':sum(x['bytes'] for x in entries)}
  (a.root/'RELEASE.json').write_text(json.dumps(release,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
  print(json.dumps({'ok':True,'files':len(entries),'manifest_sha256':msha,'bytes':release['total_bytes']}))
 if __name__=='__main__':raise SystemExit(main())

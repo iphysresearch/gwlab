@@ -1,0 +1,61 @@
+<div id="gw-amr">
+ <div class="z-title"><b>移动网格如何跟随双黑洞？</b><span>独立演化 · 坐标时间 T / M</span>
+  <a href="../sources/#amr" target="_blank" rel="noopener">初值与方法 ↗</a>
+  <a href="../components/nr/evidence/amr.json" download>原始读数 ↓</a>
+ </div>
+ <div class="z-grid">
+  <article>
+   <header><strong>赤道面上的精细网格</strong>
+   <select id="gw-amr-run" aria-label="移动网格算例">
+    <option value="by32">短程 · Δx = 0.10 M</option><option value="by24">短程 · Δx ≈ 0.133 M</option>
+    <option value="by16">粗网格检验 · Δx = 0.20 M</option><option value="orbit">旋近先导 · Δx = 0.15 M</option>
+   </select></header>
+   <output id="gw-amr-clock"></output>
+   <canvas id="gw-amr-map" aria-label="最细网格块与两个穿刺点在坐标平面上的轨迹"></canvas>
+   <div class="mesh-seek">
+    <button id="gw-amr-play" aria-pressed="false">播放</button>
+    <input aria-label="移动网格切片" type="range" id="gw-amr-slice" min="0" max="32" value="32">
+    <label><input type="checkbox" id="gw-amr-match">跟随短程时钟</label>
+   </div>
+   <p id="gw-amr-fine"></p><p id="gw-amr-note"></p>
+  </article>
+  <article>
+   <header><strong id="gw-amr-title">同一初值，改变加密策略</strong>
+   <select id="gw-amr-metric" aria-label="移动网格诊断量"><option value="H90">哈密顿约束</option><option value="M90">动量约束</option><option value="area">共同面面积</option></select></header>
+   <output id="gw-amr-unit"></output>
+   <canvas id="gw-amr-graph" aria-label="数值演化诊断量随时间的变化，点击选择切片"></canvas>
+   <div id="gw-amr-values"></div>
+   <p id="gw-amr-surface"></p><p id="gw-amr-mask"></p>
+  </article>
+ </div>
+ <p class="z-caution">三档移动网格在 16 M 时的共同边缘外俘获面候选面积依次为 31.57、39.80、42.24 M²。差距缩小，但粗、中两档曾出现面积回落，尚不能确定收敛阶或证明候选面最外。没有检出也不等于不存在。</p>
+ <p>这里的时间从各自初值起算。跟随时钟只对照上方短程算例的坐标时刻，不代表 H1 或 L1 的到达时间。旋近先导与上方长时程应变来自不同计算。</p>
+</div>
+<div id="gw-long">
+ <div class="z-title">
+  <b>同一双星的七档长时程模拟</b>
+  <span>SXS:BBH:0305 · SpEC</span>
+  <label>对照档位 <select id="gw-long-level"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option selected>5</option></select> 与 Lev6</label>
+  <a href="../components/nr/evidence/long.json" download>对照数据 ↓</a>
+ </div>
+ <div class="z-grid">
+  <article>
+   <header><strong>旋近轨道相位差</strong><span>Δφ / rad</span></header>
+   <output id="gw-long-phase-now"></output>
+   <canvas id="gw-long-phase" aria-label="各档坐标轨道累计相位相对 Lev6 的差值，点选时刻"></canvas>
+   <input type="range" id="gw-long-phase-time" aria-label="长旋近坐标时刻">
+   <p id="gw-long-phase-detail"></p>
+   <p>在所有档位均已松弛的 640 M 将坐标相位归零，沿两条分立视界中心的连线累计转角，至 3684 M 停止。该角度依赖坐标选择，不能当作远区引力波相位。</p>
+  </article>
+  <article>
+   <header><strong>共同表观视界面积相对差</strong><button id="gw-long-late" aria-pressed="false">放大晚期</button></header>
+   <output id="gw-long-area-now"></output>
+   <canvas id="gw-long-area" aria-label="各档共同视界面积相对 Lev6 的差值百分比，点选时刻"></canvas>
+   <input type="range" id="gw-long-area-time" aria-label="共同视界坐标时刻">
+   <p id="gw-long-area-detail"></p>
+   <p>以不可约质量计算面积 A = 16π Mᵢᵣᵣ²。起点取七档都有共同面的首个时刻。晚期放大跳过前 100 M。各档首条记录相差约 10.11 M，合并附近的差异包含时移影响。</p>
+  </article>
+ </div>
+ <p>亮线为所选档减去 Lev6 的结果，灰线为其他档。两张图均使用原始坐标时间 t / M，未平移到各自的并合时刻。档间差值没有随档位单调减小，Lev6 仅作为比较基准。</p>
+ <p>原始视界来自 <a href="https://doi.org/10.5281/zenodo.1215528" rel="noopener" target="_blank">Kidder 等 · SXS:BBH:0305 v1</a>（CC BY 4.0）。本站重采样并计算差值。此处为公开谱方法演化的复核，与上方独立的 AthenaK 移动网格分开。<a href="https://github.com/iphysresearch/gwlab/tree/main/nr/long27" rel="noopener" target="_blank">重现计算 ↗</a></p>
+</div>

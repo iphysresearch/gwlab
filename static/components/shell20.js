@@ -40,6 +40,10 @@
         if(['coarse','fine','base','target'].includes(run))input(el('zrun'),run,'change');
         if(['ricci','enn','wave','rays','volume','radiation','curved','dynamic','mots'].includes(field))input(el('nrfield'),field,'change');
         if(['0180','0305','0306'].includes(nr))input(el('nrcase'),nr,'change');
+        const panel=query.get('study');
+        if(['amr','long'].includes(panel)&&!el('study').hidden){
+          requestAnimationFrame(()=>el(panel).scrollIntoView({block:'start'}));
+        }
       }
     } catch (err) {
       // file:// frames have opaque origins. Initial route is in src.

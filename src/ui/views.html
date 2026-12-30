@@ -24,9 +24,12 @@
     <summary>实验工作区</summary>
     <nav class="r-menu-panel" aria-label="实验工作区">
       <div class="r-menu-label">观测与分析</div>
+      <a class="tdi26link" href="../sources/" target="_blank" rel="noopener">数据与文献 ↗</a>
       <button id="gw-observe" data-route="gw150914">GW150914 双站实测</button>
       <button id="gw-r-lab" data-route="discovery">发现实验</button>
-      <a class="tdi26link" href="../tdi/" target="_top">太极时延干涉 ↗</a>
+      <a class="tdi26link" href="../tdi/" target="_top">时延干涉原理 ↗</a>
+      <a class="tdi26link" href="../tdi/instrument.html" target="_top">太极仪器与 A/E/T ↗</a>
+      <a class="tdi26link" href="../emri/" target="_top">极端质量比旋近 ↗</a>
       <button id="gw-r-infer" data-route="inference">科学推断</button>
       <button id="gw-r-chain" data-route="chain">测量链</button>
       <button id="gw-r-joint" data-route="joint">地空联测</button>
@@ -212,7 +215,7 @@
   <div class="d-body">
    <div class="d-view">
     <div class="d-row d-heading">
-     <div><div id="gw-d-caption"></div><h2 id="gw-d-title"></h2></div>
+     <div><div id="gw-d-caption"></div><h2 id="gw-d-title"></h2><a class="cite27" href="../sources/#inference" target="_blank" rel="noopener">数据与方法 ↗</a></div>
      <div class="d-row" id="gw-d-controls"></div>
     </div>
     <div id="gw-d-plots">
@@ -291,7 +294,7 @@
  <div id="gw-u-lab">
   <div class="u-grid">
    <div class="u-main">
-    <div class="u-row u-between u-title"><div><h2 id="gw-u-title"></h2><div class="u-sub" id="gw-u-meta"></div></div>
+    <div class="u-row u-between u-title"><div><h2 id="gw-u-title"></h2><div class="u-sub" id="gw-u-meta"></div><a class="cite27" href="../sources/#inference" target="_blank" rel="noopener">目录与推断方法 ↗</a></div>
      <div class="u-row" id="gw-u-views"><select id="gw-u-mode" aria-label="显示模式"><option value="both">天球与双星</option><option value="sky">仅天球</option><option value="binary">仅双星</option></select><button id="gw-u-play">暂停</button><button id="gw-u-reset">复位</button></div>
      <div class="u-row" id="gw-u-chart"><select id="gw-u-axes" aria-label="角图坐标"><option value="intrinsic">ℳ · q · χeff</option><option value="mass">m₁ · m₂ · χeff</option><option value="all">全部五维</option></select><button id="gw-u-apply-world" class="u-primary">查看双星 →</button></div>
     </div>
@@ -373,6 +376,11 @@
    <h1 id="gw-r-title"></h1><div id="gw-r-scale"></div>
    <div id="gw-r-stops"></div>
    <button id="gw-r-inspect">在此实验 ↗</button>
+   <a id="gw-trip-cite" class="cite27" href="../sources/#taiji" target="_blank" rel="noopener">原理与出处 ↗</a>
+   <div id="gw-voyage" hidden>
+    <div class="j27-nav"><button id="gw-j27-mosa">进入 MOSA</button><button id="gw-j27-tdi">TDI 时序 ↗</button><button id="gw-j27-inst">18 路读出 ↗</button></div>
+    <div id="gw-j27-note" role="status"></div>
+   </div>
  </div>
  <section class="r-scope" id="gw-r-scope" aria-label="事件监视器">
    <div class="r-between"><strong>事件监视器</strong><span id="gw-r-status">时刻锁定</span><button id="gw-r-closeScope" aria-label="收起事件监视器">收起 ×</button></div>
@@ -419,7 +427,7 @@
    <div class="gw-row"><strong id="gw-stage"></strong><span id="gw-tpeak"></span></div>
    <div class="gw-row"><button id="gw-inspiral">旋近</button><button id="gw-merge">慢放并合</button><button id="gw-ring">振铃</button></div>
  </div></div>
-<div id="gw-solar"><button id="gw-earth">飞向地球</button><button id="gw-follow">跟随太极</button><button data-go="earth">进入地球台网</button><button data-go="space">进入星座</button></div>
+<div id="gw-solar"><button id="gw-earth">飞向地球</button><button id="gw-follow">跟随太极</button><button data-go="earth">进入地球台网</button><button data-go="space">进入星座</button><button id="gw-travel27">太极漫游 →</button><a class="cite27" href="../sources/#solar" target="_blank" rel="noopener">来源 ↗</a></div>
 <button id="gw-more" hidden>查看链路</button><div id="gw-stations">
   <div class="gw-miniHead"><span>测站</span><span data-tex="F_+">F₊</span><span data-tex="F_\times">F×</span><span>相对地心</span></div>
   <button data-site="H1"><strong>H1</strong><span></span><span></span><span></span></button>

@@ -1,0 +1,24 @@
+{
+ "128": {
+  "solver": "AthenaK -m",
+  "status": "mesh only",
+  "inputSha256": "875d1f332162686c07336e5442b78e09e4978a8aeeecf51b96e3481e949d5a72",
+  "sourceSha256": "c9b4ad1815f40e63a05aafb7d115d6d86433740db500f9f65e23f4b59f253d22",
+  "levels": 12,
+  "initialBlocks": 1240,
+  "initialCells": 325058560,
+  "dx": 0.015625,
+  "rawBytesPerInitialZ4cDump": 28605153280
+ },
+ "192": {
+  "solver": "AthenaK -m",
+  "status": "mesh only",
+  "inputSha256": "a079103199ec6df2a18dcea088d70bad55497e8e050706a5852ef923c2b12da9",
+  "sourceSha256": "c9b4ad1815f40e63a05aafb7d115d6d86433740db500f9f65e23f4b59f253d22",
+  "levels": 12,
+  "initialBlocks": 1240,
+  "initialCells": 1097072640,
+  "dx": 0.010416666666666666,
+  "rawBytesPerInitialZ4cDump": 96542392320
+ }
+}

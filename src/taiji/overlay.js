@@ -300,6 +300,7 @@ function startTaiji(S, DATA) {
     rebuildTrails();
   });
   $("tj-lead").addEventListener("input", (e) => {
+    state.tripDay = undefined;
     state.leadDeg = parseInt(e.target.value, 10);
     $("tj-lead-val").textContent = state.leadDeg + "°";
   });
@@ -393,7 +394,7 @@ function startTaiji(S, DATA) {
     }
     let dEarth = NaN;
     if (earth && earth.orbitGroup) dEarth = gcPos.distanceTo(earth.orbitGroup.position) / AU_SCENE;
-    elDay.textContent = "第 " + (state.idx / DATA.samplesPerDay).toFixed(1) + " 天";
+    elDay.textContent = (Number.isFinite(state.tripDay) ? "联动快照 · 第 " : "第 ") + (state.idx / DATA.samplesPerDay).toFixed(1) + " 天";
     $("tj-v-arms").textContent = armsTxt.join(" / ") + " 万公里";
     $("tj-v-ltt").textContent = (lSum / 3 / C_LIGHT).toFixed(2) + " 秒";
     $("tj-v-r").textContent = rAu.toFixed(4) + " AU";
@@ -407,7 +408,7 @@ function startTaiji(S, DATA) {
     const th = earth ? earth.angle : 0;
     const lead = THREE.MathUtils.degToRad(state.leadDeg);
     const lam = DATA.lon0 + ((((th + lead - DATA.lon0) % TWO_PI) + TWO_PI) % TWO_PI);
-    state.idx = sampleIndex(lam);
+    state.idx = Number.isFinite(state.tripDay) ? state.tripDay * DATA.samplesPerDay : sampleIndex(lam);
     evalPos(state.idx, tmpPos);
 
     const k = state.scale;
@@ -488,6 +489,8 @@ function startTaiji(S, DATA) {
     // 太阳-地球、太阳-太极夹角
     const arcR = 34;
     const thE = th % TWO_PI;
+    const offset = Math.atan2(cy,cx)-thE;
+    const shownLead = Number.isFinite(state.tripDay) ? Math.atan2(Math.sin(offset),Math.cos(offset)) : lead;
     lineEarth.geometry.attributes.position.setXYZ(0, 0, 0, 0);
     lineEarth.geometry.attributes.position.setXYZ(1, earth ? earth.orbitGroup.position.x : 0, 0, earth ? earth.orbitGroup.position.z : 0);
     lineEarth.geometry.attributes.position.needsUpdate = true;
@@ -497,14 +500,14 @@ function startTaiji(S, DATA) {
     lineTaiji.geometry.attributes.position.needsUpdate = true;
     lineTaiji.computeLineDistances();
     for (let n = 0; n <= ARC_N; n++) {
-      const ang = thE + (lead * n) / ARC_N;
+      const ang = thE + (shownLead * n) / ARC_N;
       arcGeo.attributes.position.setXYZ(n, Math.cos(ang) * arcR, 0.2, -Math.sin(ang) * arcR);
     }
     arcGeo.attributes.position.needsUpdate = true;
     arcGeo.computeBoundingSphere();
-    const mid = thE + lead / 2;
+    const mid = thE + shownLead / 2;
     arcLabel.position.set(Math.cos(mid) * (arcR + 2.6), 0.2, -Math.sin(mid) * (arcR + 2.6));
-    arcLabel.element.textContent = state.leadDeg === 0 ? "相位差 0°" : "太极" + (state.leadDeg > 0 ? "领先" : "落后") + "地球 " + Math.abs(state.leadDeg) + "°";
+    arcLabel.element.textContent = Number.isFinite(state.tripDay) ? "太极快照 · 太阳系比例示意" : state.leadDeg === 0 ? "相位差 0°" : "太极" + (state.leadDeg > 0 ? "领先" : "落后") + "地球 " + Math.abs(state.leadDeg) + "°";
 
     // 显示开关
     root.visible = state.visible;

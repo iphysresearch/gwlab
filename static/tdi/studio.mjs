@@ -2,19 +2,23 @@ import {experiment,dt,N,links,paths,rms,spectrum,orbitSHA,defaults,words} from '
 import {constellation,fitted,timeline} from './diagram.mjs'
 const $=id=>document.getElementById(id), all=q=>Array.from(document.querySelectorAll(q))
 const put=(id,s)=>$(id).textContent=s
-const opt={...defaults}
+import {adopt,incoming,persist,connect,source,stamp} from './bridge.mjs'
+const opt=adopt(defaults)
 let historyView=false,pairCache,model,bytes,mode=2,step=1,k=512,view='time',walk,clock,anim,ts=5600,prior=0,paintTime=0,pending,stats,spec
+mode=incoming.mode??mode
+k=incoming.cursor??k
+const current=()=>({o:opt,k,mode,timeline:historyView})
 const keyNames=['total','laser','gw','other']
 const palette=['#ebf4ff','#ffbe7c','#80e5fa','#c3b4ef']
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches
-const fmt=(x,d=3)=>x===0?'0':Math.abs(x)<.001||Math.abs(x)>=1e4?x.toExponential(d-1).replace('e+','e'):Number(x.toPrecision(d)).toString()
+const fmt=(x,d=3)=>!Number.isFinite(x)?'—':x===0?'0':Math.abs(x)<.001||Math.abs(x)>=1e4?x.toExponential(d-1).replace('e+','e'):Number(x.toPrecision(d)).toString()
 const signed=x=>x>0?'+'+fmt(x):fmt(x)
 const modes=()=>['直接差分','第一代 '+'XYZ'[opt.vertex-1],'第二代 '+'XYZ'[opt.vertex-1]+'₂']
 const len=()=>2<<mode
 const setPressed=(a,x)=>all('[data-'+a+']').forEach(b=>b.setAttribute('aria-pressed',b.dataset[a]===String(x)))
 const geo=()=>({equal:'理想等臂',frozen:'静态不等臂',orbit:'运动臂'})[opt.geometry]
 const sliderSpec=[
- ['day','轨道日',0,363,1,v=>'第 '+v+' 天'],
+ ['day','轨道日',0,363,1,v=>'第 '+Number(v.toFixed(6))+' 天'],
  ['bias','单向测距偏差',-100,100,1,v=>signed(v)+' m'],
  ['laser','激光频率噪声',0,100,1,v=>v+' Hz RMS'],
  ['secondary','次级光程噪声',0,20,.5,v=>v+' pm RMS'],
@@ -23,6 +27,7 @@ const sliderSpec=[
 function initControls(){
  $('sliders').innerHTML=sliderSpec.map(([id,title,min,max,inc])=>'<label class="slider"><span id="name-'+id+'">'+title+'</span><output id="val-'+id+'"></output><input aria-labelledby="name-'+id+'" type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+inc+'"></label>').join('')
  for(const [id,,,,,unit] of sliderSpec){
+  $(id).disabled=!!source&&['h','f','day'].includes(id)
   $(id).oninput=()=>{opt[id]=Number($(id).value);put('val-'+id,unit(opt[id]));schedule(120)}
   $(id).onchange=()=>schedule(0)
  }
@@ -33,7 +38,7 @@ function initControls(){
   schedule()
  }
  for(const b of all('[data-view]'))b.onclick=()=>{view=b.dataset.view;drawPlot()}
- $('reset').onclick=()=>{Object.assign(opt,defaults);k=512;step=1;mode=2;view='time';if(historyView)$('timeline').click();schedule()}
+ $('reset').onclick=()=>{Object.assign(opt,defaults);if(source)Object.assign(opt,{f:source.f,h:source.h,day:incoming.tdi.day});k=source?.cursor0??512;step=1;mode=2;view='time';if(historyView)$('timeline').click();schedule()}
  $('shuffle').onclick=()=>{opt.seed=(opt.seed*1664525+1013904223)%1000000;schedule()}
  $('time').oninput=()=>{stopClock();k=+$('time').value;updateTime()}
  $('clock').onclick=()=>{
@@ -53,6 +58,7 @@ function initControls(){
  }
  $('timeline').onclick=()=>{
   historyView=!historyView
+  if(source||incoming.tdi)persist(current())
   $('timeline').setAttribute('aria-pressed',historyView)
   put('timeline',historyView?'显示星座图':'显示时序图')
   put('cap',historyView?'箭头指向接收端 · 向下回溯':'收发关系示意 · 脉冲按光行时播放')
@@ -113,10 +119,14 @@ function run(){
  stats=model.channels.map(ch=>rms(ch.laser))
  spec=null
  $('vertex').value=opt.vertex
- for(const [id,,,,,unit] of sliderSpec){$(id).value=opt[id];put('val-'+id,unit(opt[id]))}
+ if(source?.kind==='mbhb'){
+  const count=model.channels[2].gw.filter(Number.isFinite).length
+  if(count<N){$('missing').hidden=false;put('missing','旋近波形覆盖 '+count+' / '+N+' 个二代组合样本。缺口不外推，RMS 只统计有效样本，不完整的信号不作频谱。')}
+ }
+ for(const [id,,,,,unit] of sliderSpec){$(id).value=opt[id];put('val-'+id,unit(Number(opt[id].toPrecision(6))))}
  const bias=model.biasId.split('').join('→')
  put('name-bias','测距偏差 '+bias)
- put('orbitLabel','第 '+opt.day+' 天 · '+geo())
+ put('orbitLabel','第 '+Number(opt.day.toFixed(6))+' 天 · '+geo())
  put('seed','种子 '+opt.seed)
  setPressed('preset',opt.bias===0?opt.geometry:opt.geometry==='orbit'? 'bias':'none')
  const active=paths(opt.vertex,0).flat().map(s=>s.join(''))
@@ -168,14 +178,15 @@ function showPath(){
 }
 function updateTime(){
  $('time').value=k
- put('elapsed','+'+(k*dt)+' s')
+ put('elapsed','+'+(k*dt)+' s'+stamp(k))
+ if(source||incoming.tdi)persist(current())
  showPath()
  for(const id of links){
   const raw=model.raw[id],cells=$('link'+id).cells
   ;[raw.tau[k].toFixed(7),...['laser','gw','other','total'].map(f=>fmt(raw[f][k],4))].forEach((v,i)=>cells[i+1].textContent=v)
-  const {c,w,h}=fitted(cells[6].children[0]),x=raw.total,max=Math.max(...x.map(Math.abs))||1
+  const {c,w,h}=fitted(cells[6].children[0]),x=raw.total,max=Math.max(...x.filter(Number.isFinite).map(Math.abs))||1
   c.strokeStyle='#78c8e4';c.beginPath()
-  for(let j=0;j<N;j+=5)c.lineTo(w*j/(N-1),h*(.5-.46*x[j]/max))
+  for(let j=0;j<N;j+=5)if(Number.isFinite(x[j]))c.lineTo(w*j/(N-1),h*(.5-.46*x[j]/max))
   c.stroke();c.fillStyle='#ffbe7c';c.fillRect(w*k/(N-1),0,1,h)
  }
  $('values').innerHTML=['laser','gw','other'].map((f,i)=>'<div style="color:'+palette[i+1]+'"><span>'+['激光残差','引力波相位','次级噪声'][i]+' / rad</span>'+fmt(model.channels[mode][f][k],4)+'</div>').join('')
@@ -196,7 +207,7 @@ function drawPlot(){
   text(left,top-12,name)
   if(freq&&!spec)spec=keyNames.map(f=>spectrum(ch[f]))
   const series=tags.map(j=>freq?spec[j]:ch[keyNames[j]])
-  const max=Math.max(...series.map(a=>Math.max(...a.map(Math.abs))))||1
+  const max=Math.max(...series.map(a=>Math.max(...a.filter(Number.isFinite).map(Math.abs))))||1
   const n=series[0].length,hi=Math.ceil(Math.log10(max)),lo=hi-14
   const X=j=>left+(right-left)*(freq?(j-1)/(n-2):j/(n-1))
   const Y=y=>top+(bottom-top)*(freq?(hi-Math.max(lo,Math.log10(Math.max(y,1e-35))))/(hi-lo):(.5-.475*y/max))
@@ -217,6 +228,7 @@ function drawPlot(){
    c.setLineDash(tag===1?[4,3]:[])
    c.beginPath()
    for(let j=freq?1:0;j<n;j++){
+    if(!Number.isFinite(a[j]))continue
     if(freq&&a[j]===0){c.moveTo(X(j),bottom+2);continue}
     c.lineTo(X(j),Y(a[j]))
    }
@@ -241,7 +253,7 @@ function save(){
  for(let j=0;j<N;j++){
   const line=[j*dt,opt.day*86400+512+j*dt,opt.day,opt.geometry,opt.vertex,model.biasId,opt.bias,opt.laser,opt.secondary,opt.f,opt.h*1e-21,opt.seed]
   for(const ch of [...links.map(id=>model.raw[id]),...model.channels])line.push((ch.tau||ch.lag)[j],...keyNames.map(f=>ch[f][j]))
-  rows.push(line.join(','))
+  rows.push(line.map(x=>Number.isNaN(x)?'':x).join(','))
  }
  const url=URL.createObjectURL(new Blob([rows.join('\n')],{type:'text/csv;charset=utf-8'}))
  const a=document.createElement('a');a.href=url;a.download='GWLab-TDI-'+'XYZ'[opt.vertex-1]+'-'+opt.day+'-'+opt.seed+'.csv';a.click()
@@ -256,6 +268,6 @@ async function start(){
   const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))
   if([...digest].map(x=>x.toString(16).padStart(2,'0')).join('')!==orbitSHA)throw Error('轨道校验失败')
  }
- initControls();run();motion(!reduceMotion)
+ initControls();connect(current);run();if(incoming.timeline)$('timeline').click();motion(!reduceMotion)
 }
 start().catch(fail)

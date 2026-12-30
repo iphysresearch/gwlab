@@ -31,27 +31,30 @@ export function ephemeris(bytes){
 // The 4096 s record plus all retarded times are inside this one cubic segment.
 // Shift origin to the constellation centroid to reduce cancellation.
 export function geometry(position,o){
- const t0=D*o.day, r=[1,2,3].map(i=>position(t0,i)),origin=mul(r.reduce(sum),1/3)
+ const t0=D*o.day,source=o.source,epoch=source?512+source.cursor0*dt:0
+ const r=[1,2,3].map(i=>position(t0+epoch,i)),origin=mul(r.reduce(sum),1/3)
  const points=r.map(x=>diff(x,origin))
  if(o.geometry==='equal'){
   const e=norm(diff(r[1],r[0])),f=diff(r[2],r[0]),q=norm(diff(f,mul(e,dot(f,e))))
   const a=mul(e,3e9),b=mul(sum(e,mul(q,Math.sqrt(3))),1.5e9),c=mul(sum(a,b),-1/3)
   points.splice(0,3,c,sum(c,a),sum(c,b))
  }
- const pol=[1,2,3].map(i=>{
+ // Fractional journey epochs can straddle spline knots.
+ const pol=Number.isInteger(o.day)?[1,2,3].map(i=>{
   const [a,b,c,d]=[0,1,2,3].map(k=>diff(position(t0+k*D/3,i),origin))
   return a.map((v,j)=>{
    const p=b[j]-v,q=c[j]-2*b[j]+v,r=d[j]-3*c[j]+3*b[j]-v
    return [v,p-q/2+r/3,(q-r)/2,r/6]
   })
- })
+ }):null
  function at(t,i){
   if(o.geometry!=='orbit')return points[i-1]
+  if(!pol)return diff(position(t0+t,i),origin)
   const u=t*3/D
   return pol[i-1].map(([a,b,c,d])=>a+u*(b+u*(c+u*d)))
  }
  // Plane-wave convention h(t - k·x/c). (p,q,k) is right handed.
- const k=norm([.44,-.63,.69]),p=norm([-k[1],k[0],0]),q=[-k[2]*p[1],k[2]*p[0],k[0]*p[1]-k[1]*p[0]]
+ const k=source?.k??norm([.44,-.63,.69]),p=source?.p??norm([-k[1],k[0],0]),q=source?.q??[-k[2]*p[1],k[2]*p[0],k[0]*p[1]-k[1]*p[0]]
  function leg(i,j,t){
   const b=at(t,j)
   let tau=10,a,d
@@ -63,9 +66,24 @@ export function geometry(position,o){
   }
   // Use the exact nominal light time in this synthetic equilateral case.
   if(o.geometry==='equal')tau=3e9/C
-  const u=mul(d,1/(C*tau)),x=dot(p,u),y=dot(q,u),ci=Math.SQRT1_2
-  const w=TAU*o.f*.001, m=w*(t-tau/2-dot(k,sum(a,b))/(2*C)), z=w*tau*(1-dot(k,u))/2
+  const u=mul(d,1/(C*tau)),x=dot(p,u),y=dot(q,u),ci=source?Math.cos(source.inc*Math.PI/180):Math.SQRT1_2
+  const w=TAU*o.f*.001, m=(source?.phase??0)+w*(t-epoch-tau/2-dot(k,sum(a,b))/(2*C)), z=w*tau*(1-dot(k,u))/2
   const sinc=Math.abs(z)<1e-6?1-z*z/6:Math.sin(z)/z
+  // For a finite inspiral evaluate the GW along the photon path. Reject
+  // unsupported samples at the endpoints before four-point Gauss quadrature.
+  if(source?.kind==='mbhb'){
+   const left=t-epoch-tau-dot(k,a)/C,right=t-epoch-dot(k,b)/C
+   const rem=source.tc-source.sec
+   if(!(rem>0&&left+source.sec>=0&&right+source.sec<=source.duration&&right<rem))return {tau,gw:NaN}
+   const mid=(left+right)/2,half=(right-left)/2
+   let v=0
+   for(const sign of [-1,1])for(const [u,weight] of [[.3399810435848563,.6521451548625461],[.8611363115940526,.34785484513745385]]){
+    const delta=mid+sign*u*half
+    const l=Math.log1p(-delta/rem),phase=source.phase-w*rem*1.6*Math.expm1(.625*l)
+    v+=weight*.5*Math.exp(-l*.25)*((x*x-y*y)*(1+ci*ci)/2*Math.cos(phase)+2*x*y*ci*Math.sin(phase))
+   }
+   return {tau,gw:-Math.PI*C/lambda*tau*o.h*1e-21*v}
+  }
   // Negative phase relative to receiver minus extra light-travel time.
   const gw=-Math.PI*C/lambda*tau*sinc*o.h*1e-21*((x*x-y*y)*(1+ci*ci)/2*Math.cos(m)+2*x*y*ci*Math.sin(m))
   return {tau,gw}
@@ -109,7 +127,7 @@ export function signals(o){
 }
 export function experiment(bytes,params={}){
  const o={...defaults,...params}
- if(!Number.isInteger(o.day)||o.day<0||o.day>363||![1,2,3].includes(o.vertex)||!['equal','frozen','orbit'].includes(o.geometry))throw RangeError('无效的星座设置')
+ if(!Number.isFinite(o.day)||o.day<0||o.day>364-4606/D||![1,2,3].includes(o.vertex)||!['equal','frozen','orbit'].includes(o.geometry))throw RangeError('无效的星座设置')
  const {leg}=geometry(ephemeris(bytes),o),{P,secondary}=signals(o)
  const defs=paths(o.vertex,2),biasId=''+defs[0][0][0]+o.vertex
  const data=()=>({laser:new Float64Array(N),gw:new Float64Array(N),other:new Float64Array(N),total:new Float64Array(N)})
@@ -171,8 +189,13 @@ export function experiment(bytes,params={}){
  }
  return {o,raw,channels,biasId,frame:k=>frame(512+k*dt,true)}
 }
-export const rms=a=>Math.sqrt(a.reduce((s,x)=>s+x*x,0)/a.length)
+export function rms(a){
+ let count=0,s=0
+ for(const x of a)if(Number.isFinite(x)){count++;s+=x*x}
+ return count?Math.sqrt(s/count):NaN
+}
 export function spectrum(a){
+ if(!a.every(Number.isFinite))return new Float64Array(124).fill(NaN)
  // One-sided Hann amplitude spectrum (not ASD). The display ends at 30 mHz.
  const out=new Float64Array(124),weights=Array.from(a,(v,j)=>v*(1-Math.cos(TAU*j/N))/2)
  for(let k=1;k<out.length;k++){

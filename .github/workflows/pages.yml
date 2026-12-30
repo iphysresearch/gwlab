@@ -95,7 +95,15 @@ jobs:
           fi
           if [[ -f tests/study.cjs && -d dist/tdi ]]; then
             node tests/tdi-model.cjs
-            for test in study tdi gallery; do
+            tests=(study tdi gallery)
+            if [[ -f tests/journey.cjs && -d dist/emri ]]; then
+              node tests/sources.cjs dist
+              python3 nr/amr27/verify.py
+              node tests/tdi-instrument-model.cjs
+              node tests/emri-model.cjs
+              tests+=(amr tdi-instrument emri journey)
+            fi
+            for test in "${tests[@]}"; do
               if [[ "$BROWSER" == firefox ]]; then
                 xvfb-run -a node "tests/$test.cjs" "$site"
               else

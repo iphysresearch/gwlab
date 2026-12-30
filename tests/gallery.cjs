@@ -14,7 +14,11 @@ const cases = [
    '#gw-mcanvas[data-mode=dynamic][data-frame="773"][data-nr-status=ready]'],
   ['./workspace.html?view=merger&field=curved&frame=754#gw150914',
    '#gw-mcanvas[data-mode=curved][data-frame="754"][data-nr-status=ready]'],
-  ['./workspace.html?view=dwd#inference', '#gw-dwd-scale']
+  ['./workspace.html?view=dwd#inference', '#gw-dwd-scale'],
+  ['./emri/', '#lab:not([hidden]) #orbitView'],
+  ['./tdi/instrument.html', '#lab[aria-busy=false] #triangle'],
+  ['./workspace.html?view=merger&field=mots&frame=769#gw150914',
+   '#gw-mcanvas[data-mode=mots][data-frame="769"][data-nr-status=ready]']
 ]
 
 async function main(){
@@ -40,11 +44,20 @@ async function main(){
     const links = gallery.getByRole('link')
     await page.goto(base.href)
     assert.equal(await page.locator('.cards a').count(),4)
+    for(const href of ['./sources/','./sources/SOURCES.json','https://gwosc.org/eventapi/html/']){
+      assert.equal(await page.locator(`footer a[href="${href}"]`).count(),1)
+    }
     assert.equal(await links.count(),cases.length)
+    // Firefox defers lazy requests until the image enters the viewport.
+    for(const thumb of await gallery.locator('img').all())await thumb.scrollIntoViewIfNeeded()
+    await page.waitForFunction(()=>Array.from(document.querySelectorAll('#gallery img')).every(img=>img.complete))
     const thumbs = await gallery.locator('img').evaluateAll(async items=>Promise.all(items.map(async img=>{
       await img.decode()
+      if(+img.getAttribute('width')!==img.naturalWidth || +img.getAttribute('height')!==img.naturalHeight)
+        throw new Error('Wrong thumbnail dimensions for '+img.src)
       return {name:img.alt,file:img.src,width:img.naturalWidth,height:img.naturalHeight,lazy:img.loading}
     })))
+    await page.evaluate(()=>window.scrollTo(0,0))
     assert.equal(new Set(thumbs.map(t=>t.file)).size,cases.length)
     for(const t of thumbs){
       assert(t.name && t.lazy==='lazy' && t.width>=512 && t.width*9===t.height*16,JSON.stringify(t))
@@ -76,9 +89,11 @@ async function main(){
       if(index%2===0)await link.locator('img').click()
       else await link.press('Enter')
       await page.waitForURL(destination.href)
-      if(href==='./tdi/'){
+      if(!href.startsWith('./workspace.html')){
         await page.locator(selector).waitFor()
-        await page.locator('#paths button').first().waitFor()
+        if(href==='./tdi/')await page.locator('#paths button').first().waitFor()
+        if(href==='./tdi/instrument.html')assert.equal(await page.locator('#measurements tr').count(),6)
+        if(href==='./emri/')await page.locator('#save:enabled').waitFor()
       }else{
         await page.locator('iframe[data-ready=true]').waitFor()
         await frame.locator(selector).waitFor()

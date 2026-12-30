@@ -30,3 +30,4 @@
 @@include(app/roaming.js)@@
 @@include(app/controls.js.in)@@
 @@include(app/menus.js)@@
+@@include(science27/journey.js)@@

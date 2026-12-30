@@ -50,6 +50,7 @@
    </div>
   </div>
   <details class="gw-evidence"><summary>计算方法、数据来源与适用范围</summary>
+   <p><a class="cite27" href="../sources/#gw150914" target="_blank" rel="noopener">双站数据与计算方法 ↗</a>　<a class="cite27" href="../sources/#nr" target="_blank" rel="noopener">数值相对论与光线追迹 ↗</a></p>
    <p>所有曲线按 GPS 原始到时绘制。0 ms 为 GPS 1126259462.4，保留两站的原始极性与传播时差。「时差与拟合」采用不同的显示零点，可单独试验平移和反相。</p>
    <p>应变取自 GWOSC 的 LOSC_4_V2，使用 GPS [1126259460, 1126259464) 秒、4,096 Hz 采样的片段，两端各有 0.4 秒 Tukey 渐变。Welch 单边谱使用事件前后各 256 秒的记录，排除中间 32 秒。每站 254 个 4 秒 Hann 窗，50% 重叠，按中位数偏差校正。可切换 GWTC-2.1 同一波形分支收录的噪声谱。ASD 为 PSD 的平方根。L1 未排除连续波硬件注入，窄谱线可能保留。</p>
    <p>计算频带 20–896 Hz，间隔 0.25 Hz，含两端。对白化数据和每条信号分别用 1/√Sₙ 加权，逆变换后按带内理想噪声标准差归一。残差取实测减逐时中位数，RMS 使用完整显示数据段。横轴放大不改变计算。</p>

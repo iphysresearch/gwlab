@@ -1080,3 +1080,4 @@ body:not(.gw-local) .tj-gc-label{translate:0 -22px}
 }
 @@include(observation/dialog.css)@@
 @@include(vendor/katex.css)@@
+@@include(science27/scene.css)@@

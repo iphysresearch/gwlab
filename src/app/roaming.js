@@ -76,6 +76,7 @@ function setupRoaming5(){
  function changeSource(kind){
    if(s.kind===kind)return
    wave=false;s.kind=kind;s.useBg=false;s.distFactor=1;s.focused=false
+   if(low()&&R.route==="space"&&s.frame==="sky")sync6.aligned=true
    m=sourceModel();s.sec=imr()?m.tPeak-.048:m.duration*.185
    resetCache()
  }
@@ -225,6 +226,10 @@ function setupRoaming5(){
  }
  function hud(v,measured){
     const n=focus(),sp=R.route==='space',list=names(),h=v.h
+    $('voyage').hidden=!sp
+    const citation='../sources/#'+(!n?'solar':sp?'taiji':'ground')
+    if($('trip-cite').getAttribute('href')!==citation)$('trip-cite').setAttribute('href',citation)
+    if(sp)updateTrip27(v)
     ui('meter').hidden=!measured
     if(measured)set('phase7',sci(measured.read)+' rad')
     set('count','0'+(n+1)+'　·　05');set('title',labels()[n])
@@ -294,7 +299,7 @@ function setupRoaming5(){
     layers=engine.draw(R,E,measured)
     hud(E.at(s.sec),measured)
  }
- return {get active(){return active},open,exit,select,tick,resize(){engine?.resize();joint.resize();chain.resize();needs=true},
+ return {get active(){return active},open,exit,select,travel,tick,resize(){engine?.resize();joint.resize();chain.resize();needs=true},
    joint:joint.show,sync:()=>({...sync6,running:joint.playing()}),
    teach,infer,lab,chain,csv:()=>teach.active?teach.csv():infer.active?infer.csv():lab.active?lab.csv():chain.active?chain.csv():E.advanced?exportTwin6(E,R):exportTour5(E,R),sample:()=>E.at(s.sec),get layers(){return layers},state:()=>({...R,moving:moving(),wave}),
    restore(state){const safe=tourSelection(state);open();Object.assign(R,safe);halt();wave=false;resetCache()},
