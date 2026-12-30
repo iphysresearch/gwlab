@@ -38,12 +38,17 @@ function restore(){
 }
 let state=restore(),frame,runner,busy=false,queue,animation=0,lastTick=0,timer=0
 const scene=createOrbits($('spaceMap'),{onSelect:id=>select(id),onFocus:id=>focus(id)})
+// Preserve the atlas-specific model settings on round trips. This page
+// evaluates the reference frequency as a monochromatic source.
+const imported=new URL(location.href).searchParams
+const surveyKeys=['metric','layer','nx','kind','fg','mass','ecc',...IDS.flatMap(id=>['oms_'+id,'acc_'+id])]
 const joint=comparison({state:()=>state,apply:()=>{sync();refresh()},select,halt,save,saveSoon})
 function link(){
  const u=new URL(location.href)
  u.search=''
  for(const [k,v] of Object.entries({...state,...state.s}))if(k!=='s')u.searchParams.set(k,typeof v==='boolean'?+v:v)
  joint.write(u.searchParams)
+ for(const key of surveyKeys)if(imported.has(key))u.searchParams.set(key,imported.get(key))
  return u.href
 }
 let saveTimer=0
@@ -176,6 +181,9 @@ function draw(){
  if(frame?.key===jobKey(state))plot($('graph'),state,frame,english(),values,origin)
 }
 function refresh(){
+ const atlas=new URL('./sky.html',location.href)
+ atlas.search=new URL(link()).search
+ $('atlasLink').href=atlas.href
  const {s:source,t,selected,focus,wave}=state
  scene.update({t,source,selected,focus,wave,en:english(),availability:joint.availability(t)})
  joint.render()

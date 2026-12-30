@@ -44,3 +44,36 @@ See the input URLs in [catalog.json](catalog.json). Save the public catalog as G
 python3 tests/events3-build.py /path/to/gwtc1 /path/to/losc /tmp/gwlab-events --verify static/events
 node tests/events3-model.cjs
 ```
+
+## 多站时差实验 / Detector-lag experiment
+
+[打开 GW170814 三站记录 / Open the GW170814 triplet](https://iphysresearch.github.io/gwlab/events/?view=timing&event=GW170814) · [事件外参考分布 / Off-source controls](timing-background.json) · [预处理代码 / Preprocessing](https://github.com/iphysresearch/gwlab/blob/main/tests/events32-build.py)
+
+### 原始时间轴与相关扫描
+
+GW150914、GW170104 各有两站记录。GW170809、GW170814、GW170818 各有三站记录。上图所有曲线沿用前述 4096 Hz、35–350 Hz 白化序列和噪声均方根尺度。共同横轴是各采样点相对目录 GPS 的时刻，波形 CSV 包含未试移、未反相的白化值。目录时间只保留 0.1 秒，零点与并合时刻可能不同。选择台站对 A/B 后，试移预览在横轴时刻 t 显示第二站 B(t+τ)，反相仅改变预览符号。
+
+- 使用距目录时刻最近的采样点 k₀ 为中心，选 410、820、1228 点，实际时长为 100.098、200.195、299.805 ms。A 站取左闭右开区间 [k₀−N/2, k₀+N/2)，B 站整体偏移 j 个整数采样点。每个 j 的样本对数相同。两列各减去本窗均值，内积除以双方二范数之积，得到带符号 Pearson 系数 r(j)。
+- 以 [LALSuite 7.26 的 LALDetectors.h](https://lscsoft.docs.ligo.org/lalsuite/7.26/lal/_l_a_l_detectors_8h_source.html) 所列台站顶点地心坐标算三维直线距离 d。只搜索 |j| ≤ floor(4096 d/c)，其中 c = 299792458 m/s。H1/L1、H1/V1、L1/V1 分别搜索 ±41、±111、±108 点。τ = j / 4096 秒，正号表示第二站较晚。只高亮最大 |r|，保留原符号。
+- 每份 32 秒原始记录从文件起始后 2.25 至 12.75 秒以及 19.25 至 29.75 秒，每隔 0.5 秒提取一个中心点。对这 44 个事件外窗口使用同样的台站对、窗长、搜索范围和白化方法。图中阴影按每个时移的 r 分别计算 2.5% 与 97.5% 分位数。表中 P95 先取每窗最大的 |r| 再求第 95 百分位，分位数用线性插值。重复使用短记录和同一 PSD，不能用它估算误警率、探测显著性或到达时间可信区间。
+- 三站闭合差为 τHL + τLV − τHV。若来自同一组三个到达时刻，差应为零。相关峰受天线朝向、偏振、噪声和窗口影响，独立寻峰不保证闭合。闭合也不足以确定天空位置。峰位跨度仅为三个窗长给出的最大与最小峰位之差，并非统计误差条。以 GW170809 的 H1/V1 为例，三个窗口给出 −5.859、−26.123 和 +18.311 ms，直观展示了噪声主导时的不稳定性。
+
+### Interpretation and reproducibility
+
+These are observed GWOSC records. The clock, whitening and RMS units are as specified above. The GPS field in GWTC-1 is rounded to 0.1 s. This zero point need not coincide with merger. Shifting or inverting detector B previews ±B(t+τ) against A(t). The exported time series retain the original whitened detector samples.
+
+The first detector has a fixed window of 410, 820 or 1228 samples centered on the nearest catalog sample. At each integer lag j, the second window starts j samples later and has the same length. Subtract each window mean and compute the normalized inner product. Search only |j| ≤ floor(4096 d/c) using Earth-centered vertex distances from the linked LAL detector header. A positive τ = j / 4096 s corresponds to B arriving later. The highlighted peak maximizes the absolute value of signed Pearson r. The lag CSV flags the selected row with peak_abs_r equal to 1.
+
+Repeat each scan at 44 off-source centers 0.5 s apart in [2.25, 12.75] and [19.25, 29.75] seconds from the start of the same 32 s record. The shaded band uses the 2.5th and 97.5th percentiles of r separately at each lag. P95 is the 95th percentile of the 44 per-window maxima of |r|. Quantiles use linear interpolation. These short controls share a PSD estimate. They do not establish a false-alarm rate, detection significance or timing confidence interval.
+
+Closure is τHL + τLV − τHV. Three consistent arrival times give zero. Peaks picked independently can disagree, and agreement alone cannot localize the source. Lag spread is the range of the three peak positions over window lengths. Noise, polarization and antenna response affect all of these diagnostics. For GW170809 H1/V1 the peak moves from −5.859 to −26.123 to +18.311 ms. This dependence on analysis window illustrates why an isolated correlation peak needs care.
+
+**参考资料 / References**　[GW170814 的三站观测 / Three-detector observation (2017)](https://arxiv.org/abs/1709.09660) · [LVC 噪声分析指南 / A guide to LIGO–Virgo detector noise (2020)](https://arxiv.org/abs/1908.11170) · [GWTC-1 目录 / Catalog](https://doi.org/10.7935/82H3-HH23) · [GWOSC 数据声明 / Data acknowledgement](https://gwosc.org/acknowledgement/)
+
+Use the same inputs as the offline rebuild above. The control generator checks each raw file hash, data quality, injection flags and agreement with the displayed white series. The model test cross-checks browser arithmetic against the offline NumPy estimates.
+
+```sh
+python3 tests/events32-build.py /path/to/gwtc1 /path/to/losc /tmp/controls.json --verify static/events/timing-background.json
+node tests/events32-model.cjs
+node tests/events32.cjs http://127.0.0.1:8981/gwlab/ /tmp/timing-check
+```

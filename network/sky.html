@@ -1,0 +1,163 @@
+<!doctype html>
+<html data-gw-page="network" lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>全天区探测能力 · GWLab</title>
+<link rel="icon" href="../gw.svg">
+<link rel="stylesheet" href="./sky.css">
+<script src="../locale/runtime.js"></script><script src="../locale/public-en.js"></script><link rel="stylesheet" href="../locale/ui.css"><link rel="stylesheet" href="../components/sitebar.css"><link rel="stylesheet" href="../components/lab30.css"><script defer src="../components/catalog30.js"></script><script defer src="../components/sitebar.js"></script><link rel="stylesheet" href="../components/studio31.css"></head>
+<body><div id="sitebar" data-page="network" data-base="../" translate="no">
+ <div class="sb-inner">
+  <a href="../" class="sb-brand" aria-label="GWLab"><img src="../gw.svg" width="33" height="33" alt="">GWLab</a>
+  <button type="button" class="sb-mobile" aria-controls="sb-links" aria-expanded="false">
+   <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16"/></svg>
+   <span data-en="Menu">导航</span>
+  </button>
+  <div role="navigation" aria-label="GWLab" id="sb-links">
+   <a href="../lab/" data-route29="labdir" data-en="Workspace">实验工作区</a>
+   <a href="../workspace.html#solar" data-route29="solar" data-en="3D scenes">三维场景</a>
+   <a href="../network/" data-route29="network">
+    <svg viewBox="0 0 22 22" width="19" height="19" aria-hidden="true"><path d="m5 14 5-9m2 0 5 9M6 16h10"/><circle cx="11" cy="4" r="2"/><circle cx="4" cy="16" r="2"/><circle cx="18" cy="16" r="2"/></svg>
+    <span data-en="Space network">空间联合观测</span>
+   </a>
+   <a href="../events/" data-route29="events">
+    <svg viewBox="0 0 22 22" width="19" height="19" aria-hidden="true"><path d="M1 11h2.5l1-2 2 5 2-8 2.5 12 2.5-15 2.5 12 1.5-6 1 2H21"/></svg>
+    <span data-en="Ground events">地面事件</span>
+   </a>
+   <a href="../nr/" data-route29="nr" data-en="NR archive">NR 归档</a>
+   <a href="../sources/" data-route29="sources" data-en="Sources">数据与文献</a>
+   <button type="button" id="sb-tools" aria-expanded="false" aria-controls="sb-panel">
+    <span data-en="Lab tools">实验工具</span>
+    <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
+   </button>
+   <div id="sb-panel">
+    <div role="group" aria-labelledby="sb-space">
+     <strong id="sb-space" data-en="Space interferometry">空间干涉测量</strong>
+     <a href="../tdi/" data-route29="tdi" data-en="Taiji TDI">太极 TDI</a>
+     <a href="../tdi/instrument.html" data-route29="instrument" data-en="Instrument readouts">仪器读出</a>
+     <a href="../emri/?preset=kerr" data-route29="emri" data-en="Equatorial EMRIs">赤道 EMRI</a>
+     <a href="../emri/inclined.html" data-route29="inclined" data-en="Inclined EMRIs">倾斜 EMRI</a>
+    </div>
+    <div role="group" aria-labelledby="sb-data">
+     <strong id="sb-data" data-en="Data analysis">数据分析</strong>
+     <a href="../workspace.html#gw150914" data-route29="gw150914" data-en="GW150914 strain">GW150914 实测</a>
+     <a href="../workspace.html#discovery" data-route29="discovery" data-en="Signal detection">信号发现</a>
+     <a href="../workspace.html#inference" data-route29="inference" data-en="Inference">科学推断</a>
+     <a href="../workspace.html#teach" data-route29="teach" data-en="Event studies">事件研究</a>
+    </div>
+    <div role="group" aria-labelledby="sb-detectors">
+     <strong id="sb-detectors" data-en="Detectors &amp; tours">探测器与漫游</strong>
+     <a href="../workspace.html#space" data-route29="space" data-en="Taiji constellation">太极星座</a>
+     <a href="../workspace.html#ground" data-route29="ground" data-en="Ground detectors">地基探测</a>
+     <a href="../workspace.html#joint" data-route29="joint" data-en="Ground &amp; space">地空联测</a>
+     <a href="../workspace.html#chain" data-route29="chain" data-en="Measurement chain">测量链与噪声</a>
+    </div>
+   </div>
+  </div>
+  <button type="button" id="sb-search" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k" aria-label="查找实验">
+   <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><circle cx="8" cy="8" r="5.7"/><path d="m12.5 12.5 5 5"/></svg>
+  </button>
+  <span class="sb-slot"></span>
+ </div>
+</div>
+
+<main id="sky" translate="no" data-ready="false">
+ <div class="page-head">
+  <div class="title"><h1 data-en="All-sky observatory">全天区探测能力</h1><a id="orbitLink" href="./" data-en="Orbits &amp; TDI ↗">轨道与 TDI ↗</a></div>
+  <div class="actions"><button id="defaults" data-en="Reset">重置</button><button id="share" data-en="Copy link">复制链接</button><button class="cta" id="exportMap" disabled data-en="Map CSV ↓">全天图 CSV ↓</button></div>
+ </div>
+ <div role="status" id="message" hidden></div>
+ <div class="sky-zone">
+  <div class="map-head">
+   <div class="switch" id="metrics">
+    <button data-metric="snr" data-en="SNR">信噪比</button>
+    <button data-metric="antenna" data-en="Antenna">天线方向图</button>
+    <button data-metric="area" data-en="Localization">定位面积</button>
+    <button data-metric="gain" data-en="SNR gain">联测增益</button>
+   </div>
+   <div class="group">
+    <label><span data-en="Map">显示</span><select id="layer"></select></label>
+    <label><span data-en="Grid">网格</span><select id="grid"><option value="36">36 × 18</option><option value="72">72 × 36</option><option value="108">108 × 54</option></select></label>
+   </div>
+  </div>
+  <div class="viewer">
+   <div id="projection">
+    <div class="mapline"><strong id="mapLabel"></strong><span id="progress" role="status"></span></div>
+    <div class="flat"><canvas id="skyMap" tabindex="0" role="img"></canvas></div>
+    <div class="scale"><canvas id="scale"></canvas></div>
+   </div>
+   <div id="celestial">
+    <div class="mapline"><strong data-en="Celestial sphere">三维星空</strong><button class="text" id="recenter" data-en="Center on source">对准波源</button></div>
+    <div class="globe"><canvas id="sphere" tabindex="0"></canvas></div>
+    <p data-en="Drag to rotate · Scroll to zoom · Click to select">拖动旋转 · 滚轮缩放 · 点击选点</p>
+   </div>
+  </div>
+  <div class="context"><p id="hint"></p><span id="coverage"></span></div>
+ </div>
+ <div class="readout">
+  <section id="point">
+   <div class="section-head"><h2 data-en="Selected sky position">选定天区</h2><div class="group">
+    <label><span data-en="Lon λ">黄经 λ</span><input id="lon" type="number" min="0" max="360" step="any">°</label>
+    <label><span data-en="Lat β">黄纬 β</span><input id="lat" type="number" min="-90" max="90" step="any">°</label>
+   </div></div>
+   <table id="readings"><thead><tr><th data-en="Include">参与联测</th><th data-en="Duty">占空比</th><th>SNR</th><th data-en="Antenna">天线 RMS</th><th>Ω₉₀ / deg²</th></tr></thead>
+    <tbody id="units"></tbody>
+    <tfoot><tr id="net"><th colspan="2" data-en="Selected network">所选联合网络</th><td></td><td></td><td></td></tr></tfoot>
+   </table>
+   <div id="result"></div>
+   <div class="controls window">
+    <label><span data-en="Start day">起始日</span><input id="start" type="number" min="0" max="364" step="1"></label>
+    <label><span data-en="Duration">时长</span><select id="days"></select></label>
+    <label><input id="seasons" type="checkbox"><span data-en="TianQin on alternate quarters">天琴逐季开关</span></label>
+   </div>
+  </section>
+  <section id="source">
+   <div class="section-head"><h2 data-en="Source model">波源模型</h2>
+    <select id="kind"><option value="tone" data-en="Circular · monochromatic">圆轨道 · 单频双星</option><option value="chirp" data-en="Chirping stellar binary">恒星级双星 · 旋近</option><option value="eccentric" data-en="Eccentric · harmonics">偏心双星 · 多谐波</option></select>
+   </div>
+   <div id="sliders"></div>
+   <p id="evolution"></p>
+   <div class="jump"><a href="#budget" id="noiseLink"></a><a href="#sky" data-en="Back to sky ↑">查看全天图 ↑</a></div>
+  </section>
+ </div>
+ <section id="budget">
+  <div class="section-head"><h2 data-en="Instrument noise and Galactic foreground">仪器噪声与银河系前景</h2>
+   <div class="group"><label><span data-en="Subtraction model">去源模型</span><select id="foreground"></select></label><button id="exportNoise" data-en="Spectra CSV ↓">噪声谱 CSV ↓</button></div>
+  </div>
+  <div class="acoustics">
+   <div>
+    <div id="spectraKeys"></div>
+    <div class="spectrum"><canvas id="noisePlot" tabindex="0" role="slider" aria-valuemin="0.1" aria-valuemax="100"></canvas></div>
+    <p id="noiseHint"></p>
+   </div>
+   <div class="noise-params">
+    <div class="section-head"><h3 data-en="ASD scale factors">噪声幅度倍率</h3><button class="text" id="nominal" data-en="Design values">恢复设计值</button></div>
+    <table><thead><tr><th data-en="Detector">探测器</th><th data-en="Optical path">光程</th><th data-en="Acceleration">加速度</th><th data-en="Total ASD">总 ASD</th></tr></thead><tbody id="noiseUnits"></tbody></table>
+    <div id="components" role="group">
+     <h3 data-en="Power fractions at f₂">参考频率处的噪声功率占比</h3>
+     <div class="parts"><span data-en="Optical">光程</span><span data-en="Acceleration">加速度</span><span data-en="Foreground">前景</span></div>
+     <div id="shares"></div>
+    </div>
+    <p id="penalty"></p>
+    <p data-en="A LISA residual foreground fit is applied as independent equivalent strain noise to each detector. This approximation omits correlations between observatories and the Galactic sky distribution.">以 LISA 拟合的双白矮星残余前景作为各站独立的等效应变噪声。此近似忽略星座间的前景相关性和银河系的各向异性。</p>
+   </div>
+  </div>
+ </section>
+ <p id="warnings" role="status"></p>
+ <section class="method">
+  <div><h3 data-en="Reading the maps">读图与误差</h3>
+   <p data-en="Mollweide equal-area map in heliocentric ecliptic coordinates, east left. Select a direction by clicking either view or using the arrow keys on the map. Colors interpolate equal-solid-angle samples. The table recomputes the selected direction with finer integration.">莫尔威德等面积投影采用日心黄道坐标，东向左。点击地图、天球或使用地图方向键选点。颜色由等立体角样本插值，表格对选点做更细的数值积分。</p>
+   <p data-en="Each map is rescaled to its range. Blank pixels indicate unavailable estimates. The 90% ellipses are local Fisher forecasts. We suppress estimates at low SNR, in degenerate directions and for very broad regions.">每张图按本图数值范围着色。空白表示无有效估计。90% 面积来自局部 Fisher 预测，低信噪比、退化或范围过大的结果会隐藏。</p>
+   <a href="https://casa.nrao.edu/aips2_docs/memos/107/node5.html">Mollweide</a> · <a href="https://doi.org/10.1103/PhysRevD.103.103013">Fisher</a> · <a href="https://github.com/iphysresearch/gwlab/blob/v3.2/static/network/SCIENCE32.md" data-en="Models and limitations">模型与边界</a>
+  </div>
+  <div><h3 data-en="Sky and foreground">星表与前景</h3>
+   <p data-en="Reference stars are visual landmarks. The color field shows detector performance for a simulated source at each direction. The foreground fit depends on the assumed data span used for source subtraction.">亮星仅供辨认方向。色彩图表示把同一个模拟波源放在不同方向时的探测能力。前景曲线取决于分离已知源时采用的观测年限。</p>
+   <p><a href="https://github.com/astronexus/HYG-Database/tree/c7f7f883fe678cc7680169a50ccd7dcc49b060ce/hyg">HYG v4.1 · David Nash / Astronexus</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · <span data-en="Bright stars filtered, quantized and rotated to ecliptic coordinates.">已筛选亮星、量化并转换到黄道坐标。</span></p>
+   <a href="https://arxiv.org/pdf/1803.01944#page=5" data-en="Galactic foreground">银河系前景</a> · <a href="https://arxiv.org/pdf/gr-qc/0310125#page=5" data-en="Harmonics">偏心谐波</a> · <a href="https://github.com/iphysresearch/gwlab/blob/v3.2/static/network/NOISE.md" data-en="Instrument noise">仪器噪声</a>
+  </div>
+ </section>
+</main>
+<script type="module" src="./sky.mjs"></script>
+</body>
+</html>

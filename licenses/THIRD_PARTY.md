@@ -106,7 +106,9 @@ See [Drasco and Hughes](https://arxiv.org/abs/gr-qc/0509101) for the generic-orb
 
 [Phase checks](../emri/phase31.json) used [KerrGeoPy](https://github.com/BlackHolePerturbationToolkit/KerrGeoPy) and pybhpt offline. The [workspace](../lab/) uses the same released GWOSC data and Triangle Simulator ephemeris as the detector experiments. Details and provenance are on the [sources page](../sources/).
 
-## GWLab v3.1
+## GWLab v3.2
+
+[All-sky maps](../network/sky.html) show predictions for three source models. [Methods and citations](../network/SCIENCE32.md). The [star table](../network/stars32.mjs) is adapted from [HYG v4.1](https://github.com/astronexus/HYG-Database/tree/c7f7f883fe678cc7680169a50ccd7dcc49b060ce/hyg) by David Nash / Astronexus. The filtered, rotated, quantized table is shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 
 [Event comparisons](../events/) use derived [GWTC-1](https://gwosc.org/GWTC-1/) data from GWOSC, the LIGO Scientific Collaboration and Virgo Collaboration under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Processing and attribution](../events/METHODS.md) · [Originals and checksums](../events/catalog.json).
 

@@ -1,6 +1,6 @@
 {
   "schema": "gwlab.sources.v2",
-  "release": "v3.1",
+  "release": "v3.2",
   "sources": [
     {
       "id": "gwlab-v1.7",
@@ -476,7 +476,7 @@
     },
     {
       "id": "gallery",
-      "kind": "Nine captures of running GWLab scenes",
+      "kind": "Twelve captures of running GWLab scenes",
       "path": "gallery/"
     },
     {
@@ -646,11 +646,48 @@
       "path": "network/forecast.mjs",
       "kind": "Single and network SNR and local Fisher ellipses",
       "url": "https://doi.org/10.1103/PhysRevD.103.103013",
-      "sha256": "92184dc9c0a9f838ce5c0d80c3ca06bc33b9194c1875244d652357c76b45e73d",
+      "sha256": "f0b6715b0c51f910004210d7c54fa471584137521be0675fc3218fb221208e46",
       "references": [
         "https://arxiv.org/abs/2502.20138"
       ],
       "method": "network/FORECAST.md"
+    },
+    {
+      "id": "All-sky-forecast",
+      "path": "network/science32.mjs",
+      "kind": "Galactic confusion, directional SNR, antenna and local Fisher surveys",
+      "url": "https://arxiv.org/abs/1803.01944",
+      "sha256": "e921beaeaec97806e5c67a0f4cf7b5bb234a7df07c76e7a7971559d6fc042cd5",
+      "references": [
+        "https://arxiv.org/abs/gr-qc/0310125",
+        "https://doi.org/10.1103/PhysRevD.103.103013",
+        "https://casa.nrao.edu/aips2_docs/memos/107/node5.html"
+      ],
+      "method": "network/SCIENCE32.md"
+    },
+    {
+      "id": "HYG-4.1",
+      "path": "network/stars32.mjs",
+      "kind": "Bright stars filtered, quantized and rotated to ecliptic coordinates",
+      "url": "https://github.com/astronexus/HYG-Database/blob/c7f7f883fe678cc7680169a50ccd7dcc49b060ce/hyg/CURRENT/hygdata_v41.csv",
+      "sha256": "e8f0e4c8cfb25a97404b0fbcaf7f7081db307568a228cb70a9f05d211178c470",
+      "license": "CC-BY-SA-4.0",
+      "credit": "David Nash / Astronexus",
+      "input_sha256": "d9f69fd86bbf90a4e4d52b4c5c53eacfa6dfc0bfdef85bfd94f095e0bebe4ebd"
+    },
+    {
+      "id": "GWTC-1-timing",
+      "path": "events/timing-background.json",
+      "kind": "Off-event timing comparisons for the 13 GWOSC strain streams",
+      "url": "https://gwosc.org/GWTC-1/",
+      "sha256": "70217f38f7a446562dee7217eda74f38d495c4f762d5e4cd8dec78eacc236236",
+      "references": [
+        "https://arxiv.org/abs/1908.11170",
+        "https://arxiv.org/abs/1709.09660"
+      ],
+      "license": "CC-BY-4.0",
+      "credit": "GWOSC, LIGO Scientific Collaboration and Virgo Collaboration",
+      "method": "events/METHODS.md"
     },
     {
       "id": "GWTC-1-grid",
