@@ -1,0 +1,320 @@
+{
+  "tool": "pybhpt 1.1.1",
+  "references": [
+    "https://doi.org/10.5281/zenodo.18317623",
+    "https://pybhpt.readthedocs.io/en/latest/notebooks/waveform.html"
+  ],
+  "reproduce": "https://github.com/iphysresearch/gwlab/blob/main/tests/emri-grid-report.py",
+  "model": "First-order perturbation of equatorial eccentric Kerr geodesics, detector-frame masses. Frozen snapshots only.",
+  "strain": "h_plus - i h_cross, observer azimuth zero, t=0 at periapsis, normalized by G mu/(c² D_L).",
+  "grid": "Chebyshev-Lobatto orbital nodes, 256 geodesic samples, 25 Chebyshev-Gauss viewing nodes, conjugate reflected modes. Float32 complex coefficients. Frequencies from browser geodesic integrals.",
+  "direct": "Off-grid geodesics at 512 samples, with spin-weighted spheroidal harmonics at the indicated angles and both signs evaluated separately. Same radial solver, independent of interpolation.",
+  "inclinations_deg": [
+    0,
+    21,
+    49,
+    81,
+    90,
+    131,
+    172,
+    180
+  ],
+  "time_samples_inclusive": 769,
+  "radial_periods": 6,
+  "ell_max": 6,
+  "abs_n_max": 24,
+  "error": "Relative L2 norm of complex strain at fixed physical parameters, no fit or alignment. rms pools eight angles. worst maximizes over angles. Top-level values maximize over the listed orbits.",
+  "higherRelativeRMS": "Direct lower vs higher mode cutoff, normalized by the higher-cutoff strain, pooled over eight angles. Null means untested.",
+  "limits": "Finite checks only. Neither interpolation nor truncation differences bound total waveform or detector error. No generic orbital inclination, self-force phasing or plunge.",
+  "fine": {
+    "rms": 0.00019125140771353093,
+    "worst": 0.0005089209822299426,
+    "results": [
+      {
+        "a": 0.421,
+        "p": 7.603,
+        "e": 0.421,
+        "rms": 0.0001160178287867962,
+        "worst": 0.0003351605397686252,
+        "higherRelativeRMS": 0.00451669034947878
+      },
+      {
+        "a": 0.751,
+        "p": 7.783,
+        "e": 0.312,
+        "rms": 0.00013974261196573814,
+        "worst": 0.00038238391073912846,
+        "higherRelativeRMS": null
+      },
+      {
+        "a": 0.542,
+        "p": 8.752,
+        "e": 0.288,
+        "rms": 0.00019125140771353093,
+        "worst": 0.0005071144335770609,
+        "higherRelativeRMS": 0.002527558065388464
+      },
+      {
+        "a": 0.61,
+        "p": 9.417,
+        "e": 0.369,
+        "rms": 0.00013189003277377476,
+        "worst": 0.00033285838546191424,
+        "higherRelativeRMS": null
+      },
+      {
+        "a": 0.69,
+        "p": 8.233,
+        "e": 0.188,
+        "rms": 9.18877471194819e-05,
+        "worst": 0.0002459874951127616,
+        "higherRelativeRMS": null
+      },
+      {
+        "a": 0.495,
+        "p": 10.235,
+        "e": 0.42,
+        "rms": 4.298266253182427e-05,
+        "worst": 0.00010304708737910096,
+        "higherRelativeRMS": null
+      },
+      {
+        "a": 0.79,
+        "p": 9.834,
+        "e": 0.171,
+        "rms": 8.624901556271614e-06,
+        "worst": 2.0851262902461605e-05,
+        "higherRelativeRMS": null
+      },
+      {
+        "a": 0.689,
+        "p": 8.05,
+        "e": 0.36,
+        "rms": 0.0001400271729333777,
+        "worst": 0.00037751354221279176,
+        "higherRelativeRMS": 0.003321947388682905
+      },
+      {
+        "a": 0.429,
+        "p": 8.431,
+        "e": 0.203,
+        "rms": 0.00016423550708058633,
+        "worst": 0.00045275790075659906,
+        "higherRelativeRMS": null
+      },
+      {
+        "a": 0.778,
+        "p": 7.821,
+        "e": 0.412,
+        "rms": 4.177572937685866e-06,
+        "worst": 1.1298254256752906e-05,
+        "higherRelativeRMS": null
+      },
+      {
+        "a": 0.629,
+        "p": 9.603,
+        "e": 0.291,
+        "rms": 0.00014711378862728756,
+        "worst": 0.0003709641613372528,
+        "higherRelativeRMS": null
+      },
+      {
+        "a": 0.466,
+        "p": 8.902,
+        "e": 0.385,
+        "rms": 0.0001814621490049135,
+        "worst": 0.0004878708240329574,
+        "higherRelativeRMS": null
+      },
+      {
+        "a": 0.55,
+        "p": 8.35,
+        "e": 0.31,
+        "rms": 0.00018409989965350134,
+        "worst": 0.0005089209822299426,
+        "higherRelativeRMS": null
+      },
+      {
+        "a": 0.65,
+        "p": 9.1,
+        "e": 0.2,
+        "rms": 0.00010853313777420353,
+        "worst": 0.0002794818397317727,
+        "higherRelativeRMS": null
+      },
+      {
+        "a": 0.75,
+        "p": 8.55,
+        "e": 0.35,
+        "rms": 7.138201967461399e-05,
+        "worst": 0.00018842984865179193,
+        "higherRelativeRMS": null
+      },
+      {
+        "a": 0.7,
+        "p": 8,
+        "e": 0.35,
+        "rms": 8.844273940651137e-05,
+        "worst": 0.00023886318584206067,
+        "higherRelativeRMS": 0.0032964719220779557
+      }
+    ],
+    "file": "kerr-modes.bin",
+    "sha256": "711ef4f5b17ba4c0c74d6905f97aa5072654aac4d0a2c375fc91fac1ba15abf4",
+    "shape": [
+      6,
+      7,
+      6
+    ],
+    "threshold": 2e-10,
+    "higher_ell_max": 7,
+    "higher_abs_n_max": 34,
+    "domain": "0.4 <= a <= 0.8, 7.5 <= p <= 10.5, 0.14 <= e <= 0.44",
+    "solver_note": "AUTO reported an infinity-boundary warning at training node 134, ell=2, m=2, n=-3, M omega=-3.7443120378e-6. AUTO and MST agreed in -2Z/omega² to 5e-24 absolute for that mode (amplitude magnitude 5.0044e-11)."
+  },
+  "extended": {
+    "rms": 0.006207029883860495,
+    "worst": 0.018587909449025955,
+    "results": [
+      {
+        "a": -0.355,
+        "p": 11.028,
+        "e": 0.283,
+        "rms": 0.000672239744852326,
+        "worst": 0.0018698024429440864,
+        "higherRelativeRMS": 0.001792011773585562
+      },
+      {
+        "a": 0.7,
+        "p": 6.45,
+        "e": 0.28,
+        "rms": 0.0009125504974933673,
+        "worst": 0.0028758845558942885,
+        "higherRelativeRMS": null
+      },
+      {
+        "a": 0.76,
+        "p": 5.12,
+        "e": 0.42,
+        "rms": 0.0017986498887262903,
+        "worst": 0.006268068886505721,
+        "higherRelativeRMS": null
+      },
+      {
+        "a": 0.53,
+        "p": 8,
+        "e": 0.55,
+        "rms": 0.00043874328675230475,
+        "worst": 0.00131077616134363,
+        "higherRelativeRMS": 0.005179161650131607
+      },
+      {
+        "a": -0.524,
+        "p": 12,
+        "e": 0.38,
+        "rms": 0.000593929380537717,
+        "worst": 0.0016325887317012661,
+        "higherRelativeRMS": null
+      },
+      {
+        "a": -0.785,
+        "p": 23,
+        "e": 0.2,
+        "rms": 0.0001211979252487154,
+        "worst": 0.0002317071823271419,
+        "higherRelativeRMS": null
+      },
+      {
+        "a": -0.741,
+        "p": 10.75,
+        "e": 0.49,
+        "rms": 0.003547169263960971,
+        "worst": 0.01026747034546366,
+        "higherRelativeRMS": 0.003357824655101324
+      },
+      {
+        "a": 0.702,
+        "p": 13.5,
+        "e": 0.6,
+        "rms": 0.00028407476882933444,
+        "worst": 0.0006155161933362283,
+        "higherRelativeRMS": null
+      },
+      {
+        "a": 0.005,
+        "p": 7.72,
+        "e": 0.31,
+        "rms": 0.0028093197163603133,
+        "worst": 0.008516958629914738,
+        "higherRelativeRMS": null
+      },
+      {
+        "a": 0,
+        "p": 11,
+        "e": 0.4,
+        "rms": 0.0007430602562045478,
+        "worst": 0.0021030405404421247,
+        "higherRelativeRMS": null
+      },
+      {
+        "a": 0.798,
+        "p": 4.85,
+        "e": 0.601,
+        "rms": 0.0035343522410187793,
+        "worst": 0.011540091647287047,
+        "higherRelativeRMS": 0.01137730690266869
+      },
+      {
+        "a": 0.453,
+        "p": 20,
+        "e": 0.11,
+        "rms": 7.041258503900557e-05,
+        "worst": 0.00014302289920300974,
+        "higherRelativeRMS": null
+      },
+      {
+        "a": -0.234,
+        "p": 8.432,
+        "e": 0.49,
+        "rms": 0.006207029883860495,
+        "worst": 0.018587909449025955,
+        "higherRelativeRMS": null
+      },
+      {
+        "a": 0.18,
+        "p": 11.234,
+        "e": 0.187,
+        "rms": 0.00026966331523852556,
+        "worst": 0.0007309496224408337,
+        "higherRelativeRMS": null
+      },
+      {
+        "a": 0.2,
+        "p": 14,
+        "e": 0.54,
+        "rms": 0.0002303535711677597,
+        "worst": 0.0005527573662425932,
+        "higherRelativeRMS": 0.0016511706523979271
+      },
+      {
+        "a": -0.409,
+        "p": 21,
+        "e": 0.619,
+        "rms": 8.075198249785277e-05,
+        "worst": 0.00015372475085222569,
+        "higherRelativeRMS": null
+      }
+    ],
+    "file": "kerr-wide.bin",
+    "sha256": "12a78afe637d8059ed390d624aae3882c2f460bb14ef6067a72d56e9de4183a0",
+    "shape": [
+      8,
+      13,
+      9
+    ],
+    "threshold": 1e-08,
+    "higher_ell_max": 7,
+    "higher_abs_n_max": 36,
+    "domain": "-0.8 <= a <= 0.8, 0.05 <= e <= 0.65, 0.4 <= p-p_sep, p <= 25. Radial coordinate log((p-p_sep)/0.4)/log((25-p_sep)/0.4)."
+  }
+}

@@ -66,3 +66,18 @@ html[lang=en] #gw #gw-header #gw-nav button{font-size:14px;padding-inline:clamp(
  html #gw #gw-header summary::after{display:none}
  html[lang=en] #gw:not(.roaming) #gw-header #gw-nav button{font-size:11px}
 }
+
+
+/* Global links and locale controls belong to the parent, tools to the scene. */
+html[data-embedded] #gw #gw-header .gw-brand{display:none}
+html[data-embedded] #gw #gw-header{padding-right:clamp(10px,2vw,24px)}
+html[data-embedded] #gw #gw-current{border:0;padding:0;margin:0}
+html[data-embedded] #gw #gw-event .gw-evtop{padding-right:0}
+html[data-embedded] #gw #gw-header :is(button,summary){font-weight:520}
+@media(max-width:900px){
+ html[data-embedded] #gw:not(.roaming) #gw-header #gw-nav{width:100%;margin-right:0}
+ html[data-embedded] #gw #gw-current{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:30%}
+}
+@media(max-width:480px){html[data-embedded] #gw.roaming #gw-header #gw-current{display:none}}
+html:not([data-gw-page]) #gw-language{display:flex;align-items:center;justify-content:center;width:auto;padding:0 9px;gap:6px}
+html:not([data-gw-page]) #gw-language svg{fill:none;stroke:currentColor;stroke-width:1.4}

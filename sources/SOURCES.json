@@ -6,7 +6,7 @@
       "id": "gwlab-v1.7",
       "kind": "local-legacy-bundle",
       "path": "legacy/gwlab-v1.7.html",
-      "sha256": "58cd031d7484cb68516088564d54d3290b484867ba0dd43511be77245b554748"
+      "sha256": "b7271419e9fff9009892c87dcc57363a787b07adc6eb244e940bcfe71654b759"
     },
     {
       "id": "gwosc-catalog",
@@ -504,6 +504,38 @@
       "url": "https://aclanthology.org/2020.eamt-1.61/",
       "model": "https://argos-net.com/v1/translate-zh_en-1_9.argosmodel",
       "license": "CC BY 4.0"
+    },
+    {
+      "id": "NR29",
+      "kind": "Single-node MPI continuation and decomposition checks",
+      "url": "https://github.com/iphysresearch/gwlab/tree/main/nr/run29",
+      "engine": "https://arxiv.org/abs/2409.10383",
+      "path": "nr/results.json",
+      "sha256": "3a63921a95d5180effdc9be6d9505dcb4d9fcd9b5f1eedcc6d1386f5f0982891"
+    },
+    {
+      "id": "Kerr-modes-fine",
+      "kind": "First-order perturbation of equatorial eccentric Kerr geodesics, detector-frame masses. Frozen snapshots only.",
+      "path": "emri/kerr-modes.bin",
+      "domain": "0.4 <= a <= 0.8, 7.5 <= p <= 10.5, 0.14 <= e <= 0.44",
+      "sha256": "711ef4f5b17ba4c0c74d6905f97aa5072654aac4d0a2c375fc91fac1ba15abf4",
+      "audit": "emri/validation.json",
+      "generator": "emri/teukolsky_modes.py",
+      "url": "https://doi.org/10.5281/zenodo.18317623",
+      "method": "https://pybhpt.readthedocs.io/en/latest/notebooks/waveform.html",
+      "reproduce": "https://github.com/iphysresearch/gwlab/blob/main/tests/emri-grid-report.py"
+    },
+    {
+      "id": "Kerr-modes-extended",
+      "kind": "First-order perturbation of equatorial eccentric Kerr geodesics, detector-frame masses. Frozen snapshots only.",
+      "path": "emri/kerr-wide.bin",
+      "domain": "-0.8 <= a <= 0.8, 0.05 <= e <= 0.65, 0.4 <= p-p_sep, p <= 25. Radial coordinate log((p-p_sep)/0.4)/log((25-p_sep)/0.4).",
+      "sha256": "12a78afe637d8059ed390d624aae3882c2f460bb14ef6067a72d56e9de4183a0",
+      "audit": "emri/validation.json",
+      "generator": "emri/teukolsky_modes.py",
+      "url": "https://doi.org/10.5281/zenodo.18317623",
+      "method": "https://pybhpt.readthedocs.io/en/latest/notebooks/waveform.html",
+      "reproduce": "https://github.com/iphysresearch/gwlab/blob/main/tests/emri-grid-report.py"
     }
   ]
 }

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html data-gw-page="sources" lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -41,8 +41,30 @@ body{font-size:15px}
 i{margin-right:8px}
 }
 </style>
-<script src="../locale/runtime.js"></script><script src="../locale/public-en.js"></script><script src="../locale/sources-en.js"></script><link rel="stylesheet" href="../locale/ui.css"></head>
-<body id="top">
+<script src="../locale/runtime.js"></script><script src="../locale/public-en.js"></script><script src="../locale/sources-en.js"></script><link rel="stylesheet" href="../locale/ui.css"><link rel="stylesheet" href="../components/sitebar.css"><script defer src="../components/sitebar.js"></script></head>
+<body id="top"><div id="sitebar" data-page="sources" translate="no">
+ <div class="sb-inner">
+  <a href="../" class="sb-brand" aria-label="GWLab"><img src="../gw.svg" width="33" height="33" alt="">GWLab</a>
+  <button type="button" class="sb-mobile" aria-controls="sb-links" aria-expanded="false">
+    <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16"/></svg>
+    <span data-en="Explore">导航</span>
+  </button>
+  <div role="navigation" aria-label="GWLab" id="sb-links">
+   <a href="../workspace.html#solar" data-route29="solar" data-en="3D scenes">三维场景</a>
+   <a href="../workspace.html#ground" class="sb-shortcut" data-route29="ground" data-en="Ground detectors">地基探测</a>
+   <a href="../workspace.html#space" class="sb-shortcut" data-route29="space" data-en="Space detectors">空基探测</a>
+   <a href="../workspace.html#gw150914" data-route29="gw150914">GW150914</a>
+   <a href="../nr/" data-route29="nr" data-en="Numerical relativity">数值相对论</a>
+   <a href="../tdi/" data-route29="tdi">TDI</a>
+   <a href="../emri/?preset=kerr" data-route29="emri">EMRI</a>
+   <a href="../workspace.html#inference" data-route29="inference" data-en="Inference">科学推断</a>
+   <a href="../sources/" data-route29="sources" data-en="References">数据与文献</a>
+   <a href="../workspace.html#teach" class="sb-shortcut" data-route29="teach" data-en="Workspace">实验工作区</a>
+  </div>
+  <span class="sb-slot"></span>
+ </div>
+</div>
+
 <header><a class="brand" href="../"><img src="../gw.svg" width="34" height="34" alt="">GWLab</a><a href="./SOURCES.json">来源清单 JSON ↗</a></header>
 <main>
 <h1>数据、文献与许可</h1>
@@ -86,7 +108,8 @@ i{margin-right:8px}
 <div class="head"><h2><i>04</i>极端质量比旋近 · EMRI</h2><a href="../emri/">探索相对论轨道 ↗</a></div>
 <p>非自旋基准按 <a href="https://arxiv.org/pdf/1506.04742#page=3">Hopper 等（2015），式 2.3–2.7</a> 积分 Schwarzschild 束缚测地线。慢演化采用 <a href="https://doi.org/10.5281/zenodo.15624459">Chapman-Bird 等发布的 FEW 数据 V2</a> 中的通量表。本页各波形快照仅描述选中轨道附近的短时信号，不保证相隔较远的快照之间相位相干。</p>
 <div class="links"><a href="https://arxiv.org/abs/2104.04582">Katz 等 · FEW §IV A</a><a href="https://arxiv.org/abs/gr-qc/0607007">Babak 等 · 近似波形</a><a href="../emri/FEW-LICENSE.txt">FEW · MIT 许可</a></div>
-<p><a href="../emri/?preset=kerr">Kerr 旋近与太极响应</a> 采用赤道束缚偏心测地线，视线倾角只改变投影。绝热演化插值 FEW V2 的 KerrEccEqFluxData.h5 通量，止于分界轨道外侧 p = pₛ + 0.25。自旋、半通径与偏心率取 (0.7, 8, 0.35) 时提供 pybhpt 1.1.1 计算的 Teukolsky 快照，截断于 ℓ ≤ 5、|n| ≤ 20。其余轨道采用四极矩近似。</p>
+<p><a href="../emri/?preset=kerr">Kerr 旋近与太极响应</a> 采用赤道束缚偏心测地线，视线倾角只改变投影。绝热演化使用 FEW V2 的 KerrEccEqFluxData.h5 通量，止于分界轨道外侧。支持在已验证范围内插值 Teukolsky 模式，或导入指定轨道的本地直算。截断模式快照、绝热轨道和四极矩近似分别标注。</p>
+<div class="links"><a href="../emri/validation.json">Teukolsky · RMS</a><a href="../emri/teukolsky_modes.py" download>下载 pybhpt 直算脚本</a><a href="https://github.com/iphysresearch/gwlab/blob/main/tests/emri-grid-check.py">独立轨道对照</a></div>
 <p>太极响应用上文的 Triangle 模拟星历，沿时变臂长光路积分双偏振并合成二代 TDI 通道。此页只传播引力波信号，未叠加仪器噪声。</p>
 <div class="links"><a href="https://arxiv.org/abs/gr-qc/0203086">Kerr 赤道测地线</a><a href="https://arxiv.org/abs/1912.07609">稳定分界</a><a href="https://zenodo.org/records/15624459">FEW V2 · 通量</a><a href="https://doi.org/10.5281/zenodo.18317623">pybhpt 1.1.1</a><a href="https://pybhpt.readthedocs.io/en/latest/notebooks/waveform.html">Teukolsky 波形方法</a></div>
 </section>
@@ -106,6 +129,8 @@ i{margin-right:8px}
 <div class="head"><h2><i>07</i>移动网格加密与共同视界</h2><a href="../workspace.html?view=merger&amp;field=mots&amp;frame=769#gw150914">查看候选面 ↗</a></div>
 <p>采用 <a href="https://github.com/IAS-Astrophysics/athenak/tree/d59a54baf7f35275998458672bd62e8eb62f19d2">AthenaK · d59a54b</a> 跟踪穿刺点。三组短程移动网格演化到 16 M，较宽间距的先导演化到 18 M。M 为几何单位下的质量时间尺度。3000 M 是计算目标。</p>
 <p><strong>共同边缘外俘获面是候选面。</strong>数值残差不证明其为最外层，也未建立长旋近波形收敛性。可查阅<a href="https://github.com/iphysresearch/gwlab/tree/main/nr/amr27">网格对照与求解记录</a>和<a href="https://github.com/iphysresearch/gwlab/blob/main/nr/amr27/results.json">原始统计</a>了解细节。</p>
+<p>分布式推进使用同一节点上的多个 MPI 进程。分别核验固定进程数重启、跨进程数重分区与跨后端计算。长旋近的内存和归档数值为初始网格估算。</p>
+<div class="links"><a href="../nr/">对照 MPI 续跑</a><a href="../nr/results.json">核验数据 · NR29</a><a href="https://github.com/iphysresearch/gwlab/tree/main/nr/run29">MPI 与 Slurm</a></div>
 <div class="links"><a href="https://arxiv.org/abs/2409.10383">AthenaK 演化</a><a href="https://arxiv.org/abs/gr-qc/0404056">TwoPunctures 初值</a><a href="https://arxiv.org/abs/gr-qc/0512169">Thornburg · 视界搜索</a><a href="https://arxiv.org/abs/2104.10265">Pook-Kolb 等 · 边缘面</a></div>
 </section>
 <section>

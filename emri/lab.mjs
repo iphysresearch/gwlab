@@ -1,4 +1,5 @@
 import {kerrSHA,teukSHA,kerrFlux,separatrix} from './kerr.mjs'
+import {wideSHA,inWide,gridSHA,inGrid,matches,surrogate,parseModes} from './modes.mjs'
 import {incident,response} from './response.mjs'
 import {ephemeris,orbitSHA,D} from '../tdi/model.mjs'
 import {tau,tSun,geodesic,cycles,samples,spectrum,clamp,inspiral,table,fluxFile,fluxSHA} from './model.mjs'
@@ -18,12 +19,15 @@ let f,params,curve,geodesics,trajectory,state,art,readings,epochAt,signalAt
 let running=false,animation=0,mark=0,tick=0,mode='time',bin=0,power
 function setup(){
  const e=number('e'),spin=number('spin'),edge=separatrix(spin,e)
- el('p').min=(Math.ceil((edge+.45)*20-1e-7)/20).toFixed(2)
+ el('p').min=el('p').step==='any'?edge+.45:(Math.ceil((edge+.45)*20-1e-7)/20).toFixed(2)
  params={spin,mass:10**number('mass'),mu:number('mu'),p:number('p'),e,distance:number('distance'),inclination:number('inclination')}
  const {p,mass,mu,distance,inclination}=params
+ el('aExact').value=spin;el('pExact').value=p;el('eExact').value=e
+ el('orbitError').hidden=true
  write('geometry',spin?'Kerr · '+(spin>0?'顺行':'逆行'):'Schwarzschild · 无自旋')
- write('spinText',spin.toFixed(2))
- write('pText',fmt(p,2));write('eText',fmt(e,2))
+ write('spinText',spin.toFixed(el('spin').step==='any'?5:2))
+ const places=el('p').step==='any'?5:2
+ write('pText',fmt(p,places));write('eText',fmt(e,places))
  write('massText',short(mass/1e4)+' 万 M☉');write('muText',mu+' M☉')
  write('distanceText',distance+' Mpc');write('inclinationText',inclination+'°')
  write('margin','稳定边界 pₛ = '+fmt(edge,2)+'　初始余量 '+fmt(p-edge,2))
@@ -136,15 +140,28 @@ function paint(){
  paintResponse()
 }
 function render(){
+ if(el('lab').hidden || !el('strain').clientWidth || !el('output').clientWidth)return
  epoch();orbit()
- const allowed=params.spin===.7&&params.p===8&&params.e===.35&&number('epoch')===0
+ const selected=selectSource()
+ const allowed=!!selected
  el('switchModel').hidden=!allowed
  const use=allowed&&teuk
  write('switchModel',use?'对照四极近似':'恢复 Teukolsky')
  pressed(el('switchModel'),use)
- write('waveModel',use?'Teukolsky · 204 组谐波':'局部四极近似')
+ const origin=use?selected.origin:'kludge'
+ const source=use?selected.source:null
+ write('waveModel',use?({grid:'Teukolsky · 精细插值',wide:'Teukolsky · 扩展插值',reference:'Teukolsky · 存档参考',local:'Teukolsky · 本地模式'})[origin]+' · '+source.modes.length:'局部四极近似')
+ write('modelLimit',use?('ℓ ≤ '+source.lmax+'　·　|n| ≤ '+source.nmax+'　·　'+(origin==='local'?'本地数据，精度由提供者核验。':'每个窗口固定一条测地线。')):
+    allowed?'已选择四极近似，可恢复相同参数的模式波形。':gridError?'网格读取失败，保留四极近似。':gridPending?'正在校验复振幅网格…':'当前点超出插值范围，可导入本地模式。')
+ const a=params.spin,{p,e}=state
+ write('modePoint','a∗ '+a.toFixed(4)+'　p '+p.toFixed(5)+'　e '+e.toFixed(5))
+ write('command','python3 -m pip install numpy scipy pybhpt==1.1.1\npython3 teukolsky_modes.py --spin '+a+' --p '+p+' --e '+e+' -o kerr-modes.json')
+ el('strain').dataset.origin=origin
+ el('output').dataset.origin=origin
+ el('output').dataset.orbit=[a,p,e].join(',')
+ el('strain').dataset.orbit=el('output').dataset.orbit
  el('strain').dataset.model=use?'teukolsky':'kludge'
- readings=incident(geodesics,params,use?modes:null)
+ readings=incident(geodesics,params,source)
  computeResponse()
  wave();signal();paint()
 }
@@ -173,6 +190,7 @@ function setView(){
 function setPreset(name,lesson=false){
  if(name==='kerr'&&!fluxK)return loadKerr(()=>setPreset(name,lesson))
  teuk=true
+ restoreSteps()
  playing(false)
  presets[name].forEach((x,i)=>{if(i===0)el('p').min='6';el(fields[i]).value=x})
  tick=name==='flower'&&!lesson?samples*.629:0
@@ -189,12 +207,38 @@ function download(name,rows){
 const cols=['M_detector_Msun','mu_detector_Msun','D_L_Mpc','inclination_deg','initial_p','initial_e']
 const attrs=()=>[params.mass,params.mu,params.distance,params.inclination,params.p,params.e]
 function bind(){
+ el('enableWide').onclick=toggleWide
+ el('exactOrbit').onsubmit=async event=>{
+  event.preventDefault()
+  if(busy)return
+  playing(false)
+  const a=number('aExact'),p=number('pExact'),e=number('eExact')
+  el('lab').inert=true;busy=true
+  try{
+   if(!event.currentTarget.checkValidity())throw Error('range')
+   await setOrbit(a,p,e)
+   teuk=true;render()
+  }catch{el('orbitError').hidden=false}
+  finally{el('lab').inert=false;busy=false}
+ }
+ el('showModes').onclick=()=>{
+  const b=el('modePanel')
+  b.hidden=!b.hidden
+  el('showModes').setAttribute('aria-expanded',String(!b.hidden))
+ }
+ el('openModes').onclick=()=>el('modeFile').click()
+ el('modeFile').onchange=importFile
+ el('dropModes').onclick=()=>{
+  localModes=null;teuk=true
+  el('dropModes').hidden=true;write('importStatus','已清除本地模式。')
+  render()
+ }
  el('switchModel').onclick=()=>{teuk=!teuk;render()}
  el('runDetector').onclick=()=>playing(!running)
  el('output').onclick=e=>seek(projected.position(e.offsetX)*samples)
- el('exportPhase').onclick=()=>download('taiji-'+detector.channel,[[...cols,'spin','epoch_s','p','e','model_teukolsky','orbit_day','lon_deg','lat_deg','psi_deg','t_s','h_plus','h_cross','phase_rad_'+detector.channel,...(detector.channel.length===2?['light_time_s','retarded_receive_s']:[])],...readings.data.map((s,i)=>{
+ el('exportPhase').onclick=()=>download('taiji-'+detector.channel,[[...cols,'spin','epoch_s','p','e','model_teukolsky','orbit_day','lon_deg','lat_deg','psi_deg','t_s','h_plus','h_cross','phase_rad_'+detector.channel,...(detector.channel.length===2?['light_time_s','retarded_receive_s']:[]),'waveform_origin'],...readings.data.map((s,i)=>{
   const v=projected.series[i]
-  return [...attrs(),params.spin,state.seconds,state.p,state.e,+(el('strain').dataset.model==='teukolsky'),detector.day,detector.lon,detector.lat,detector.psi,s.t,s.plus,s.cross,v.phase,...(v.tau?[v.tau,v.arrival]:[])]
+  return [...attrs(),params.spin,state.seconds,state.p,state.e,+(el('strain').dataset.model==='teukolsky'),detector.day,detector.lon,detector.lat,detector.psi,s.t,s.plus,s.cross,v.phase,...(v.tau?[v.tau,v.arrival]:[]),el('strain').dataset.origin]
  })])
  for(const k of ['lon','lat','day','psi','channel'])el(k).oninput=()=>{
    playing(false);computeResponse();paintResponse()
@@ -202,6 +246,7 @@ function bind(){
  fields.forEach(k=>el(k).oninput=()=>{
   playing(false)
   if(k==='spin'&&number('spin')&&!fluxK)return loadKerr(()=>el(k).oninput())
+
   setup()
   if(k==='p'||k==='e'||k==='spin')updateTrack()
   render()
@@ -253,13 +298,82 @@ function bind(){
  document.addEventListener('visibilitychange',()=>{if(document.hidden)playing(false)})
  el('save').onclick=()=>{
   const model=el('strain').dataset.model
-  download(model,[[...cols,'epoch_s','p','e','window_t_s','r_over_rg','chi_rad','phi_rad','strain_plus_'+model,'strain_cross_'+model,...(params.spin?['spin']:[])],...readings.data.map(s=>[...attrs(),state.seconds,state.p,state.e,s.t,s.r,s.chi,s.phi,s.plus,s.cross,...(params.spin?[params.spin]:[])])])
+  const extra=params.spin||model==='teukolsky'
+  download(model,[[...cols,'epoch_s','p','e','window_t_s','r_over_rg','chi_rad','phi_rad','strain_plus_'+model,'strain_cross_'+model,...(extra?['spin','waveform_origin']:[])],...readings.data.map(s=>[...attrs(),state.seconds,state.p,state.e,s.t,s.r,s.chi,s.phi,s.plus,s.cross,...(extra?[params.spin,el('strain').dataset.origin]:[])])])
  }
  el('history').onclick=()=>download('adiabatic',[[...cols,'epoch_s','p','e','margin','rp_over_rg','ra_over_rg',...(params.spin?['spin']:[])],...trajectory.map(s=>[...attrs(),s.time*state.scale,s.p,s.e,s.p-separatrix(params.spin,s.e),s.p/(1+s.e),s.p/(1-s.e),...(params.spin?[params.spin]:[])])])
  let resize
  new ResizeObserver(()=>{cancelAnimationFrame(resize);resize=requestAnimationFrame(render)}).observe(el('lab'))
 }
 let constellation,detector,projected,fluxK,modes,teuk=true,busy=false
+let grid,gridPending,gridError=false,localModes
+let wideGrid,wideEnabled=false
+async function toggleWide(){
+ const button=el('enableWide')
+ button.disabled=true
+ try{
+  if(!wideGrid){
+   write('wideStatus','正在校验扩展网格…')
+   wideGrid=surrogate(await verified('./kerr-wide.bin',wideSHA),true)
+  }
+  wideEnabled=!wideEnabled
+  write('enableWide',wideEnabled?'停用扩展网格':'启用扩展网格')
+  write('wideStatus',wideEnabled?'扩展网格已启用。':'扩展网格已停用。')
+  pressed(button,wideEnabled)
+  teuk=true;render()
+ }catch{
+  write('wideStatus','扩展网格校验失败，可重试。')
+ }finally{button.disabled=false}
+}
+function restoreSteps(){
+ for(const [id,step] of [['spin',.05],['p',.05],['e',.01]])el(id).step=step
+}
+function selectSource(){
+ const a=params.spin,{p,e}=state
+ if(matches(localModes,a,p,e))return {source:localModes,origin:'local'}
+ if(!inGrid(a,p,e))return wideEnabled&&inWide(a,p,e)?{source:wideGrid(geodesics),origin:'wide'}:null
+ if(grid)return {source:grid(geodesics),origin:'grid'}
+ if(!gridPending&&!gridError){
+  gridPending=verified('./kerr-modes.bin',gridSHA)
+   .then(bytes=>{grid=surrogate(bytes)})
+   .catch(async()=>{
+      gridError=true
+      try{modes=JSON.parse(new TextDecoder().decode(await verified('./teukolsky.json',teukSHA)))}catch{}
+   })
+   .finally(()=>{gridPending=null;render()})
+ }
+ return matches(modes,a,p,e)?{source:modes,origin:'reference'}:null
+}
+async function setOrbit(a,p,e){
+ if(e<.05||e>.65||p>25||Math.abs(a)>.8||p<separatrix(a,e)+.45-1e-10)throw Error('margin')
+ if(a&&!fluxK)await getKerr()
+ const next=inspiral(a?fluxK:f,p,e,300,a)
+ for(const id of ['spin','p','e'])el(id).step='any'
+ el('p').min=1
+ el('spin').value=a;el('p').value=p;el('e').value=e
+ setup();trajectory=next;el('epoch').value=0;tick=0
+}
+async function importFile(){
+ const file=el('modeFile').files?.[0]
+ el('modeFile').value=''
+ if(!file||busy)return
+ playing(false);busy=true;el('lab').inert=true
+ try{
+  if(file.size>6000000)throw Error('size')
+  const source=parseModes(await file.text())
+  if(!matches(source,params.spin,state.p,state.e)){
+   // An exported later epoch is allowed at its original timeline location.
+   // A new initial orbit needs the same buffer as an initial slider choice.
+   const {a,p,e}=source
+   await setOrbit(a,p,e)
+  }
+  localModes=source;teuk=true;el('dropModes').hidden=false
+  write('importStatus','已采用本地模式。修改轨道后，仅在参数吻合时启用。')
+  render()
+ }catch{
+  write('importStatus','未能导入。请检查文件格式、轨道参数与稳定边界余量。')
+ }finally{busy=false;el('lab').inert=false}
+}
 function computeResponse(){
  el('day').max=Math.min(362,Math.floor(364-readings.seconds/D))
  detector={channel:el('channel').value}
@@ -299,8 +413,7 @@ async function verified(url,hash){
  return bytes
 }
 async function getKerr(){
- const [raw,m]=await Promise.all([verified('./kerr-flux.bin',kerrSHA),verified('./teukolsky.json',teukSHA)])
- modes=JSON.parse(new TextDecoder().decode(m));fluxK=kerrFlux(raw)
+ fluxK=kerrFlux(await verified('./kerr-flux.bin',kerrSHA))
 }
 async function loadKerr(next){
  if(busy)return

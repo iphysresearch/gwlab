@@ -2,7 +2,7 @@
 (()=>{
  'use strict'
  const root=document.documentElement,key='gwlab.lang.v28',dict=new Map(),memo=new Map(),original=new WeakMap()
- let parentUI=null,preferred,button
+ let parentUI=null,preferred,button,caption
  try{if(parent!==window) parentUI=parent.GWEnglish}catch{}
  try{preferred=localStorage.getItem(key)}catch{}
  const valid=v=>['zh','en'].includes(v)
@@ -12,6 +12,7 @@
  const normalize=x=>x.trim().replace(/\s+/g,' ')
  const blocked='script,style,noscript,textarea,template,.katex,math,[translate=no],#gw-language,[contenteditable=true]'
  const read=(el,k='')=>k?el.getAttribute(k):el.data
+ const rules=[]
  let max=0
  function add(words){
    for(const [k,v] of Object.entries(words)){
@@ -22,6 +23,10 @@
  }
  function convert(s){
    const id=normalize(s)
+   for(const [pattern,format] of rules){
+     const hit=pattern.exec(id)
+     if(hit)return s.replace(s.trim(),()=>format(...hit))
+   }
    if(dict.has(id))return s.replace(s.trim(),()=>dict.get(id))
    if(memo.has(s))return memo.get(s)
    // Scientific values, units and user-provided non-Chinese text remain literal.
@@ -50,7 +55,7 @@
    if(!cur)return
    let state=original.get(el)
    const prev=state?.[k], raw=prev?.display===cur?prev.raw:cur
-   if(!han.test(raw))return
+   if(!han.test(raw)){if(state)delete state[k];return}
    if(!state){state=Object.create(null);original.set(el,state)}
    const display=t(raw)
    state[k]={raw,display}
@@ -71,7 +76,8 @@
  function label(){
    if(!button)return
    const zh=ui.lang==='zh'
-   button.textContent=zh?'中/英':'CN/EN'
+   caption.textContent=zh?'English':'中文'
+   button.lang=zh?'en':'zh-CN'
    button.title=zh?'Switch to English':'切换至中文'
    button.setAttribute('aria-label',button.title)
  }
@@ -87,19 +93,24 @@
    window.dispatchEvent(new CustomEvent('gw-language',{detail:code}))
    window.dispatchEvent(new Event('resize'))
  }
- const ui=window.GWEnglish={lang,add,t,set}
+ const ui=window.GWEnglish={lang,add,t,set,patterns(entries){rules.push(...entries);memo.clear()}}
  const ctx=window.CanvasRenderingContext2D?.prototype
  if(ctx)for(const name of ['fillText','measureText','strokeText']){
    const draw=ctx[name]
    ctx[name]=function(s,...args){return draw.call(this,t(s),...args)}
  }
  document.addEventListener('DOMContentLoaded',()=>{
-   if(!parentUI){
+   if(parentUI){root.dataset.embedded='true'}else{
      button=document.createElement('button')
      button.id='gw-language'
+     button.setAttribute('translate','no')
+     button.innerHTML='<svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.4"/><ellipse cx="10" cy="10" rx="3.8" ry="8.4"/><path d="M2 10h16"/></svg>'
+     caption=document.createTextNode('')
+     button.append(caption)
      button.type='button'
      button.addEventListener('click',()=>set(ui.lang==='zh'?'en':'zh',true))
-     document.body.append(button);label()
+     const slot=document.querySelector('#sitebar .sb-slot')||document.body
+     slot.append(button);label()
    }
    if(ui.lang==='en')visit(root)
    new MutationObserver(records=>{
