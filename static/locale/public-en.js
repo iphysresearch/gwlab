@@ -37,3 +37,9 @@ window.GWEnglish.add({
  '查找文献':'Search references','查找数据、方法、作者或 DOI':'Search data, methods, authors or DOI',
  '查找实验':'Find an experiment','实验工作区 · GWLab':'Workspace · GWLab'
 })
+
+window.GWEnglish.add({
+ '让太极、LISA 和天琴追踪同一个波源，':'Track one source with Taiji, LISA and TianQin.',
+ '从地面实测中辨认黑洞并合。':'Find black hole mergers in ground-based data.',
+ '空间联合观测':'Space network','对比地面事件':'Compare ground events'
+})

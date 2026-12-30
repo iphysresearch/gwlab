@@ -104,3 +104,20 @@ html:is([data-gw-page=tdi],[data-gw-page=emri],[data-gw-page=nr]) :is(input[type
  #previews31 .info31{min-height:24px}
  #previews31 .read31 span{column-gap:11px}
 }
+
+/* Respect the available space for bilingual navigation and keep active
+   subviews reachable while the parent experiment is open. */
+@media (min-width:1031px) {
+ #sitebar .sb-inner{gap:clamp(12px,1.5vw,25px);padding-inline:clamp(14px,2vw,34px)}
+ #sitebar #sb-links{gap:clamp(13px,1.42vw,22px)}
+ #sitebar #sb-links [data-route29=nr]::before{left:calc(-.7vw - 3px)}
+}
+@media (min-width:1031px) and (max-width:1359px){
+ #sitebar #sb-links a{font-size:13px;letter-spacing:0}
+ #sitebar #sb-links a:is([data-route29=gw150914],[data-route29=inference]):not([aria-current]){display:none}
+}
+@media (min-width:1031px) and (max-width:1159px){
+ #sitebar .sb-inner,#sitebar #sb-links{gap:11px}
+ #sitebar #sb-links a{font-size:12.5px}
+ #sitebar #sb-links a svg{display:none}
+}

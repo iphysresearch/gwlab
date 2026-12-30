@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#06131f">
+<title>空间联合观测 · GWLab</title>
+<link rel="icon" href="../gw.svg">
+<link rel="stylesheet" href="./network.css">
+</head>
+<body>
+<main id="array" translate="no">
+ <svg class="icons" aria-hidden="true"><defs>
+  <symbol id="repeat" viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8 8 0 1 1 1.8 7"/></symbol>
+  <symbol id="chain" viewBox="0 0 24 24"><path d="m9 15 6-6m-3-2 2-2a4 4 0 0 1 6 6l-3 3m-5 3-2 2a4 4 0 1 1-6-6l3-3"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m5-5-5 5-5-5M4 16v4h16v-4"/></symbol>
+  <symbol id="crosshair" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/></symbol>
+  <symbol id="chevron" viewBox="0 0 24 24"><path d="m8 5 7 7-7 7"/></symbol>
+ </defs></svg>
+ <div class="topline">
+  <div><h1 data-en="Space detector network">空间联合观测</h1><span class="sim" data-en="Simulation">模拟</span></div>
+  <div class="tools">
+   <button id="reset"><svg><use href="#repeat"/></svg><span data-en="Reset">重置</span></button>
+   <button id="share"><svg><use href="#chain"/></svg><span data-en="Copy link">复制链接</span></button>
+   <button class="primary" id="download" disabled><svg><use href="#down"/></svg><span data-en="Export CSV">导出 CSV</span></button>
+  </div>
+ </div>
+ <div id="notice" role="status" hidden></div>
+ <div class="instrument">
+  <div class="atlas">
+   <div class="bar orbitbar">
+    <div id="targets" class="tabs">
+     <button data-focus="all" data-en="All orbits">轨道全景</button>
+     <button data-focus="taiji" data-en="Taiji">太极</button>
+     <button data-focus="lisa">LISA</button>
+     <button data-focus="tianqin" data-en="TianQin">天琴</button>
+    </div>
+    <div class="tools"><label><input type="checkbox" id="wave" checked><span data-en="Wavefronts">波前</span></label><button id="home"><svg><use href="#crosshair"/></svg><span data-en="Recenter">视角复位</span></button></div>
+   </div>
+   <div class="stage">
+    <canvas id="spaceMap" tabindex="0" aria-label="三维轨道"></canvas>
+   </div>
+   <div class="timebar">
+    <div class="playrow">
+     <button id="play" class="primary" aria-label="播放"><svg viewBox="0 0 20 20"><path d="M6 4l9 6-9 6z"/></svg></button>
+     <select id="speed" aria-label="模拟速度"><option value="1">1×</option><option value="60" selected>60×</option><option value="3600">1 h/s</option><option value="86400">1 d/s</option></select>
+     <output id="clock"></output>
+     <div class="advance"><button id="prev"><svg><use href="#chevron"/></svg></button><span data-en="Day">天</span><input id="day" type="number" min="0" max="365" step="1" value="0" aria-label="模拟日"><button id="next"><svg><use href="#chevron"/></svg></button></div>
+    </div>
+    <input type="range" min="0" max="31557600" value="43200" step="1" id="year" aria-label="模拟时间">
+    <div class="ticks"><span>0</span><span>90</span><span>180</span><span>270</span><span>365.25 d</span></div>
+   </div>
+  </div>
+  <section class="control">
+   <div class="bar"><h2 data-en="Shared source">共同波源</h2><select id="preset" aria-label="模拟源"></select></div>
+   <div id="parameters"></div>
+   <div class="matrix">
+    <h2 data-en="Arrival and response">到时与响应</h2>
+    <table>
+     <thead><tr><th data-en="Detector">探测器</th><th id="light"></th><th data-en="Delay / s">时差 / s</th><th id="unit"></th></tr></thead>
+     <tbody id="samples"></tbody>
+    </table>
+    <div id="explain"></div>
+   </div>
+  </section>
+ </div>
+ <section class="plots" aria-labelledby="analysis">
+  <div class="bar chartbar">
+   <h2 id="analysis" data-en="Detector response">探测器响应</h2>
+   <div class="tabs" id="modes">
+    <button data-mode="trace" data-en="Time series">读出波形</button>
+    <button data-mode="year" data-en="Annual modulation">周年调制</button>
+    <button data-mode="scan" data-en="Frequency response">频率响应</button>
+   </div>
+   <div class="chooser">
+    <label><span data-en="Channel">通道</span><select id="channel"></select></label>
+    <label id="interval"><select id="cycles" aria-label="周期数"></select></label>
+    <label><input type="checkbox" id="norm"><span data-en="Normalize each">各自归一</span></label>
+   </div>
+  </div>
+  <div class="readbar"><div id="legend"></div><output id="where"></output></div>
+  <div class="graph">
+   <canvas id="graph" tabindex="0" role="slider" aria-label="响应曲线" aria-orientation="horizontal"></canvas>
+   <span id="pending" hidden data-en="Computing…">计算中…</span>
+  </div>
+  <p id="caution" hidden data-en="At low frequencies the T channel can approach a null, especially for TianQin. Floating-point cancellation can dominate tiny values. Normalization can amplify this numerical error.">低频 T 通道接近相消，天琴尤为明显。极小读数可能受浮点误差主导，各自归一会放大这一误差。</p>
+  <p id="guide"></p>
+ </section>
+ <div class="notes">
+  <div><h3 data-en="Orbits and time">轨道与时钟</h3>
+   <p data-en="The clock starts with Earth on the positive ecliptic x-axis. Taiji leads Earth by 20° and LISA trails by 20°. TianQin orbits Earth with its normal pointing toward RX J0806.3+1527. Analytic trajectories, no mission ephemeris or UTC.">第 0 天地球位于黄道坐标 x 正轴。太极领先地球 20°，LISA 落后 20°，天琴绕地球运行，星座法向指向 RX J0806.3+1527。采用解析轨道，模拟时钟与实际任务星历和 UTC 无关。</p>
+   <p data-en="Drag to rotate, scroll to zoom or double-click a constellation. Sizes of bodies and spacecraft are enlarged. The overview shows projected phase fronts on the ecliptic when resolved. Close-ups follow each constellation’s center.">拖动旋转，滚轮缩放，双击星座进入近景。天体与航天器尺寸已放大。全景在可分辨时显示等相位面与黄道面的交线，近景跟随星座中心。</p>
+   <a href="https://arxiv.org/abs/2010.00771">LISA · Taiji</a>　<a href="https://arxiv.org/abs/1803.03368">TianQin</a>
+  </div>
+  <div><h3 data-en="What is measured?">读数的物理含义</h3>
+   <p data-en="One circular monochromatic binary drives all three detectors. Longitude and latitude locate the source on the ecliptic sky. Inclination sets the two polarizations, ψ rotates the polarization basis and φ₀ sets the phase at the Sun at t = 0. Presets are illustrative.">三座探测器接收同一圆轨道双星的单频平面波。黄经、黄纬指定来向，倾角决定两种偏振的比例，ψ 旋转偏振基，φ₀ 是零时刻的日心相位。预设为模拟参数。</p>
+   <p data-en="The output is a dimensionless fractional frequency shift Δν/ν from the wave alone. TDI uses nested moving-arm delays. A, E, T combine X₂, Y₂, Z₂. Instrument noise, duty cycles and data gaps are omitted. Larger signals alone do not imply better sensitivity.">纵轴为引力波单独引起的分数频率变化 Δν/ν。时延干涉采用运动臂的嵌套时延，A、E、T 由 X₂、Y₂、Z₂ 线性组合。未加入仪器噪声、占空比或数据缺口，响应大小不能直接代表灵敏度。</p>
+   <a href="https://arxiv.org/abs/gr-qc/0209011" data-en="Link response">链路响应</a>　<a href="https://arxiv.org/abs/2212.05967" data-en="Second-generation TDI">二代 TDI</a>　<a href="https://arxiv.org/abs/2103.06976" data-en="Doppler delays">多普勒时延</a>　<a href="https://github.com/iphysresearch/gwlab/blob/v3.0/static/network/METHODS.md" data-en="Model equations">模型方程</a>
+  </div>
+ </div>
+</main>
+<script type="module" src="./app.mjs"></script>
+</body>
+</html>

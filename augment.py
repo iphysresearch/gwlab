@@ -1,4 +1,4 @@
-"""NR31 assembly. Data are built separately. CI only needs Python."""
+"""GWLab v3.0 assembly. Data are built separately. CI only needs Python."""
 import re,base64,hashlib,json,shutil,sys,subprocess
 from pathlib import Path
 from nr.assemble import install
@@ -241,9 +241,32 @@ See [Drasco and Hughes](https://arxiv.org/abs/gr-qc/0509101) for the generic-orb
 
 [Phase checks](../emri/phase31.json) used [KerrGeoPy](https://github.com/BlackHolePerturbationToolkit/KerrGeoPy) and pybhpt offline. The [workspace](../lab/) uses the same released GWOSC data and Triangle Simulator ephemeris as the detector experiments. Details and provenance are on the [sources page](../sources/).
 """)
+    doc['release']='v3.0'
+    def cite3(name,path,kind,url,**details):
+        doc['sources'].append(dict(id=name,path=path,kind=kind,url=url,
+            sha256=hashlib.sha256((out/path).read_bytes()).hexdigest(),**details))
+    cite3('Space-network','network/model.mjs','Analytic Taiji, LISA and TianQin signal response',
+          'https://arxiv.org/abs/2212.05967',references=['https://arxiv.org/abs/'+n for n in
+          ['2010.00771','1803.03368','gr-qc/0209011','2103.06976']],method='network/METHODS.md')
+    catalog=json.loads((out/'events/catalog.json').read_bytes())
+    if catalog['schema']!='gwlab.events/1' or len(catalog['events'])!=5 or sum(len(e['files']) for e in catalog['events'])!=13:
+        raise ValueError('Incomplete GWOSC comparison set')
+    cite3('GWTC-1-grid','events/catalog.json','GWTC-1 strain sources and acquisition metadata',catalog['catalog'],license='CC-BY-4.0')
+    for event in catalog['events']:
+        cite3('GWOSC-'+event['key'],'events/'+event['name']+'.json','Derived 4096 Hz strain windows, spectra and diagnostics',
+            event['catalog'],license='CC-BY-4.0',credit='GWOSC, LIGO Scientific Collaboration and Virgo Collaboration',
+            method='events/METHODS.md',originals=event['files'])
+    with p.open('a',encoding='utf-8') as fp:
+        fp.write("""
+## GWLab v3.0
+
+[Event comparisons](../events/) use derived [GWTC-1](https://gwosc.org/GWTC-1/) data from GWOSC, the LIGO Scientific Collaboration and Virgo Collaboration under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Processing and attribution](../events/METHODS.md) · [Originals and checksums](../events/catalog.json).
+
+[Space detector network](../network/) uses analytic trajectories and a simulated monochromatic source. [Model references](../network/METHODS.md).
+""")
     dump(s,doc)
     subprocess.run([sys.executable,str(base/'manifest20.py'),str(out)],check=True)
     release=json.loads((out/'RELEASE.json').read_bytes())
-    dump(out/'ROLLBACK.json',dict(schema='gwlab.rollback.v2',current=dict(version='NR31',manifest_sha256=release['manifest']['sha256']),
-        previous=dict(commit='81bf29fd7eebe9f31b319e4953e2f50e1a0d2e03',path='https://github.com/iphysresearch/gwlab/tree/nr30'),
+    dump(out/'ROLLBACK.json',dict(schema='gwlab.rollback.v2',current=dict(version='v3.0',manifest_sha256=release['manifest']['sha256']),
+        previous=dict(commit='d57563b44aa0f5ce442990a7243848a20e17f073',path='https://github.com/iphysresearch/gwlab/tree/nr31'),
         original='https://github.com/iphysresearch/iphysresearch.github.io/tree/eaa39b12d5cf9650435b33c86258e01072b11881/gwlab'))

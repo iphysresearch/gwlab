@@ -1,6 +1,6 @@
 # 工作区构建
 
-在项目根目录运行以下命令。Python 3.9 及以上版本可直接完成 NR31 构建，全程读取仓库内的公开文件。
+在项目根目录运行以下命令。Python 3.9 及以上版本可直接完成 v3.0 构建，全程读取仓库内的公开文件。
 
 ```sh
 python3 build.py --out dist
@@ -112,5 +112,20 @@ for browser in chromium firefox; do
   for spec in panels31 emri-phase31 observatory31; do
     BROWSER="$browser" node "tests/$spec.cjs" http://127.0.0.1:8000/ "screens/$browser-$spec"
   done
+done
+```
+
+## v3.0 联合观测与事件对比 / Network and event comparison
+
+常规构建使用已校验的数据，无需联网下载 HDF5 文件。可按[地面数据处理记录](static/events/METHODS.md)复算，也可按[空间响应方法](static/network/METHODS.md)独立核查链路和 TDI。启动本地服务器后，在仓库根目录执行以下检查。
+
+The static build ships the verified event data and the reference vectors. To reproduce the data separately, see the [event pipeline](static/events/METHODS.md) and [network model](static/network/METHODS.md). With the local server running, run these checks from the repository root.
+
+```sh
+node tests/network3-model.cjs
+node tests/events3-model.cjs
+for browser in chromium firefox; do
+  BROWSER=$browser node tests/network3.cjs http://127.0.0.1:8000/
+  BROWSER=$browser node tests/events3.cjs http://127.0.0.1:8000/
 done
 ```
