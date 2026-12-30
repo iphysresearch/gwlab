@@ -7,6 +7,11 @@ on:
     branches: [main]
   workflow_dispatch:
     inputs:
+      arm64:
+        description: 'Use GitHub-hosted Ubuntu ARM64 for both browser checks and deployment'
+        type: boolean
+        default: false
+        required: false
       revision:
         description: 'Rollback to a full 40-character SHA from main history, or leave empty for current main'
         required: false
@@ -23,7 +28,7 @@ concurrency:
 jobs:
   verify:
     if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
-    runs-on: ubuntu-24.04
+    runs-on: ${{ inputs.arm64 && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
     timeout-minutes: 18
     strategy:
       fail-fast: false
@@ -166,7 +171,7 @@ jobs:
   deploy:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: verify
-    runs-on: ubuntu-24.04
+    runs-on: ${{ inputs.arm64 && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
     timeout-minutes: 12
     permissions:
       pages: write
