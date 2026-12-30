@@ -294,9 +294,19 @@ export function createOrbits(canvas,{onSelect=()=>{},onFocus=()=>{}}={}){
      if(hi||selected){
        g.setLineDash([2,5]);ring(q,r+6,color+'98',1);g.setLineDash([])
      }
+     // The thin annulus indicates expected availability at this epoch.
+     // Leave velocities, positions, and the optical links untouched.
+     if(state.availability){
+       const level=state.availability[id]
+       ring(q,r+10,'#799fb84d',1)
+       if(level>0){
+         g.beginPath();g.arc(x,y,r+10,-pi/2,turn*level-pi/2)
+         g.lineWidth=2.2;g.strokeStyle=color;g.stroke()
+       }
+     }
      hitCircle(id,q,r+4)
      const str=body?label('天琴 · 地球',W<460?'TianQin':'TianQin · Earth'):id==='taiji'?label('太极','Taiji'):'LISA'
-     named.unshift(()=>candidateTag(id,q,r+5,str,color,x>W*.83?pi:0,selected||hi))
+     named.unshift(()=>candidateTag(id,q,r+11,str,color,x>W*.83?pi:0,selected||hi))
    }
    for(const name of named)name()
    return crests

@@ -2,6 +2,12 @@
 
 [联合工作区 / Workspace](./) · [模型 / Model](model.mjs) · [图表与 CSV / Plots and CSV](analysis.mjs)
 
+## v3.1 联合探测 / Network forecast
+
+同一波源、轨道和时钟驱动两个计算。逐时读出使用下文的运动臂延迟。联合探测使用[仪器噪声与灵敏度](NOISE.md)和[慢变等臂 A/E 近似](FORECAST.md)，对观测窗口内的响应积分。天琴低频端与 TDI 零点附近须注意两种响应的差异。
+
+Both calculations share one binary, orbit model and clock. The time traces use the moving-arm delays below. The forecast integrates a [slowly varying equal-arm A/E response](FORECAST.md) over the schedule with [instrumental noise](NOISE.md). Check the approximation near TDI nulls and at low frequencies for TianQin.
+
 ## 口径与边界
 
 三座星座使用同一个日心黄道参考系和接收时刻。模拟第 0 天，地球位于黄道正 x 轴。时钟以秒计，原点没有指定 UTC。规定的年长为 365.25 天。下表是解析设计构型。相位零点和航天器编号是本实验的约定。轨道没有使用任务飞行星历，不涉及实测仪器数据。

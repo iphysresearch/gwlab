@@ -1,6 +1,6 @@
 {
   "schema": "gwlab.sources.v2",
-  "release": "v3.0",
+  "release": "v3.1",
   "sources": [
     {
       "id": "gwlab-v1.7",
@@ -628,6 +628,29 @@
         "https://arxiv.org/abs/2103.06976"
       ],
       "method": "network/METHODS.md"
+    },
+    {
+      "id": "Space-noise",
+      "path": "network/noise.mjs",
+      "kind": "Instrumental A/E noise and sky-averaged sensitivity",
+      "url": "https://arxiv.org/abs/1803.01944",
+      "sha256": "2ffbdafe789921b22103c9d4eedf67720aaf75fc5413718541934dd025e0b7ab",
+      "references": [
+        "https://arxiv.org/abs/2008.05812",
+        "https://arxiv.org/abs/1803.03368"
+      ],
+      "method": "network/NOISE.md"
+    },
+    {
+      "id": "Space-forecast",
+      "path": "network/forecast.mjs",
+      "kind": "Single and network SNR and local Fisher ellipses",
+      "url": "https://doi.org/10.1103/PhysRevD.103.103013",
+      "sha256": "92184dc9c0a9f838ce5c0d80c3ca06bc33b9194c1875244d652357c76b45e73d",
+      "references": [
+        "https://arxiv.org/abs/2502.20138"
+      ],
+      "method": "network/FORECAST.md"
     },
     {
       "id": "GWTC-1-grid",

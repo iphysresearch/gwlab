@@ -106,8 +106,8 @@ See [Drasco and Hughes](https://arxiv.org/abs/gr-qc/0509101) for the generic-orb
 
 [Phase checks](../emri/phase31.json) used [KerrGeoPy](https://github.com/BlackHolePerturbationToolkit/KerrGeoPy) and pybhpt offline. The [workspace](../lab/) uses the same released GWOSC data and Triangle Simulator ephemeris as the detector experiments. Details and provenance are on the [sources page](../sources/).
 
-## GWLab v3.0
+## GWLab v3.1
 
 [Event comparisons](../events/) use derived [GWTC-1](https://gwosc.org/GWTC-1/) data from GWOSC, the LIGO Scientific Collaboration and Virgo Collaboration under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Processing and attribution](../events/METHODS.md) · [Originals and checksums](../events/catalog.json).
 
-[Space detector network](../network/) uses analytic trajectories and a simulated monochromatic source. [Model references](../network/METHODS.md).
+[Space detector network](../network/) uses analytic trajectories and a simulated monochromatic source. [Moving-arm model](../network/METHODS.md) · [Instrument noise](../network/NOISE.md) · [SNR and Fisher forecasts](../network/FORECAST.md).
