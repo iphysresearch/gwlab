@@ -1,0 +1,153 @@
+<!doctype html>
+<html data-gw-page="network" lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#06131f">
+<title>逐颗分离双白矮星 · GWLab</title>
+<link rel="icon" href="../gw.svg">
+<link rel="stylesheet" href="./subtract.css">
+<script src="../locale/runtime.js"></script><script src="../locale/public-en.js"></script><link rel="stylesheet" href="../locale/ui.css"><link rel="stylesheet" href="../components/sitebar.css"><link rel="stylesheet" href="../components/lab30.css"><script defer src="../components/catalog30.js"></script><script defer src="../components/sitebar.js"></script><link rel="stylesheet" href="../components/studio31.css"></head>
+<body><div id="sitebar" data-page="network" data-base="../" translate="no">
+ <div class="sb-inner">
+  <a href="../" class="sb-brand" aria-label="GWLab"><img src="../gw.svg" width="33" height="33" alt="">GWLab</a>
+  <button type="button" class="sb-mobile" aria-controls="sb-links" aria-expanded="false">
+   <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16"/></svg>
+   <span data-en="Menu">导航</span>
+  </button>
+  <div role="navigation" aria-label="GWLab" id="sb-links">
+   <a href="../lab/" data-route29="labdir" data-en="Workspace">实验工作区</a>
+   <a href="../workspace.html#solar" data-route29="solar" data-en="3D scenes">三维场景</a>
+   <a href="../network/" data-route29="network">
+    <svg viewBox="0 0 22 22" width="19" height="19" aria-hidden="true"><path d="m5 14 5-9m2 0 5 9M6 16h10"/><circle cx="11" cy="4" r="2"/><circle cx="4" cy="16" r="2"/><circle cx="18" cy="16" r="2"/></svg>
+    <span data-en="Space network">空间联合观测</span>
+   </a>
+   <a href="../events/" data-route29="events">
+    <svg viewBox="0 0 22 22" width="19" height="19" aria-hidden="true"><path d="M1 11h2.5l1-2 2 5 2-8 2.5 12 2.5-15 2.5 12 1.5-6 1 2H21"/></svg>
+    <span data-en="Ground events">地面事件</span>
+   </a>
+   <a href="../nr/" data-route29="nr" data-en="NR archive">NR 归档</a>
+   <a href="../sources/" data-route29="sources" data-en="Sources">数据与文献</a>
+   <button type="button" id="sb-tools" aria-expanded="false" aria-controls="sb-panel">
+    <span data-en="Lab tools">实验工具</span>
+    <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
+   </button>
+   <div id="sb-panel">
+    <div role="group" aria-labelledby="sb-space">
+     <strong id="sb-space" data-en="Space interferometry">空间干涉测量</strong>
+     <a href="../tdi/" data-route29="tdi" data-en="Taiji TDI">太极 TDI</a>
+     <a href="../tdi/instrument.html" data-route29="instrument" data-en="Instrument readouts">仪器读出</a>
+     <a href="../emri/?preset=kerr" data-route29="emri" data-en="Equatorial EMRIs">赤道 EMRI</a>
+     <a href="../emri/inclined.html" data-route29="inclined" data-en="Inclined EMRIs">倾斜 EMRI</a>
+    </div>
+    <div role="group" aria-labelledby="sb-data">
+     <strong id="sb-data" data-en="Data analysis">数据分析</strong>
+     <a href="../workspace.html#gw150914" data-route29="gw150914" data-en="GW150914 strain">GW150914 实测</a>
+     <a href="../workspace.html#discovery" data-route29="discovery" data-en="Signal detection">信号发现</a>
+     <a href="../workspace.html#inference" data-route29="inference" data-en="Inference">科学推断</a>
+     <a href="../workspace.html#teach" data-route29="teach" data-en="Event studies">事件研究</a>
+    </div>
+    <div role="group" aria-labelledby="sb-detectors">
+     <strong id="sb-detectors" data-en="Detectors &amp; tours">探测器与漫游</strong>
+     <a href="../workspace.html#space" data-route29="space" data-en="Taiji constellation">太极星座</a>
+     <a href="../workspace.html#ground" data-route29="ground" data-en="Ground detectors">地基探测</a>
+     <a href="../workspace.html#joint" data-route29="joint" data-en="Ground &amp; space">地空联测</a>
+     <a href="../workspace.html#chain" data-route29="chain" data-en="Measurement chain">测量链与噪声</a>
+    </div>
+   </div>
+  </div>
+  <button type="button" id="sb-search" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k" aria-label="查找实验">
+   <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><circle cx="8" cy="8" r="5.7"/><path d="m12.5 12.5 5 5"/></svg>
+  </button>
+  <span class="sb-slot"></span>
+ </div>
+</div>
+
+<main id="subtract" translate="no" data-ready="false">
+ <header class="line">
+  <div class="group"><h1 data-en="Resolving double white dwarfs">逐颗分离双白矮星</h1>
+   <a id="location" href="./galaxy.html" data-en="Binary catalog ↗">双星目录 ↗</a>
+   <a href="./bayes.html" data-en="Bayesian sky map ↗">贝叶斯定位 ↗</a>
+  </div>
+  <div class="group">
+   <button id="reset" data-en="Reset">重置</button><button id="copy" data-en="Copy link">复制链接</button>
+   <button id="download" disabled data-en="Experiment JSON ↓">实验 JSON ↓</button>
+  </div>
+ </header>
+ <div id="notice" role="status" hidden></div>
+ <section id="lab">
+  <div id="options">
+   <label><span data-en="Reference">参考双星</span><select id="source"></select></label>
+   <label><span data-en="A/E channels">A/E 通道</span><select id="detector"></select></label>
+   <label><span data-en="Duration">观测时长</span><select id="days"></select></label>
+   <label><span data-en="Injections">注入源数</span><select id="count"></select></label>
+   <label><span data-en="Spacing">频率间隔</span><select id="spacing"></select></label>
+   <label><span data-en="Threshold">搜索阈值</span><select id="threshold"></select></label>
+   <label><span data-en="Background">额外背景</span><select id="foreground"></select></label>
+   <label><span data-en="Seed">噪声种子</span><select id="seed"></select></label>
+  </div>
+  <div class="view">
+   <section id="spectra">
+    <div class="line"><h2 data-en="Matched-filter spectrum">匹配滤波谱</h2>
+     <div id="legend"><span data-en="Mixture">混合信号</span><span data-en="Residual">当前残差</span><span data-en="Threshold">阈值</span></div>
+    </div>
+    <canvas id="plot" tabindex="0" role="slider" aria-valuemin="-1.5" aria-valuemax="1.5"></canvas>
+    <div class="line strip"><h3 data-en="Residual by iteration">逐轮残差</h3><span class="muted" data-en="Select a row to review">点击任一行回看</span>
+     <div class="bar"><span>0</span><i></i><span id="maximum"></span></div>
+    </div>
+    <canvas id="trail" tabindex="0" role="slider" aria-valuemin="0"></canvas>
+    <div class="line" id="probe"><output id="reading"></output><span class="muted" id="spacingHint"></span></div>
+   </section>
+   <aside>
+    <div class="line"><h2 data-en="Residual peak">残差峰值</h2><span id="round"></span></div>
+    <div id="peakBlock" class="line"><div><strong id="peak">—</strong> SNR</div><button id="locate" class="subtle" data-en="Locate peak">定位峰值</button></div>
+    <div id="summary" aria-live="polite"></div>
+    <dl>
+     <div><dt data-en="Peak frequency">峰值频率</dt><dd id="frequency"></dd></div>
+     <div><dt data-en="Whitened RMS">白化残差 RMS</dt><dd id="rms"></dd></div>
+     <div><dt data-en="Mismatch power">未恢复功率比</dt><dd id="remaining"></dd></div>
+     <div><dt data-en="Paired / injected">配对 / 注入</dt><dd id="pairs"></dd></div>
+    </dl>
+    <div class="line summaryLine"><span data-en="Peak SNR by round">各轮峰值 SNR</span><span id="currentStep"></span></div>
+    <canvas id="progressPlot" role="img"></canvas>
+    <div id="playback">
+     <input type="range" min="0" max="1" id="slider" disabled>
+     <div id="actions">
+      <button id="back" data-en="Back">上一步</button><button id="advance" class="primary" data-en="Subtract peak">扣除一颗</button><button id="play">连续扣除</button>
+     </div>
+     <label><input id="reveal" type="checkbox" checked><span data-en="Compare with injections">对照注入真值</span></label>
+    </div>
+   </aside>
+  </div>
+ </section>
+ <section class="block">
+  <div class="line"><h2 data-en="Joint parameter fit">联合参数恢复</h2>
+   <div class="group"><button id="tableCSV" data-en="Parameters CSV ↓">参数 CSV ↓</button><button id="spectrumCSV" data-en="Spectra CSV ↓">频谱 CSV ↓</button><button id="samplesCSV" data-en="Time series CSV ↓">时间序列 CSV ↓</button></div>
+  </div>
+  <p id="reference"></p>
+  <div class="scroll">
+   <table><thead id="labels"></thead><tbody id="fit"></tbody></table>
+  </div>
+  <p data-en="Select a frequency to place the cursor. Phase refers to the observing midpoint. Injections are paired one-to-one within half a Fourier bin only after fitting.">点选频率移动游标。相位以观测窗中心为基准。拟合结束后在半个傅里叶频格内对注入与恢复结果逐一配对。</p>
+ </section>
+ <section class="notes">
+  <div><h3 data-en="A simulated narrow band">窄频段注入实验</h3>
+   <p data-en="The reference binary fixes the carrier, sky position, orientation and strain scale. All synthetic lines share this geometry. Independent channel noise and orbital A/E responses are evaluated at the carrier. No measured signal or chirp is used.">参考双星给出中心频率、天区、轨道取向和应变量级。各模拟双星共用这一几何条件，按中心频率计算随轨道变化的 A/E 响应和各通道独立噪声。未使用实测波形或频率演化。</p>
+   <p data-en="The optional background adds an isotropic LISA residual spectrum to each instrument. Its subtraction span is independent of the simulated duration. All selected detectors observe continuously.">额外背景按各向同性 LISA 残余谱加入每台仪器。其去源年限与实验观测时长分开设置。所选星座在观测期内连续工作。</p>
+   <a href="https://doi.org/10.3847/1538-4357/ad2068">Kupfer et al. · 2024</a> · <a href="https://arxiv.org/abs/1803.01944">Robson et al. · 2019</a>
+  </div>
+  <div><h3 data-en="Why peaks move">为什么峰位会移动</h3>
+   <p data-en="The solver searches frequency without seeing the injections. It refines the highest eligible peak between grid points, refits all frequencies, amplitudes and phases to the original data and subtracts the fitted sum. Each heatmap row shows the residual SNR on a square-root color scale.">搜索器不读取注入参数。它扫描频率，在网格之间精修最高可用峰，再用原始混合数据联合拟合全部已选频率、振幅和相位，扣除拟合之和。热图每行展示一轮后的残差 SNR，颜色按平方根映射。</p>
+   <p data-en="The search stops below the chosen SNR threshold, at eight components or if the fit fails. The threshold is a tunable rule. It has no calibrated false-alarm probability.">残差峰低于选定阈值、达到八项上限或联合拟合失败时停止。阈值用于比较搜索策略，未做误警概率标定。</p>
+   <a href="https://arxiv.org/abs/2103.09391" data-en="Iterative searches · Zhang et al.">迭代搜索研究 · Zhang 等</a>
+  </div>
+  <div><h3 data-en="Test the stopping rule">检验停止条件</h3>
+   <p data-en="Try reducing the spacing or shortening the observation. Two binaries may then appear as one peak. Set injections to zero and lower the threshold to test for false triggers.">缩小频率间隔或缩短观测期，观察两颗双星何时混成一峰。将注入源数设为零，再调低阈值，观察是否检出噪声峰。</p>
+   <p data-en="Whitened RMS uses both quadratures, with a noise-only expectation near one. Mismatch power is the squared norm of the difference between injected and fitted signals divided by injected power. It can increase when fitting noise.">白化残差 RMS 统计实部与虚部，纯噪声时预期接近 1。未恢复功率比是注入信号与拟合信号之差的平方范数除以注入功率。拟合噪声也会使该比值上升。</p>
+   <a href="https://github.com/iphysresearch/gwlab/blob/v3.4/static/network/subtract.md" data-en="Model, units &amp; validation">模型、单位与核验</a> · <a href="../sources/#tdi" data-en="Sources">资料来源</a>
+  </div>
+ </section>
+</main>
+<script type="module" src="./subtract.mjs"></script>
+</body>
+</html>

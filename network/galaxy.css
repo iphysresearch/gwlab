@@ -161,3 +161,8 @@
  #galaxy #coeff{grid-template-columns:22px repeat(6,minmax(0,1fr));gap:2px}
  #galaxy #coeff button{font-size:10px}
 }
+#bands{display:grid;grid-template-columns:45px repeat(16,1fr);gap:3px;margin:12px 0 8px;text-align:center;align-items:center;font-size:12px;color:var(--quiet)}
+#galaxy #bands button{min-height:26px;padding:0;border:0;border-radius:2px}
+#galaxy #bands button:is([aria-pressed=true],:focus-visible,:hover){outline:2px solid var(--gold);z-index:1}
+#bandValue{font-size:14px;font-weight:550;color:var(--cyan)}
+@media(max-width:740px){#bands{grid-template-columns:32px repeat(16,1fr);gap:2px;font-size:10px}#bands span:nth-child(even):nth-last-child(-n+16){visibility:hidden}#bands span:nth-last-child(-n+16){width:6px}}

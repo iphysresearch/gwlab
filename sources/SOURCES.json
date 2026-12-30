@@ -1,6 +1,6 @@
 {
   "schema": "gwlab.sources.v2",
-  "release": "v3.3",
+  "release": "v3.4",
   "sources": [
     {
       "id": "gwlab-v1.7",
@@ -710,7 +710,7 @@
       "path": "network/covariance33.mjs",
       "kind": "Anisotropic six-channel Galactic covariance and cumulative localization",
       "url": "https://arxiv.org/abs/2609.16477",
-      "sha256": "9e24146fe78a8544ca3c83a8b3cf56eec7d68c4f8b02e896df35af649fbdf349",
+      "sha256": "067bdf249c7094e4fd5f660590dc606b1dbbd8e6a483dbebeb2cc61396433999",
       "references": [
         "https://arxiv.org/abs/1803.01944",
         "https://arxiv.org/abs/gr-qc/0504112",
@@ -719,11 +719,55 @@
       "method": "network/COVARIANCE33.md"
     },
     {
+      "id": "Galactic-foreground-34",
+      "path": "network/evolution34-data.mjs",
+      "kind": "Frequency and subtraction-dependent CEb60 sky templates",
+      "url": "https://doi.org/10.5281/zenodo.13872540",
+      "sha256": "058060d3ca91e7d26ed3a3fe2bf2567ad73d8c1ec427ec839160a20b4e4ec168",
+      "license": "CC-BY-4.0",
+      "credit": "Delfavero et al. (2024)",
+      "references": [
+        "https://arxiv.org/abs/1803.01944"
+      ],
+      "method": "network/evolution34.md"
+    },
+    {
+      "id": "Galactic-subtraction-34",
+      "path": "network/subtract-model.mjs",
+      "kind": "Iterative narrow-band search with refitting",
+      "url": "https://arxiv.org/abs/2103.09391",
+      "sha256": "664846cc9f71ffb32598c79c27f4a2d82d75d6e3d097981d569b94b1b50665fa",
+      "method": "network/subtract.md"
+    },
+    {
+      "id": "Bayesian-sky-34",
+      "path": "network/bayes-model.mjs",
+      "kind": "Simulated fixed-frequency sky posterior and projected Fisher matrix",
+      "url": "https://arxiv.org/abs/2004.08464",
+      "sha256": "11e810441b33468b2b9881eeb90b5a67a2b140651d7eec430b6babbc51c2f816",
+      "references": [
+        "https://arxiv.org/abs/gr-qc/0703086"
+      ],
+      "method": "network/BAYES34.md"
+    },
+    {
+      "id": "GWTC-3-population-34",
+      "path": "events/populations-model.mjs",
+      "kind": "Descriptive filters and histograms for 90 event summaries",
+      "url": "https://arxiv.org/abs/2111.03606",
+      "sha256": "ac1076779a174fde7206a866de4edc78e3fb215b75920407fa479dc7047f315b",
+      "references": [
+        "https://doi.org/10.5281/zenodo.6477076",
+        "https://doi.org/10.5281/zenodo.5546680"
+      ],
+      "method": "events/GWTC3.md"
+    },
+    {
       "id": "GWTC-3",
       "path": "events/gwtc3.json",
-      "kind": "O1–O3 catalog, 89 projected posteriors and two O3b strain events",
+      "kind": "O1–O3 catalog, 89 projected posteriors and selected O3 strain records",
       "url": "https://gwosc.org/GWTC-3/",
-      "sha256": "3ee5e6b34a2799ade3d397bbf58ee5ac6b755d50f3ef893a71e3d5ccc86651f9",
+      "sha256": "e859022ced16abd4f07f59fac675aa2792b5a3ea0a2657c259609e1de8b36c4a",
       "references": [
         "https://doi.org/10.7935/b024-1886",
         "https://arxiv.org/abs/2111.03606",

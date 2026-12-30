@@ -66,7 +66,7 @@
 <main id="galaxy" translate="no" data-ready="false">
  <header class="banner">
   <div class="inline"><h1 data-en="Galactic binary localization">银河系双星定位</h1>
-   <a href="#catalog" data-en="DWD catalog ↓">双白矮星目录 ↓</a><a id="atlas" href="./sky.html" data-en="Sky map · independent noise ↗">全天图 · 独立前景 ↗</a>
+   <a id="posteriorLink" href="./bayes.html" data-en="Bayesian sky ↗">贝叶斯定位 ↗</a><a href="./subtract.html" data-en="Subtract signals ↗">逐源扣除 ↗</a><a href="#catalog" data-en="DWD catalog ↓">双白矮星目录 ↓</a><a id="atlas" href="./sky.html" data-en="Sky map · independent noise ↗">全天图 · 独立前景 ↗</a>
   </div>
   <nav><button id="reset" data-en="Reset">重置</button><button id="share" data-en="Copy link">复制链接</button><button id="save" class="btn" disabled data-en="Time series CSV ↓">时间序列 CSV ↓</button></nav>
  </header>
@@ -77,6 +77,7 @@
    <div class="inline" id="detectors"></div>
    <div class="inline">
     <label><span data-en="Foreground">前景</span><select id="fg"></select></label>
+    <label><span data-en="Sky weights">角分布</span><select id="angular"><option value="evolving" data-en="Frequency &amp; years">频率与年限</option><option value="fixed" data-en="Fixed · v3.3">固定 · v3.3</option></select></label>
     <label><span data-en="Noise model">噪声模型</span><select id="mode"></select></label>
    </div>
   </div>
@@ -131,6 +132,12 @@
    <a id="position" hidden href="https://arxiv.org/abs/1103.2354" data-en="Corrected coordinates · Kilic et al.">坐标修正 · Kilic 等</a>
   </section>
  </div>
+ <section class="sheet card" id="spectral">
+  <div class="head"><h2 data-en="How much foreground lies in the Galactic plane?">银道面附近的前景占多少？</h2><button id="exportAngular" data-en="Band table CSV ↓">频带表 CSV ↓</button></div>
+  <p class="muted" data-en="Fraction of strain power within 10° of the Galactic plane. Compare four subtraction spans at the same frequency. Select a band to try a custom binary at its centre.">色阶表示银纬 ±10° 内的应变功率占比。沿列比较不同去源年限，点击色块可用该频率与年限生成自定义双星。</p>
+  <div id="bands"></div><output id="bandValue"></output><p class="muted" id="bandNote"></p>
+  <a href="https://github.com/iphysresearch/gwlab/blob/v3.4/static/network/evolution34.md" data-en="Population cut and smoothing ↗">源族筛选与频带平滑 ↗</a>
+ </section>
  <section id="foreground" class="sheet">
   <div class="blockhead">
    <div><h2 data-en="Orbital modulation and noise coherence">轨道调制与噪声相干性</h2><p id="foregroundNote"></p></div>
@@ -189,7 +196,7 @@
   </div>
   <div><h3 data-en="One Galaxy, three observatories">同一银河系，三套探测器</h3>
    <p data-en="The Galactic angular model is weighted by each detector’s moving response. Shared foreground power couples the six A/E channels. Instrument noises remain independent. The chosen subtraction span sets the LISA residual spectrum for the entire experiment.">银河系角分布由各星座随轨道变化的响应加权。共同前景使六个 A/E 通道出现相关性，仪器本底仍独立。去源年限用来选择整次实验采用的 LISA 残余前景谱。</p>
-   <p data-en="The angular prior and frequency spectrum are separable approximations. The displayed sample illustrates a population. It is not a complete Galactic census or the residual of an actual subtraction pipeline.">角分布与频谱按可分离模型近似。页面中的样本用于展示源族分布，未覆盖银河系全部双星，也未进行真实的逐源减除。</p>
+   <p data-en="The frequency-dependent model changes sky weights with frequency and subtraction span. Its overall spectrum is a LISA fit. The fixed option retains the v3.3 angular template. Both are population forecasts.">频变模型按频率与去源年限更新角权重，总谱采用 LISA 拟合。固定选项沿用 v3.3 角模板。两种方式均为源族预测。</p>
    <a href="https://arxiv.org/abs/2609.16477" data-en="Network foreground">联测相关前景</a> · <a href="https://arxiv.org/abs/gr-qc/0504112" data-en="Modulation">轨道调制</a> · <a href="https://arxiv.org/abs/1803.01944" data-en="Residual fit">残余谱</a>
   </div>
   <div><h3 data-en="Catalog and conventions">目录与参数约定</h3>

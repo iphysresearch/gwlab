@@ -106,7 +106,9 @@ See [Drasco and Hughes](https://arxiv.org/abs/gr-qc/0509101) for the generic-orb
 
 [Phase checks](../emri/phase31.json) used [KerrGeoPy](https://github.com/BlackHolePerturbationToolkit/KerrGeoPy) and pybhpt offline. The [workspace](../lab/) uses the same released GWOSC data and Triangle Simulator ephemeris as the detector experiments. Details and provenance are on the [sources page](../sources/).
 
-## GWLab v3.3
+## GWLab v3.4
+
+[Frequency-dependent weights](../network/evolution34.md) adapt the CC BY 4.0 COSMIC data below. [Iterative subtraction](../network/subtract.md) and [Bayesian sky inference](../network/BAYES34.md) simulate controlled experiments. The [population explorer](../events/populations.html) covers detected events. Its [strain records](../events/GWTC3.md) include CC BY 4.0 [LVK O3a](https://doi.org/10.5281/zenodo.6477076) and [O3b](https://doi.org/10.5281/zenodo.5546680) BayesWave data.
 
 [Galactic binaries](../network/galaxy.html) includes [Delfavero et al.](https://doi.org/10.5281/zenodo.13872540) synthetic binaries and [Kupfer et al.](https://doi.org/10.3847/1538-4357/ad2068) EM measurements under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Sample cuts, coordinate conversion and angular compression](../network/population33.md) · [Time-dependent cross-spectra and localization](../network/COVARIANCE33.md).
 

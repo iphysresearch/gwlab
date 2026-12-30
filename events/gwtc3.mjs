@@ -90,7 +90,7 @@ function controls(){
  const num=list.indexOf(event)+1
  $('position').textContent=num+' / '+list.length
  $('period').setAttribute('aria-label',tr('观测轮次','Observing run'))
- options('period',[['all',tr('全部 90 项','All 90')],...periods.map(k=>[k,k+' · '+filter(table.events,k).length]),['wave',tr('含实测波形 · 2','With strain · 2')]],period)
+ options('period',[['all',tr('全部 90 项','All 90')],...periods.map(k=>[k,k+' · '+filter(table.events,k).length]),['wave',tr('含实测波形 · 14','With strain · 14')]],period)
  options('which',list.map(e=>[e.name,e.name]),event.name)
  const combo=(x,y)=>parameters[x]+' × '+parameters[y]
  options('cloudPair',plots.map(({x,y},i)=>[i,combo(x,y)]),chart)
@@ -168,7 +168,12 @@ function wave(){
  const row=stream[site]
  const limit=1.08*Math.max(...row[mode].slice(lo+anchor,hi+anchor+1).map(Math.abs))
  timePlot($('wave'),{event:event.strain,series:row,ink:siteColors[site]},sampleWindow,mode,limit,language())
- $('rawFile').href=event.strain.files[site].url
+ const cleaned=event.strain.product==='BayesWave'
+ $('rawFile').textContent=cleaned?tr('LIGO 去毛刺数据集 ↗','LIGO cleaned frames ↗'):'GWOSC HDF5 ↗'
+ $('rawFile').href=cleaned?event.strain.archive:event.strain.files[site].url
+ $('product').textContent=cleaned?
+  tr('LIGO 校准应变 · BayesWave 去毛刺产品，16,384 Hz 降采样至 4,096 Hz。该归档不含 GWOSC 质量标志。仅显示此产品提供的台站。','LIGO calibrated strain after BayesWave glitch subtraction, resampled from 16,384 Hz to 4,096 Hz. This archive lacks GWOSC quality flags. Only sites in this release are shown.'):
+  tr('GWOSC · 4,096 Hz。32 秒全段通过 DATA、CBC_CAT1、CBC_CAT2 与无 CBC 硬件注入检查。','GWOSC · 4,096 Hz. All 32 seconds pass DATA, CBC_CAT1, CBC_CAT2 and the no-CBC-hardware-injection check.')
  cursor()
 }
 function strainControls(){

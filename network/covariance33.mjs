@@ -49,6 +49,23 @@ function geometry(instruments,t){
  return links
 }
 
+export function polarizations(links,p,q){
+  q.fill(0)
+  for(let j=0;j<9;j++){
+    const d=links[j],k=d.ix
+    const u=d.ux*p.nx+d.uy*p.ny+d.uz*p.nz,v=d.ux*p.ex+d.uy*p.ey
+    const plus=u*u-v*v,cross=2*u*v,mu=d.ux*p.x+d.uy*p.y+d.uz*p.z
+    const f=sinc(d.h*(1-mu)),r=sinc(d.h*(1+mu))
+    const arg=d.mx*p.x+d.my*p.y+d.mz*p.z,ca=cos(arg),sa=sin(arg)
+    const fr=f+d.dr*r,fi=d.di*r,rr=r+d.dr*f,ri=d.di*f
+    const ar=d.ai*fr-d.aj*rr,ai=d.ai*fi-d.aj*ri
+    const er=d.ei*fr-d.ej*rr,ei=d.ei*fi-d.ej*ri
+    const a=ca*ar-sa*ai,b=sa*ar+ca*ai,g=ca*er-sa*ei,h=sa*er+ca*ei
+    q[k]+=a*plus;q[k+1]+=b*plus;q[k+2]+=a*cross;q[k+3]+=b*cross
+    q[k+4]+=g*plus;q[k+5]+=h*plus;q[k+6]+=g*cross;q[k+7]+=h*cross
+  }
+}
+
 // Each response is scaled so the isotropic mean of |R+|²+|Rx|² is one.
 // Sum the Hermitian outer products with non-negative angular weights.
 // Retain only the lower triangle. Channel order is Taiji, LISA, TianQin.
@@ -58,20 +75,7 @@ function foregroundMoments(instruments,sky){
    re.fill(0);im.fill(0)
    const links=geometry(instruments,t)
    for(const p of sky){
-     q.fill(0)
-     for(let j=0;j<9;j++){
-       const d=links[j],k=d.ix
-       const u=d.ux*p.nx+d.uy*p.ny+d.uz*p.nz,v=d.ux*p.ex+d.uy*p.ey
-       const plus=u*u-v*v,cross=2*u*v,mu=d.ux*p.x+d.uy*p.y+d.uz*p.z
-       const f=sinc(d.h*(1-mu)),r=sinc(d.h*(1+mu))
-       const arg=d.mx*p.x+d.my*p.y+d.mz*p.z,ca=cos(arg),sa=sin(arg)
-       const fr=f+d.dr*r,fi=d.di*r,rr=r+d.dr*f,ri=d.di*f
-       const ar=d.ai*fr-d.aj*rr,ai=d.ai*fi-d.aj*ri
-       const er=d.ei*fr-d.ej*rr,ei=d.ei*fi-d.ej*ri
-       const a=ca*ar-sa*ai,b=sa*ar+ca*ai,g=ca*er-sa*ei,h=sa*er+ca*ei
-       q[k]+=a*plus;q[k+1]+=b*plus;q[k+2]+=a*cross;q[k+3]+=b*cross
-       q[k+4]+=g*plus;q[k+5]+=h*plus;q[k+6]+=g*cross;q[k+7]+=h*cross
-     }
+     polarizations(links,p,q)
      for(let i=0;i<6;i++){
        const b=i*4,a0=q[b],a1=q[b+1],a2=q[b+2],a3=q[b+3]
        for(let j=0;j<=i;j++){
@@ -239,6 +243,19 @@ function validate(s,plan,settings){
  }
 }
 
+function detectors(s,settings,foreground){
+ const w=omega*s.frequency
+ return IDS.map(id=>{
+   const arm=arms[id],x=w*arm/c,b=budget(id,s.frequency,{...settings,foreground})
+   return {id,w,arm,x,dr:cos(x),di:-sin(x),valid:b.valid,
+     scale:x/(2*sqrt(b.reducedResponse)),instrumentAsd:b.instrumentAsd,
+     foregroundAsd:b.foregroundAsd,ratio:b.foregroundAsd/b.instrumentAsd}
+ })
+}
+
+// The conditional sky likelihood reuses exactly the same detector,
+// schedule, angular integral and complex noise conventions.
+export {detectors,directions,geometry,noiseMatrix,makeWhitener,channels,availability,scheduled,validate}
 // Public entry point. Angles and output axes in degrees, start and t in s,
 // day and live in days. Each frame is a cumulative forecast plus a snapshot
 // of the simultaneous equivalent channel covariance at that epoch.
@@ -248,13 +265,8 @@ export function evolution(source={},plan={},settings={},nodes=[]){
  const {steps=48,foreground=1,quality='standard'}=settings
  validate(s,{start,days,duty,seasonal,selected},{steps,quality,kind:settings.kind})
  const fraction=IDS.map(id=>duty?.[id]??1)
- const span=days*DAY,w=omega*s.frequency
- const instruments=IDS.map(id=>{
-   const arm=arms[id],x=w*arm/c,b=budget(id,s.frequency,{...settings,foreground})
-   return {id,w,arm,x,dr:cos(x),di:-sin(x),valid:b.valid,
-     scale:x/(2*sqrt(b.reducedResponse)),instrumentAsd:b.instrumentAsd,
-     foregroundAsd:b.foregroundAsd,ratio:b.foregroundAsd/b.instrumentAsd}
- })
+ const span=days*DAY
+ const instruments=detectors(s,settings,foreground)
  const foregroundAsd=instruments[0].foregroundAsd
  const sky=foregroundAsd?directions(nodes):[]
  const info={start,days,steps,foreground,foregroundAsd,frequency:s.frequency,quality,

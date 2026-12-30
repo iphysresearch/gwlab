@@ -1,0 +1,134 @@
+<!doctype html>
+<html data-gw-page="network" lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>贝叶斯天区定位 · GWLab</title>
+<link rel="icon" href="../gw.svg">
+<link rel="stylesheet" href="./bayes.css">
+<script src="../locale/runtime.js"></script><script src="../locale/public-en.js"></script><link rel="stylesheet" href="../locale/ui.css"><link rel="stylesheet" href="../components/sitebar.css"><link rel="stylesheet" href="../components/lab30.css"><script defer src="../components/catalog30.js"></script><script defer src="../components/sitebar.js"></script><link rel="stylesheet" href="../components/studio31.css"></head>
+<body><div id="sitebar" data-page="network" data-base="../" translate="no">
+ <div class="sb-inner">
+  <a href="../" class="sb-brand" aria-label="GWLab"><img src="../gw.svg" width="33" height="33" alt="">GWLab</a>
+  <button type="button" class="sb-mobile" aria-controls="sb-links" aria-expanded="false">
+   <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16"/></svg>
+   <span data-en="Menu">导航</span>
+  </button>
+  <div role="navigation" aria-label="GWLab" id="sb-links">
+   <a href="../lab/" data-route29="labdir" data-en="Workspace">实验工作区</a>
+   <a href="../workspace.html#solar" data-route29="solar" data-en="3D scenes">三维场景</a>
+   <a href="../network/" data-route29="network">
+    <svg viewBox="0 0 22 22" width="19" height="19" aria-hidden="true"><path d="m5 14 5-9m2 0 5 9M6 16h10"/><circle cx="11" cy="4" r="2"/><circle cx="4" cy="16" r="2"/><circle cx="18" cy="16" r="2"/></svg>
+    <span data-en="Space network">空间联合观测</span>
+   </a>
+   <a href="../events/" data-route29="events">
+    <svg viewBox="0 0 22 22" width="19" height="19" aria-hidden="true"><path d="M1 11h2.5l1-2 2 5 2-8 2.5 12 2.5-15 2.5 12 1.5-6 1 2H21"/></svg>
+    <span data-en="Ground events">地面事件</span>
+   </a>
+   <a href="../nr/" data-route29="nr" data-en="NR archive">NR 归档</a>
+   <a href="../sources/" data-route29="sources" data-en="Sources">数据与文献</a>
+   <button type="button" id="sb-tools" aria-expanded="false" aria-controls="sb-panel">
+    <span data-en="Lab tools">实验工具</span>
+    <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
+   </button>
+   <div id="sb-panel">
+    <div role="group" aria-labelledby="sb-space">
+     <strong id="sb-space" data-en="Space interferometry">空间干涉测量</strong>
+     <a href="../tdi/" data-route29="tdi" data-en="Taiji TDI">太极 TDI</a>
+     <a href="../tdi/instrument.html" data-route29="instrument" data-en="Instrument readouts">仪器读出</a>
+     <a href="../emri/?preset=kerr" data-route29="emri" data-en="Equatorial EMRIs">赤道 EMRI</a>
+     <a href="../emri/inclined.html" data-route29="inclined" data-en="Inclined EMRIs">倾斜 EMRI</a>
+    </div>
+    <div role="group" aria-labelledby="sb-data">
+     <strong id="sb-data" data-en="Data analysis">数据分析</strong>
+     <a href="../workspace.html#gw150914" data-route29="gw150914" data-en="GW150914 strain">GW150914 实测</a>
+     <a href="../workspace.html#discovery" data-route29="discovery" data-en="Signal detection">信号发现</a>
+     <a href="../workspace.html#inference" data-route29="inference" data-en="Inference">科学推断</a>
+     <a href="../workspace.html#teach" data-route29="teach" data-en="Event studies">事件研究</a>
+    </div>
+    <div role="group" aria-labelledby="sb-detectors">
+     <strong id="sb-detectors" data-en="Detectors &amp; tours">探测器与漫游</strong>
+     <a href="../workspace.html#space" data-route29="space" data-en="Taiji constellation">太极星座</a>
+     <a href="../workspace.html#ground" data-route29="ground" data-en="Ground detectors">地基探测</a>
+     <a href="../workspace.html#joint" data-route29="joint" data-en="Ground &amp; space">地空联测</a>
+     <a href="../workspace.html#chain" data-route29="chain" data-en="Measurement chain">测量链与噪声</a>
+    </div>
+   </div>
+  </div>
+  <button type="button" id="sb-search" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k" aria-label="查找实验">
+   <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><circle cx="8" cy="8" r="5.7"/><path d="m12.5 12.5 5 5"/></svg>
+  </button>
+  <span class="sb-slot"></span>
+ </div>
+</div>
+
+<main id="bayes" translate="no" data-ready="false">
+ <header>
+  <div class="row"><h1 data-en="Bayesian sky localization">贝叶斯天区定位</h1>
+   <a id="return" href="./galaxy.html" data-en="Sky &amp; foreground ↗">天球与前景 ↗</a>
+   <a href="./subtract.html" data-en="Subtract binaries ↗">逐源扣除 ↗</a>
+  </div>
+  <div class="row"><button id="reset" data-en="Reset">重置</button><button id="share" data-en="Copy link">复制链接</button>
+   <button id="download" disabled data-en="Sky grid CSV ↓">天区网格 CSV ↓</button></div>
+ </header>
+ <div class="panel">
+  <div class="row controls">
+   <label><span data-en="Binary">双星</span><select id="binary"></select></label>
+   <div class="row" id="detectors"></div>
+   <label><span data-en="Span">观测时长</span><select id="span"></select></label>
+   <label><span data-en="Foreground">混淆前景</span><select id="fg"></select></label>
+   <label><input type="checkbox" id="season"><span data-en="TianQin alternate quarters">天琴逐季开关</span></label>
+  </div>
+  <div class="row controls">
+   <label><span data-en="Data">模拟数据</span><select id="noise"><option value="1" data-en="Signal + noise">信号与噪声</option><option value="0" data-en="No noise draw">零噪声注入</option></select></label>
+   <label><span data-en="Seed">随机种子</span><input type="number" min="0" max="4294967295" step="1" id="seed"></label>
+   <button id="resample" data-en="New realization">更换噪声</button>
+   <label><span data-en="Amplitude prior σ">振幅先验宽度 σ</span><select id="scale"><option value="0.3">0.3 h₀</option><option value="1">1 h₀</option><option value="3">3 h₀</option></select></label>
+   <label><input id="fine" type="checkbox"><span data-en="Finer grid">加密网格</span></label>
+  </div>
+  <div class="row sub"><span id="context"></span><output id="progress" role="status"></output></div>
+  <div id="views">
+   <section id="mapPane">
+    <div class="title"><h2 data-en="Sky probability density">天区概率密度</h2>
+     <div class="row"><button id="local" aria-pressed="true" data-en="Detail">局部</button><button id="all" aria-pressed="false" data-en="All sky">全天</button></div>
+    </div>
+    <div class="row legend">
+     <span class="boundary" id="hpd"></span><span class="dash" id="pred"></span>
+     <span class="cross" data-en="Injection">注入方向</span><span class="pt" data-en="Peak">后验峰值</span>
+    </div>
+    <canvas id="sky" aria-label="Sky density" tabindex="0"></canvas>
+    <div class="row sub"><div class="row"><i id="key"></i><span data-en="Relative log density  −8 → 0">相对对数密度 −8 → 0</span></div><span id="coords"></span></div>
+   </section>
+   <section id="summary">
+    <div class="title"><h2 data-en="Localization area">定位面积</h2><div class="row"><button id="half">50%</button><button id="outer">90%</button></div></div>
+    <div id="metrics">
+     <div><span data-en="Bayesian">贝叶斯</span><b id="ba">—</b></div>
+     <div><span>Fisher</span><b id="fi">—</b></div>
+     <div><span data-en="Area ratio">面积比</span><b id="ratio">—</b></div>
+    </div>
+    <canvas id="profile" aria-label="Probability vs area"></canvas>
+    <dl><dt data-en="Expected network SNR">预期联合信噪比</dt><dd id="snr">—</dd>
+     <dt data-en="Peak offset">峰值方向偏差</dt><dd id="offset">—</dd>
+     <dt data-en="Injection in region">注入方向在区内</dt><dd id="inside">—</dd>
+     <dt data-en="Last change in 90% area">末轮 90% 面积变化</dt><dd id="error">—</dd></dl>
+   </section>
+  </div>
+ </div>
+ <p id="verdict" aria-live="polite"></p>
+ <div id="method">
+  <section><h3 data-en="What is being inferred?">正在推断什么？</h3>
+   <p data-en="A single simulated circular binary at known frequency. We evaluate a Gaussian likelihood over the full sky with a uniform solid-angle prior. Four polarization quadratures are integrated out with independent Gaussian priors. Their width is relative to the injected strain.">模拟一颗频率已知的圆轨道双星。按立体角均匀先验在全天计算高斯似然，对两种偏振的四个实振幅分量按独立高斯先验做边缘化。先验宽度以注入应变为单位。</p>
+   <a href="https://arxiv.org/abs/2004.08464" data-en="Galactic binary inference ↗">银河系双星推断 ↗</a>
+  </section>
+  <section><h3 data-en="Why do the areas differ?">为什么面积不同？</h3>
+   <p data-en="Both calculations use the same six A/E responses, live time and foreground. Fisher projects out the four amplitudes without their prior and linearizes near the injection. A noisy sky posterior can shift or split. The evolving sky page also fits frequency.">两种计算共用六通道响应、有效观测时间和前景。Fisher 计算投影掉四个振幅参数，不加振幅先验，在注入处线性化。含噪后验可能偏移或分裂。天球演化页还拟合频率。</p>
+   <a href="https://arxiv.org/abs/gr-qc/0703086" data-en="Fisher limitations ↗">Fisher 的适用范围 ↗</a>
+  </section>
+  <section><h3 data-en="Reading the sky grid">怎样读图？</h3>
+   <p id="audit"></p>
+   <a href="https://github.com/iphysresearch/gwlab/blob/v3.4/static/network/BAYES34.md" data-en="Equations, checks and assumptions ↗">公式、检验与模型假设 ↗</a>
+  </section>
+ </div>
+</main>
+<script type="module" src="./bayes.mjs"></script>
+</body></html>
