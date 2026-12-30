@@ -5,7 +5,7 @@
   "entrypoint": "index.html",
   "manifest": {
     "path": "MANIFEST.sha256",
-    "sha256": "83c386b8676ee1d3a876eee927f007e6fce60fbf66a05adbb373434daf6d2357"
+    "sha256": "ce171f0045e6eb2ae7aa25414de392d912f7f60c7d90c94bb943fe2165f01514"
   },
   "revision": "gw150914-nr-31",
   "api_modes": [
@@ -189,8 +189,8 @@
     },
     {
       "path": "components/work30.css",
-      "sha256": "e75da29943cb1bb43e88d29488ebd1e64057385f7cd6f51998a71e74c2d94fff",
-      "bytes": 19495
+      "sha256": "dcb1336e2ff6df39933fdc354eca7c6656542b6ff15d35e6788700dd1fe08c91",
+      "bytes": 20301
     },
     {
       "path": "emri/FEW-LICENSE.txt",
@@ -940,5 +940,5 @@
   "sources": [
     "sources/SOURCES.json"
   ],
-  "total_bytes": 132498307
+  "total_bytes": 132499113
 }

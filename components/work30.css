@@ -243,14 +243,17 @@ html[data-embedded] #gw #gw-event .sc-side p{font-size:13px}
  html[data-embedded] #gw #gw-header #gw-quick31 button{padding-inline:clamp(3px,1.35vw,7px)}
  html[data-embedded] #gw #gw-header .r-menu-panel{max-width:calc(100vw - 16px)}
  html[data-embedded] #gw #gw-event .sc-head .ev-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
- html[data-embedded] #gw #gw-event .sc-head button{font-size:12px;padding:4px}
+ html[data-embedded] #gw #gw-event .sc-head button{font-size:12px;padding:4px;min-width:0;min-height:36px;height:auto;overflow-wrap:anywhere}
+ /* Leave room for the longest analysis label with wider fallback fonts. */
+ html[lang=en][data-embedded] #gw #gw-event .sc-head .ev-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 8px}
+ html[lang=en][data-embedded] #gw #gw-event .sc-head button{font-size:12px;padding-inline:3px;line-height:1.35}
 }
 @media(max-width:374px){
  html[data-embedded] #gw #gw-header .r-tool-menu summary,
  html[data-embedded] #gw #gw-header .r-scene-menu summary,
  html[data-embedded] #gw #gw-header .r-workspace-menu summary{padding-inline:4px}
  html[data-embedded] #gw #gw-header #gw-quick31 button{font-size:11.5px;padding-inline:3px}
- html[data-embedded] #gw #gw-event .sc-head button{font-size:11.5px;padding-inline:2px}
+ html[data-embedded] #gw #gw-event .sc-head .ev-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 8px}
  html[data-embedded] #gw #gw-event .sc-bar [data-det]{padding-inline:4px}
  html[data-embedded] #gw :is(#gw-i .i-mode,#gw-d .d-seg) button{font-size:11.5px;padding-inline:3px}
 }
@@ -277,3 +280,9 @@ html[data-embedded] #gw #gw-j .j-quick button{min-width:0;white-space:normal;lin
  html[data-embedded] #gw #gw-j .j-switch{grid-area:3/1/4/4;justify-self:stretch}
  html[data-embedded] #gw #gw-j .j-switch button{flex:1}
 }
+@media(max-width:440px){
+ html[data-embedded] #gw #gw-u #gw-u-mainnav17{grid-template-columns:repeat(2,minmax(0,1fr)) auto}
+ html[data-embedded] #gw #gw-u #gw-u-tools17{grid-column:3;grid-row:1/3;align-self:center}
+ html[data-embedded] #gw #gw-u .u-tab.u-tab-main{min-width:0;padding-inline:3px;overflow-wrap:anywhere}
+}
+html[data-embedded] #gw #gw-u #gw-u-tools17:not([open]) .u-more-menu{display:none}
