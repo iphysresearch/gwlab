@@ -1,4 +1,5 @@
 window.GWEnglish.add({
+ '银河系双星定位':'Galactic binary localization','GWTC-3 事件目录':'GWTC-3 catalog',
  '在太极星座中追踪激光，':'Trace light through the Taiji constellation. ',
  '用两座地面干涉仪的数据还原黑洞并合。':'Reconstruct a merger with two LIGO detectors.',
  '探索太极 TDI':'Explore Taiji TDI','GW150914 双站实测':'GW150914 data',

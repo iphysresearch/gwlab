@@ -70,7 +70,7 @@ const meridians=Array.from({length:12},(_,i)=>circle(t=>vector(i*30,t*180-90),90
 const parallels=[-60,-30,30,60].map(b=>circle(t=>vector(t*360,b)))
 const ecliptic=circle(t=>vector(t*360,0)),milkyWay=circle(t=>galacticVector(t*360))
 
-export function createGlobe(canvas,{onPick=()=>{}}={}){
+export function createGlobe(canvas,{onPick=()=>{},overlay}={}){
  const g=canvas.getContext('2d')
  const plate=document.createElement('canvas'),surface=plate.getContext('2d')
  const state={lon:120,lat:30,grid:null,en:false}
@@ -215,6 +215,11 @@ export function createGlobe(canvas,{onPick=()=>{}}={}){
        g.fillStyle='rgba(240,250,255,'+a+')';g.fillRect(x-radius/2,y-radius/2,radius,radius)
      }
    }
+   if(overlay){
+     g.save()
+     overlay({g,basis,toScreen,path,disk,r,cx,cy,visible,sx,sy,state})
+     g.restore()
+   }
    g.restore()
    disk(cx,cy,r,null,'#addff7b8',1.25)
    disk(cx,cy,r+4,null,'#86d0fa38',.8)
@@ -224,7 +229,7 @@ export function createGlobe(canvas,{onPick=()=>{}}={}){
      g.moveTo(cx+(r+4)*c,cy+(r+4)*s);g.lineTo(cx+end*c,cy+end*s)
    }
    g.lineWidth=.8;g.strokeStyle='#7fbed873';g.stroke()
-   if(visible){
+   if(visible&&!overlay){
      disk(sx,sy,10,'#06142055','#022033',3)
      disk(sx,sy,10,null,'#fbfdff',1.6)
      disk(sx,sy,3.2,'#ffffff','#122839',1.7)

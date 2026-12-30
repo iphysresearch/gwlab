@@ -106,7 +106,11 @@ See [Drasco and Hughes](https://arxiv.org/abs/gr-qc/0509101) for the generic-orb
 
 [Phase checks](../emri/phase31.json) used [KerrGeoPy](https://github.com/BlackHolePerturbationToolkit/KerrGeoPy) and pybhpt offline. The [workspace](../lab/) uses the same released GWOSC data and Triangle Simulator ephemeris as the detector experiments. Details and provenance are on the [sources page](../sources/).
 
-## GWLab v3.2
+## GWLab v3.3
+
+[Galactic binaries](../network/galaxy.html) includes [Delfavero et al.](https://doi.org/10.5281/zenodo.13872540) synthetic binaries and [Kupfer et al.](https://doi.org/10.3847/1538-4357/ad2068) EM measurements under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Sample cuts, coordinate conversion and angular compression](../network/population33.md) · [Time-dependent cross-spectra and localization](../network/COVARIANCE33.md).
+
+[GWTC-3](../events/gwtc3.html) uses public LIGO, Virgo and KAGRA data from [GWOSC](https://gwosc.org/GWTC-3/), [GWTC-2.1](https://doi.org/10.5281/zenodo.6513631) and [GWTC-3](https://doi.org/10.5281/zenodo.5546663) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Projected posteriors, time-series processing and data quality](../events/GWTC3.md) · [File provenance](../events/gwtc3.json).
 
 [All-sky maps](../network/sky.html) show predictions for three source models. [Methods and citations](../network/SCIENCE32.md). The [star table](../network/stars32.mjs) is adapted from [HYG v4.1](https://github.com/astronexus/HYG-Database/tree/c7f7f883fe678cc7680169a50ccd7dcc49b060ce/hyg) by David Nash / Astronexus. The filtered, rotated, quantized table is shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 

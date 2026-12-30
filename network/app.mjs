@@ -11,7 +11,7 @@ const channelName=k=>k.length===2?k[0]+'→'+k[1]:'XYZ'.includes(k)?k+'₂':k
 const entries=[
  // key, localized name, symbol, display units, lower/upper bounds, step, display scale
  ['frequency','波频','Frequency','f','mHz',.1,100,.001,1e3],
- ['amplitude','应变','Strain','h₀','×10⁻²¹',.05,10,.01,1e21],
+ ['amplitude','应变','Strain','h₀','×10⁻²¹',.01,10,.01,1e21],
  ['lon','黄经','Longitude','λ','°',0,360,1,1],
  ['lat','黄纬','Latitude','β','°',-90,90,1,1],
  ['inclination','倾角','Inclination','ι','°',0,180,1,1],

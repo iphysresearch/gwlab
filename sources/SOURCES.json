@@ -1,6 +1,6 @@
 {
   "schema": "gwlab.sources.v2",
-  "release": "v3.2",
+  "release": "v3.3",
   "sources": [
     {
       "id": "gwlab-v1.7",
@@ -646,7 +646,7 @@
       "path": "network/forecast.mjs",
       "kind": "Single and network SNR and local Fisher ellipses",
       "url": "https://doi.org/10.1103/PhysRevD.103.103013",
-      "sha256": "f0b6715b0c51f910004210d7c54fa471584137521be0675fc3218fb221208e46",
+      "sha256": "594777b0642569bdfac61f73a58d4a189403b79fd74fe8b2fb4181118965cd96",
       "references": [
         "https://arxiv.org/abs/2502.20138"
       ],
@@ -688,6 +688,68 @@
       "license": "CC-BY-4.0",
       "credit": "GWOSC, LIGO Scientific Collaboration and Virgo Collaboration",
       "method": "events/METHODS.md"
+    },
+    {
+      "id": "Galactic-binaries",
+      "path": "network/population33.mjs",
+      "kind": "EM binaries and selected COSMIC CEb60 systems. Weak-source angular cubature.",
+      "url": "https://doi.org/10.5281/zenodo.13872540",
+      "sha256": "dbcd83c03abde7eed13ed50f3ba3d411db06a62632cd94db6682a99a1b07dd37",
+      "license": "CC-BY-4.0",
+      "references": [
+        "https://doi.org/10.3847/1538-4357/ad2068",
+        "https://arxiv.org/abs/1103.2354",
+        "https://arxiv.org/abs/2409.15230"
+      ],
+      "input_sha256": "20fbd16742cca34b1b5cffd403e10a5f7ba2621b4ad35c3629e496becf9f8a62",
+      "credit": "Delfavero et al. (2024), Kupfer et al. (2024), Kilic et al. (2011)",
+      "method": "network/population33.md"
+    },
+    {
+      "id": "Galactic-covariance",
+      "path": "network/covariance33.mjs",
+      "kind": "Anisotropic six-channel Galactic covariance and cumulative localization",
+      "url": "https://arxiv.org/abs/2609.16477",
+      "sha256": "9e24146fe78a8544ca3c83a8b3cf56eec7d68c4f8b02e896df35af649fbdf349",
+      "references": [
+        "https://arxiv.org/abs/1803.01944",
+        "https://arxiv.org/abs/gr-qc/0504112",
+        "https://arxiv.org/abs/2009.03476"
+      ],
+      "method": "network/COVARIANCE33.md"
+    },
+    {
+      "id": "GWTC-3",
+      "path": "events/gwtc3.json",
+      "kind": "O1–O3 catalog, 89 projected posteriors and two O3b strain events",
+      "url": "https://gwosc.org/GWTC-3/",
+      "sha256": "3ee5e6b34a2799ade3d397bbf58ee5ac6b755d50f3ef893a71e3d5ccc86651f9",
+      "references": [
+        "https://doi.org/10.7935/b024-1886",
+        "https://arxiv.org/abs/2111.03606",
+        "https://doi.org/10.5281/zenodo.6513631",
+        "https://doi.org/10.5281/zenodo.5546663"
+      ],
+      "license": "CC-BY-4.0",
+      "credit": "GWOSC and the LIGO, Virgo and KAGRA collaborations",
+      "method": "events/GWTC3.md",
+      "records": "events/records/",
+      "index": {
+        "1": {
+          "url": "https://gwosc.org/eventapi/json/GWTC-1-confident/",
+          "sha256": "23492954554aac562906cd0d84356be599760e400ac65f50d3d814ec7a856a3d"
+        },
+        "2.1": {
+          "url": "https://gwosc.org/eventapi/json/GWTC-2.1-confident/",
+          "sha256": "93f8e0fd6aba115f81dc953d30adc66d048aba23682271ed9218283233d5f659",
+          "posterior": "https://doi.org/10.5281/zenodo.6513631"
+        },
+        "3": {
+          "url": "https://gwosc.org/eventapi/json/GWTC-3-confident/",
+          "sha256": "e892790dd548e4b41248c771bbe658f9edc8b41cedbfbe0c0ebea7a55f3ccdb7",
+          "posterior": "https://doi.org/10.5281/zenodo.5546663"
+        }
+      }
     },
     {
       "id": "GWTC-1-grid",

@@ -1,0 +1,133 @@
+<!doctype html>
+<html data-gw-page="events" lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GWTC-3 · GWLab</title>
+<link rel="icon" href="../gw.svg">
+<link rel="stylesheet" href="./gwtc3.css">
+<script src="../locale/runtime.js"></script><script src="../locale/public-en.js"></script><link rel="stylesheet" href="../locale/ui.css"><link rel="stylesheet" href="../components/sitebar.css"><link rel="stylesheet" href="../components/lab30.css"><script defer src="../components/catalog30.js"></script><script defer src="../components/sitebar.js"></script><link rel="stylesheet" href="../components/studio31.css"></head>
+<body><div id="sitebar" data-page="events" data-base="../" translate="no">
+ <div class="sb-inner">
+  <a href="../" class="sb-brand" aria-label="GWLab"><img src="../gw.svg" width="33" height="33" alt="">GWLab</a>
+  <button type="button" class="sb-mobile" aria-controls="sb-links" aria-expanded="false">
+   <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16"/></svg>
+   <span data-en="Menu">导航</span>
+  </button>
+  <div role="navigation" aria-label="GWLab" id="sb-links">
+   <a href="../lab/" data-route29="labdir" data-en="Workspace">实验工作区</a>
+   <a href="../workspace.html#solar" data-route29="solar" data-en="3D scenes">三维场景</a>
+   <a href="../network/" data-route29="network">
+    <svg viewBox="0 0 22 22" width="19" height="19" aria-hidden="true"><path d="m5 14 5-9m2 0 5 9M6 16h10"/><circle cx="11" cy="4" r="2"/><circle cx="4" cy="16" r="2"/><circle cx="18" cy="16" r="2"/></svg>
+    <span data-en="Space network">空间联合观测</span>
+   </a>
+   <a href="../events/" data-route29="events">
+    <svg viewBox="0 0 22 22" width="19" height="19" aria-hidden="true"><path d="M1 11h2.5l1-2 2 5 2-8 2.5 12 2.5-15 2.5 12 1.5-6 1 2H21"/></svg>
+    <span data-en="Ground events">地面事件</span>
+   </a>
+   <a href="../nr/" data-route29="nr" data-en="NR archive">NR 归档</a>
+   <a href="../sources/" data-route29="sources" data-en="Sources">数据与文献</a>
+   <button type="button" id="sb-tools" aria-expanded="false" aria-controls="sb-panel">
+    <span data-en="Lab tools">实验工具</span>
+    <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
+   </button>
+   <div id="sb-panel">
+    <div role="group" aria-labelledby="sb-space">
+     <strong id="sb-space" data-en="Space interferometry">空间干涉测量</strong>
+     <a href="../tdi/" data-route29="tdi" data-en="Taiji TDI">太极 TDI</a>
+     <a href="../tdi/instrument.html" data-route29="instrument" data-en="Instrument readouts">仪器读出</a>
+     <a href="../emri/?preset=kerr" data-route29="emri" data-en="Equatorial EMRIs">赤道 EMRI</a>
+     <a href="../emri/inclined.html" data-route29="inclined" data-en="Inclined EMRIs">倾斜 EMRI</a>
+    </div>
+    <div role="group" aria-labelledby="sb-data">
+     <strong id="sb-data" data-en="Data analysis">数据分析</strong>
+     <a href="../workspace.html#gw150914" data-route29="gw150914" data-en="GW150914 strain">GW150914 实测</a>
+     <a href="../workspace.html#discovery" data-route29="discovery" data-en="Signal detection">信号发现</a>
+     <a href="../workspace.html#inference" data-route29="inference" data-en="Inference">科学推断</a>
+     <a href="../workspace.html#teach" data-route29="teach" data-en="Event studies">事件研究</a>
+    </div>
+    <div role="group" aria-labelledby="sb-detectors">
+     <strong id="sb-detectors" data-en="Detectors &amp; tours">探测器与漫游</strong>
+     <a href="../workspace.html#space" data-route29="space" data-en="Taiji constellation">太极星座</a>
+     <a href="../workspace.html#ground" data-route29="ground" data-en="Ground detectors">地基探测</a>
+     <a href="../workspace.html#joint" data-route29="joint" data-en="Ground &amp; space">地空联测</a>
+     <a href="../workspace.html#chain" data-route29="chain" data-en="Measurement chain">测量链与噪声</a>
+    </div>
+   </div>
+  </div>
+  <button type="button" id="sb-search" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k" aria-label="查找实验">
+   <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><circle cx="8" cy="8" r="5.7"/><path d="m12.5 12.5 5 5"/></svg>
+  </button>
+  <span class="sb-slot"></span>
+ </div>
+</div>
+
+<main id="gwtc3" translate="no" data-ready="false">
+ <div class="mast">
+   <h1>GWTC-3 <span data-en="Event explorer">事件图谱</span></h1>
+   <nav><a href="./" data-en="Compare records">双列对比</a><a href="./?view=timing&amp;event=GW170814" data-en="Detector lags">多站时差</a><a href="./gwtc3.html" aria-current="page">GWTC-3</a></nav>
+   <button id="copy" data-en="Copy link">复制链接</button>
+   <button id="saveEvents" class="primary" disabled data-en="Catalog CSV ↓">目录 CSV ↓</button>
+ </div>
+ <p id="notice" role="status" hidden></p>
+ <div id="issue" hidden><span role="alert"></span> <button id="retry" data-en="Retry">重试</button></div>
+ <div class="body">
+  <div class="controls">
+   <label><span data-en="Sample">样本</span><select id="period"></select></label>
+   <label><span data-en="Event">事件</span><select id="which"></select></label>
+   <button id="older" data-en="Previous">上一个</button>
+   <button id="newer" data-en="Next">下一个</button>
+   <span id="position" aria-live="polite"></span>
+   <a id="waveLink" data-en="View strain ↓" href="#record">查看应变 ↓</a>
+  </div>
+  <div class="graphs">
+   <section>
+    <div class="sectionHead"><h2 data-en="Catalog estimates">目录参数</h2><select id="cloudPair" aria-label="X / Y"></select></div>
+    <div class="key" id="epochs"></div>
+    <canvas id="scatter" role="img" tabindex="0"></canvas>
+    <div class="under"><span id="readout"></span><span data-en="Click a point or use ← →">点选或按 ← →</span></div>
+   </section>
+   <section>
+    <div class="sectionHead"><h2 data-en="Joint posterior">联合后验</h2><select id="axes" aria-label="X / Y"></select></div>
+    <div class="key"><div class="levels"><button id="inner">50%</button><button id="outer">90%</button></div><span id="draws"></span><button id="saveGrid" data-en="Grid CSV ↓">网格 CSV ↓</button></div>
+    <canvas id="posterior" role="img" tabindex="0"></canvas>
+    <div class="under"><span id="mass"></span><span id="binInfo"></span></div>
+   </section>
+  </div>
+  <section class="detail">
+   <div class="sectionHead"><h2 id="eventName"></h2><span id="tag"></span><a id="original" data-en="GWOSC record ↗">GWOSC 条目 ↗</a></div>
+   <div class="parameters" id="params"></div>
+   <p id="methodLine"></p><p id="releaseLine"></p>
+  </section>
+  <section id="record" hidden>
+   <div class="sectionHead">
+    <h2 data-en="Strain and spectrogram">实测应变与时频图</h2>
+    <div class="levels" id="stations"></div>
+    <div class="levels"><button id="white" data-en="Whitened">白化</button><button id="strain" data-en="Bandpass">带通</button></div>
+    <button id="saveTrace" data-en="Samples CSV ↓">时序 CSV ↓</button>
+   </div>
+   <p id="excluded" hidden></p>
+   <div class="samples"><span id="sample"></span><span class="ramp">−8 <i></i> +16 dB</span></div>
+   <canvas id="wave" role="slider" tabindex="0"></canvas>
+   <div class="cursor"><span>−300 ms</span><input id="index33" type="range" step="1" value="0"><span>+150 ms</span><button id="center" data-en="GPS zero">目录零点</button></div>
+   <p><span data-en="The reference GPS time has 0.1 s precision. The signal may peak away from zero. The cursor links the waveform and the short-time Fourier transform (STFT) of whitened data. Power is relative to the off-event mean at each frequency.">目录 GPS 只提供至 0.1 秒，信号峰值可能偏离零点。游标同步显示波形与白化数据的短时傅里叶变换（STFT）。色标以各频率的事件外平均功率为基准。</span> <a id="rawFile">GWOSC HDF5 ↗</a></p>
+  </section>
+  <section class="notes">
+   <div>
+    <h3 data-en="Which events are included?">如何选取事件？</h3>
+    <p data-en="90 distinct events through O3. We use the 54 GWTC-2.1 entries (10 from O1/O2 plus 44 from O3a), add GW170817 from GWTC-1 and the 35 GWTC-3 confident events from O3b. The O3b release and cumulative sample have different scopes.">截至 O3 共 90 个不同事件。采用 GWTC-2.1 的 54 项（O1 和 O2 共 10 项，O3a 共 44 项），补入 GWTC-1 的 GW170817，再加入 GWTC-3 的 35 个 O3b 可信事件。可按观测轮次筛选。</p>
+    <p data-en="Positions use catalog central estimates. The sample is affected by selection biases. Open strain for two O3b events here or use the five GWTC-1 records in Compare records.">散点位置取目录中心值，分布受探测和筛选偏差影响。本页提供两个 O3b 事件的实测应变，另有五个 GWTC-1 事件可进入双列对比。</p>
+    <a href="https://gwosc.org/GWTC-1/">GWTC-1</a> · <a href="https://gwosc.org/GWTC-2.1/">GWTC-2.1</a> · <a href="https://gwosc.org/GWTC-3/">GWTC-3</a> · <a href="https://arxiv.org/abs/2111.03606" data-en="Paper">目录论文</a>
+   </div>
+   <div>
+    <h3 data-en="How to read the posterior">如何读后验图？</h3>
+    <p data-en="Colors encode counts per equal-area bin. A white boundary encloses the densest bins up to the target probability, including all ties. The step plot on each margin is the corresponding 1D histogram. These grids are sensitive to the binning and finite sample size.">等面积网格按样本数着色。白边圈出从高密度向下累计至目标概率的网格，同密度格全部纳入。两侧阶梯线为边缘直方图。有限样本及分箱会影响轮廓。</p>
+    <p data-en="We use fixed public cosmologically reweighted posterior releases. The GWOSC default analysis may differ. GWLab derives these tables, histograms and filtered strain excerpts from GWOSC and LIGO, Virgo and KAGRA data.">后验采用指定版本的公开宇宙学重加权样本，可能与 GWOSC 当前默认分析不同。GWLab 根据 GWOSC 及 LIGO、Virgo、KAGRA 公开数据整理表格、联合直方图与滤波时序。</p>
+    <a href="https://doi.org/10.5281/zenodo.6513631">PE 2.1 v2</a> · <a href="https://doi.org/10.5281/zenodo.5546663">PE 3 v1</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="https://github.com/iphysresearch/gwlab/blob/v3.3/static/events/GWTC3.md" data-en="Methods">方法</a> · <a href="./gwtc3.json" data-en="Provenance">数据来源</a>
+   </div>
+  </section>
+ </div>
+</main>
+<script type="module" src="./gwtc3.mjs"></script>
+</body>
+</html>

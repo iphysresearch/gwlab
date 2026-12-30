@@ -61,6 +61,12 @@ footer a:hover{text-decoration:underline;color:var(--ink)}
 @media(max-width:1010px){.exhibits{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 18px}}
 @media(max-width:690px){.gallery h2::after{background-size:auto 24px;background-position:86% center}.gallery h2{gap:18px;margin-bottom:18px}.exhibits{gap:25px 14px}.exhibits h3{font-size:17px;margin:10px 0 3px}.exhibits p{font-size:13.5px}}
 @media(max-width:620px){.exhibits{grid-template-columns:1fr}.exhibits h3{font-size:18px}.exhibits p{font-size:14px}}
+
+#new33{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;margin-top:16px;font-size:14px;color:#b9dbea}
+#new33 a{display:inline-flex;align-items:center;gap:4px}
+#new33 a:hover{color:#8bf0df;text-decoration:underline;text-underline-offset:4px}
+#new33 .arrow{width:15px;height:15px}
+@media(max-width:690px){#new33{justify-content:center;font-size:13px;gap:7px 14px}}
 </style>
 <script src="./locale/runtime.js"></script><script src="./locale/public-en.js"></script><link rel="stylesheet" href="./locale/ui.css"><link rel="stylesheet" href="./components/sitebar.css"><link rel="stylesheet" href="./components/lab30.css"><script defer src="./components/catalog30.js"></script><script defer src="./components/sitebar.js"></script><link rel="stylesheet" href="./components/studio31.css"></head>
 <body><div id="sitebar" data-page="home" data-base="./" translate="no">
@@ -128,6 +134,7 @@ footer a:hover{text-decoration:underline;color:var(--ink)}
    <h1>引力波探测<br>虚拟实验室</h1>
    <p>让太极、LISA 和天琴追踪同一个波源，<br>从地面实测中辨认黑洞并合。</p>
    <div class="start30"><a class="feature" href="./network/">空间联合观测<svg class="arrow" aria-hidden="true"><use href="#go"/></svg></a><a href="./events/" class="browse30">对比地面事件</a></div>
+   <div id="new33"><a href="./network/galaxy.html">银河系双星定位<svg class="arrow" aria-hidden="true"><use href="#go"/></svg></a><a href="./events/gwtc3.html">GWTC-3 事件目录<svg class="arrow" aria-hidden="true"><use href="#go"/></svg></a></div>
   </div>
  </section>
  <nav class="cards" aria-label="探测、数据分析与三维场景">

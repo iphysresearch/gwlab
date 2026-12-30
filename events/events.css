@@ -160,3 +160,7 @@ body{margin:0;background:#06131f;color:var(--fg)}
  #events .scope .line{gap:7px 12px}
  #events .scope h2{flex-basis:100%}
 }
+#events #switchEvents{flex-wrap:wrap;max-width:100%}
+@media(max-width:420px){
+ #events #switchEvents a{font-size:12px;padding:5px 6px}
+}
