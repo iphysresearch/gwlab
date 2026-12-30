@@ -11,7 +11,7 @@ GWLab 是一个在浏览器中运行的引力波虚拟实验室。可以从太�
 
 ### 从一个问题开始
 
-[实验工作区](https://iphysresearch.github.io/gwlab/lab/)将 30 个入口分为五类。按 Ctrl/⌘ + K 可以从任意实验搜索，最近打开和收藏只保存在当前浏览器。
+[实验工作区](https://iphysresearch.github.io/gwlab/lab/)将 32 个入口分为五类。按 Ctrl/⌘ + K 可以从任意实验搜索，最近打开和收藏只保存在当前浏览器。
 
 | 问题 | 建议操作 |
 | --- | --- |
@@ -28,6 +28,7 @@ GWLab 是一个在浏览器中运行的引力波虚拟实验室。可以从太�
 
 - **观测与模拟。** 实测应变来自 GWOSC，后验来自 GWTC-2.1。SXS 视界、CCE 波形和本项目的 Z4c 近场计算各有独立时钟。并合界面采用约定的峰值对时。黑色低 lapse 截断与回溯到数据起点的紫灰区域均不能用于测量事件视界。
 - **数值证据。** [移动网格](nr/amr27/README.md)包含三档 16 M 短程演化及一组不同初值的 18 M 先导。另有 [30 M 先导与分支重启实验](https://iphysresearch.github.io/gwlab/workspace.html?view=merger&field=mots&frame=769&study=restart#gw150914)，可[复核重启](nr/run28/README.md)和估算资源。3000 M 的两档任务只做了建网检查。共同边缘外俘获面（MOTS）候选通过残差筛选，最外性仍未证明。[七档公开视界记录](nr/long27/README.md)可追踪约 13.42 圈，档间差异未显示稳定收敛阶。
+- **v3.2 全天区**　[地图和三维星空](https://iphysresearch.github.io/gwlab/network/sky.html)用同一波源比较方向响应、联合 SNR、相对增益和 90% 定位面积。[前景实验](https://iphysresearch.github.io/gwlab/network/sky.html?frequency=0.001&fg=1#budget)可改变光程与加速度噪声，加入银河系残余前景。详见[三个波源模型及局限](static/network/SCIENCE32.md)。[三站实测](https://iphysresearch.github.io/gwlab/events/?view=timing&event=GW170814)给出多窗口时移与事件外对照。相关峰随窗口和噪声变化，不能直接作为天区定位或误警率。
 - **v3.1 联合探测**　[运动臂读出](static/network/METHODS.md)与[联测预测](static/network/FORECAST.md)共享解析轨道和单频圆双星。预测采用慢变等臂近似和三套[仪器噪声模型](static/network/NOISE.md)。联合 SNR 由独立的 A/E 数据加权，天区取局部 Fisher 椭圆。未加入银河系前景。天琴低频和传递零点附近需特别留意近似误差。
 - **地面数据**　[五场地面事件](static/events/METHODS.md)来自 GWOSC 的 13 条实测记录，横轴零点采用精度为 0.1 秒的目录时间，保留台站之间的原始相对定时。
 - **NR31 归档。** [收敛图和 CSV](https://iphysresearch.github.io/gwlab/nr/)收录两档公开 AthenaK 长时程波形、七档 SXS 遗迹以及三档本机 12 M 演化。约束整体下降，轨迹差未稳定减小。尚无全程物理收敛结论。[方法、限制与复算](nr/run31/)
@@ -40,7 +41,7 @@ GWLab 是一个在浏览器中运行的引力波虚拟实验室。可以从太�
 
 ### 运行、复核与回退
 
-按下方[构建命令](#run)启动。发布只包含静态文件。GitHub Actions 在 Chromium 和 Firefox 验证后发布到独立的项目站。通过 [Pages 工作流](https://github.com/iphysresearch/gwlab/actions/workflows/pages.yml)选择 main，填写历史提交的完整 SHA 即可重新构建旧版。v3.1 的回退版本为 [v3.0](https://github.com/iphysresearch/gwlab/tree/v3.0)，提交见下方。
+按下方[构建命令](#run)启动。发布只包含静态文件。GitHub Actions 在 Chromium 和 Firefox 验证后发布到独立的项目站。通过 [Pages 工作流](https://github.com/iphysresearch/gwlab/actions/workflows/pages.yml)选择 main，填写历史提交的完整 SHA 即可重新构建旧版。v3.2 的回退版本为 [v3.1](https://github.com/iphysresearch/gwlab/tree/v3.1)，提交见下方。
 
 请按[来源页](https://iphysresearch.github.io/gwlab/sources/)的具体条目引用。各数据、软件、原始太阳系组件及纹理保留各自使用条件，公开仓库没有统一授予再分发或商用许可。不要将未发表数据、私有模板和凭据提交到公开仓库。
 
@@ -53,7 +54,7 @@ GWLab is a browser-based gravitational-wave laboratory. Follow a wavefront from 
 
 ### Choose a question
 
-Browse 30 experiments in five categories in the [workspace](https://iphysresearch.github.io/gwlab/lab/). Use Ctrl/⌘ + K to search from any experiment. Favorites and recent visits stay in the browser.
+Browse 32 experiments in five categories in the [workspace](https://iphysresearch.github.io/gwlab/lab/). Use Ctrl/⌘ + K to search from any experiment. Favorites and recent visits stay in the browser.
 
 | Question | Experiment |
 | --- | --- |
@@ -70,6 +71,7 @@ Browse 30 experiments in five categories in the [workspace](https://iphysresearc
 
 - **Observations and simulations.** GWOSC supplies strain and GWTC-2.1 supplies posterior samples. The SXS horizons, CCE strain and independent Z4c evolution use separate clocks. The merger display aligns specified peaks. Neither the low-lapse cutoff nor the earliest available slice measures the event horizon.
 - **Numerical evidence.** [Moving AMR](nr/amr27/README.md) covers three 16 M plunges and a separate 18 M pilot. Compare [short restart branches and a 30 M pilot](https://iphysresearch.github.io/gwlab/workspace.html?view=merger&field=mots&frame=769&study=restart#gw150914) with the [native checks](nr/run28/README.md). Only the initial meshes were checked for the two 3000 M configurations. The residual tests select candidate marginally outer trapped surfaces without proving outermostness. [Seven public horizon series](nr/long27/README.md) span about 13.42 orbits in the common window. Their differences do not establish a convergence order.
+- **v3.2 sky survey**　[Link the sky to a 3D star chart](https://iphysresearch.github.io/gwlab/network/sky.html) and compare antenna response, network SNR, gain and 90% sky area. The [noise experiment](https://iphysresearch.github.io/gwlab/network/sky.html?frequency=0.001&fg=1#budget) includes adjustable optical and acceleration noise plus a Galactic residual. See [three source models and limitations](static/network/SCIENCE32.md). [Three-site timing](https://iphysresearch.github.io/gwlab/events/?view=timing&event=GW170814) compares correlation peaks across windows with off-event controls. These peaks alone do not establish localization or a false-alarm rate.
 - **v3.1 network**　[Moving-arm readouts](static/network/METHODS.md) and [network forecasts](static/network/FORECAST.md) share the same analytic orbits and circular monochromatic source. Forecasts use slowly varying equal arms, independent A/E [instrument noise](static/network/NOISE.md) and local Fisher ellipses. The Galactic foreground is excluded. Take care at low frequencies for TianQin and near transfer zeros.
 - **Ground data**　 [Five ground events](static/events/METHODS.md) use 13 GWOSC records. The catalog time has 0.1 s precision and serves as a reference while preserving intersite timing.
 - **NR31 archive.** [Inspect plots and download CSV](https://iphysresearch.github.io/gwlab/nr/) for two public long AthenaK waveforms, seven SXS remnant levels and three local 12 M runs. Overall constraints decrease while coordinate separation differences grow. Full physical convergence remains open. [Methods and replication](nr/run31/)
@@ -90,7 +92,7 @@ python3 build.py --out dist
 python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
 ```
 
-Open [localhost](http://127.0.0.1:8000/). GitHub Actions tests Chromium and Firefox before deploying the static site. To roll back, run [GWLab Pages](https://github.com/iphysresearch/gwlab/actions/workflows/pages.yml) on main with the full historical SHA. The previous release is [v3.0](https://github.com/iphysresearch/gwlab/tree/v3.0) at `101fd3b92915e7600df0ebb0d668ffbfc98837cd`.
+Open [localhost](http://127.0.0.1:8000/). GitHub Actions tests Chromium and Firefox before deploying the static site. To roll back, run [GWLab Pages](https://github.com/iphysresearch/gwlab/actions/workflows/pages.yml) on main with the full historical SHA. The previous release is [v3.1](https://github.com/iphysresearch/gwlab/tree/v3.1) at `33320400aaf81fd0b07825d58b4d54256cff4096`.
 
 ### 署名与使用条件 / Attribution and terms
 

@@ -20,7 +20,7 @@ def validate(root):
        if re.search(r'-----BEGIN .*PRIVATE KEY-----|\bsk-[A-Za-z0-9]{20,}\b',t):errors.append('credential-like text '+str(p.relative_to(root)))
     return errors
 def main():
- p=argparse.ArgumentParser();p.add_argument('root',type=Path);p.add_argument('--version',default='v3.1');a=p.parse_args()
+ p=argparse.ArgumentParser();p.add_argument('root',type=Path);p.add_argument('--version',default='v3.2');a=p.parse_args()
  if not (a.root/'index.html').is_file():raise SystemExit('missing index.html')
  errors=validate(a.root)
  if errors:
@@ -37,7 +37,7 @@ def main():
   entries=[{'path':x['path'],'sha256':sha(a.root/x['path']),'bytes':(a.root/x['path']).stat().st_size} if x['path']=='sources/SOURCES.json' else x for x in entries]
   lines=[f"{x['sha256']}  {x['path']}" for x in entries];manifest='\n'.join(lines)+'\n';(a.root/'MANIFEST.sha256').write_text(manifest,encoding='utf-8')
  msha=hashlib.sha256(manifest.encode()).hexdigest()
- release={'schema':'gwlab-pages-release/v2','version':a.version,'artifact':'componentized-static','entrypoint':'index.html','manifest':{'path':'MANIFEST.sha256','sha256':msha},'revision':'gwlab-v3.1','api_modes':['static'],'files':entries,'licenses':['licenses/THIRD_PARTY.md','emri/FEW-LICENSE.txt'],'sources':['sources/SOURCES.json'],'total_bytes':sum(x['bytes'] for x in entries)}
+ release={'schema':'gwlab-pages-release/v2','version':a.version,'artifact':'componentized-static','entrypoint':'index.html','manifest':{'path':'MANIFEST.sha256','sha256':msha},'revision':'gwlab-v3.2','api_modes':['static'],'files':entries,'licenses':['licenses/THIRD_PARTY.md','emri/FEW-LICENSE.txt'],'sources':['sources/SOURCES.json'],'total_bytes':sum(x['bytes'] for x in entries)}
  (a.root/'RELEASE.json').write_text(json.dumps(release,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
  print(json.dumps({'ok':True,'files':len(entries),'manifest_sha256':msha,'bytes':release['total_bytes']}))
 if __name__=='__main__':raise SystemExit(main())

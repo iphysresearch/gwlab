@@ -11,8 +11,70 @@
 <main id="events" translate="no" aria-busy="true">
   <div class="mast">
     <h1 data-t="title">地面引力波事件对比</h1>
+    <nav id="switchEvents">
+      <a href="./" id="openCompare" data-t="compareView"></a>
+      <a href="?view=timing&amp;event=GW170814" id="openTiming" data-t="timingView"></a>
+    </nav>
     <a href="../workspace.html#gw150914" class="deep" data-t="advanced"></a>
   </div>
+  <section id="timingPane" hidden>
+    <div class="tools">
+      <label><span data-label="event"></span><select id="timingEvent"></select></label>
+      <label><span data-label="window"></span><select id="span">
+        <option value="410">100 ms</option><option value="820">200 ms</option><option value="1228">300 ms</option>
+      </select></label>
+      <span id="catalogGPS"></span>
+      <div class="end">
+        <button data-label="reset" id="defaultLag"></button>
+        <button data-label="traces" id="rawTiming" disabled></button>
+        <button data-label="export" id="lagExport" disabled></button>
+      </div>
+    </div>
+    <div class="scope">
+      <div class="line">
+        <h2 data-label="shared"></h2>
+        <div id="stackButtons" class="toggle">
+          <button id="separate" data-label="stack"></button><button id="overlay" data-label="overlay"></button>
+        </div>
+        <label><input type="checkbox" id="shift"><span id="shiftLabel"></span></label>
+        <label><input type="checkbox" id="flip"><span id="flipLabel"></span></label>
+      </div>
+      <div id="timingLegend"></div>
+      <canvas id="timingTrace" role="slider" tabindex="0"></canvas>
+      <div class="diagnostic"><output id="clockRead"></output><span id="preview"></span></div>
+    </div>
+    <div class="delayLab">
+      <section>
+        <div class="line"><h2 id="pairHeading"></h2><span class="shade" data-label="band"></span></div>
+        <canvas id="lags" role="slider" tabindex="0"></canvas>
+        <div class="lagControls">
+          <output id="trialRead"></output>
+          <input type="range" id="trial" min="-41" max="41" step="1">
+          <button id="lagZero" data-label="zero"></button><button id="usePeak" data-label="peak"></button>
+        </div>
+      </section>
+      <aside>
+        <div class="line"><h2 data-label="pairs"></h2><span id="samples"></span></div>
+        <table>
+          <thead><tr><th data-label="pair"></th><th data-label="lag"></th><th data-label="r"></th><th data-label="p95"></th></tr></thead>
+          <tbody id="pairRows"></tbody>
+        </table>
+        <p id="bound"></p>
+        <p id="finding"></p>
+        <p id="residual"></p>
+      </aside>
+    </div>
+    <section class="methods">
+      <h2 data-label="read"></h2>
+      <p data-label="explain"></p><p data-label="limits"></p>
+      <p data-label="estimate"></p>
+      <p><span data-label="credits"></span> <a id="catalogLink">GWOSC ↗</a> · <a href="https://doi.org/10.7935/82H3-HH23">GWTC-1</a> · <a href="https://doi.org/10.7935/K5MW2F23">LOSC GW150914 v2</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> ·
+       <a href="https://arxiv.org/abs/1709.09660">GW170814</a> · <a href="https://arxiv.org/abs/1908.11170" data-label="article"></a> ·
+       <a href="https://lscsoft.docs.ligo.org/lalsuite/7.26/lal/_l_a_l_detectors_8h_source.html" data-label="coordinates"></a> ·
+       <a href="./catalog.json" data-label="data"></a> · <a href="./METHODS.md" data-label="methods"></a>
+      </p>
+    </section>
+  </section>
   <div class="tools">
     <div id="mode" class="toggle"><button id="white" data-t="white"></button><button id="strain" data-t="strain"></button></div>
     <label><span data-t="window"></span><select id="window"><option value="0">450 ms</option><option value="1">200 ms</option><option value="2">950 ms</option></select></label>

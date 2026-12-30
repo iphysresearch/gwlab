@@ -1,0 +1,136 @@
+'use strict'
+const {chromium,firefox}=require('playwright')
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path')
+const ff=process.env.BROWSER==='firefox',out=process.argv[3],url=new URL('network/sky.html',process.argv[2])
+const report={passed:false,errors:[],layouts:[],csv:{},models:{}}
+;(async()=>{
+ const browser=await (ff?firefox:chromium).launch(ff?{}:{channel:process.env.CHROME_CHANNEL})
+ try{
+   report.version=browser.version()
+   const p=await browser.newPage({locale:'zh-CN',viewport:{width:1440,height:980},acceptDownloads:true})
+   p.setDefaultTimeout(65000)
+   if(out)fs.mkdirSync(out,{recursive:true})
+   const el=id=>p.locator('#'+id)
+   const shot=async label=>{if(out)await p.screenshot({path:path.join(out,label+'.png'),fullPage:true})}
+   const ready=async()=>p.waitForFunction(()=>document.querySelector('#sky[data-ready=true]')&&document.querySelector('#sphere[data-ready=true]'))
+   const net=()=>el('net').locator('td').evaluateAll(c=>c.map(d=>d.dataset.value?Number(d.dataset.value):null))
+   const field=async(k,v)=>{await el(k).fill(String(v));await el(k).press('Tab');await ready()}
+   const select=async(k,v)=>{await el(k).selectOption(String(v));await ready()}
+   const csv=async id=>{
+     const [download]=await Promise.all([p.waitForEvent('download'),el(id).click()])
+     const text=fs.readFileSync(await download.path(),'utf8')
+     assert(!/NaN|Infinity|undefined/.test(text))
+     const lines=text.trim().split('\n').map(s=>s.split(','))
+     assert(lines.every(a=>a.length===lines[0].length))
+     report.csv[id]=[lines.length-1,lines[0].length]
+     return lines
+   }
+   const layout=async(w,en)=>{
+     await p.setViewportSize({width:w,height:900})
+     const view=await p.evaluate(()=>({
+       overflow:document.documentElement.scrollWidth-innerWidth,
+       text:document.querySelector('#sky').innerText.match(/[一-龥]+/g)?.slice(0,4),
+       clipped:[...document.querySelectorAll('#sky section,#projection,#celestial,.adjust,#point,.adjust label')].filter(a=>a.scrollWidth>a.clientWidth+2).map(a=>a.id||a.className)
+     }))
+     report.layouts.push({w,en,...view})
+     assert(view.overflow<=1&&view.clipped.length===0,JSON.stringify({w,en,...view}))
+     if(en)assert(!view.text,JSON.stringify(view.text))
+   }
+   p.on('pageerror',e=>report.errors.push(e.message))
+   p.on('response',r=>{if(r.status()>=400)report.errors.push([r.status(),r.url()])})
+   const start=Date.now()
+   await p.goto(url.href);await ready()
+   report.initialMs=Date.now()-start
+   report.original=await net()
+   assert(Math.abs(report.original[0]-610.3973509845)<1e-5)
+   assert(Math.abs(report.original[2]-.009729575859)<1e-9)
+   assert.equal(await el('sky').getAttribute('data-backend'),'worker')
+   await shot('survey')
+   for(const k of ['antenna','area','gain','snr']){
+     await p.locator('[data-metric="'+k+'"][type=button],#metrics [data-metric="'+k+'"]').first().click()
+     assert.equal(await el('sky').getAttribute('data-metric'),k)
+     assert.equal(await el('layer').isDisabled(),k==='gain')
+     if(k==='area')await shot('localization')
+   }
+   const box=await el('skyMap').boundingBox()
+   await el('skyMap').click({position:{x:box.width*.5,y:box.height*.5}})
+   assert(Math.abs(+await el('lon').inputValue()-180)<2)
+   await el('skyMap').press('ArrowUp')
+   await p.waitForFunction(()=>Math.abs(+document.querySelector('#sphere').dataset.lat-+document.querySelector('#lat').value)<.001)
+   await p.waitForTimeout(450)
+   const rect=await el('sphere').boundingBox()
+   await el('sphere').click({position:{x:.62*rect.width,y:.46*rect.height}})
+   report.pick=+(await el('lon').inputValue())
+   assert(Math.abs(report.pick-180)>2)
+   await field('lon',120);await field('lat',30)
+   assert.deepEqual(await net(),report.original)
+   const lines=await csv('exportMap')
+   assert.equal(lines.length,2593)
+   assert.equal(lines[0].length,43)
+   await select('grid',36)
+   await select('days',30);await field('start',95)
+   assert.equal(await el('units').locator('tr').nth(2).getAttribute('data-status'),'off')
+   await select('layer','tianqin')
+   await p.locator('#metrics [data-metric=area]').click()
+   assert.match(await el('coverage').innerText(),/ 0%/)
+   await el('seasons').click();await ready()
+   await select('layer','network')
+   await field('frequency',1)
+   const clean=await net()
+   await select('foreground',1)
+   const revised=await net()
+   assert(revised[0]<clean[0]);report.foreground={clean,revised}
+   const ratios=await p.locator('#shares .share').evaluateAll(rows=>rows.map(a=>Array.from(a.querySelectorAll('i'),i=>parseFloat(i.style.width))))
+   assert.equal(ratios.length,3)
+   for(const a of ratios)assert(a[2]>0&&Math.abs(a.reduce((x,y)=>x+y)-100)<.001)
+   const spec=await csv('exportNoise')
+   assert.equal(spec.length,602)
+   assert(+spec[201][2]>0)
+   await field('oms-taiji',2);assert((await net())[0]<revised[0])
+   await el('nominal').click();await ready()
+   assert.deepEqual(await net(),revised)
+   await shot('foreground')
+   await el('noisePlot').press('ArrowRight');await ready()
+   assert(+await el('frequency').inputValue()>1)
+   await el('gw-language').click();await ready()
+   for(const w of [1440,1070,921,740,390,320])await layout(w,true)
+   await p.evaluate(()=>window.scrollTo(0,0));await shot('english-narrow')
+   await layout(1360,true)
+   for(const kind of ['chirp','eccentric']){
+     await select('kind',kind)
+     const fieldName=kind==='chirp'?'mass':'ecc'
+     assert(await el(fieldName).isVisible())
+     report.models[kind]=await net()
+     assert(report.models[kind][0]>0)
+     await layout(1360,true)
+   }
+   await field('ecc',.31)
+   await el('inc-lisa').uncheck();await ready()
+   const picked=await net()
+   await p.reload();await ready()
+   assert.deepEqual(await net(),picked)
+   await shot('eccentric-en')
+   await el('orbitLink').click()
+   await p.locator('#array[data-ready=true]').waitFor()
+   await el('atlasLink').click();await ready()
+   assert.deepEqual(await net(),picked)
+   await el('gw-language').click()
+   for(const w of [320,390,760,920,1024,1440])await layout(w,false)
+   await el('defaults').click()
+   await el('grid').selectOption('36')
+   await el('days').selectOption('90')
+   await el('days').selectOption('7')
+   await field('amplitude',.05)
+   assert.equal((await net())[2],null)
+   await el('defaults').click();await ready()
+   assert.deepEqual(await net(),report.original)
+   await p.addInitScript(()=>{Object.defineProperty(window,'Worker',{value:undefined})})
+   await p.goto(url.href+'?nx=36&days=30&fg=1&frequency=.001&metric=area&season=0&start=95')
+   await ready()
+   assert.equal(await el('sky').getAttribute('data-backend'),'main')
+   assert.deepEqual(await net(),revised)
+   report.fallback=true
+   assert.deepEqual(report.errors,[])
+   report.passed=true
+ }finally{await browser.close();console.log(JSON.stringify(report))}
+})().catch(e=>{console.error(e);process.exitCode=1})

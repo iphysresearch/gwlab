@@ -7,6 +7,9 @@ const path = require('node:path')
 const {chromium, firefox} = require('playwright')
 
 const cases = [
+  ['./network/sky.html?metric=snr', '#sky[data-ready=true]'],
+  ['./network/sky.html?frequency=0.001&fg=1#budget', '#sky[data-ready=true]'],
+  ['./events/?view=timing&event=GW170814', '#timingPane[data-event=GW170814]'],
   ['./workspace.html#solar', '#gw.solar #gw-solar'],
   ['./workspace.html?view=mosa#space', '#gw-r-marks button.on:has-text("MOSA")'],
   ['./tdi/', '#lab[aria-busy=false] #constellation'],

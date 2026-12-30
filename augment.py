@@ -1,4 +1,4 @@
-"""GWLab v3.1 assembly. Data are built separately. CI only needs Python."""
+"""GWLab v3.2 assembly. Data are built separately. CI only needs Python."""
 import re,base64,hashlib,json,shutil,sys,subprocess
 from pathlib import Path
 from nr.assemble import install
@@ -124,7 +124,7 @@ def finalize(out):
         dict(id='SXS-long27',kind='Kidder et al., SXS:BBH:0305 v1, Lev0–6 Horizons.h5. Resampled coordinate phase and common apparent horizon area differences',url='https://doi.org/10.5281/zenodo.1215528',license='CC BY 4.0',audit='components/nr/evidence/long.json'),
         dict(id='TDI-instrument',kind='Six laser phases, 18 readouts, injected clocks, bench motion, XYZ and AET',url='https://arxiv.org/abs/2211.02539',channels='https://arxiv.org/abs/2303.15929',clock='https://arxiv.org/abs/2005.02430',path='tdi/instrument.html'),
         dict(id='FEW-EMRI',kind='Schwarzschild flux table, FEW data v2, and local quadrupole snapshots',url='https://doi.org/10.5281/zenodo.15624459',method='https://arxiv.org/abs/2104.04582',path='emri/FluxNewMinusPNScaled_fixed_y_order.dat',license='MIT',notice='emri/FEW-LICENSE.txt',sha256='c551ace42fbc79febbda132a78868e20900a0a97a06fa4f4d4bf23b12cc1517c'),
-        dict(id='gallery',kind='Nine captures of running GWLab scenes',path='gallery/')])
+        dict(id='gallery',kind='Twelve captures of running GWLab scenes',path='gallery/')])
     with p.open('a',encoding='utf-8') as fp:
         fp.write('\n## AthenaK CCE waveforms\n\nRadice, Gamba, Zhu & Rashti, [CQG 42, 185003](https://doi.org/10.1088/1361-6382/adfffa). N128 and N192 resampled strain, [CC0](AthenaK-CCE-CC0.txt). [SpECTRE](https://doi.org/10.5281/zenodo.16906840) and [scri](https://doi.org/10.5281/zenodo.4041972).\n')
     few=next(dep for dep in doc['sources'] if dep['id']=='FEW-EMRI')
@@ -241,7 +241,7 @@ See [Drasco and Hughes](https://arxiv.org/abs/gr-qc/0509101) for the generic-orb
 
 [Phase checks](../emri/phase31.json) used [KerrGeoPy](https://github.com/BlackHolePerturbationToolkit/KerrGeoPy) and pybhpt offline. The [workspace](../lab/) uses the same released GWOSC data and Triangle Simulator ephemeris as the detector experiments. Details and provenance are on the [sources page](../sources/).
 """)
-    doc['release']='v3.1'
+    doc['release']='v3.2'
     def cite3(name,path,kind,url,**details):
         doc['sources'].append(dict(id=name,path=path,kind=kind,url=url,
             sha256=hashlib.sha256((out/path).read_bytes()).hexdigest(),**details))
@@ -254,6 +254,17 @@ See [Drasco and Hughes](https://arxiv.org/abs/gr-qc/0509101) for the generic-orb
     cite3('Space-forecast','network/forecast.mjs','Single and network SNR and local Fisher ellipses',
           'https://doi.org/10.1103/PhysRevD.103.103013',references=['https://arxiv.org/abs/2502.20138'],
           method='network/FORECAST.md')
+    cite3('All-sky-forecast','network/science32.mjs','Galactic confusion, directional SNR, antenna and local Fisher surveys',
+          'https://arxiv.org/abs/1803.01944',references=['https://arxiv.org/abs/gr-qc/0310125',
+          'https://doi.org/10.1103/PhysRevD.103.103013','https://casa.nrao.edu/aips2_docs/memos/107/node5.html'],
+          method='network/SCIENCE32.md')
+    cite3('HYG-4.1','network/stars32.mjs','Bright stars filtered, quantized and rotated to ecliptic coordinates',
+          'https://github.com/astronexus/HYG-Database/blob/c7f7f883fe678cc7680169a50ccd7dcc49b060ce/hyg/CURRENT/hygdata_v41.csv',
+          license='CC-BY-SA-4.0',credit='David Nash / Astronexus',
+          input_sha256='d9f69fd86bbf90a4e4d52b4c5c53eacfa6dfc0bfdef85bfd94f095e0bebe4ebd')
+    cite3('GWTC-1-timing','events/timing-background.json','Off-event timing comparisons for the 13 GWOSC strain streams',
+          'https://gwosc.org/GWTC-1/',references=['https://arxiv.org/abs/1908.11170','https://arxiv.org/abs/1709.09660'],
+          license='CC-BY-4.0',credit='GWOSC, LIGO Scientific Collaboration and Virgo Collaboration',method='events/METHODS.md')
     catalog=json.loads((out/'events/catalog.json').read_bytes())
     if catalog['schema']!='gwlab.events/1' or len(catalog['events'])!=5 or sum(len(e['files']) for e in catalog['events'])!=13:
         raise ValueError('Incomplete GWOSC comparison set')
@@ -264,7 +275,9 @@ See [Drasco and Hughes](https://arxiv.org/abs/gr-qc/0509101) for the generic-orb
             method='events/METHODS.md',originals=event['files'])
     with p.open('a',encoding='utf-8') as fp:
         fp.write("""
-## GWLab v3.1
+## GWLab v3.2
+
+[All-sky maps](../network/sky.html) show predictions for three source models. [Methods and citations](../network/SCIENCE32.md). The [star table](../network/stars32.mjs) is adapted from [HYG v4.1](https://github.com/astronexus/HYG-Database/tree/c7f7f883fe678cc7680169a50ccd7dcc49b060ce/hyg) by David Nash / Astronexus. The filtered, rotated, quantized table is shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 
 [Event comparisons](../events/) use derived [GWTC-1](https://gwosc.org/GWTC-1/) data from GWOSC, the LIGO Scientific Collaboration and Virgo Collaboration under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Processing and attribution](../events/METHODS.md) · [Originals and checksums](../events/catalog.json).
 
@@ -273,6 +286,6 @@ See [Drasco and Hughes](https://arxiv.org/abs/gr-qc/0509101) for the generic-orb
     dump(s,doc)
     subprocess.run([sys.executable,str(base/'manifest20.py'),str(out)],check=True)
     release=json.loads((out/'RELEASE.json').read_bytes())
-    dump(out/'ROLLBACK.json',dict(schema='gwlab.rollback.v2',current=dict(version='v3.1',manifest_sha256=release['manifest']['sha256']),
-        previous=dict(commit='101fd3b92915e7600df0ebb0d668ffbfc98837cd',path='https://github.com/iphysresearch/gwlab/tree/v3.0'),
+    dump(out/'ROLLBACK.json',dict(schema='gwlab.rollback.v2',current=dict(version='v3.2',manifest_sha256=release['manifest']['sha256']),
+        previous=dict(commit='33320400aaf81fd0b07825d58b4d54256cff4096',path='https://github.com/iphysresearch/gwlab/tree/v3.1'),
         original='https://github.com/iphysresearch/iphysresearch.github.io/tree/eaa39b12d5cf9650435b33c86258e01072b11881/gwlab'))

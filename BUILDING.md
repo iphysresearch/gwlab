@@ -1,6 +1,6 @@
 # 工作区构建
 
-在项目根目录运行以下命令。Python 3.9 及以上版本可直接完成 v3.1 构建，全程读取仓库内的公开文件。
+在项目根目录运行以下命令。Python 3.9 及以上版本可直接完成 v3.2 构建，全程读取仓库内的公开文件。
 
 ```sh
 python3 build.py --out dist
@@ -142,5 +142,18 @@ node tests/forecast31-model.cjs
 for browser in chromium firefox; do
   BROWSER=$browser node tests/comparison31.cjs http://127.0.0.1:8000/
   BROWSER=$browser node tests/navigation31.cjs http://127.0.0.1:8000/
+done
+```
+
+## v3.2 全天区与实测时差 / All-sky forecasts and ground timing
+
+构建后在站点根目录地址运行以下回归。发布包包含去源前景拟合、亮星表和离源对照数据，浏览器不需要科学计算服务。复核原始 GWOSC 数据的独立步骤见 [地面事件](static/events/METHODS.md)，计算约定见 [全天图](static/network/SCIENCE32.md)。
+
+Run these additional checks with the URL of the served build. Recreating the off-event controls from GWOSC is optional and separate from the offline build.
+
+```sh
+for name in science32 globe32 atlas32 events32; do node "tests/$name-model.cjs"; done
+for engine in chromium firefox; do
+  for name in sky32 events32; do BROWSER=$engine node "tests/$name.cjs" http://127.0.0.1:8000/; done
 done
 ```

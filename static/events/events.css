@@ -98,3 +98,65 @@ body{margin:0;background:#06131f;color:var(--fg)}
  #events .read{gap:3px 7px}
  #events .tools button{font-size:12px}
 }
+
+/* One route per experiment. Do not insert hidden panels into the active grid. */
+#events[data-view=timing]>:is(.tools,.time,#compare,.context,.spectra,.methods){display:none}
+#events #switchEvents{display:flex;gap:3px;padding:3px;border:1px solid var(--edge);border-radius:8px;margin-right:auto}
+#events #switchEvents a{color:#b6cddc;padding:5px 12px;border-radius:5px;font-size:14px;font-weight:550;white-space:nowrap}
+#events #switchEvents a[aria-current]{background:#153546;color:var(--accent)}
+#events #switchEvents a:hover{background:#17374d;text-decoration:none;color:#fff}
+#events :is(.scope,.delayLab>*){background:var(--paper);border:1px solid var(--edge);border-radius:11px;padding:13px 17px;min-width:0}
+#events .scope{margin:14px 0}
+#events .scope .line label{gap:5px;cursor:pointer;color:#c9ddea}
+#events .scope .line input{accent-color:var(--accent);margin:0;cursor:pointer}
+#events .scope h2{margin-right:auto}
+#events #timingLegend{display:flex;flex-wrap:wrap;gap:3px 20px;margin:7px 0;font-size:13px;font-weight:550}
+#events #timingLegend output::before,#events .shade::before{content:"";display:inline-block;width:14px;margin-right:6px;vertical-align:middle;border-top:2px solid currentColor}
+#events .shade::before{border-top:10px solid #34506c}
+#events #timingTrace{height:clamp(225px,29vh,320px);margin:0 0 6px}
+#events .delayLab{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(395px,1fr);gap:14px}
+#events .delayLab .line{justify-content:space-between}
+#events #lags{height:clamp(156px,21vh,250px);margin:14px 0 5px}
+#events .lagControls{display:grid;gap:8px;align-items:center;grid-template-columns:180px 1fr auto auto}
+#events #trialRead{color:#fff}
+#events #usePeak{color:#ffca81}
+#events #trial{width:100%}
+#events .delayLab table{width:100%;text-align:right;border-collapse:collapse;margin-top:6px;font-size:14px}
+#events .delayLab tr{border-bottom:1px solid var(--edge)}
+#events .delayLab :is(th,td){padding:3px}
+#events .delayLab :is(th,td):first-child{text-align:left}
+#events .delayLab th{font-weight:500}
+#events .delayLab tr.selected{background:#123040}
+#events .delayLab tr.selected td:nth-child(2){color:#ffca81}
+#events .delayLab td button{padding:4px 10px;min-height:29px}
+#events .delayLab td button[aria-pressed=true]{color:var(--accent);border-color:#368a90}
+#events .delayLab p{margin-top:7px}
+#events :is(.shade,#catalogGPS,#samples,.delayLab p,.delayLab th){color:var(--sub);font-size:13px}
+#events .delayLab #finding{color:#dbe8f3}
+#events #timingPane .methods p{max-width:115ch}
+@media(max-width:1010px){
+ #events .delayLab{grid-template-columns:minmax(0,1fr)}
+ #events #lags{height:190px}
+}
+@media(max-width:780px){
+ #events :is(.scope,.delayLab>*){padding:12px}
+ #events #switchEvents a{padding:5px 8px}
+ #events #timingLegend{gap:3px 12px}
+ #events .lagControls{grid-template-columns:1fr auto auto}
+ #events .lagControls input{grid-column:1/-1;grid-row:1}
+ #events .lagControls button{padding-inline:8px}
+}
+@media(max-width:500px){
+ #events :is(.scope,.delayLab>*){padding:9px}
+ #events #timingLegend{font-size:12px}
+ #events #timingLegend output::before{display:none}
+ #events #timingLegend output{white-space:nowrap}
+ #events #timingPane h2{font-size:16px}
+ #events .delayLab td button{padding:5px;font-size:12px}
+ #events .delayLab :is(th,td){padding:4px 1px;font-size:12px}
+ #events .lagControls{gap:4px;font-size:12px}
+ #events .lagControls button{padding:4px;font-size:12px}
+ #events #catalogGPS{display:none}
+ #events .scope .line{gap:7px 12px}
+ #events .scope h2{flex-basis:100%}
+}

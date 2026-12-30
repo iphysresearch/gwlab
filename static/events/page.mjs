@@ -3,6 +3,8 @@ import {timePlot,noisePlot,nearest,renderCursor} from './plots.mjs'
 
 const $=s=>document.getElementById(s)
 const phrases={
+ timingView:['多站时差','Detector lags'],compareView:['双列对比','Compare records'],
+ timingTitle:['地面引力波多站时差','Ground detector time lags'],
  title:['地面引力波事件对比','Ground-based event comparison'],
  advanced:['GW150914 双站分析 ↗','GW150914 detector analysis ↗'],
  white:['白化','Whitened'],strain:['带通应变','Bandpass'],
@@ -24,6 +26,10 @@ const colors={H1:'#64e3ef',L1:'#ffbb69',V1:'#b29bff'}
 const sites={H1:'Hanford',L1:'Livingston',V1:'Virgo'}
 const root=$('events'),noise=$('noise'),epoch=$('epoch')
 const q=new URLSearchParams(location.search)
+const timing=q.get('view')==='timing'
+root.dataset.view=timing?'timing':'compare'
+$(timing?'openTiming':'openCompare').setAttribute('aria-current','page')
+let session
 let language=window.GWEnglish?.lang==='en',catalog,applied=[],revision=0,bin=130
 let mode=q.get('mode')==='strain'?'strain':'white'
 let windowId=['0','1','2'].includes(q.get('window'))?Number(q.get('window')):0
@@ -45,8 +51,13 @@ function prompt(el,name){
 }
 function labels(){
  language=window.GWEnglish?.lang==='en'
- document.title=text('title')+' · GWLab'
+ document.title=text(timing?'timingTitle':'title')+' · GWLab'
  root.querySelectorAll('[data-t]').forEach(el=>{el.textContent=text(el.dataset.t)})
+ if(timing){
+   root.querySelector('h1').textContent=text('timingTitle')
+   session?.labels()
+   return
+ }
  prompt($('window'),text('window'))
  prompt(epoch,text('cursor'))
  prompt(noise,text('asd'))
@@ -125,6 +136,13 @@ async function start(){
    const metadata=await r.json()
    if(metadata.schema!=='gwlab.events/1'||metadata.fs!==fs||metadata.before!==anchor)throw Error('Catalog version')
    catalog=metadata.events
+   if(timing){
+     if(session){await session.reload();return}
+     const {startTiming}=await import('./timing.mjs')
+     session=startTiming({catalog,load,pending,failure,colors,sites,tr,q,download})
+     await session.reload()
+     return
+   }
    elements.forEach(({selector},i)=>{
      selector.replaceChildren(...catalog.map(e=>new Option(e.name,e.name)))
      if(!catalog.some(e=>Object.keys(e.files).some(det=>e.name+'-'+det===keys[i])))keys[i]=defaults[i]
@@ -134,6 +152,9 @@ async function start(){
  }catch(e){failure()}
 }
 function update(){
+ const same=applied[0].event.name===applied[1].event.name
+ const pair=same&&applied[0].site!==applied[1].site?applied.map(a=>a.site).sort().join(''):'H1L1'
+ $('openTiming').href='?view=timing&event='+applied[0].event.name+'&pair='+pair
  $('window').value=String(windowId)
  for(const id of ['white','strain'])$(id).setAttribute('aria-pressed',String(mode===id))
  const [lo,hi]=rangeMS(intervals[windowId])
@@ -163,7 +184,6 @@ function update(){
    prompt(plot,'AB'[i]+' '+event.name+' '+site+' '+text('cursor'))
    plot.setAttribute('aria-valuemin',String(lo));plot.setAttribute('aria-valuemax',String(hi))
  })
- const same=applied[0].event===applied[1].event
  $('caption').textContent=same?tr('两列共享同一 GPS 时刻，保留原始站间时差。','The columns share one GPS clock and retain detector delays.'):tr('游标同步相对时间。每个事件的零点取各自的目录 GPS 时刻。','Cursors follow the same relative time. Each event uses its own catalog GPS epoch.')
  $('selected').textContent=tr('正在对比 ','Comparing ')+applied.map(p=>p.event.key+' '+p.site).join(' / ')+tr('。拖动曲线或用左右键细调游标。按住 Shift 可每次移动 10 个样点。','. Drag over a plot or use the arrow keys. Hold Shift to step by 10 samples.')
  draw()
@@ -249,10 +269,10 @@ $('reset').onclick=()=>{
  k=0;bin=130;windowId=0;mode='white';keys=[...defaults]
  if(catalog)refresh(true)
 }
-function download(content,tag){
+function download(content,tag,prefix=keys.join('_')){
  const url=URL.createObjectURL(new Blob([content],{type:'text/csv;charset=utf-8'}))
  const link=document.createElement('a')
- link.href=url;link.download=keys.join('_')+'_'+tag+'.csv';link.click()
+ link.href=url;link.download=prefix+'_'+tag+'.csv';link.click()
  setTimeout(()=>URL.revokeObjectURL(url),5000)
 }
 $('save').onclick=()=>download(csv(applied,intervals[windowId]),'strain')

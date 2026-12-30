@@ -9,7 +9,7 @@ const slope=x=>abs(x)<1e-3?x*(-1/3+x*x/30):(cos(x)-sin(x)/x)/x
 const dot=(a,x,y,z)=>a[0]*x+a[1]*y+a[2]*z
 const aMix=[-1/Math.SQRT2,0,1/Math.SQRT2],eMix=[1,-2,1].map(x=>x/sqrt(6))
 
-function basis(s){
+export function basis(s){
  const l=s.lon*rad,b=s.lat*rad,r=s.psi*rad,ci=cos(s.inclination*rad)
  const east=[-sin(l),cos(l),0],north=[-sin(b)*cos(l),-sin(b)*sin(l),cos(b)]
  return {sky:direction(s),east,north,cp:cos(r),sp:sin(r),hp:(1+ci*ci)/2,hc:ci,
@@ -19,8 +19,11 @@ function basis(s){
 // For a fixed epoch, use rigid equal arms at the same positions as the 3D view.
 // Each round trip has the same spatial midpoint on both legs. The outgoing
 // leg was received one arm earlier. Positive frequency uses exp(+iωt).
-function receiver(id,basis,duration,middle){
- const {sky,east,north,sp,cp,hp,hc,w}=basis
+// The optional sample argument supports v3.2 sky sweeps. The v3.1
+// monochromatic path uses the same calculation with no sample override.
+export function receiver(id,basis,duration,middle){
+ const {sky,east,north,sp,cp,hp,hc}=basis
+ const w=basis.w
  const L=arms[id],x=w*L/c,h=x/2,delayR=cos(x),delayI=-sin(x)
  // ABBA − BAAB = (1−D²)(1−D⁴)(roundtrip 1 − roundtrip 2).
  // Factor out its constant phase and gain (including −ix/2) for all
@@ -29,8 +32,10 @@ function receiver(id,basis,duration,middle){
  const commonI=-3.5*L/(c*duration)
  const leg=new Float64Array(10),channels=new Float64Array(20)
  const re=new Float64Array(7),im=new Float64Array(7)
- return function accumulate(t,weight,fisher){
-   const position=orbit(id,t)
+ const base={w,x,h,delayR,delayI,commonR,commonI}
+ return function accumulate(t,weight,fisher,sample){
+   const {w,x,h,delayR,delayI,commonR,commonI}=sample||base
+   const position=sample?sample.position:orbit(id,t)
    channels.fill(0)
    for(let i=0;i<3;i++){
      const a=position[i]
@@ -55,9 +60,13 @@ function receiver(id,basis,duration,middle){
            // Frequency coordinate (ω−ω0)T about the midpoint of the run.
            const slopeR=(z1*ds1+delayR*z2*ds2+x*delayI*s2)/(w*duration)
            const slopeI=(delayI*z2*ds2-x*delayR*s2)/(w*duration)
-           const phi=(t-middle+tau)/duration+commonI
-           dr=slopeR+commonR*real-phi*imag
-           di=slopeI+commonR*imag+phi*real
+           // Allow a known chirp law or an integer harmonic. g is the
+           // local frequency derivative with respect to the reference
+           // angular frequency. clock is the corresponding phase derivative.
+           const phi=sample?(sample.clock+sample.g*tau)/duration+sample.g*commonI:(t-middle+tau)/duration+commonI
+           const a=sample?sample.g*commonR+sample.ampSlope:commonR
+           dr=(sample?sample.g*slopeR:slopeR)+a*real-phi*imag
+           di=(sample?sample.g*slopeI:slopeI)+a*imag+phi*real
          }else{
            // Infinitesimal east and north shifts in radians. Parallel
            // transport of p,q removes the longitude singularity at a pole.
@@ -78,6 +87,11 @@ function receiver(id,basis,duration,middle){
          channels[j+10]+=sign*eMix[i]*leg[j]
        }
      }
+   }
+   if(sample&&sample.pattern){
+     let tt=0
+     for(let k=0;k<4;k++)tt+=channels[k]**2+channels[k+10]**2
+     sample.antenna=tt*sample.pattern
    }
    let power=0
    for(let k=0;k<=10;k+=10){
@@ -103,7 +117,7 @@ function receiver(id,basis,duration,middle){
 // Eliminate common nuisance parameters only AFTER summing the network.
 // Normalize the Gram matrix before taking its Schur complement. Never
 // regularize a missing direction into a finite localization forecast.
-function ellipse(g){
+export function ellipse(g){
  const f=g.slice(),scale=new Float64Array(7)
  for(let i=0;i<7;i++){
    scale[i]=sqrt(f[8*i])

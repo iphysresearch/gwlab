@@ -134,6 +134,10 @@ jobs:
               node tests/forecast31-model.cjs
               tests+=(comparison31 navigation31)
             fi
+            if [[ -f tests/sky32.cjs ]]; then
+              for model in science32 globe32 atlas32 events32; do node "tests/$model-model.cjs"; done
+              tests+=(sky32 events32)
+            fi
             for test in "${tests[@]}"; do
               if [[ "$BROWSER" == firefox ]]; then
                 xvfb-run -a node "tests/$test.cjs" "$site"

@@ -76,6 +76,9 @@ i{margin-right:8px}
 <section id="tdi">
 <div class="head"><h2><i>03</i>时间延迟干涉 · TDI</h2><a href="../tdi/instrument.html">仪器级仿真 ↗</a></div>
 <p><a href="../network/">空间联合观测</a>　三座星座共享解析轨道时钟与单频波源。TDI 读出使用运动臂，联测预测使用慢变等臂 A/E、仪器噪声及计划观测窗口。 <a href="https://arxiv.org/abs/2010.00771">LISA · Taiji</a> · <a href="https://arxiv.org/abs/1803.03368">TianQin</a> · <a href="https://arxiv.org/abs/2212.05967">TDI</a> · <a href="https://arxiv.org/abs/2103.06976">Doppler</a> · <a href="https://github.com/iphysresearch/gwlab/blob/v3.1/static/network/NOISE.md">ASD</a> · <a href="https://github.com/iphysresearch/gwlab/blob/v3.1/static/network/FORECAST.md">SNR · Fisher</a></p>
+<p><a href="../network/sky.html">全天区联合探测图</a>　比较圆轨道单频源、演化双星和偏心双星的信噪比、天线响应与局部定位面积。银河系双星前景采用 LISA 的去源残余拟合。将该拟合用于太极和天琴时，仅作情景比较。</p>
+<div class="links"><a href="https://arxiv.org/pdf/1803.01944#page=5">Robson 等 · 前景与啁啾</a><a href="https://arxiv.org/pdf/gr-qc/0310125#page=5">Barack 与 Cutler · 偏心谐波</a><a href="https://github.com/iphysresearch/gwlab/blob/main/static/network/SCIENCE32.md">模型与检验</a><a href="https://casa.nrao.edu/aips2_docs/memos/107/node5.html">Mollweide 等积投影</a></div>
+<p><a href="https://github.com/astronexus/HYG-Database/blob/c7f7f883fe678cc7680169a50ccd7dcc49b060ce/hyg/CURRENT/hygdata_v41.csv">HYG v4.1 · David Nash / Astronexus</a>　三维星空选取太阳以外视星等不大于 5 的 1,637 颗恒星。将 J2000 赤道坐标转换为黄道坐标，角度量化至 0.001°，星等量化至 0.01。改编星表沿用原许可。 <a href="https://ssd.jpl.nasa.gov/astro_par.html">JPL · 黄赤交角</a> · <a href="../network/stars32.mjs">改编星表</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></p>
 <p><a href="../tdi/">链路实验</a>把每颗卫星简化为一个有效激光器。波的单链路响应、相位与频移的区别和二代延迟组合分别参考下列工作。</p>
 <div class="links"><a href="https://arxiv.org/abs/gr-qc/0209011">Cornish 与 Rubbo · 响应</a><a href="https://arxiv.org/abs/2103.06976">相位与频移</a><a href="https://arxiv.org/abs/2212.05967">Tinto 等 · 二代 TDI</a></div>
 <p>仪器实验分别模拟六台激光器、六路星间、六路参考和六路检验质量读出。非等臂或噪声不对称时，A、E、T 通道仍可能相关。消噪曲线仅适用于选定的合成输入。</p>
@@ -99,6 +102,7 @@ i{margin-right:8px}
 <section id="gw150914">
 <div class="head"><h2><i>05</i>GW150914 双站实测与后验</h2><a href="../workspace.html#gw150914">对照双站应变 ↗</a></div>
 <p><a href="../events/">地面事件对照</a>　五场双黑洞并合的 13 条观测记录来自 GWOSC。谱估计、带通和白化方法与单场精细分析分开列出。 <a href="https://gwosc.org/GWTC-1/">GWTC-1</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="../events/catalog.json">JSON</a></p>
+<p><a href="../events/?view=timing">多台站时差与离源背景</a>　从每份 GWOSC 应变记录另取 44 个离源窗口，比较不同台站的白化波形相关峰与背景分布。分位带描述各时移下的噪声变化，不能解释为时差置信区间或误警率。 <a href="https://arxiv.org/abs/1908.11170">LIGO–Virgo · 噪声与信号提取</a> · <a href="https://arxiv.org/abs/1709.09660">GW170814</a> · <a href="../events/timing-background.json">离源背景 JSON</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
 <p>实测应变取自 LIGO 与 Virgo 经 <a href="https://gwosc.org/events/GW150914/">GWOSC</a> 发布的 <a href="https://doi.org/10.7935/K5MW2F23">H1、L1 数据 LOSC_4_V2</a>，采样率为 4096 Hz。站点以事件外噪声估计 Welch 功率谱，进行白化、时频变换和双站对齐。Q 变换取 Q = 8 和 16，覆盖 35–448 Hz。残差对照不能直接解释为误警率。</p>
 <p>后验取自 <a href="https://doi.org/10.5281/zenodo.6513631">GWTC-2.1 v2 · nocosmo</a> 的 C01:IMRPhenomXPHM 样本。以随机种子 150914 从 199766 个样本中抽取 2048 个生成投影波形，可信带按各采样时刻分别取分位数，不代表整条波形同时落入的概率。</p>
 <div class="links"><a href="https://arxiv.org/pdf/1602.03837#page=2">发现论文 · 图 1</a><a href="https://creativecommons.org/licenses/by/4.0/">数据署名与改动说明 · CC BY 4.0</a></div>

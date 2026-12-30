@@ -173,3 +173,19 @@ window.GWEnglish.add({
   "五场双黑洞并合的 13 条观测记录来自 GWOSC。谱估计、带通和白化方法与单场精细分析分开列出。": "Thirteen GWOSC records span five binary black hole mergers. Spectral estimation, filtering and whitening are documented separately from the single-event analysis.",
   "地面事件对照": "Compare ground events"
 })
+
+window.GWEnglish.add({
+  "全天区联合探测图": "All-sky network maps",
+  "比较圆轨道单频源、演化双星和偏心双星的信噪比、天线响应与局部定位面积。银河系双星前景采用 LISA 的去源残余拟合。将该拟合用于太极和天琴时，仅作情景比较。": "Compare SNR, antenna response and local error areas for circular tones, chirping binaries and eccentric binaries. The residual Galactic foreground fit comes from LISA simulations. Its use for Taiji and TianQin is exploratory.",
+  "Robson 等 · 前景与啁啾": "Robson et al. · Foreground and chirp",
+  "Barack 与 Cutler · 偏心谐波": "Barack and Cutler · Eccentric harmonics",
+  "模型与检验": "Models and tests",
+  "Mollweide 等积投影": "Mollweide equal-area projection",
+  "三维星空选取太阳以外视星等不大于 5 的 1,637 颗恒星。将 J2000 赤道坐标转换为黄道坐标，角度量化至 0.001°，星等量化至 0.01。改编星表沿用原许可。": "The sky view uses 1,637 stars of apparent magnitude 5 or brighter, excluding the Sun. J2000 equatorial coordinates were rotated to ecliptic coordinates, then quantized to 0.001° and magnitudes to 0.01. The adapted catalog retains the original license.",
+  "JPL · 黄赤交角": "JPL · Obliquity",
+  "改编星表": "Adapted catalog",
+  "多台站时差与离源背景": "Detector lags and off-source background",
+  "从每份 GWOSC 应变记录另取 44 个离源窗口，比较不同台站的白化波形相关峰与背景分布。分位带描述各时移下的噪声变化，不能解释为时差置信区间或误警率。": "For each GWOSC strain record, 44 off-source windows provide a background for comparing cross-correlation peaks between whitened detector traces. Pointwise bands describe noise at each lag. They do not measure delay uncertainty or a false-alarm rate.",
+  "LIGO–Virgo · 噪声与信号提取": "LIGO–Virgo · Noise and signal extraction",
+  "离源背景 JSON": "Off-source JSON"
+})
