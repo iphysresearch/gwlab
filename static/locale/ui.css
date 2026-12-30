@@ -30,3 +30,29 @@ html[lang=en] .intro h1 br{display:initial}
 html[lang=en] .intro h1{white-space:normal}
 html[lang=en] .intro p{max-width:39ch;line-height:1.55;letter-spacing:0}
 @media(max-width:690px){html[lang=en] .intro p{margin-inline:auto}html[lang=en] .intro p br{display:none}}
+/* Reserve the switch independently of the second row of scene links. */
+html[lang=en] #gw #gw-header #gw-nav button{font-size:14px;padding-inline:clamp(6px,.8vw,14px)}
+@media(max-width:1290px){
+ html #gw:not(.roaming) #gw-current{display:none}
+ html[lang=en] #gw #gw-header #gw-nav button{font-size:12px;padding-inline:4px}
+}
+@media(min-width:901px) and (max-width:1100px){
+ html #gw #gw-header{gap:4px}
+ html #gw #gw-header summary{padding-inline:5px}
+ html #gw #gw-header #gw-nav button{padding-inline:3px;font-size:12px}
+}
+@media(max-width:900px){
+ html #gw:not(.roaming) #gw-header #gw-nav{margin-right:-55px;width:calc(100% + 55px);height:41px;align-items:stretch}
+ html #gw:not(.roaming) #gw-header #gw-nav button{padding:0 1px;min-width:0;line-height:1.14;white-space:normal;font-size:clamp(10px,2.85vw,13px)}
+}
+@media(max-width:369px){
+ html #gw #gw-header .r-scene-menu summary,html #gw #gw-header summary{font-size:11px;padding-inline:2px;gap:4px}
+ html #gw #gw-header .gw-brand{font-size:12px}
+ html #gw #gw-header{gap:2px;padding-left:3px}
+}
+@media(min-width:700px) and (max-width:1350px){
+ html #gw #gw-event .gw-evtop{padding-right:46px}
+}
+#gw-language{box-sizing:border-box;width:68px;padding-inline:0}
+@media(min-width:621px) and (max-width:900px){html #gw #gw-header{padding-right:86px}}
+@media(max-width:620px){#gw-language{width:54px}}

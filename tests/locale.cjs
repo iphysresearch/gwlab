@@ -41,6 +41,19 @@ const report={site:base.href,errors:[],sections:[],passed:false}
   assert.equal(await el('smerger').innerText(),'3D merger')
   assert.equal(await el('mindex').inputValue(),'752')
   await capture('merger-en')
+  await goto('workspace.html#solar')
+  for(const width of [1420,1170,960,768,375,320]){
+   await p.setViewportSize({width,height:820})
+   const end=await el('header').evaluate(h=>{
+    const links=h.querySelector('#gw-nav')
+    const clear=Array.from(links.children).every(x=>x.scrollWidth<=x.clientWidth+1)
+    return {clear,overflow:links.scrollWidth-links.clientWidth,right:h.querySelector('.r-tool-menu summary').getBoundingClientRect().right}
+   })
+   assert(end.clear&&end.overflow<=1,JSON.stringify({width,end}))
+   assert(end.right<=(await language.boundingBox()).x,JSON.stringify({width,end}))
+   if(width===375)await capture('solar-mobile')
+  }
+  await p.setViewportSize({width:1450,height:930})
   await goto('workspace.html?view=merger&field=mots&frame=769&study=restart#gw150914')
   const evidence=await p.evaluate(async()=>await(await fetch('components/nr/evidence/run28.json')).json())
   assert.equal(evidence.run.frames.length,31)

@@ -35,3 +35,5 @@ window.GWEnglish.add({
  '1 → 3 测距偏差':'1 → 3 ranging bias','Hz/√Hz，偏差':'Hz/√Hz, bias','Hz/√Hz，1 → 3 偏差':'Hz/√Hz, 1 → 3 bias',
  '← 返回 GWLab':'← Back to GWLab','引力波实验工作区':'GWLab workspace','太极空间引力波探测器':'Taiji space observatory'
 })
+// Keep the six persistent scene destinations legible even on narrow screens.
+window.GWEnglish.add({'太极编队':'Taiji','地面台站':'Ground','地球台网':'Network','时空响应':'Spacetime','波源近景':'Source'})
