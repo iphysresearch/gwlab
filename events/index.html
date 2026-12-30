@@ -1,0 +1,96 @@
+<!doctype html>
+<html data-gw-page="events" lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>地面引力波事件对比 · GWLab</title>
+<link rel="icon" href="../gw.svg">
+<link rel="stylesheet" href="./events.css">
+<script src="../locale/runtime.js"></script><script src="../locale/public-en.js"></script><link rel="stylesheet" href="../locale/ui.css"><link rel="stylesheet" href="../components/sitebar.css"><link rel="stylesheet" href="../components/lab30.css"><script defer src="../components/catalog30.js"></script><script defer src="../components/sitebar.js"></script><link rel="stylesheet" href="../components/studio31.css"></head>
+<body><div id="sitebar" data-page="events" data-base="../" translate="no">
+ <div class="sb-inner">
+  <a href="../" class="sb-brand" aria-label="GWLab"><img src="../gw.svg" width="33" height="33" alt="">GWLab</a>
+  <button type="button" class="sb-mobile" aria-controls="sb-links" aria-expanded="false">
+    <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16"/></svg>
+    <span data-en="Explore">导航</span>
+  </button>
+  <div role="navigation" aria-label="GWLab" id="sb-links">
+   <a href="../lab/" data-route29="labdir"><svg viewBox="0 0 18 18" width="16" height="16" aria-hidden="true"><path d="M2 2h5v5H2zM11 2h5v5h-5zM2 11h5v5H2zM11 11h5v5h-5z"/></svg><span data-en="Workspace">实验工作区</span></a>
+   <a href="../workspace.html#solar" data-route29="solar" data-en="3D scenes">三维场景</a>
+   <a href="../workspace.html#ground" class="sb-shortcut" data-route29="ground" data-en="Ground detectors">地基探测</a>
+   <a href="../workspace.html#space" class="sb-shortcut" data-route29="space" data-en="Space detectors">空基探测</a>
+   <a href="../network/" data-route29="network" data-en="Space network">空间联测</a>
+   <a href="../tdi/" data-route29="tdi" data-en="Taiji TDI">太极 TDI</a>
+   <a href="../emri/?preset=kerr" data-route29="emri">EMRI</a>
+   <a href="../events/" data-route29="events" data-en="Events">地面事件</a>
+   <a href="../workspace.html#gw150914" data-route29="gw150914">GW150914</a>
+   <a href="../workspace.html#inference" data-route29="inference" data-en="Inference">科学推断</a>
+   <a href="../workspace.html#teach" class="sb-shortcut" data-route29="teach" data-en="Event studies">事件研究</a>
+   <a href="../nr/" data-route29="nr" data-en="NR archive" title="Numerical relativity">NR 归档</a>
+   <a href="../sources/" data-route29="sources" data-en="Sources">数据与文献</a>
+  </div>
+  <button type="button" id="sb-search" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k" aria-label="查找实验">
+   <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><circle cx="8" cy="8" r="5.7"/><path d="m12.5 12.5 5 5"/></svg>
+  </button>
+  <span class="sb-slot"></span>
+ </div>
+</div>
+
+<main id="events" translate="no" aria-busy="true">
+  <div class="mast">
+    <h1 data-t="title">地面引力波事件对比</h1>
+    <a href="../workspace.html#gw150914" class="deep" data-t="advanced"></a>
+  </div>
+  <div class="tools">
+    <div id="mode" class="toggle"><button id="white" data-t="white"></button><button id="strain" data-t="strain"></button></div>
+    <label><span data-t="window"></span><select id="window"><option value="0">450 ms</option><option value="1">200 ms</option><option value="2">950 ms</option></select></label>
+    <div class="end"><button id="dual" data-t="dual"></button><button id="reset" data-t="reset"></button><button id="save" data-t="save"></button></div>
+  </div>
+  <div id="error" role="alert" hidden><span data-t="failed"></span><button id="retry" data-t="retry"></button></div>
+  <div class="time">
+    <label for="epoch" data-t="cursor"></label>
+    <input id="epoch" type="range" min="-1228" max="614" step="1" value="0">
+    <output for="epoch" id="stamp">0.000 ms</output>
+    <button id="zero" data-t="zero"></button>
+  </div>
+  <div id="compare"></div>
+  <div class="context"><span id="caption"></span><span class="key">−8 <i></i> +16 dB</span></div>
+  <section class="spectra">
+    <div class="line">
+      <h2 data-t="asd"></h2><span class="unit">ASD / Hz<sup>−½</sup></span>
+      <button id="saveNoise">ASD CSV ↓</button>
+    </div>
+    <div class="legend"><output id="hz"></output><output id="asdA"></output><output id="asdB"></output><output id="ratio"></output></div>
+    <canvas id="noise" role="slider" tabindex="0" aria-valuemin="35" aria-valuemax="350"></canvas>
+    <p data-t="asdnote"></p>
+  </section>
+  <section class="methods">
+    <h2 data-t="method"></h2>
+    <p id="selected"></p>
+    <p data-t="timing"></p><p data-t="estimator"></p><p data-t="caution"></p>
+    <p><span data-t="credits"></span> <a href="https://doi.org/10.7935/82H3-HH23">GWTC-1</a> ·
+      <a href="https://doi.org/10.7935/K5MW2F23">LOSC GW150914 v2</a> ·
+      <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> ·
+      <a href="https://arxiv.org/abs/1811.12907" data-t="paper"></a> ·
+      <a href="./catalog.json" data-t="data"></a> ·
+      <a href="./METHODS.md" data-t="docs"></a> ·
+      <a href="../sources/" data-t="sources"></a></p>
+  </section>
+  <noscript>请启用 JavaScript。 Please enable JavaScript.</noscript>
+  <template id="view">
+    <section class="slice">
+      <div class="selector">
+        <label><b></b><select class="pick"></select></label>
+        <div class="sites toggle"></div>
+      </div>
+      <div class="summary"><span class="snr"></span><span class="mass"></span></div>
+      <div class="line"><strong class="where"></strong><span class="timegps"></span></div>
+      <div class="read"><output class="value"></output><output class="local"></output></div>
+      <canvas class="plot" role="slider" tabindex="0"></canvas>
+      <div class="diagnostic"><span class="delta"></span><a class="raw">GWOSC ↗</a></div>
+    </section>
+  </template>
+</main>
+<script type="module" src="./page.mjs"></script>
+</body>
+</html>

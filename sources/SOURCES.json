@@ -1,6 +1,6 @@
 {
   "schema": "gwlab.sources.v2",
-  "release": "v2.0",
+  "release": "v3.0",
   "sources": [
     {
       "id": "gwlab-v1.7",
@@ -614,6 +614,218 @@
       "url": "https://github.com/BlackHolePerturbationToolkit/KerrGeoPy",
       "solver": "https://doi.org/10.5281/zenodo.18317623",
       "script": "https://github.com/iphysresearch/gwlab/blob/nr31/tests/emri-phase31.py"
+    },
+    {
+      "id": "Space-network",
+      "path": "network/model.mjs",
+      "kind": "Analytic Taiji, LISA and TianQin signal response",
+      "url": "https://arxiv.org/abs/2212.05967",
+      "sha256": "4d5a273e34e787a7a76d2434b1e34759fc46efe0ebaaa956498144368812f9a7",
+      "references": [
+        "https://arxiv.org/abs/2010.00771",
+        "https://arxiv.org/abs/1803.03368",
+        "https://arxiv.org/abs/gr-qc/0209011",
+        "https://arxiv.org/abs/2103.06976"
+      ],
+      "method": "network/METHODS.md"
+    },
+    {
+      "id": "GWTC-1-grid",
+      "path": "events/catalog.json",
+      "kind": "GWTC-1 strain sources and acquisition metadata",
+      "url": "https://gwosc.org/eventapi/json/GWTC-1-confident/",
+      "sha256": "01d9e4ac0c541f03a307d690087e7db8b52a546d8e462ed2eb1c5ebcb6963b0f",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "id": "GWOSC-GW150914-v3",
+      "path": "events/GW150914.json",
+      "kind": "Derived 4096 Hz strain windows, spectra and diagnostics",
+      "url": "https://gwosc.org/eventapi/json/GWTC-1-confident/GW150914/v3",
+      "sha256": "17b1f1a844d01eddae7484b02d936c8174fab9d9d75afdb75a98b2ea716c9281",
+      "license": "CC-BY-4.0",
+      "credit": "GWOSC, LIGO Scientific Collaboration and Virgo Collaboration",
+      "method": "events/METHODS.md",
+      "originals": {
+        "H1": {
+          "url": "https://gwosc.org/GW150914data/H-H1_LOSC_4_V2-1126259446-32.hdf5",
+          "sha256": "6e6976e932074a3b4e4a398ed02c62e30fcaa2781811762caea04937133583f6",
+          "dqMask": [
+            127
+          ],
+          "injMask": [
+            31
+          ]
+        },
+        "L1": {
+          "url": "https://gwosc.org/GW150914data/L-L1_LOSC_4_V2-1126259446-32.hdf5",
+          "sha256": "56706e68c811b15548f1d7ed69d7c48d5fcc62aeb21fbaf131355f3cc5c07189",
+          "dqMask": [
+            127
+          ],
+          "injMask": [
+            23
+          ]
+        }
+      }
+    },
+    {
+      "id": "GWOSC-GW170104-v2",
+      "path": "events/GW170104.json",
+      "kind": "Derived 4096 Hz strain windows, spectra and diagnostics",
+      "url": "https://gwosc.org/eventapi/json/GWTC-1-confident/GW170104/v2",
+      "sha256": "29451ab25fb11a77abd1952c7a6cd98602f1ce97fc450a23d582f711d896b392",
+      "license": "CC-BY-4.0",
+      "credit": "GWOSC, LIGO Scientific Collaboration and Virgo Collaboration",
+      "method": "events/METHODS.md",
+      "originals": {
+        "H1": {
+          "url": "https://gwosc.org/eventapi/json/GWTC-1-confident/GW170104/v2/H-H1_GWOSC_4KHZ_R1-1167559921-32.hdf5",
+          "sha256": "f366e056daa05501d1e16ff9ca8ee7e39af1b1a55d09548e84e987c70c881f46",
+          "dqMask": [
+            127
+          ],
+          "injMask": [
+            23
+          ]
+        },
+        "L1": {
+          "url": "https://gwosc.org/eventapi/json/GWTC-1-confident/GW170104/v2/L-L1_GWOSC_4KHZ_R1-1167559921-32.hdf5",
+          "sha256": "94f6c99700cbe2f87fa1e2b21aa741d72dccd38c903f832b0085e1db5b3b1a3c",
+          "dqMask": [
+            127
+          ],
+          "injMask": [
+            23
+          ]
+        }
+      }
+    },
+    {
+      "id": "GWOSC-GW170809-v1",
+      "path": "events/GW170809.json",
+      "kind": "Derived 4096 Hz strain windows, spectra and diagnostics",
+      "url": "https://gwosc.org/eventapi/json/GWTC-1-confident/GW170809/v1",
+      "sha256": "286e03cf0f0fe14f4a50b9e3309bdc7d9c99c1f46f79408a6ae10c1c4407e926",
+      "license": "CC-BY-4.0",
+      "credit": "GWOSC, LIGO Scientific Collaboration and Virgo Collaboration",
+      "method": "events/METHODS.md",
+      "originals": {
+        "H1": {
+          "url": "https://gwosc.org/eventapi/json/GWTC-1-confident/GW170809/v1/H-H1_GWOSC_4KHZ_R1-1186302504-32.hdf5",
+          "sha256": "98b6f2e355b94276bcb84dafb2691cab41e2ff4e2fad0210ad3be36b2cc15602",
+          "dqMask": [
+            127
+          ],
+          "injMask": [
+            23
+          ]
+        },
+        "L1": {
+          "url": "https://gwosc.org/eventapi/json/GWTC-1-confident/GW170809/v1/L-L1_GWOSC_4KHZ_R1-1186302504-32.hdf5",
+          "sha256": "29840b0ad4dbb3dbdd48e486664e95a8fc0f1565d8413d434d8daf10f6f65c23",
+          "dqMask": [
+            127
+          ],
+          "injMask": [
+            23
+          ]
+        },
+        "V1": {
+          "url": "https://gwosc.org/eventapi/json/GWTC-1-confident/GW170809/v1/V-V1_GWOSC_4KHZ_R1-1186302504-32.hdf5",
+          "sha256": "79718107761301cd24ebb52ad40111b365dae95579c55638654391df27f63a4b",
+          "dqMask": [
+            127
+          ],
+          "injMask": [
+            31
+          ]
+        }
+      }
+    },
+    {
+      "id": "GWOSC-GW170814-v3",
+      "path": "events/GW170814.json",
+      "kind": "Derived 4096 Hz strain windows, spectra and diagnostics",
+      "url": "https://gwosc.org/eventapi/json/GWTC-1-confident/GW170814/v3",
+      "sha256": "38573e4dda23f5cd531de1240070e12a18c24bbeb6d2e2ffcbbf660af6abac3e",
+      "license": "CC-BY-4.0",
+      "credit": "GWOSC, LIGO Scientific Collaboration and Virgo Collaboration",
+      "method": "events/METHODS.md",
+      "originals": {
+        "H1": {
+          "url": "https://gwosc.org/eventapi/json/GWTC-1-confident/GW170814/v3/H-H1_GWOSC_4KHZ_R1-1186741846-32.hdf5",
+          "sha256": "3989e7996a78176d884ca730c972ad56d9608b33577b017ec4c418ffb11a6b55",
+          "dqMask": [
+            127
+          ],
+          "injMask": [
+            23
+          ]
+        },
+        "L1": {
+          "url": "https://gwosc.org/eventapi/json/GWTC-1-confident/GW170814/v3/L-L1_GWOSC_4KHZ_R1-1186741846-32.hdf5",
+          "sha256": "73d689127cc299922c1e5be6737a278a5899a90130cfa1f5983b6918f43ee839",
+          "dqMask": [
+            127
+          ],
+          "injMask": [
+            23
+          ]
+        },
+        "V1": {
+          "url": "https://gwosc.org/eventapi/json/GWTC-1-confident/GW170814/v3/V-V1_GWOSC_4KHZ_R1-1186741846-32.hdf5",
+          "sha256": "0c17306f8e5f0003c59588b47f533f35b70c8edd200d1f29750b9c4c407846d2",
+          "dqMask": [
+            127
+          ],
+          "injMask": [
+            31
+          ]
+        }
+      }
+    },
+    {
+      "id": "GWOSC-GW170818-v1",
+      "path": "events/GW170818.json",
+      "kind": "Derived 4096 Hz strain windows, spectra and diagnostics",
+      "url": "https://gwosc.org/eventapi/json/GWTC-1-confident/GW170818/v1",
+      "sha256": "292bbd27f3a88afc1bf1738dbf541ae2fbd0fe5e52db8b99f8589819f4d1c16d",
+      "license": "CC-BY-4.0",
+      "credit": "GWOSC, LIGO Scientific Collaboration and Virgo Collaboration",
+      "method": "events/METHODS.md",
+      "originals": {
+        "H1": {
+          "url": "https://gwosc.org/eventapi/json/GWTC-1-confident/GW170818/v1/H-H1_GWOSC_4KHZ_R1-1187058312-32.hdf5",
+          "sha256": "a5b0a67ac3115b4e04c654033798e5732c7a8f03837e856dbf96009cce206eca",
+          "dqMask": [
+            127
+          ],
+          "injMask": [
+            23
+          ]
+        },
+        "L1": {
+          "url": "https://gwosc.org/eventapi/json/GWTC-1-confident/GW170818/v1/L-L1_GWOSC_4KHZ_R1-1187058312-32.hdf5",
+          "sha256": "904a4ee9f0112e1ee6c62c277be996c5aa036100dfbf48a8bf6c1b407ed0e653",
+          "dqMask": [
+            127
+          ],
+          "injMask": [
+            23
+          ]
+        },
+        "V1": {
+          "url": "https://gwosc.org/eventapi/json/GWTC-1-confident/GW170818/v1/V-V1_GWOSC_4KHZ_R1-1187058312-32.hdf5",
+          "sha256": "259260baca9e3708597dea388ef506e91cf762df621981108db1a365a0632add",
+          "dqMask": [
+            127
+          ],
+          "injMask": [
+            31
+          ]
+        }
+      }
     }
   ]
 }

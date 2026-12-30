@@ -166,3 +166,10 @@ window.GWEnglish.add({
   "NR31 分别比较长时程辐射相位、遗迹质量与自旋，以及本机短时演化的约束残差。": "NR31 compares long-duration radiation phase, remnant mass and spin, and constraint residuals from a short local evolution.",
   "独立轨道积分使用相同的通量求解器。步长和模式截断的影响分别列出。": "Independent orbit integration shares the flux solver. Step size and mode truncation are tested separately."
 })
+
+window.GWEnglish.add({
+  "空间联测采用解析轨道、同一单频平面波和运动臂时延。三座探测器均只模拟引力波分量。": "The space network applies one plane wave to three analytic constellations with moving-arm delays. Outputs contain only the gravitational signal.",
+  "空间联合观测": "Space detector network",
+  "五场双黑洞并合的 13 条观测记录来自 GWOSC。谱估计、带通和白化方法与单场精细分析分开列出。": "Thirteen GWOSC records span five binary black hole mergers. Spectral estimation, filtering and whitening are documented separately from the single-event analysis.",
+  "地面事件对照": "Compare ground events"
+})
