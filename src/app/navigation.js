@@ -4,10 +4,10 @@
  */
 (function installIA17(root) {
   const ROUTES = Object.freeze({
-    explore: { page: 'world', title: '探索事件', hint: '选择事件后开始分析' },
+    explore: { page: 'world', title: '事件概览', hint: '选择事件后开始分析' },
     single: { page: 'corner', title: '单事件分析', hint: '查看单个事件的后验与双星模型' },
     multi: { page: 'catalog', title: '多事件比较', hint: '浏览目录、比较后验并检查数据' },
-    class: { page: 'class', title: '完成实验', hint: '记录证据并导出结果' },
+    class: { page: 'class', title: '实验报告', hint: '记录观测结果并导出报告' },
     'tools-data': { page: 'catalog', title: '导入与数据', hint: '导入后验、应变与事件数据' },
     diagnostics: { page: 'catalog', title: '数据诊断', hint: '检查解析器、数据来源与性能状态' },
   });

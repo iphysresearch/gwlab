@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>倾斜 Kerr 旋近 · 太极 · GWLab</title>
+<link rel="icon" href="../gw.svg">
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./inclined.css">
+<script type="module" src="./inclined-ui.mjs"></script>
+</head>
+<body>
+<header><div class="nav wrap">
+ <a href="./?preset=kerr" class="context">← 赤道轨道</a>
+ <nav><a href="#methods">模型与文献</a><button id="exportInclined" disabled>导出波形 CSV ↓</button></nav>
+</div></header>
+<main class="wrap inclined">
+ <section class="intro">
+  <div><h1>倾斜 Kerr 旋近 <span>EMRI</span></h1>
+   <p>沿同一条演化轨道，追踪三种基本频率和太极的相位读出。</p></div>
+  <div class="tabs">
+   <button data-case="pro" aria-pressed="true">顺行</button>
+   <button data-case="retro" aria-pressed="false">逆行</button>
+   <button id="importTrack">导入轨道</button>
+   <input id="trackFile" hidden type="file" accept=".json,application/json">
+  </div>
+ </section>
+ <p id="notice" role="status" translate="no"></p>
+ <div class="ilab" id="inclinedLab" hidden>
+  <div class="panel orbitPanel">
+   <div class="row"><h2>三维轨道</h2><button id="viewReset">重置视角</button></div>
+   <canvas id="path" tabindex="0" aria-label="倾斜轨道，拖动旋转"></canvas>
+   <div class="row"><span>赤道面虚线 · 自旋轴</span><span id="elapsed"></span></div>
+   <div class="metrics"><div>fᵣ <output id="fr"></output></div><div>f<sub>θ</sub> <output id="fz"></output></div><div>f<sub>φ</sub> <output id="ff"></output></div></div>
+   <p>两极转向点之间的轨道倾斜由 x 决定。拖动只改变镜头，波形视线固定。</p>
+  </div>
+  <section class="panel signalPanel">
+   <div class="row"><h2>偏振与太极相位</h2>
+   <label>通道 <select id="inclinedChannel">
+   <option value="12">1 → 2</option><option value="21">2 → 1</option><option value="13">1 → 3</option><option value="31">3 → 1</option><option value="23">2 → 3</option><option value="32">3 → 2</option>
+   <option value="X">X₂</option><option value="Y">Y₂</option><option value="Z">Z₂</option><option>A</option><option>E</option><option>T</option>
+   </select></label></div>
+   <div class="waveKey"><span>h₊</span><span>h×</span><span id="labelPhase">Δφ / rad</span></div>
+   <canvas id="wave" aria-label="双偏振及探测器相位"></canvas>
+   <div class="row"><span id="bounds"></span><span id="waveStatus" translate="no"></span></div>
+   <input type="range" id="cursor" min="0" max="3600" step="1" value="0" aria-label="窗口内时刻">
+   <div class="row controls">
+    <button id="play">播放</button><button id="prev">上一窗</button><button id="forward">下一窗</button>
+    <output id="time"></output>
+   </div>
+   <p>每窗 4 小时，显示采样间隔 4 秒。光行时与相位使用统一绝对时刻，跨窗不重置。</p>
+  </section>
+  <section class="panel longPanel">
+   <div class="row"><h2>整个旋近段的响应</h2><output id="coverage" translate="no"></output></div>
+   <div class="waveKey"><span>p / M</span><span>相位 RMS / rad</span></div>
+   <canvas id="long" aria-label="半通径与读出相位均方根，点击切换时段"></canvas>
+   <input type="range" id="window" min="0" step="1" value="0" aria-label="选择观测窗口">
+   <p>每个点代表该时刻起 4 小时的相位均方根。依次计算 31 个窗口，点击图或拖动时间轴可查看任意一窗。</p>
+  </section>
+  <section class="panel params">
+   <div class="row"><h2>源与探测器</h2><span id="caseName" translate="no"></span></div>
+   <div class="readings">
+    <div>p / M <output id="p"></output></div><div>e <output id="e"></output></div><div>x = cos ι <output id="x"></output></div>
+    <div>Φᵣ / 2π <output id="qr"></output></div><div>Φ<sub>θ</sub> / 2π <output id="qz"></output></div><div>Φ<sub>φ</sub> / 2π <output id="qf"></output></div>
+   </div>
+   <p id="parameters" translate="no"></p>
+   <div class="knobs">
+    <label>光度距离 / Mpc <input id="distance" type="number" step="any" min="1" max="100000" value="1000"></label>
+    <label>起始星历日 <input id="day" type="number" step="1" min="1" max="180" value="90"></label>
+    <label>黄经 λ / ° <input id="lon" type="number" step="any" min="0" max="360" value="75"></label>
+    <label>黄纬 β / ° <input id="lat" type="number" step="any" min="-90" max="90" value="25"></label>
+    <label>偏振角 ψ / ° <input id="psi" type="number" step="any" min="0" max="180" value="20"></label>
+    <button id="applySky">更新响应</button>
+   </div>
+  </section>
+ </div>
+ <section id="methods">
+  <h2>计算方法与适用范围</h2>
+  <article>
+   <h3>倾斜轨道与三频波形</h3>
+   <p>预设均为探测器系中心质量 10⁶ M☉、小天体质量 10 M☉、视线极角 43°。Kerr 轨道倾角 ι 采用 x = cos ι = sgn(Lz) sin θmin 的约定。镜头显示 Boyer–Lindquist 坐标的球坐标投影，中心黑洞为示意。</p>
+   <p>用视界与无穷远通量推进能量、轴向角动量与 Carter 常数，通过雅可比矩阵演化 p、e、x。沿慢时间积分 Ωᵣ、Ωθ、Ωφ，以 nΦᵣ + kΦθ + mΦφ 合成复应变 h₊ − i h×。两预设均截断于 ℓ ≤ 7、∣k∣ ≤ 11、∣n∣ ≤ 16。初始三相位为零。</p>
+   <p>一阶绝热近似忽略瞬态共振修正、保守自力、自旋耦合与俯冲。跨窗相位连续性只核对数值拼接，长期累积相位还受通量截断和模型误差影响。</p>
+   <a href="https://arxiv.org/abs/2102.02713">Hughes et al. (2021) ↗</a>
+   <a href="https://doi.org/10.5281/zenodo.18317623">pybhpt 1.1.1 ↗</a>
+   <a href="./inclined-validation.json">数值核验 ↗</a>
+  </article>
+  <article>
+   <h3>从波前到星间相位</h3>
+   <p>星历日以模拟星历起点为零。波形时钟以日心为参考，逐段迭代解运动端点光行时，沿光束投影双偏振。按二代时延干涉组合，A = (Z₂ − X₂)/√2，E = (X₂ − 2Y₂ + Z₂)/√6，T = (X₂ + Y₂ + Z₂)/√3。这里只含引力波信号。</p>
+   <a href="https://github.com/TriangleDataCenter/Triangle-Simulator/tree/e6c7d0d6caa29232139d8b8a6947c211f6a676d7">Triangle Simulator ↗</a>
+   <a href="https://arxiv.org/abs/gr-qc/0209011">Cornish &amp; Rubbo ↗</a>
+   <a href="https://arxiv.org/abs/2212.05967">Tinto et al. ↗</a>
+  </article>
+  <article>
+   <h3>计算另一条轨道</h3>
+   <p>可在本机指定初始参数与视线极角求解。建议使用独立 Python 环境。运行可能耗时数分钟以上。用顶部「导入轨道」载入 JSON，仅在本机解析。输入需为稳定束缚轨道，程序会检查参数范围与迭代收敛。导入检查文件结构，物理精度须独立核验。</p>
+   <p>直算支持 0.03 ≤ a∗ ≤ 0.95、5 ≤ p ≤ 22、0.025 ≤ e ≤ 0.5、0.15 ≤ ∣x∣ ≤ 0.99，轨道需在全程保持稳定。预设独立复算的一组近零频模式出现径向边界警告，其应变系数经两种求解方法核对均低于 10⁻²⁵。详见数值核验。</p>
+   <pre>python3 -m pip install numpy scipy pybhpt==1.1.1
+python3 kerr_inclined.py --a .7 --p 9 --e .22 --x .7 --view 43 --days 90 --workers 4 --work cache --output track.json</pre>
+   <a href="./kerr_inclined.py" download>下载计算脚本 ↓</a>
+   <a href="./inclined-pro.json" download>顺行示例 ↓</a>
+   <a href="./inclined-retro.json" download>逆行示例 ↓</a>
+  </article>
+ </section>
+</main>
+<footer class="wrap row"><a href="./?preset=kerr">赤道 Kerr 模式</a><a href="../tdi/">太极时延干涉</a><a href="../sources/#emri">数据与文献 ↗</a></footer>
+</body>
+</html>

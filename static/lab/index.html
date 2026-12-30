@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>实验工作区 · GWLab</title>
+<meta name="description" content="按研究对象和观测方法查找三维漫游、实测引力波、数值相对论、太极及 EMRI 实验。">
+<link rel="icon" href="../gw.svg">
+</head>
+<body>
+<main id="library" translate="no">
+ <section class="lib-head">
+  <h1>实验工作区</h1>
+  <label class="lib-input">
+   <svg aria-hidden="true" width="19" height="19" viewBox="0 0 20 20"><circle cx="8" cy="8" r="5.7"/><path d="m12.5 12.5 5 5"/></svg>
+   <input id="lab-query" type="search" autocomplete="off" placeholder="搜索实验、探测器或数据" aria-label="查找实验">
+  </label>
+ </section>
+ <div class="lib-main">
+  <aside>
+   <div id="lib-groups" role="group" aria-label="实验分类"></div>
+   <div class="lib-recent" hidden><h2></h2><div></div></div>
+  </aside>
+  <div id="lib-results" aria-live="polite"></div>
+ </div>
+ <noscript>请启用 JavaScript。 Please enable JavaScript.</noscript>
+</main>
+</body>
+</html>

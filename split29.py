@@ -8,6 +8,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import struct
 
 SRC = Path(__file__).resolve().parent / 'src'
 
@@ -44,6 +45,23 @@ def apply(out):
     def integrity(key):
         digest = bytes.fromhex(manifest[key]['sha256'])
         return 'sha256-' + base64.b64encode(digest).decode('ascii')
+
+    # The previous edition embedded every math font, even in routes without
+    # formulas. Keep the KaTeX notice and let CSS request only used faces.
+    font_no = 0
+
+    def font(match):
+        nonlocal font_no
+        raw = base64.b64decode(match[1], validate=True)
+        if not raw.startswith(b'wOF2'):
+            raise ValueError('Invalid KaTeX font')
+        font_no += 1
+        url = emit(f'math-{font_no:02}', 'woff2', raw)
+        return 'url(' + url + ')'
+
+    html = re.sub(r'url\(data:font/woff2;base64,([A-Za-z0-9+/=]+)\)', font, html)
+    if font_no != 20:
+        raise ValueError('Unexpected KaTeX face count')
 
     tag = '<script type="importmap">'
     body = script(html, tag)
@@ -94,6 +112,18 @@ def apply(out):
                 'propagation', 'volume', 'gw150914-records', 'posterior-catalog',
                 'earth', 'gw150914-raw'):
         data = (SRC / 'data' / f'{key}.json').read_text(encoding='utf-8')
+        if key == 'earth':
+            # All routes need Earth orientation. Preserve every original
+            # binary64 value, while avoiding a large decimal parse and string.
+            meta = json.loads(data)
+            rows = meta.pop('samples')
+            if len(rows) != 1457 or any(len(row) != 26 for row in rows):
+                raise ValueError('Unexpected Earth table dimensions')
+            raw = b''.join(struct.pack('<26d', *row) for row in rows)
+            emit(key, 'bin', raw)
+            manifest[key]['meta'] = meta
+            main = replace(main, data, 'GW29.data.earth')
+            continue
         emit(key, 'json', data)
         ref = f'GW29.data["{key}"]'
         if key == 'gw150914-raw':
@@ -118,6 +148,28 @@ def apply(out):
     main = replace(main, data, json.dumps(catalog, ensure_ascii=False))
     main = replace(main, 'rows:events,networks,start', 'rows:events,start')
     main = replace(main, 'info=networks[id][k]', 'info=GW29.data.gwtc1[id][k]')
+    # Reuse published evidence files rather than shipping duplicate arrays
+    # inside the main module. Only the merger study reads these closures.
+    for key, marker in [
+        ('amr', 'const amr27='),
+        ('long', 'function setupLong27(canvas){\n const data='),
+        ('run28', 'function setupRestart28(canvas){\n const audit='),
+    ]:
+        pos = main.index(marker) + len(marker)
+        payload = main[pos:main.index('\n', pos)]
+        rel = 'components/nr/evidence/' + key + '.json'
+        raw = (out / rel).read_bytes()
+        if json.loads(payload) != json.loads(raw):
+            raise ValueError(f'{key} source and embedded evidence differ')
+        entry = 'evidence-' + key
+        manifest[entry] = dict(url='../' + rel, bytes=len(raw),
+                               sha256=hashlib.sha256(raw).hexdigest())
+        ref = f'GW29.data["{entry}"]'
+        if key == 'amr':
+            main = replace(main, marker + payload + '\nfunction setupMesh27(canvas){',
+                           'function setupMesh27(canvas){\n ' + marker + ref)
+        else:
+            main = replace(main, marker + payload, marker + ref)
     pos = main.index('const study26=') + len('const study26=')
     study = main[pos:main.index('\n', pos)]
     json.loads(study)

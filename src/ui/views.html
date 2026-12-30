@@ -4,7 +4,6 @@
   <a class="gw-brand" href="../" target="_top" aria-label="GWLab 实验室首页" title="返回实验室首页">
     <svg aria-hidden="true" width="32" height="32" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="20" cy="20" r="17" stroke-opacity=".4"/><path d="M2 21h7l3-6 4 12 5-20 4 25 4-16 3 5h6"/></svg>GWLab
   </a>
-  <span id="gw-current" aria-live="polite">三维场景</span>
   <nav id="gw-nav" aria-label="三维场景">
     <button data-go="solar">太阳系</button><button data-go="earth">地球台网</button><button data-go="ground">地面台站</button>
     <button data-go="space">太极编队</button><button data-go="field">时空响应</button><button data-go="source">波源近景</button>
@@ -21,19 +20,16 @@
     </nav>
   </details>
   <details class="r-workspace-menu" name="gw-nav-group">
-    <summary>实验工作区</summary>
-    <nav class="r-menu-panel" aria-label="实验工作区">
-      <div class="r-menu-label">观测与分析</div>
-      <a class="tdi26link" href="../sources/" target="_blank" rel="noopener">数据与文献 ↗</a>
+    <summary title="切换实验"><span id="gw-current" aria-live="polite">三维场景</span></summary>
+    <nav class="r-menu-panel" aria-label="切换实验">
+      <div class="r-menu-label">测量与分析</div>
+      <a class="tdi26link" href="../lab/" target="_top">全部实验 ↗</a>
       <button id="gw-observe" data-route="gw150914">GW150914 双站实测</button>
-      <button id="gw-r-lab" data-route="discovery">发现实验</button>
-      <a class="tdi26link" href="../tdi/" target="_top">时延干涉原理 ↗</a>
-      <a class="tdi26link" href="../tdi/instrument.html" target="_top">太极仪器与 A/E/T ↗</a>
-      <a class="tdi26link" href="../emri/" target="_top">极端质量比旋近 ↗</a>
+      <button id="gw-r-lab" data-route="discovery">信号发现</button>
       <button id="gw-r-infer" data-route="inference">科学推断</button>
       <button id="gw-r-chain" data-route="chain">测量链</button>
       <button id="gw-r-joint" data-route="joint">地空联测</button>
-      <button id="gw-r-teach" data-route="teach">课堂实验</button>
+      <button id="gw-r-teach" data-route="teach">事件研究</button>
       <div class="r-menu-label">三维漫游</div>
       <button data-tour="ground" data-route="ground">地面漫游</button>
       <button data-tour="space" data-route="space">太极漫游</button>
@@ -285,8 +281,8 @@
 <div id="gw-u" hidden>
 <div class="u-wrap">
  <div class="u-row u-nav">
-  <div class="u-row u-tabs" id="gw-u-mainnav17" role="tablist" aria-label="实验主流程"><button class="u-tab u-tab-main" id="gw-u-nav-explore17" data-tab17="explore" data-tab10="world" role="tab" aria-selected="true"><span class="u-step">01</span><span>探索事件</span></button><button class="u-tab u-tab-main" id="gw-u-nav-single17" data-tab17="single" data-tab10="corner" role="tab" aria-selected="false"><span class="u-step">02</span><span>单事件分析</span></button><button class="u-tab u-tab-main" id="gw-u-nav-multi17" data-tab17="multi" data-tab10="catalog" role="tab" aria-selected="false"><span class="u-step">03</span><span>多事件比较</span></button><button class="u-tab u-tab-main" id="gw-u-nav-class17" data-tab17="class" data-tab10="class" role="tab" aria-selected="false"><span class="u-step">04</span><span>完成实验</span></button><details class="u-more u-tools17" id="gw-u-tools17"><summary>数据</summary><div class="u-more-menu"><button class="u-tab" id="gw-u-tool-import17" data-tab17="tools-data" data-tab10="catalog" role="tab">导入与数据</button><button class="u-tab" id="gw-u-tool-diagnostics17" data-tab17="diagnostics" data-tab10="catalog" role="tab">诊断</button></div></details></div>
-  <div class="u-row" id="gw-u-control"><select id="gw-u-event" aria-label="数据事件"></select><button id="gw-u-csv">样本 CSV ↓</button><button id="gw-u-report">实验报告 ↓</button></div>
+  <div class="u-row u-tabs" id="gw-u-mainnav17" role="tablist" aria-label="实验主流程"><button class="u-tab u-tab-main" id="gw-u-nav-explore17" data-tab17="explore" data-tab10="world" role="tab" aria-selected="true"><span class="u-step">01</span><span>事件概览</span></button><button class="u-tab u-tab-main" id="gw-u-nav-single17" data-tab17="single" data-tab10="corner" role="tab" aria-selected="false"><span class="u-step">02</span><span>单事件分析</span></button><button class="u-tab u-tab-main" id="gw-u-nav-multi17" data-tab17="multi" data-tab10="catalog" role="tab" aria-selected="false"><span class="u-step">03</span><span>多事件比较</span></button><button class="u-tab u-tab-main" id="gw-u-nav-class17" data-tab17="class" data-tab10="class" role="tab" aria-selected="false"><span class="u-step">04</span><span>实验报告</span></button><details class="u-more u-tools17" id="gw-u-tools17"><summary>数据</summary><div class="u-more-menu"><button class="u-tab" id="gw-u-tool-import17" data-tab17="tools-data" data-tab10="catalog" role="tab">导入与数据</button><button class="u-tab" id="gw-u-tool-diagnostics17" data-tab17="diagnostics" data-tab10="catalog" role="tab">诊断</button></div></details></div>
+  <div class="u-row" id="gw-u-control"><select id="gw-u-event" aria-label="数据事件"></select><button id="gw-u-csv">样本 CSV ↓</button><button id="gw-u-report">导出报告 ↓</button></div>
  </div>
  <div id="gw-u-route17" class="u-route17" role="status" aria-live="polite"><strong id="gw-u-route17-name">探索事件</strong><span id="gw-u-route17-source">选择事件后开始分析</span></div>
  <div id="gw-u-message" role="alert" hidden></div>

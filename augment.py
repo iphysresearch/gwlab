@@ -41,6 +41,7 @@ def localize(out):
         prefix='../' if section!='.' else './'
         js=['locale/runtime.js','locale/public-en.js']
         if section=='legacy':js.extend(['locale/workspace-en.js','locale/analysis-en.js','locale/merger-en.js','locale/scenes-en.js','locale/physics-en.js'])
+        if section=='legacy':js.append('locale/terms30.js')
         if section=='sources':js.append('locale/sources-en.js')
         if section in ('emri','tdi','nr'):js.append(section+'/en.js')
         if not all((out/f).is_file() for f in js):raise ValueError("Missing language catalog")
@@ -53,8 +54,9 @@ def localize(out):
             text,count=re.subn(r'(<body\b[^>]*>)',lambda m:m[1]+bar,text,count=1)
             if count!=1:raise ValueError('No body: '+str(path))
             text=text.replace('<html lang=',f'<html data-gw-page="{page}" lang=',1)
-            markup+=f'<link rel="stylesheet" href="{prefix}components/sitebar.css"><script defer src="{prefix}components/sitebar.js"></script>'
+            markup+=f'<link rel="stylesheet" href="{prefix}components/sitebar.css"><link rel="stylesheet" href="{prefix}components/lab30.css"><script defer src="{prefix}components/catalog30.js"></script><script defer src="{prefix}components/sitebar.js"></script>'
 
+        if section=='legacy':markup+=f'<link rel="stylesheet" href="{prefix}components/work30.css">'
         assert '</head>' in text,path
         path.write_text(text.replace('</head>',markup+'</head>',1))
 
@@ -137,9 +139,39 @@ def finalize(out):
 
 [pybhpt 1.1.1](https://doi.org/10.5281/zenodo.18317623) was used offline to generate the finite-order equatorial Kerr mode tables. [Methods, domains and independent comparisons](../emri/validation.json). [Reproduction](https://github.com/iphysresearch/gwlab/blob/main/tests/emri-grid-report.py). The mode generator requires a separate local installation of pybhpt.
 """)
+    mpi30=base/'nr/run30/results.json'
+    if hashlib.sha256((out/'emri/inclined-validation.json').read_bytes()).hexdigest()!='94d15aa3e6ea0abc1fba079e5d00a65ab242fc68414557c872006ba4551f3b7d':
+        raise ValueError('Inclined mode check record has changed')
+    new=json.loads(mpi30.read_bytes())
+    if (new['schema']!='gwlab-nr30/1' or new['preview'] or
+            new['oldSHA256']!=hashlib.sha256(results.read_bytes()).hexdigest() or
+            new['patchSHA256']!=hashlib.sha256((mpi30.parent/'patch.py').read_bytes()).hexdigest() or
+            not new['tests'] or new['frames'][0]!=record['frames'][-1]):
+        raise ValueError('NR30 replay or continuation does not match the supplied inputs')
+    shutil.copyfile(mpi30,out/'nr/mpi30.json')
+    doc['sources'].append(dict(id='NR30',kind='Single-host MPI replays, TCP probe and six-rank continuation',
+        url='https://github.com/iphysresearch/gwlab/tree/main/nr/run30',
+        engine='https://arxiv.org/abs/2409.10383',path='nr/mpi30.json',
+        sha256=hashlib.sha256(mpi30.read_bytes()).hexdigest()))
+    for name,digest in [('pro','e129c7a4b3e7668c701a0e230d84dfc0c8db77b2bb886ca192db7812773dccf6'),
+                        ('retro','d8ef76689c678c1eec7b5835a2a3ffb35b42bbd545ceda47d7d9caea05c8cef4')]:
+        asset='emri/inclined-'+name+'.json'
+        if hashlib.sha256((out/asset).read_bytes()).hexdigest()!=digest:
+            raise ValueError('Inclined Kerr mode data mismatch: '+name)
+        doc['sources'].append(dict(id='Inclined-Kerr-'+name,kind='Adiabatic three-frequency Kerr trajectory and truncated Teukolsky modes',
+            url='https://arxiv.org/abs/gr-qc/0509101',engine='https://doi.org/10.5281/zenodo.18317623',
+            path=asset,sha256=digest,audit='emri/inclined-validation.json',generator='emri/kerr_inclined.py'))
+    with p.open('a',encoding='utf-8') as fp:
+        fp.write("""
+## NR30
+
+[Single-host MPI restart checks](../nr/mpi30.json) and [reproduction scripts](https://github.com/iphysresearch/gwlab/tree/main/nr/run30).
+[Inclined Kerr inspirals](../emri/inclined.html) use local [pybhpt](https://doi.org/10.5281/zenodo.18317623) calculations.
+See [Drasco and Hughes](https://arxiv.org/abs/gr-qc/0509101) for the generic-orbit frequency-domain formalism and [validation](../emri/inclined-validation.json) for the tested domain.
+""")
     dump(s,doc)
     subprocess.run([sys.executable,str(base/'manifest20.py'),str(out)],check=True)
     release=json.loads((out/'RELEASE.json').read_bytes())
-    dump(out/'ROLLBACK.json',dict(schema='gwlab.rollback.v2',current=dict(version='NR29',manifest_sha256=release['manifest']['sha256']),
-        previous=dict(commit='8ba7a3658305155328ba5b1cd5410b3c4885c3c8',path='https://github.com/iphysresearch/gwlab/tree/nr28'),
+    dump(out/'ROLLBACK.json',dict(schema='gwlab.rollback.v2',current=dict(version='NR30',manifest_sha256=release['manifest']['sha256']),
+        previous=dict(commit='b7312793e35926c1a721d62850afc7a1e3c6b770',path='https://github.com/iphysresearch/gwlab/tree/nr29'),
         original='https://github.com/iphysresearch/iphysresearch.github.io/tree/eaa39b12d5cf9650435b33c86258e01072b11881/gwlab'))

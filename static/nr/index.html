@@ -19,6 +19,10 @@
  </div>
  <p id="error" role="status">正在读取核验记录…</p>
  <div id="body" hidden>
+ <div class="versions" translate="no">
+  <button id="current30" aria-pressed="true"></button>
+  <button id="baseline29" aria-pressed="false"></button>
+ </div>
  <div class="columns">
   <section class="plot">
    <small>01 &nbsp; / &nbsp; MPI × <span id="ranks"></span></small>
@@ -35,7 +39,22 @@
    <p>点为实际输出，连线仅辅助阅读。时间与间距以总质量 M 为单位，间距依赖坐标规范。此段独立演化尚未到达并合。</p>
    <a href="../workspace.html?view=merger&amp;field=mots&amp;frame=769&amp;study=restart#gw150914">回看前一段重启实验 ↗</a>
   </section>
-  <section>
+  <section id="comparison30" translate="no">
+   <small>02 &nbsp; / &nbsp; MPI &nbsp; · &nbsp; FP64</small>
+   <h2 id="title30"></h2>
+   <label for="case30" id="test30"></label>
+   <select id="case30"></select>
+   <div id="result30" role="status"></div>
+   <table>
+    <caption id="caption30"></caption>
+    <thead><tr><th id="mesh30"></th><th id="inner30"></th><th id="ghost30"></th></tr></thead>
+    <tbody id="deltas30"></tbody>
+   </table>
+   <p id="change30"></p><p id="explain30"></p>
+   <p id="method30"></p>
+   <p id="tcp30"></p>
+  </section>
+  <section id="comparison29" hidden>
    <small>02 &nbsp; / &nbsp; RESTART</small>
    <h2>重启后，数值解还一致吗？</h2>
    <label for="branch">对照实验</label>
@@ -83,7 +102,9 @@
  </section>
  </div>
  <footer>
-  <a href="results.json">核验记录 · JSON</a>
+  <a href="mpi30.json">NR30 · JSON</a>
+  <a href="https://github.com/iphysresearch/gwlab/tree/main/nr/run30">NR30 · MPI &amp; Slurm ↗</a>
+  <a href="results.json">NR29 · 核验记录 · JSON</a>
   <a href="https://github.com/iphysresearch/gwlab/tree/main/nr/run29">MPI 复算与 Slurm 脚本 ↗</a>
   <a href="https://arxiv.org/abs/2409.10383">Zhu et al. · AthenaK ↗</a>
   <a href="../sources/#nr">数据与文献 ↗</a>

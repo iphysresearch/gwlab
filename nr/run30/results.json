@@ -1,0 +1,648 @@
+{
+  "schema": "gwlab-nr30/1",
+  "preview": false,
+  "ranks": 6,
+  "dx": 0.15,
+  "tEnd": 50.016,
+  "frames": [
+    {
+      "cycle": 876,
+      "t": 42.048,
+      "blocks": 904,
+      "fineBlocks": 128,
+      "minBuffer": 1.34128521,
+      "separation": 12.066431265496238,
+      "points": [
+        [
+          3.661494966866019,
+          4.0587147928649365,
+          -0.0016454312637003872
+        ],
+        [
+          -5.7813846622735,
+          -3.4533279716705927,
+          -0.0005059943478090844
+        ]
+      ],
+      "sha256": "b3d336a1d7c85f382e6f64215acf2c425d68ae074e9053a623af02169cdd0170",
+      "bytes": 17273017
+    },
+    {
+      "cycle": 917,
+      "t": 44.016,
+      "blocks": 904,
+      "fineBlocks": 128,
+      "minBuffer": 1.17878671,
+      "separation": 12.01451075936992,
+      "points": [
+        [
+          3.496088828529918,
+          4.221213294060365,
+          -0.0019448298048148308
+        ],
+        [
+          -5.6823362488913025,
+          -3.531526833077053,
+          -0.00039361927182140317
+        ]
+      ],
+      "sha256": "2844681a6cf12603d507e4ef1280d13fcd02ddafaabb623d0fc78094c490ca23",
+      "bytes": 17273017
+    },
+    {
+      "cycle": 938,
+      "t": 45.024,
+      "blocks": 904,
+      "fineBlocks": 128,
+      "minBuffer": 1.09962716,
+      "separation": 11.985036692865293,
+      "points": [
+        [
+          3.411287694586212,
+          4.300372837944414,
+          -0.00216952558500914
+        ],
+        [
+          -5.62925412116161,
+          -3.5678991922685985,
+          -0.0003079106598368015
+        ]
+      ],
+      "sha256": "059c4cc9299693fc869eab56b5c82799f0cdde532b6f1a9f067d2d593d04abd3",
+      "bytes": 17273017
+    },
+    {
+      "cycle": 959,
+      "t": 46.032,
+      "blocks": 904,
+      "fineBlocks": 128,
+      "minBuffer": 1.02330188,
+      "separation": 11.953666212328667,
+      "points": [
+        [
+          3.3261856836993027,
+          4.376698122271299,
+          -0.002380856261614097
+        ],
+        [
+          -5.575189178126105,
+          -3.601751396946378,
+          -0.00020041459294633593
+        ]
+      ],
+      "sha256": "7dbb9f5e99581e0d659d960767f0dfaf2178f0fc4e22b7433613087517cf5815",
+      "bytes": 17273017
+    },
+    {
+      "cycle": 980,
+      "t": 47.04,
+      "blocks": 946,
+      "fineBlocks": 144,
+      "minBuffer": 1.01548745,
+      "separation": 11.92074736088464,
+      "points": [
+        [
+          3.2410162550050248,
+          4.450081358674381,
+          -0.0025380903506417238
+        ],
+        [
+          -5.520193073831633,
+          -3.63357020091599,
+          -4.781410176081964e-05
+        ]
+      ],
+      "sha256": "058c94cf0a37442268cff512e5eba75042582e0763e14ee030418898f2d2b6b6",
+      "bytes": 18075049
+    },
+    {
+      "cycle": 1000,
+      "t": 48.0,
+      "blocks": 946,
+      "fineBlocks": 144,
+      "minBuffer": 1.01729303,
+      "separation": 11.887423914181776,
+      "points": [
+        [
+          3.1596283187297916,
+          4.51703756509008,
+          -0.002637433765872488
+        ],
+        [
+          -5.466745931008736,
+          -3.6619909150416183,
+          0.00014467035463617417
+        ]
+      ],
+      "sha256": "9f144365b0a7e61fe2bea01ab6f833f97fcaa226e454063de3f9f348637530f6",
+      "bytes": 18075050
+    },
+    {
+      "cycle": 1021,
+      "t": 49.008,
+      "blocks": 946,
+      "fineBlocks": 144,
+      "minBuffer": 1.11616511,
+      "separation": 11.850140794236019,
+      "points": [
+        [
+          3.073876574749539,
+          4.584387474622392,
+          -0.0026922673387086253
+        ],
+        [
+          -5.4094196803802745,
+          -3.689638877890717,
+          0.0003751152219759003
+        ]
+      ],
+      "sha256": "0c20c3c6ddf26ddcef72829b137fa38e817b7556eab96956ffd106781aa33427",
+      "bytes": 18075050
+    },
+    {
+      "cycle": 1042,
+      "t": 50.016,
+      "blocks": 932,
+      "fineBlocks": 128,
+      "minBuffer": 1.04825211,
+      "separation": 11.810006135864244,
+      "points": [
+        [
+          2.9876803452187803,
+          4.648252113752365,
+          -0.0026876784175150982
+        ],
+        [
+          -5.350607498474117,
+          -3.7153111143339963,
+          0.0006130299855405831
+        ]
+      ],
+      "sha256": "fa4ca338546240fa5db81cc83cf6da943dc26db7ee4f346f1282201c197ea812",
+      "bytes": 17807706
+    }
+  ],
+  "tests": [
+    {
+      "id": "probe",
+      "start": 188,
+      "cycle": 189,
+      "side": 6,
+      "blocks": 792,
+      "fromRanks": 2,
+      "ranks": 4,
+      "fine": {
+        "interiorChanged": 0,
+        "ghostChanged": 0,
+        "interior": 3763584,
+        "ghost": 44047872,
+        "maxInterior": 0.0,
+        "sha256": [
+          "b93f1db87e302b9aaf0ea25b974ab2817efa135fe77d0d051401aa8f6e8549e9",
+          "b93f1db87e302b9aaf0ea25b974ab2817efa135fe77d0d051401aa8f6e8549e9"
+        ]
+      },
+      "coarse": {
+        "interiorChanged": 0,
+        "ghostChanged": 0,
+        "interior": 470448,
+        "ghost": 22720896,
+        "maxInterior": 0.0,
+        "sha256": [
+          "8ede20109cb1cb4b9ec2587298bedd8d7461477cf2039fca186ed21202239ecb",
+          "8ede20109cb1cb4b9ec2587298bedd8d7461477cf2039fca186ed21202239ecb"
+        ]
+      },
+      "stateSHA256": [
+        "b553a2c95fb0fdb89eb4fa9962c41241bd4db42e064c678ca1d95c3f123965d1",
+        "b553a2c95fb0fdb89eb4fa9962c41241bd4db42e064c678ca1d95c3f123965d1"
+      ],
+      "fp32Changed": 0,
+      "values": 3763584,
+      "maxAbs": 0.0,
+      "trackerMax": 0.0,
+      "trackerSteps": 1,
+      "regrids": [
+        {
+          "cycle": 189,
+          "blocks": 792,
+          "moved": 7
+        }
+      ],
+      "tcp": false,
+      "exact": true
+    },
+    {
+      "id": "trace",
+      "start": 188,
+      "cycle": 190,
+      "side": 6,
+      "blocks": 792,
+      "fromRanks": 2,
+      "ranks": 4,
+      "fine": {
+        "interiorChanged": 0,
+        "ghostChanged": 0,
+        "interior": 3763584,
+        "ghost": 44047872,
+        "maxInterior": 0.0,
+        "sha256": [
+          "a74a858f3140d6ed6e707bed0e70d569744801d799e65f2677e621514c5ae044",
+          "a74a858f3140d6ed6e707bed0e70d569744801d799e65f2677e621514c5ae044"
+        ]
+      },
+      "coarse": {
+        "interiorChanged": 0,
+        "ghostChanged": 0,
+        "interior": 470448,
+        "ghost": 22720896,
+        "maxInterior": 0.0,
+        "sha256": [
+          "b0c439f55037c35488c996266600a6d8645437fba424106e810b8f992f889af1",
+          "b0c439f55037c35488c996266600a6d8645437fba424106e810b8f992f889af1"
+        ]
+      },
+      "stateSHA256": [
+        "047bd46713f423e129fd0caf94e046542ac952e16326d24c0682c260a5a733f2",
+        "047bd46713f423e129fd0caf94e046542ac952e16326d24c0682c260a5a733f2"
+      ],
+      "fp32Changed": 0,
+      "values": 3763584,
+      "maxAbs": 0.0,
+      "trackerMax": 0.0,
+      "trackerSteps": 2,
+      "regrids": [
+        {
+          "cycle": 189,
+          "blocks": 792,
+          "moved": 7
+        }
+      ],
+      "tcp": true,
+      "exact": true
+    },
+    {
+      "id": "replay",
+      "start": 188,
+      "cycle": 209,
+      "side": 6,
+      "blocks": 806,
+      "fromRanks": 2,
+      "ranks": 4,
+      "fine": {
+        "interiorChanged": 0,
+        "ghostChanged": 0,
+        "interior": 3830112,
+        "ghost": 44826496,
+        "maxInterior": 0.0,
+        "sha256": [
+          "9e628617573afbde7daaa1fd52948f91217730cd6669a6298cedec0e43c37fa4",
+          "9e628617573afbde7daaa1fd52948f91217730cd6669a6298cedec0e43c37fa4"
+        ]
+      },
+      "coarse": {
+        "interiorChanged": 0,
+        "ghostChanged": 0,
+        "interior": 478764,
+        "ghost": 23122528,
+        "maxInterior": 0.0,
+        "sha256": [
+          "147f1758d4fea27cc944b0d3b145df5275e94d8222c55176b8a3f261791a621a",
+          "147f1758d4fea27cc944b0d3b145df5275e94d8222c55176b8a3f261791a621a"
+        ]
+      },
+      "stateSHA256": [
+        "3341007650ff7dcb3aa68bf57d599c0b33d8e09b7e2ea2a26b39b221cce3fa15",
+        "3341007650ff7dcb3aa68bf57d599c0b33d8e09b7e2ea2a26b39b221cce3fa15"
+      ],
+      "fp32Changed": 0,
+      "values": 3830112,
+      "maxAbs": 0.0,
+      "trackerMax": 0.0,
+      "trackerSteps": 21,
+      "regrids": [
+        {
+          "cycle": 189,
+          "blocks": 792,
+          "moved": 7
+        },
+        {
+          "cycle": 207,
+          "blocks": 806,
+          "moved": 9
+        }
+      ],
+      "tcp": false,
+      "exact": true
+    },
+    {
+      "id": "restart",
+      "start": 190,
+      "cycle": 209,
+      "side": 6,
+      "blocks": 806,
+      "fromRanks": 2,
+      "ranks": 4,
+      "fine": {
+        "interiorChanged": 0,
+        "ghostChanged": 0,
+        "interior": 3830112,
+        "ghost": 44826496,
+        "maxInterior": 0.0,
+        "sha256": [
+          "9e628617573afbde7daaa1fd52948f91217730cd6669a6298cedec0e43c37fa4",
+          "9e628617573afbde7daaa1fd52948f91217730cd6669a6298cedec0e43c37fa4"
+        ]
+      },
+      "coarse": {
+        "interiorChanged": 0,
+        "ghostChanged": 0,
+        "interior": 478764,
+        "ghost": 23122528,
+        "maxInterior": 0.0,
+        "sha256": [
+          "147f1758d4fea27cc944b0d3b145df5275e94d8222c55176b8a3f261791a621a",
+          "147f1758d4fea27cc944b0d3b145df5275e94d8222c55176b8a3f261791a621a"
+        ]
+      },
+      "stateSHA256": [
+        "3341007650ff7dcb3aa68bf57d599c0b33d8e09b7e2ea2a26b39b221cce3fa15",
+        "3341007650ff7dcb3aa68bf57d599c0b33d8e09b7e2ea2a26b39b221cce3fa15"
+      ],
+      "fp32Changed": 0,
+      "values": 3830112,
+      "maxAbs": 0.0,
+      "trackerMax": 0.0,
+      "trackerSteps": 19,
+      "regrids": [
+        {
+          "cycle": 207,
+          "blocks": 806,
+          "moved": 9
+        }
+      ],
+      "tcp": false,
+      "exact": true
+    },
+    {
+      "id": "wide",
+      "start": 5,
+      "cycle": 8,
+      "side": 8,
+      "blocks": 652,
+      "fromRanks": 2,
+      "ranks": 4,
+      "fine": {
+        "interiorChanged": 0,
+        "ghostChanged": 0,
+        "interior": 7344128,
+        "ghost": 51408896,
+        "maxInterior": 0.0,
+        "sha256": [
+          "031f4016cfc76e99032d6a017e5e819c06b6d06f272d3aa44f75b9011a9024ac",
+          "031f4016cfc76e99032d6a017e5e819c06b6d06f272d3aa44f75b9011a9024ac"
+        ]
+      },
+      "coarse": {
+        "interiorChanged": 0,
+        "ghostChanged": 0,
+        "interior": 918016,
+        "ghost": 23868416,
+        "maxInterior": 0.0,
+        "sha256": [
+          "f20229224b20bab29436015f6bcc332230905ec1486c327bee2e6927c1546e6a",
+          "f20229224b20bab29436015f6bcc332230905ec1486c327bee2e6927c1546e6a"
+        ]
+      },
+      "stateSHA256": [
+        "b42aa20b991786c96c16144d924467f428b37f3c7c716440389120125b190e87",
+        "b42aa20b991786c96c16144d924467f428b37f3c7c716440389120125b190e87"
+      ],
+      "fp32Changed": 0,
+      "values": 7344128,
+      "maxAbs": 0.0,
+      "trackerMax": 0.0,
+      "trackerSteps": 3,
+      "regrids": [],
+      "tcp": false,
+      "exact": true
+    },
+    {
+      "id": "stress",
+      "start": 5,
+      "cycle": 9,
+      "side": 8,
+      "blocks": 1492,
+      "fromRanks": 2,
+      "ranks": 4,
+      "fine": {
+        "interiorChanged": 0,
+        "ghostChanged": 0,
+        "interior": 16805888,
+        "ghost": 117641216,
+        "maxInterior": 0.0,
+        "sha256": [
+          "c506f4b41a2d1730a29501e59b555096cf2136b64d3fdc9cb3736ae1c9b759b6",
+          "c506f4b41a2d1730a29501e59b555096cf2136b64d3fdc9cb3736ae1c9b759b6"
+        ]
+      },
+      "coarse": {
+        "interiorChanged": 0,
+        "ghostChanged": 0,
+        "interior": 2100736,
+        "ghost": 54619136,
+        "maxInterior": 0.0,
+        "sha256": [
+          "34f95c1e6f471674fbd9f864c1d9ed63b02b0744e3914a48a10ad5f8e0aea018",
+          "34f95c1e6f471674fbd9f864c1d9ed63b02b0744e3914a48a10ad5f8e0aea018"
+        ]
+      },
+      "stateSHA256": [
+        "79e1a46f63e042f159db2edad7a9c3fbb8618275926773b9560b864f96e4048c",
+        "79e1a46f63e042f159db2edad7a9c3fbb8618275926773b9560b864f96e4048c"
+      ],
+      "fp32Changed": 0,
+      "values": 16805888,
+      "maxAbs": 0.0,
+      "trackerMax": 0.0,
+      "trackerSteps": 4,
+      "regrids": [
+        {
+          "cycle": 6,
+          "blocks": 1492,
+          "moved": 0
+        }
+      ],
+      "tcp": false,
+      "exact": true,
+      "co0RefinementRadius": 2.1
+    }
+  ],
+  "methodChange": {
+    "id": "methodChange",
+    "start": 188,
+    "cycle": 209,
+    "side": 6,
+    "blocks": 806,
+    "fromRanks": 2,
+    "ranks": 2,
+    "fine": {
+      "interiorChanged": 3711476,
+      "ghostChanged": 43524935,
+      "interior": 3830112,
+      "ghost": 44826496,
+      "maxInterior": 0.004441326366364568,
+      "sha256": [
+        "735cf4cc0514e5067f3c993d8b56f35b80f15ab3da094a76301e5298a9b41203",
+        "9e628617573afbde7daaa1fd52948f91217730cd6669a6298cedec0e43c37fa4"
+      ]
+    },
+    "coarse": {
+      "interiorChanged": 470088,
+      "ghostChanged": 21966282,
+      "interior": 478764,
+      "ghost": 23122528,
+      "maxInterior": 0.0025920541516550794,
+      "sha256": [
+        "52ac1ec126bb2ed7d59132359a06c21d7ea290d28487a70ca5d7b8aa537baff3",
+        "147f1758d4fea27cc944b0d3b145df5275e94d8222c55176b8a3f261791a621a"
+      ]
+    },
+    "stateSHA256": [
+      "c0eeb5dff9207096b8eafea578f570d514d00aa4f350cf80d6a75aa135f8cd4b",
+      "3341007650ff7dcb3aa68bf57d599c0b33d8e09b7e2ea2a26b39b221cce3fa15"
+    ],
+    "fp32Changed": 2671048,
+    "values": 3830112,
+    "maxAbs": 0.004441326484084129,
+    "trackerMax": 9.661579678332159e-08,
+    "trackerSteps": 21,
+    "regrids": [
+      {
+        "cycle": 189,
+        "blocks": 792,
+        "moved": 0
+      },
+      {
+        "cycle": 207,
+        "blocks": 806,
+        "moved": 0
+      }
+    ],
+    "tcp": false,
+    "exact": false
+  },
+  "transport": {
+    "hosts": 1,
+    "ranks": 4,
+    "sharedMin": 1,
+    "sharedMax": 1,
+    "bytesPerRank": 2097152,
+    "correct": true,
+    "normal": {
+      "hosts": 1,
+      "ranks": 4,
+      "sharedMin": 4,
+      "sharedMax": 4,
+      "bytesPerRank": 2097152,
+      "correct": true
+    },
+    "connections": 12
+  },
+  "segments": [
+    {
+      "start": 190,
+      "end": 200,
+      "topology": {
+        "hosts": 1,
+        "ranks": 4,
+        "sharedMin": 4,
+        "sharedMax": 4,
+        "bytesPerRank": 2097152,
+        "correct": true
+      },
+      "resources": {
+        "rankArrayBytes": 874931200,
+        "migrationBytes": 573760000,
+        "rankMinimumGB": 2.1730368,
+        "pairBytes": 1147520000
+      },
+      "inputSHA256": "137e327209ca77f0b21646dccbda92ca473e703bee470aee1890686a919fa97f",
+      "sealSHA256": "49a74d0d0bb35e51765e27fcffc2a7dd4cdfe36f455d2be4d98355078c56edfc",
+      "output": "cycle-200/rst/gw29-200-post.json",
+      "t": 9.600000000000005
+    },
+    {
+      "start": 200,
+      "end": 209,
+      "topology": {
+        "hosts": 1,
+        "ranks": 4,
+        "sharedMin": 4,
+        "sharedMax": 4,
+        "bytesPerRank": 2097152,
+        "correct": true
+      },
+      "resources": {
+        "rankArrayBytes": 874931200,
+        "migrationBytes": 573760000,
+        "rankMinimumGB": 2.1730368,
+        "pairBytes": 1147520000
+      },
+      "inputSHA256": "49a74d0d0bb35e51765e27fcffc2a7dd4cdfe36f455d2be4d98355078c56edfc",
+      "sealSHA256": "a86eb2687f9eb9c893041b4d2f48bce7958324f35bc3050ade95433734b5fa4d",
+      "output": "cycle-209/rst/gw29-209-post.json",
+      "t": 10.032000000000005
+    }
+  ],
+  "engineSHA256": "19d8f93d70f8c8e8056b586e2c0cd7a97d9bea819a0b0ce49612b34cb79775a7",
+  "patchSHA256": "ebff8e35f1d97da2232731153fdf490000745f8825de775f4069c564c2be9a3c",
+  "oldSHA256": "3a63921a95d5180effdc9be6d9505dcb4d9fcd9b5f1eedcc6d1386f5f0982891",
+  "completion": {
+    "start": 876,
+    "cycle": 1042,
+    "t": 50.01600000000012,
+    "blocks": 932,
+    "regrids": [
+      {
+        "cycle": 966,
+        "blocks": 946,
+        "moved": 42
+      },
+      {
+        "cycle": 990,
+        "blocks": 960,
+        "moved": 18
+      },
+      {
+        "cycle": 997,
+        "blocks": 946,
+        "moved": 18
+      },
+      {
+        "cycle": 1027,
+        "blocks": 932,
+        "moved": 11
+      }
+    ],
+    "wallSec": 511.39,
+    "stateSHA256": "4cd2381ea189ffef87eb96c1cee29ca7ca0d5d238a3ccca86d40beb8a9babdee",
+    "rstSHA256": "feb8a130b6f96bd0e0076548a820daa935f65eba8cae13b95cf5435184cc9f1b"
+  },
+  "resources": [
+    {
+      "n": 128,
+      "ranks": 16,
+      "blocks": 1240,
+      "dx": 0.015625,
+      "checkpointGB": 95.42500352
+    },
+    {
+      "n": 192,
+      "ranks": 32,
+      "blocks": 1240,
+      "dx": 0.010416666666666666,
+      "checkpointGB": 283.8167552
+    }
+  ]
+}

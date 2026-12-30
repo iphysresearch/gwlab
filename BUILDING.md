@@ -1,6 +1,6 @@
 # 工作区构建
 
-在项目根目录运行以下命令。Python 3.9 及以上版本可直接完成 NR29 构建，全程读取仓库内的公开文件。
+在项目根目录运行以下命令。Python 3.9 及以上版本可直接完成 NR30 构建，全程读取仓库内的公开文件。
 
 ```sh
 python3 build.py --out dist
@@ -39,7 +39,7 @@ python3 build.py --baseline --out "$baseline"
 (cd "$baseline" && shasum -a 256 --check MANIFEST.sha256)
 ```
 
-## NR29 浏览器检查
+## NR30 浏览器检查
 
 本地装好 Node.js 和 Playwright 浏览器并启动上述 HTTP 服务后，以下检查会访问真实工作区和 TDI 页面。Chrome 稳定通道可设置 `CHROME_CHANNEL=chrome`。未设置时使用 Playwright 自带的 Chromium。精细光线测试耗时更长，可另设 `FULL_DETAIL=1` 运行 study.cjs。
 
@@ -57,7 +57,7 @@ node tests/emri-kerr-model.cjs
 python3 -B nr/run29/verify.py
 node tests/emri-grid-model.cjs
 for browser in chromium firefox; do
-  for name in smoke verify dynamic study amr tdi tdi-instrument emri journey gallery tdi-control tdi-locales emri-kerr locale nav29 lazy emri-grid; do
+  for name in smoke verify dynamic study amr tdi tdi-instrument emri journey gallery tdi-control tdi-locales emri-kerr locale nav29 lazy emri-grid workspace30 gpu30 emri-inclined; do
     BROWSER=$browser node tests/$name.cjs http://127.0.0.1:8000/
   done
 done
@@ -80,6 +80,18 @@ done
 - The English catalogs in `static/locale/` use UTF-8 text keys. The shared runtime loads early, before rendering, and applies section-specific translations last. Keep explicit option values independent of language. Add scientific terms to the reviewed catalogs whenever labels change.
 - The browser tests check browser-language defaults, persistence, the real iframe, frame 752, live geometry, mobile layout and the NR28 evidence. Source and license records are built by `augment.py`.
 
+
+## NR30 复核 / Reproducibility
+
+```sh
+python3 -B nr/run30/verify.py
+node tests/emri-inclined-model.cjs
+node tests/sources.cjs dist
+```
+
+[重分区对照](nr/run30/README.md)列出输入、原生文件核验与集群预检。网站只加载核验记录。浏览器按需读取两条[倾斜轨道](static/emri/inclined.html)之一，并在 Worker 内合成波形与延迟响应。运行 [pybhpt 参考计算](tests/emri-inclined-check.py)需要额外的科学计算环境。
+
+[Repartitioning checks](nr/run30/README.md) document initial states, native file comparisons and cluster preflight. The site serves the records. For [inclined orbits](static/emri/inclined.html) a worker synthesizes strain and delayed responses from a track loaded on demand. [Independent reference calculations](tests/emri-inclined-check.py) require a local pybhpt installation.
 
 ## NR29 资源与复算 / Assets and replay
 

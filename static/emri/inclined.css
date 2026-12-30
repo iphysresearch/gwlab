@@ -1,0 +1,42 @@
+.inclined .ilab{display:grid;grid-template-columns:1fr 1.35fr;gap:18px}
+.inclined .panel{padding:clamp(14px,1.5vw,23px);min-width:0}
+.inclined .tabs{display:flex;flex-wrap:wrap}
+.inclined .longPanel{grid-column:2;grid-row:2}
+.inclined .panel p,.inclined .panel .row,.inclined .waveKey{font-size:13px;color:var(--muted)}
+.inclined .panel p{margin:9px 0 0}
+.inclined h2{color:var(--white)}
+.inclined canvas{width:100%;display:block;height:272px;touch-action:pan-y;margin:12px 0;background:#051321;border:1px solid var(--border);border-radius:10px}
+.inclined #path{height:310px;cursor:grab;touch-action:none;background:radial-gradient(ellipse at 50% 50%,#11334b,#040f1d 80%)}
+.inclined #long{height:212px;cursor:pointer}
+.inclined #wave{cursor:crosshair}
+.inclined .metrics,.inclined .readings,.inclined .knobs{display:grid;padding:0;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;color:var(--muted);font-size:13px;align-items:end}
+.inclined :is(.metrics,.readings,.knobs){border-top:1px solid var(--border);padding-top:13px;margin-top:13px}
+.inclined output{color:var(--aqua);font:500 clamp(12px,1vw,15px)/1.8 ui-monospace,monospace;display:block}
+.inclined .waveKey{display:flex;gap:13px;margin-top:12px;flex-wrap:wrap}
+.inclined .waveKey span:before{content:'';display:inline-block;background:currentColor;width:14px;height:2px;vertical-align:middle;margin-right:5px}
+.inclined .waveKey span{color:var(--aqua)}
+.inclined .waveKey span:nth-child(2){color:#c9a6ff}
+.inclined .waveKey span:last-child{color:var(--gold)}
+.inclined .controls{justify-content:flex-start;gap:8px;margin-top:6px}
+.inclined .controls output{margin-left:auto}
+.inclined .knobs input{border:1px solid #365069;border-radius:6px;padding:6px 8px;font:inherit;background:#061423;color:var(--white);cursor:text}
+.inclined .knobs button{height:35px}
+.inclined #notice:not(:empty){padding:8px 0;color:var(--gold)}
+.inclined #methods{margin-top:25px;line-height:1.75}
+.inclined #methods a{margin-right:15px}
+.inclined #methods pre{background:#051321;border-radius:6px;padding:10px;max-width:100%;overflow:auto}
+.inclined #methods article p{margin:10px 0}
+.inclined #methods h3{margin-top:22px}
+@media(max-width:950px){
+ .inclined .ilab{grid-template-columns:minmax(0,1fr)}
+ .inclined .longPanel{grid-row:auto;grid-column:1}
+ .inclined .panel #path{height:260px}
+}
+@media(max-width:540px){
+ .inclined .panel h2{font-size:16px}
+ .inclined .panel .row{gap:5px}
+ .inclined .ilab button,.inclined .tabs button{padding:6px 8px;font-size:12px}
+ .inclined .metrics,.inclined .readings{font-size:11px;gap:5px}
+ .inclined .metrics output{font-size:11px}
+ .inclined .knobs{grid-template-columns:1fr 1fr}
+}

@@ -535,7 +535,7 @@ function routeCamera5(){
    const reveal=smooth(p,2.32,2.69),inputSpan=2.27+(.86/k-2.27)*(1-enter)
    const armScale=(end+4)/(7.26+motion)
    const tripod=sp?frame(sats[g.rx],.152,zSpin):frame(V(-4+3.63*armScale,.52,4),armScale)
-   const sphere=sp?aim(V(3.5,16.5,14.8),V(0,0,.18)):fromSpec(globe.focus('both'))
+   const sphere=p>=2?null:sp?aim(V(3.5,16.5,14.8),V(0,0,.18)):fromSpec(globe.focus('both'))
    const site=sp?tripod.outer(aim(V(-9,12.7,12.9),V())):aim(V(11,12,15),V(-1,0,1))
    const instrument=fromSpec(insideEye4(sp,false)),zoom=fromSpec(insideEye4(sp,true))
    if(!sp)zoom.focus.x+=motion
@@ -669,7 +669,6 @@ function renderTour5(){
    else view={update:gwInside4(scene,key==='bench',true)}
    return cache[key]={scene,...view}
  }
- const sol=get('solar'),globe=get('earth')
  let w0,h0,top,bot,left,right,span
  function resize(){
    w0=innerWidth;h0=innerHeight
@@ -716,7 +715,7 @@ function renderTour5(){
    const label=(t,p,c=cyan,y=0,fade=1)=>stamp(t,local?v.anchor.lift(p):p,c,a*fade,y)
    if(key==='solar'){
      const small=w0<=840
-     for(const o of [...sol.labels].sort((a,b)=>Number(b.role===R.route)-Number(a.role===R.route))){
+     for(const o of [...get('solar').labels].sort((a,b)=>Number(b.role===R.route)-Number(a.role===R.route))){
        if(small&&(o.role==='sun'||o.text==='水星'))continue
        const y=small&&o.role==='ground'?17:small&&o.role==='space'?-22:-11
        label(o.text,o.point,o.color,y,1-v.detail)
@@ -765,12 +764,16 @@ function renderTour5(){
    if(w0!==innerWidth||h0!==innerHeight)resize()
    const current=E.advanced?E.at(s.sec):null
    const sceneSky=current?.sk??sky,sceneG=current?.orbit??g
-   sol.update(R.route,0,sceneG,sceneSky)
+   // Distant meshes are only needed when flying through that scale.
+   const sol=R.p<=1?get('solar'):null
+   const globe=R.p<2&&R.route==='ground'?get('earth'):null
+   sol?.update(R.route,0,sceneG,sceneSky)
    const v=cam.shots(R.route,R.p,R,E,sol,globe),o=v.at
    occupied=[];count=0
    un.iris.value=R.route==='space'&&v.level===2?1:0
    un.aspect.value=w0/h0
    const state=[]
+   const owners=[[composite,'tour-compositor']]
    for(let i=0;i<v.parts.length;i++){
       const part=v.parts[i],k=part.key,view=get(k)
       place(k,part.pose)
@@ -797,12 +800,16 @@ function renderTour5(){
         stamp(s.site+' · '+stationText[s.site],point,s.site==='H1'?cyan:warm,1,(s.site==='H1'?-31:30)*(1-fraction)-26*fraction)
       }
       annotate(part,v,R)
+      owners.push([view.scene,'tour-'+k],[targets[i],'target-'+i])
       renderer.setRenderTarget(targets[i])
       renderer.render(view.scene,camera)
       state.push({assembly:view.arm?.joins??view.update?.joins,section:k==='site'?{halfSpan:v.halfSpan,reveal:v.reveal,etm:v.anchor.lift(V(v.halfSpan+v.motion,0,0)).toArray(),end:v.end}:null,readout:measured?.read,tm_m:measured?.recv,key:k,weight:part.weight,distance:part.pose.d,eye:camera.position.toArray(),q:camera.quaternion.toArray(),focus:part.pose.focus.toArray()})
    }
    for(let j=count;j<nodes.length;j++)nodes[j].hidden=true
+   // Never bind a retired texture to an unused second sampler.
+   un.two.value=targets[v.parts.length>1?1:0].texture
    un.amount.value=v.parts.length>1?v.alpha:0
+   gpu30.show(owners)
    renderer.setRenderTarget(null);renderer.setViewport(0,0,w0,h0);renderer.render(composite,ortho)
    return state
  }

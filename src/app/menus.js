@@ -58,7 +58,10 @@ function setupWorkspaceNav(){
    try{
      history.replaceState(history.state,'',hash)
      if(window!==parent&&window.frameElement?.id==='gw20-legacy'&&parent.location.hash!==hash){
-       parent.history.replaceState(parent.history.state,'',hash)
+       const next=new URL(parent.location.href)
+       for(const key of ['view','field','frame','study','run','nr'])next.searchParams.delete(key)
+       next.hash=hash
+       parent.history.replaceState(parent.history.state,'',next)
        parent.dispatchEvent(new parent.Event('gw-route'))
      }
    }catch(_){/* Opaque local file and sandboxed iframe origins may forbid this. */}

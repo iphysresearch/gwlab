@@ -73,7 +73,7 @@ footer a:hover{text-decoration:underline;color:var(--ink)}
   <div class="intro">
    <h1>引力波探测<br>虚拟实验室</h1>
    <p>从地面干涉仪到太极星座，<br>看看双黑洞并合的信号如何被记录和分析。</p>
-   <a class="feature" href="./workspace.html#gw150914">查看 GW150914 双站实测<svg class="arrow" aria-hidden="true"><use href="#go"/></svg></a>
+   <div class="start30"><a class="feature" href="./workspace.html#gw150914">查看 GW150914 双站实测<svg class="arrow" aria-hidden="true"><use href="#go"/></svg></a><a href="./lab/" class="browse30">浏览全部实验</a></div>
   </div>
  </section>
  <nav class="cards" aria-label="探测、数据分析与三维场景">
@@ -115,48 +115,54 @@ footer a:hover{text-decoration:underline;color:var(--ink)}
  </nav>
  <section id="gallery" class="gallery" aria-labelledby="gallery-title">
   <h2 id="gallery-title">实验画廊</h2>
+  <div class="topics30" role="group" aria-label="按主题浏览">
+   <button type="button" data-filter="all" aria-pressed="true">全部案例</button>
+   <button type="button" data-filter="detector" aria-pressed="false">探测仪器</button>
+   <button type="button" data-filter="wave" aria-pressed="false">信号与波源</button>
+   <button type="button" data-filter="gravity" aria-pressed="false">强场引力</button>
+  </div>
   <div class="exhibits">
-   <a href="./workspace.html#solar">
+   <a data-topic="detector" href="./workspace.html#solar">
     <img src="./gallery/solar.webp" loading="lazy" decoding="async" width="736" height="414" alt="太阳、行星与三角形的太极编队">
     <h3>跟随太极三星绕日飞行<svg class="arrow" aria-hidden="true"><use href="#go"/></svg></h3>
     <p>在三维太阳系中比较太极编队与地球的轨道。</p>
    </a>
-   <a href="./workspace.html?view=mosa#space">
+   <a data-topic="detector" href="./workspace.html?view=mosa#space">
     <img src="./gallery/mosa.webp" loading="lazy" decoding="async" width="768" height="432" alt="望远镜、光学平台与检验质量的光路">
     <h3>沿着激光走进 MOSA<svg class="arrow" aria-hidden="true"><use href="#go"/></svg></h3>
     <p>看可移动光学组件如何读出三路信号。</p>
    </a>
-   <a href="./tdi/">
+   <a data-topic="detector" href="./tdi/">
     <img src="./gallery/tdi.webp" loading="lazy" decoding="async" width="640" height="360" alt="太极星间链路的时延组合">
     <h3>用时延干涉抑制激光噪声<svg class="arrow" aria-hidden="true"><use href="#go"/></svg></h3>
     <p>组合六路测量，比较两代 TDI 的残余噪声。</p>
    </a>
-   <a href="./workspace.html?view=merger&amp;field=dynamic&amp;frame=773#gw150914">
+   <a data-topic="gravity" href="./workspace.html?view=merger&amp;field=dynamic&amp;frame=773#gw150914">
     <img src="./gallery/ray.webp" loading="lazy" decoding="async" width="640" height="360" alt="时变度规下弯曲的星图与未决区域">
     <h3>广义相对论光线追迹<svg class="arrow" aria-hidden="true"><use href="#go"/></svg></h3>
     <p>切换视角，观察双黑洞如何扭曲星图。</p>
    </a>
-   <a href="./workspace.html?view=merger&amp;field=curved&amp;frame=754#gw150914">
+   <a data-topic="gravity" href="./workspace.html?view=merger&amp;field=curved&amp;frame=754#gw150914">
     <img src="./gallery/curve.webp" loading="lazy" decoding="async" width="800" height="450" alt="双黑洞的两个高曲率区逐渐靠近">
     <h3>双黑洞近区的时空曲率<svg class="arrow" aria-hidden="true"><use href="#go"/></svg></h3>
     <p>拖动切片，看两个高曲率区如何靠近。</p>
    </a>
-   <a href="./workspace.html?view=dwd#inference">
+   <a data-topic="wave" href="./workspace.html?view=dwd#inference">
     <img src="./gallery/dwd.webp" loading="lazy" decoding="async" width="624" height="351" alt="太极模拟观测及三个拟合分量的幅度谱">
     <h3>分离重叠的双白矮星信号<svg class="arrow" aria-hidden="true"><use href="#go"/></svg></h3>
     <p>逐个加入拟合分量，观察残差谱的变化。</p>
    </a>
-   <a href="./emri/?preset=kerr">
+   <a data-topic="wave" href="./emri/?preset=kerr">
     <img src="./gallery/emri.webp" loading="lazy" decoding="async" width="1248" height="702" alt="恒星级黑洞绕大质量黑洞进动的花瓣状轨道">
     <h3>追踪极端质量比旋近<svg class="arrow" aria-hidden="true"><use href="#go"/></svg></h3>
     <p>跟随恒星级黑洞，观察近心点如何进动。</p>
    </a>
-   <a href="./tdi/instrument.html">
+   <a data-topic="detector" href="./tdi/instrument.html">
     <img src="./gallery/instrument.webp" loading="lazy" decoding="async" width="1152" height="648" alt="太极三星的六个激光器与双向星间链路">
     <h3>从六台激光器到 A、E、T<svg class="arrow" aria-hidden="true"><use href="#go"/></svg></h3>
     <p>拆解十八路相位读数，比较平台与时钟噪声。</p>
    </a>
-   <a href="./workspace.html?view=merger&amp;field=enn&amp;frame=752#gw150914">
+   <a data-topic="gravity" href="./workspace.html?view=merger&amp;field=enn&amp;frame=752#gw150914">
     <img src="./gallery/mots.webp" loading="lazy" decoding="async" width="672" height="378" alt="三视界共存时的法向潮汐曲率">
     <h3>寻找双黑洞共同视界<svg class="arrow" aria-hidden="true"><use href="#go"/></svg></h3>
     <p>观察两个独立视界和包围它们的共同视界。</p>
@@ -164,7 +170,7 @@ footer a:hover{text-decoration:underline;color:var(--ink)}
   </div>
  </section>
  <footer>
-  <a href="./workspace.html#teach">实验工作区</a>
+  <a href="./lab/">实验工作区</a>
   <span>行星尺寸为示意，实测应变来自 <a href="https://gwosc.org/eventapi/html/" target="_blank" rel="noopener" aria-label="查阅 GWOSC 开放数据">GWOSC</a></span>
   <span><a href="./sources/">数据与文献</a>　<a href="./sources/SOURCES.json">来源清单 JSON</a></span>
  </footer>

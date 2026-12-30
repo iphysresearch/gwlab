@@ -78,6 +78,6 @@ html[data-embedded] #gw #gw-header :is(button,summary){font-weight:520}
  html[data-embedded] #gw:not(.roaming) #gw-header #gw-nav{width:100%;margin-right:0}
  html[data-embedded] #gw #gw-current{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:30%}
 }
-@media(max-width:480px){html[data-embedded] #gw.roaming #gw-header #gw-current{display:none}}
+
 html:not([data-gw-page]) #gw-language{display:flex;align-items:center;justify-content:center;width:auto;padding:0 9px;gap:6px}
 html:not([data-gw-page]) #gw-language svg{fill:none;stroke:currentColor;stroke-width:1.4}

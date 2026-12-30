@@ -11,6 +11,8 @@ GWLab 是一个在浏览器中运行的引力波虚拟实验室。可以从太�
 
 ### 从一个问题开始
 
+[实验工作区](https://iphysresearch.github.io/gwlab/lab/)将 28 个入口分为五类。按 Ctrl/⌘ + K 可以从任意实验搜索，最近打开和收藏只保存在当前浏览器。
+
 | 问题 | 建议操作 |
 | --- | --- |
 | 同一波前如何经过三颗卫星？ | 打开[太阳系](https://iphysresearch.github.io/gwlab/workspace.html#solar)，选择「太极漫游」，再进入 [MOSA](https://iphysresearch.github.io/gwlab/workspace.html?view=mosa#space)。从场景里的「TDI 时序」或「18 路读出」继续，可保留波源、观测时刻和仪器设置。 |
@@ -23,14 +25,15 @@ GWLab 是一个在浏览器中运行的引力波虚拟实验室。可以从太�
 
 - **观测与模拟。** 实测应变来自 GWOSC，后验来自 GWTC-2.1。SXS 视界、CCE 波形和本项目的 Z4c 近场计算各有独立时钟。并合界面采用约定的峰值对时。黑色低 lapse 截断与回溯到数据起点的紫灰区域均不能用于测量事件视界。
 - **数值证据。** [移动网格](nr/amr27/README.md)包含三档 16 M 短程演化及一组不同初值的 18 M 先导。另有 [30 M 先导与分支重启实验](https://iphysresearch.github.io/gwlab/workspace.html?view=merger&field=mots&frame=769&study=restart#gw150914)，可[复核重启](nr/run28/README.md)和估算资源。3000 M 的两档任务只做了建网检查。共同边缘外俘获面（MOTS）候选通过残差筛选，最外性仍未证明。[七档公开视界记录](nr/long27/README.md)可追踪约 13.42 圈，档间差异未显示稳定收敛阶。
-- **分布式计算。** [逐帧检查 MPI 演化](https://iphysresearch.github.io/gwlab/nr/)，对比固定分区重启与重分区。单节点两进程重启通过逐位核对，改为四进程后有数值差异。多节点长旋近尚待运行。
+- **分布式计算。** [逐帧检查 MPI 演化](https://iphysresearch.github.io/gwlab/nr/)，对比固定分区重启与重分区。[六组单机复算](nr/run30/)在所列端点的双精度粗细网格与单精度输出逐位一致。新边界处理改变了数值解，物理收敛性仍需验证。六进程独立续算从 42.048 M 到 50.016 M。Slurm 脚本已预检，多节点长旋近尚待运行。
 - **空间仪器。** 六台激光器、18 路载波与 12 对上下边带。用模拟边带反演三台时钟，比较校正前后的残余噪声。五个从激光器使用 32 Hz 离散 PI 跟踪。[锁相实验](https://iphysresearch.github.io/gwlab/tdi/instrument.html#feedback)限于捕获后的小信号基带模型。臂长或噪声不对称时，A/E/T 仍可能相关。
 - **EMRI。** 使用 [FEW V2](https://doi.org/10.5281/zenodo.15624459) 通量推进 Schwarzschild 或 Kerr 赤道偏心轨道。同一快照驱动太极六条有向链路及延迟组合。[pybhpt](https://doi.org/10.5281/zenodo.18317623) 生成两组 Teukolsky 模式表。精细网格含 252 个节点，扩展网格含 936 个，按需下载。可用[本地脚本](static/emri/teukolsky_modes.py)生成并导入指定轨道。模式表描述赤道固定轨道的短时快照。查看[误差检验](static/emri/validation.json)与截断条件。
+- **倾斜轨道。** [顺行与逆行 Kerr 旋近](https://iphysresearch.github.io/gwlab/emri/inclined.html)按径向、极向和方位角三种相位连接 4 小时窗口。预计算的两条 90 天轨迹采用一阶非共振绝热近似。可切换太极六条单向链路与 TDI 通道，或[生成并载入自选轨道](static/emri/kerr_inclined.py)。[局部截断和跨窗核验](static/emri/inclined-validation.json)尚未约束 90 天累计相位误差。
 - **语言。** 首次打开按浏览器首选语言匹配中文或英文。右上角可随时切换，选择仅在本机保存。英文版含离线初译及人工校订，个别动态说明仍在校对。
 
 ### 运行、复核与回退
 
-按下方[构建命令](#run)启动。发布只包含静态文件。GitHub Actions 在 Chromium 和 Firefox 验证后发布到独立的项目站。通过 [Pages 工作流](https://github.com/iphysresearch/gwlab/actions/workflows/pages.yml)选择 main，填写历史提交的完整 SHA 即可重新构建旧版。NR28 的回退版本为 [nr27](https://github.com/iphysresearch/gwlab/tree/nr27)，提交见下方。
+按下方[构建命令](#run)启动。发布只包含静态文件。GitHub Actions 在 Chromium 和 Firefox 验证后发布到独立的项目站。通过 [Pages 工作流](https://github.com/iphysresearch/gwlab/actions/workflows/pages.yml)选择 main，填写历史提交的完整 SHA 即可重新构建旧版。NR30 的回退版本为 [nr29](https://github.com/iphysresearch/gwlab/tree/nr29)，提交见下方。
 
 请按[来源页](https://iphysresearch.github.io/gwlab/sources/)的具体条目引用。各数据、软件、原始太阳系组件及纹理保留各自使用条件，公开仓库没有统一授予再分发或商用许可。不要将未发表数据、私有模板和凭据提交到公开仓库。
 
@@ -42,6 +45,8 @@ GWLab 是一个在浏览器中运行的引力波虚拟实验室。可以从太�
 GWLab is a browser-based gravitational-wave laboratory. Follow a wavefront from a solar-system view into the Taiji constellation and its movable optical sub-assembly (MOSA), or compare the two detectors that observed GW150914. The home gallery opens nine experiments directly.
 
 ### Choose a question
+
+Browse 28 experiments in five categories in the [workspace](https://iphysresearch.github.io/gwlab/lab/). Use Ctrl/⌘ + K to search from any experiment. Favorites and recent visits stay in the browser.
 
 | Question | Experiment |
 | --- | --- |
@@ -55,9 +60,10 @@ GWLab is a browser-based gravitational-wave laboratory. Follow a wavefront from 
 
 - **Observations and simulations.** GWOSC supplies strain and GWTC-2.1 supplies posterior samples. The SXS horizons, CCE strain and independent Z4c evolution use separate clocks. The merger display aligns specified peaks. Neither the low-lapse cutoff nor the earliest available slice measures the event horizon.
 - **Numerical evidence.** [Moving AMR](nr/amr27/README.md) covers three 16 M plunges and a separate 18 M pilot. Compare [short restart branches and a 30 M pilot](https://iphysresearch.github.io/gwlab/workspace.html?view=merger&field=mots&frame=769&study=restart#gw150914) with the [native checks](nr/run28/README.md). Only the initial meshes were checked for the two 3000 M configurations. The residual tests select candidate marginally outer trapped surfaces without proving outermostness. [Seven public horizon series](nr/long27/README.md) span about 13.42 orbits in the common window. Their differences do not establish a convergence order.
-- **Distributed computing.** [Explore the MPI snapshots](https://iphysresearch.github.io/gwlab/nr/) and compare restarts. A fixed two-rank restart reproduced the reference bitwise on one node. Changing to four ranks introduced differences. The multi-node inspiral remains unrun.
+- **Distributed computing.** [Inspect the MPI snapshots](https://iphysresearch.github.io/gwlab/nr/). In [six single-host checks](nr/run30/), FP64 arrays on both grids and FP32 outputs match bitwise at the tested endpoints. Updated boundary handling changes the solution relative to NR29. Physical convergence remains open. A separate six-rank run continued from 42.048 M to 50.016 M. Slurm preflight was local. The multi-node inspiral is pending.
 - **Space instrumentation.** Six lasers, 18 carriers and 12 sideband pairs. Compare clock recovery with and without correction. Five followers run discrete PI tracking at 32 Hz. The [phase lock experiment](https://iphysresearch.github.io/gwlab/tdi/instrument.html#feedback) models small signals after acquisition. Unequal arms or asymmetric noise can correlate A/E/T.
 - **EMRIs.** Evolve eccentric equatorial Schwarzschild or Kerr orbits with [FEW V2](https://doi.org/10.5281/zenodo.15624459) fluxes. A shared waveform snapshot drives six moving Taiji links and delayed combinations. The two [pybhpt](https://doi.org/10.5281/zenodo.18317623) Teukolsky tables use 252 fine and 936 extended nodes. Load the extended grid on demand or import a [local solve](static/emri/teukolsky_modes.py). See the [validation and truncation study](static/emri/validation.json) for these frozen equatorial snapshots.
+- **Inclined orbits.** [Prograde and retrograde Kerr inspirals](https://iphysresearch.github.io/gwlab/emri/inclined.html) retain radial, polar and azimuthal phases across four-hour windows. Both 90-day tracks use a first-order nonresonant adiabatic approximation. Switch between six one-way Taiji links and TDI channels or [generate a custom track](static/emri/kerr_inclined.py). [Local truncation and continuity tests](static/emri/inclined-validation.json) do not bound the accumulated phase error over 90 days.
 - **Language.** Your browser’s first language selects Chinese or English on first visit. The top-right switch saves your choice locally. Some dynamic descriptions are still under review. No IP lookup or translation service is used.
 
 <a id="run"></a>
@@ -70,7 +76,7 @@ python3 build.py --out dist
 python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
 ```
 
-Open [localhost](http://127.0.0.1:8000/). GitHub Actions tests Chromium and Firefox before deploying the static site. To roll back, run [GWLab Pages](https://github.com/iphysresearch/gwlab/actions/workflows/pages.yml) on main with the full historical SHA. The previous release is [nr27](https://github.com/iphysresearch/gwlab/tree/nr27) at `1d6369b008db19b3e1d737afc3843cff58e30db9`.
+Open [localhost](http://127.0.0.1:8000/). GitHub Actions tests Chromium and Firefox before deploying the static site. To roll back, run [GWLab Pages](https://github.com/iphysresearch/gwlab/actions/workflows/pages.yml) on main with the full historical SHA. The previous release is [nr29](https://github.com/iphysresearch/gwlab/tree/nr29) at `b7312793e35926c1a721d62850afc7a1e3c6b770`.
 
 ### 署名与使用条件 / Attribution and terms
 

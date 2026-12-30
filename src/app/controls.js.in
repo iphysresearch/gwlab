@@ -19,6 +19,14 @@ const imr=()=>s.kind==='imr',armView=()=>s.inside&&s.mode==='ground',useReadout=
 const viewWindow=()=>imr()&&s.focused?[m.tPeak-.145,m.tPeak+.038]:[0,m.duration]
 let current,lastInside=false,lastView='earth',shotT0=0,sweepStart=0,sweepT=0,sweepLast=0
 let dirty=true,cameraMoved=true,oldFrame=0,oldDraw=0,orbData,axes=[],scale=1,colors,linkScale=1
+@@include(app/render30.js)@@
+const gpu30=resources30(renderer,()=>{
+ dirty=true;cameraMoved=true;oldFrame=0
+ roam5?.resize()
+ if(!roam5?.active&&s.mode==='solar')gpu30.show([[solar.scene,'solar']])
+})
+GW29.gpu=gpu30.stats
+window.addEventListener('gw29texture',()=>{if(!roam5?.active&&s.mode==='earth')cameraMoved=true})
 const plot=$('plot'),ctx=plot.getContext('2d')
 const named={
  earth:['地球双站台网','地心天球坐标　/　H1 + L1','点击地球上的测站，进入干涉仪'],
@@ -284,8 +292,7 @@ function refresh(resetClock=false,keepTransport=false){
 }
 function go(mode,inside=false){
  if(!modes.includes(mode))return
- if(mode==='solar')GW29.textures('all')
- else if(mode==='earth')GW29.textures('earth')
+ GW29.textures(mode==='solar'?'all':mode==='earth'?'earth':'none')
  const parameterName={earth:'台网参数',space:'星座参数',ground:'台站参数',source:'波源参数',field:'形变参数'}[mode]||'场景参数'
  write('adjust-label',parameterName);write('adjust-title',parameterName)
  s.inside=!!inside&&(mode==='ground'||mode==='space')
@@ -308,6 +315,7 @@ function go(mode,inside=false){
    const key=s.inside?mode+'Inside':mode==='source'?(s.kind==='cw'?'cw':'binary'):mode
    current=sceneFor(key);refresh();resetEye();sizes()
  }else{
+   gpu30.show([[solar.scene,'solar']])
    renderer.setViewport(0,0,innerWidth,innerHeight)
    if(!document.body.classList.contains('panel-collapsed'))document.getElementById('panel-toggle-btn').click()
  }
@@ -550,7 +558,7 @@ function info(h){
 function frame(t){
  requestAnimationFrame(frame)
  const dt=Math.min((t-oldFrame)/1000,.09);oldFrame=t
- if(document.hidden)return
+ if(document.hidden||gpu30.lost)return
  if(roam5?.active){roam5.tick(t,dt);return}
  if(s.mode==='solar'){fitSolarLabels();return}
  const modal=$('modal').open||$('files').open||$('event').open
@@ -585,6 +593,7 @@ function frame(t){
  cameraMoved=false
  const h=s.mode==='ground'?groundAt5(m,s.sec):m.at(s.sec);camera.updateMatrixWorld(true)
  current.update(h,w,m,g,sky,h.clock??s.sec)
+ gpu30.show([[current.scene,s.mode]])
  renderer.render(current.scene,camera)
  if(dirty)buildCurve()
  if(t-oldDraw>40||dirty){info(h);oldDraw=t}

@@ -36,6 +36,7 @@ const report={site:root.href,errors:[],pages:[],passed:false}
   await p.setViewportSize({width:1031,height:850})
   await inspect('home')
   await link('nr').click()
+  await get('baseline29').click()
   await get('track').waitFor()
   await inspect('nr')
   const data=await p.evaluate(async()=>await(await fetch('results.json')).json())

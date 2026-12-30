@@ -47,7 +47,7 @@ function setupRoaming5(){
    document.body.classList.add('gw-local');panel.hidden=false;panel.classList.remove('scopeOpen')
    active=true;resetCache()
    if(!engine)engine=renderTour5()
-   engine.resize();loadFrames=18
+   engine.resize();loadFrames=2
    if(restore.mode==='solar')taiji.stopFollow()
  }
  function exit(inspect=false){
@@ -278,6 +278,11 @@ function setupRoaming5(){
  }
  function tick(t,dt){
     if($('files').open||$('modal').open)return
+    if(teach.active||infer.active||lab.active||chain.active||sync6.joint){
+      // Separate analysis canvases own their own renderers.
+      gpu30.show([])
+      GW29.textures(teach.active?'earth':'none')
+    }
     if(teach.active){teach.tick(dt);return}
     if(infer.active)return
     if(lab.active){lab.tick(dt);return}
@@ -296,8 +301,7 @@ function setupRoaming5(){
     if(wave){s.sec=Math.min(m.duration,s.sec+dt*s.rate/m.f0);if(s.sec>=m.duration)wave=false;needs=true}
     if(!needs&&loadFrames<=0)return
     loadFrames--;needs=false
-    if(R.p<1)GW29.textures('all')
-    else if(R.route==='ground'&&R.p<1.8)GW29.textures('earth')
+    GW29.textures(R.p<1?'all':R.route==='ground'&&R.p<1.8?'earth':'none')
     const measured=R.p>=2.1?chain.local(R.route):null
     layers=engine.draw(R,E,measured)
     hud(E.at(s.sec),measured)

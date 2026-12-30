@@ -41,3 +41,12 @@ th:first-child,td:first-child,caption{text-align:left}
 th{font-weight:500;color:var(--mute)}
 td{border-top:1px solid var(--line)}
 #cells{padding:9px 14px 2px;background:#122a3d;border-radius:8px}
+.versions{display:flex;gap:5px;margin-bottom:18px;flex-wrap:wrap}
+.versions button{background:transparent;color:var(--mute);border:1px solid var(--line);border-radius:8px;padding:9px 15px;font:600 14px/1.4 system-ui;cursor:pointer}
+.versions button:is(:hover,[aria-pressed=true]){color:var(--a);background:#113247;border-color:#387886}
+#result30{color:#84ecd4;margin:21px 0 10px;font-weight:650;font-size:18px}
+#result30.diff{color:#ffbb72}
+#tcp30{border-top:1px solid var(--line);padding-top:15px}
+#change30{color:var(--ink)}
+#comparison29[hidden],#comparison30[hidden]{display:none}
+@media(max-width:490px){.versions button{flex:1;font-size:12px;padding:9px 2px}}

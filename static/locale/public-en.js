@@ -29,3 +29,8 @@ window.GWEnglish.add({
  '三维场景':'3D scenes','工作区':'Workspace','引力波实验工作区':'GWLab workspace','实验室首页':'Home','三维漫游':'3D tours'
 })
 window.GWEnglish.add({'重新加载':'Retry','继续实验':'Resume','在工作区打开':'Open in workspace','查看数据':'View data'})
+window.GWEnglish.add({
+ '浏览全部实验':'All experiments','按主题浏览':'Browse by topic','全部案例':'All','探测仪器':'Detectors','信号与波源':'Signals and sources','强场引力':'Strong gravity',
+ '查找文献':'Search references','查找数据、方法、作者或 DOI':'Search data, methods, authors or DOI',
+ '查找实验':'Find an experiment','实验工作区 · GWLab':'Workspace · GWLab'
+})

@@ -111,6 +111,11 @@ jobs:
                   python3 -B nr/run29/verify.py
                   node tests/emri-grid-model.cjs
                   tests+=(nav29 emri-grid lazy)
+                  if [[ -f tests/workspace30.cjs && -f dist/nr/mpi30.json ]]; then
+                    python3 -B nr/run30/verify.py
+                    node tests/emri-inclined-model.cjs
+                    tests+=(workspace30 emri-inclined gpu30)
+                  fi
                 fi
               fi
             fi
