@@ -26,7 +26,7 @@ export function read(p){
  const plan={days,start:Math.round(num('start',0,0,Math.floor(365.25-days)))*DAY,
   duty:assign(id=>Math.round(num('up_'+id,100,0,100))/100),seasonal:p.get('season')!=='0',
   selected:selected.length?selected:[...IDS]}
- const settings={steps,diagnostics:true,foreground:choice('fg',years,1),oms:assign(id=>num('oms_'+id,1,.25,4)),acc:assign(id=>num('acc_'+id,1,.25,4))}
+ const settings={steps,diagnostics:true,angular:choice('angular',['evolving','fixed'],'evolving'),foreground:choice('fg',years,1),oms:assign(id=>num('oms_'+id,1,.25,4)),acc:assign(id=>num('acc_'+id,1,.25,4))}
  const s=binary||{...manual}
  if(!binary){
    for(const [k,,,,l,h,a] of limits)s[k]=num(k,manual[k],l/a,h/a)
@@ -40,7 +40,7 @@ export function read(p){
 }
 export function params(state,sky=false){
  const {s,plan,settings,id,mode,against,index,auto}=state
- const args={...s,include:plan.selected.join(','),days:plan.days,start:plan.start/DAY,season:+plan.seasonal,fg:settings.foreground}
+ const args={...s,angular:settings.angular,include:plan.selected.join(','),days:plan.days,start:plan.start/DAY,season:+plan.seasonal,fg:settings.foreground}
  for(const k of IDS)Object.assign(args,{['up_'+k]:Math.round(100*plan.duty[k]),['oms_'+k]:settings.oms[k],['acc_'+k]:settings.acc[k]})
  if(sky)Object.assign(args,{metric:'area',kind:'tone',binary:id,skyMode:mode,against,window:state.window,frame:index,auto:+auto})
  else Object.assign(args,{source:id,mode,against,window:state.window,frame:index,auto:+auto})

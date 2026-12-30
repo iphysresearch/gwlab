@@ -48,8 +48,15 @@ const read=(file,sha)=>{
    const row=check(read('records/'+e.name+'.json',s.sha256),s)
    for(const site of Object.keys(s.omitted))rejected.push(e.name+'-'+site)
    for(const [site,series] of Object.entries(row.streams)){
-     assert(s.files[site].dqMask.every(v=>(v&7)===7))
-     assert(s.files[site].injMask.every(v=>v&1))
+     const f=s.files[site]
+     if(s.product==='BayesWave'){
+       assert.equal(f.channel,site+':DCS-CALIB_STRAIN_CLEAN_SUB60HZ_C01_T1700406_v4')
+       assert(f.rate===16384&&f.relativeSubtractionError<1e-6)
+       assert(f.url.endsWith(f.file)&&f.md5.length===32&&f.sha256.length===64)
+     }else{
+       assert(f.dqMask.every(v=>(v&7)===7))
+       assert(f.injMask.every(v=>v&1))
+     }
      assert(power(series,0).every(Number.isFinite))
      const [lo,hi]=rangeMS([-300,150])
      const lines=csv([{series,event:s,site}],[-300,150]).trim().split('\n')
@@ -58,6 +65,6 @@ const read=(file,sha)=>{
    }
  }
  assert.equal(files,89);assert.equal(draws,1932995)
- assert.equal(streams,5);assert.deepEqual(rejected,['GW200129_065458-L1'])
+ assert.equal(streams,20);assert.deepEqual(rejected,['GW200129_065458-L1'])
  console.log(JSON.stringify({passed:true,runs,files,draws,grids,levels,streams,rejected}))
 })().catch(e=>{console.error(e);process.exitCode=1})

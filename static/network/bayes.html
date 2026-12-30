@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>贝叶斯天区定位 · GWLab</title>
+<link rel="icon" href="../gw.svg">
+<link rel="stylesheet" href="./bayes.css">
+</head>
+<body>
+<main id="bayes" translate="no" data-ready="false">
+ <header>
+  <div class="row"><h1 data-en="Bayesian sky localization">贝叶斯天区定位</h1>
+   <a id="return" href="./galaxy.html" data-en="Sky &amp; foreground ↗">天球与前景 ↗</a>
+   <a href="./subtract.html" data-en="Subtract binaries ↗">逐源扣除 ↗</a>
+  </div>
+  <div class="row"><button id="reset" data-en="Reset">重置</button><button id="share" data-en="Copy link">复制链接</button>
+   <button id="download" disabled data-en="Sky grid CSV ↓">天区网格 CSV ↓</button></div>
+ </header>
+ <div class="panel">
+  <div class="row controls">
+   <label><span data-en="Binary">双星</span><select id="binary"></select></label>
+   <div class="row" id="detectors"></div>
+   <label><span data-en="Span">观测时长</span><select id="span"></select></label>
+   <label><span data-en="Foreground">混淆前景</span><select id="fg"></select></label>
+   <label><input type="checkbox" id="season"><span data-en="TianQin alternate quarters">天琴逐季开关</span></label>
+  </div>
+  <div class="row controls">
+   <label><span data-en="Data">模拟数据</span><select id="noise"><option value="1" data-en="Signal + noise">信号与噪声</option><option value="0" data-en="No noise draw">零噪声注入</option></select></label>
+   <label><span data-en="Seed">随机种子</span><input type="number" min="0" max="4294967295" step="1" id="seed"></label>
+   <button id="resample" data-en="New realization">更换噪声</button>
+   <label><span data-en="Amplitude prior σ">振幅先验宽度 σ</span><select id="scale"><option value="0.3">0.3 h₀</option><option value="1">1 h₀</option><option value="3">3 h₀</option></select></label>
+   <label><input id="fine" type="checkbox"><span data-en="Finer grid">加密网格</span></label>
+  </div>
+  <div class="row sub"><span id="context"></span><output id="progress" role="status"></output></div>
+  <div id="views">
+   <section id="mapPane">
+    <div class="title"><h2 data-en="Sky probability density">天区概率密度</h2>
+     <div class="row"><button id="local" aria-pressed="true" data-en="Detail">局部</button><button id="all" aria-pressed="false" data-en="All sky">全天</button></div>
+    </div>
+    <div class="row legend">
+     <span class="boundary" id="hpd"></span><span class="dash" id="pred"></span>
+     <span class="cross" data-en="Injection">注入方向</span><span class="pt" data-en="Peak">后验峰值</span>
+    </div>
+    <canvas id="sky" aria-label="Sky density" tabindex="0"></canvas>
+    <div class="row sub"><div class="row"><i id="key"></i><span data-en="Relative log density  −8 → 0">相对对数密度 −8 → 0</span></div><span id="coords"></span></div>
+   </section>
+   <section id="summary">
+    <div class="title"><h2 data-en="Localization area">定位面积</h2><div class="row"><button id="half">50%</button><button id="outer">90%</button></div></div>
+    <div id="metrics">
+     <div><span data-en="Bayesian">贝叶斯</span><b id="ba">—</b></div>
+     <div><span>Fisher</span><b id="fi">—</b></div>
+     <div><span data-en="Area ratio">面积比</span><b id="ratio">—</b></div>
+    </div>
+    <canvas id="profile" aria-label="Probability vs area"></canvas>
+    <dl><dt data-en="Expected network SNR">预期联合信噪比</dt><dd id="snr">—</dd>
+     <dt data-en="Peak offset">峰值方向偏差</dt><dd id="offset">—</dd>
+     <dt data-en="Injection in region">注入方向在区内</dt><dd id="inside">—</dd>
+     <dt data-en="Last change in 90% area">末轮 90% 面积变化</dt><dd id="error">—</dd></dl>
+   </section>
+  </div>
+ </div>
+ <p id="verdict" aria-live="polite"></p>
+ <div id="method">
+  <section><h3 data-en="What is being inferred?">正在推断什么？</h3>
+   <p data-en="A single simulated circular binary at known frequency. We evaluate a Gaussian likelihood over the full sky with a uniform solid-angle prior. Four polarization quadratures are integrated out with independent Gaussian priors. Their width is relative to the injected strain.">模拟一颗频率已知的圆轨道双星。按立体角均匀先验在全天计算高斯似然，对两种偏振的四个实振幅分量按独立高斯先验做边缘化。先验宽度以注入应变为单位。</p>
+   <a href="https://arxiv.org/abs/2004.08464" data-en="Galactic binary inference ↗">银河系双星推断 ↗</a>
+  </section>
+  <section><h3 data-en="Why do the areas differ?">为什么面积不同？</h3>
+   <p data-en="Both calculations use the same six A/E responses, live time and foreground. Fisher projects out the four amplitudes without their prior and linearizes near the injection. A noisy sky posterior can shift or split. The evolving sky page also fits frequency.">两种计算共用六通道响应、有效观测时间和前景。Fisher 计算投影掉四个振幅参数，不加振幅先验，在注入处线性化。含噪后验可能偏移或分裂。天球演化页还拟合频率。</p>
+   <a href="https://arxiv.org/abs/gr-qc/0703086" data-en="Fisher limitations ↗">Fisher 的适用范围 ↗</a>
+  </section>
+  <section><h3 data-en="Reading the sky grid">怎样读图？</h3>
+   <p id="audit"></p>
+   <a href="https://github.com/iphysresearch/gwlab/blob/v3.4/static/network/BAYES34.md" data-en="Equations, checks and assumptions ↗">公式、检验与模型假设 ↗</a>
+  </section>
+ </div>
+</main>
+<script type="module" src="./bayes.mjs"></script>
+</body></html>

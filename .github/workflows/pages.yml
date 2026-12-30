@@ -142,6 +142,10 @@ jobs:
               for model in population33 covariance33 galaxy33 gwtc33; do node "tests/$model-model.cjs"; done
               tests+=(galaxy33 gwtc33)
             fi
+            if [[ -f tests/bayes34.cjs ]]; then
+              for model in evolution34 bayes34 subtract34 populations34; do node "tests/$model-model.cjs"; done
+              tests+=(bayes34 subtract34 populations34)
+            fi
             for test in "${tests[@]}"; do
               if [[ "$BROWSER" == firefox ]]; then
                 xvfb-run -a node "tests/$test.cjs" "$site"

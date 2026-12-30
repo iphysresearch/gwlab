@@ -1,0 +1,52 @@
+:root{color-scheme:dark;--paper:#0a1d2e;--fg:#ebf6fc;--muted:#a6c3d7;--rule:#254054;--aqua:#82e8e1;--gold:#ffc677}
+*{box-sizing:border-box}
+body{background:#05111c;color:var(--fg);font:14px/1.55 system-ui,"PingFang SC",sans-serif;margin:0}
+#bayes{width:min(94%,1520px);margin:auto;padding:18px 0 48px;font-variant-numeric:tabular-nums}
+#bayes header,.row,.title,#bayes label,.legend span{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+#bayes header,.title,.sub{justify-content:space-between}
+#bayes header{margin-bottom:17px}
+#bayes :is(h1,h2,h3,p,dl,dd){margin:0}
+#bayes h1{font:650 clamp(23px,2.1vw,33px)/1.3 var(--type31,system-ui)}
+#bayes h2{font-size:17px}#bayes h3{font-size:15px}
+#bayes a{color:var(--aqua);text-decoration:none;font-size:13px}
+#bayes a:hover{text-decoration:underline}
+#bayes :is(button,select,input){font:520 13px/1.25 var(--type31,system-ui);background:#112c40;border:1px solid #375268;border-radius:6px;padding:6px 9px;min-height:32px;color:var(--fg);cursor:pointer}
+#bayes label{gap:6px;color:#c6ddec;font-size:13px}
+#bayes input[type=checkbox]{margin:0;min-height:15px;width:15px;accent-color:var(--aqua)}
+#bayes input[type=number]{width:105px;cursor:text}
+#bayes button:hover{background:#24475b}
+#bayes :disabled{opacity:.47;cursor:default}
+#bayes button[aria-pressed=true],#bayes #download{color:#062332;background:var(--aqua);border-color:transparent}
+#bayes .panel{background:var(--paper);border:1px solid var(--rule);border-radius:12px;overflow:hidden}
+#bayes .controls{gap:10px 22px;padding:12px 18px;border-bottom:1px solid var(--rule)}
+#bayes .controls+.controls{background:#091a29}
+#bayes .sub{color:var(--muted);font-size:12px;line-height:1.7}
+#bayes .panel>.sub{padding:9px 18px;background:#102b3b;border-bottom:1px solid var(--rule)}
+#bayes #progress{color:var(--aqua)}
+#views{display:grid;grid-template-columns:minmax(0,1.48fr) minmax(385px,1fr)}
+#views section{min-width:0;padding:16px 21px}
+#mapPane{background:#071624;border-right:1px solid var(--rule)}
+#bayes .title .row{gap:6px}
+#bayes .title button{padding:5px 12px;min-height:28px}
+#bayes .legend{margin-top:10px;font-size:12px;color:#c4d9e7}
+#bayes .legend span{gap:6px}
+#bayes .legend span:before{content:"";width:20px;border-top:2px solid #8af6ed}
+#bayes .legend .dash:before{border-top:2px dashed var(--gold)}
+#bayes .legend .cross:before{content:"+";border:0;font:22px/1 monospace;width:13px;color:white}
+#bayes .legend .pt:before{border:2px solid white;border-radius:50%;height:7px;width:7px}
+#bayes canvas{display:block;width:100%;height:clamp(322px,29vw,456px)}
+#bayes #sky{cursor:crosshair}
+#bayes #key{display:inline-block;width:72px;height:8px;border-radius:2px;background:linear-gradient(90deg,#061421,#244885,#563d95,#ce548e,#ff9755,#ffefb2)}
+#bayes #metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:20px 0 5px;color:var(--muted);font-size:13px}
+#metrics b{display:block;font-size:clamp(18px,1.65vw,28px);color:var(--fg);font-weight:570}
+#metrics b:first-letter{font-variant-numeric:tabular-nums}
+#metrics #ba{color:var(--aqua)}#metrics #fi{color:var(--gold)}
+#bayes #profile{height:clamp(175px,14vw,222px);margin:7px 0}
+#summary dl{display:grid;grid-template-columns:1fr auto;gap:7px 10px;font-size:13px;padding-top:12px;border-top:1px solid var(--rule)}
+#summary dt{color:var(--muted)}#summary dd{text-align:right}
+#bayes #verdict{padding:14px 0;color:#d3edfa}
+#method{display:grid;grid-template-columns:repeat(3,1fr);gap:20px 32px;padding-top:18px;border-top:1px solid var(--rule)}
+#method p{font-size:13px;color:var(--muted);margin:7px 0 10px;line-height:1.8}
+#bayes[data-ready=false] #views{opacity:.42}
+@media(max-width:940px){#views,#method{grid-template-columns:minmax(0,1fr)}#mapPane{border-right:0;border-bottom:1px solid var(--rule)}#bayes #sky{height:360px}}
+@media(max-width:520px){#bayes .controls,#views section,#bayes .panel>.sub{padding:12px;gap:10px 12px}#bayes .row{gap:8px 10px}#bayes #sky{height:295px}#bayes .legend{gap:5px 12px}#bayes h2{font-size:15px}#bayes .title button{padding:5px 8px}#bayes label{max-width:100%}#bayes .controls select{max-width:186px}#bayes #metrics{font-size:12px}#metrics b{font-size:16px}}

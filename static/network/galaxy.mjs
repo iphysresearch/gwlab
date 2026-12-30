@@ -1,5 +1,6 @@
 import {IDS,DAY} from './model.mjs'
-import {catalog,nodes,sources,sourceFor} from './population33.mjs'
+import {angularGrid,chooseNodes,annotate} from './bands34.mjs'
+import {catalog,sources,sourceFor} from './population33.mjs'
 import {createGlobe} from './globe32.mjs'
 import {fmt} from './sky-charts.mjs'
 import {closest,density,track,vec} from './galaxy-geometry.mjs'
@@ -45,6 +46,7 @@ function legend(id,labels,palette){
  }))
 }
 function sync(save=true){
+ $('posteriorLink').href='./bayes.html?'+params(a)
  $('atlas').href='./sky.html?'+params(a,true)
  if(save){
    const u=new URL(location.href)
@@ -52,6 +54,7 @@ function sync(save=true){
  }
 }
 function names(){
+ $('angular').value=a.settings.angular
  const items=catalog.filter(q=>q.kind==='verification').map(p=>p.id)
  if(listById.get(a.id)?.kind==='synthetic')items.unshift(a.id)
  items.push('custom')
@@ -313,6 +316,7 @@ function compute(save=true){
  halt();note('');clearTimeout(wait)
  worker?.terminate();worker=null
  const id=++task
+ bands.render(a)
  const payload={s:{...a.s},plan:a.plan,settings:a.settings}
  run=null;failed=false
  busy(true);sync(save)
@@ -334,7 +338,7 @@ function compute(save=true){
    worker?.terminate();worker=null
    try{
      const {evolution}=await import('./covariance33.mjs')
-     if(id===task)accept(evolution(payload.s,payload.plan,payload.settings,nodes),'main')
+     if(id===task)accept(evolution(payload.s,payload.plan,payload.settings,chooseNodes(payload.s,payload.settings)),'main')
    }catch(e){
      if(id!==task)return
      failed=true;$('load').hidden=true
@@ -355,15 +359,23 @@ function compute(save=true){
 function localize(){
  document.title=tr('银河系双星定位','Galactic binary localization')+' · GWLab'
  for(const [el,z] of fixed)el.textContent=tr(z,el.dataset.en)
- names();instruments();source();buildMatrix();filter(false);draw();labelPlay()
+ bands.render(a);names();instruments();source();buildMatrix();filter(false);draw();labelPlay()
  if(failed)note(tr('无法计算，请重置。','Computation failed. Please reset.'))
  else note('')
 }
 function exportFile(key,text){
+ if(key!=='DWD'&&key!=='bands')text=annotate(text,a.settings.angular)
  const el=document.createElement('a'),blob=new Blob([text],{type:'text/csv;charset=utf-8'})
  el.href=URL.createObjectURL(blob);el.download='GWLab-'+key+'.csv';el.click()
  setTimeout(()=>URL.revokeObjectURL(el.href),3000)
 }
+const bands=angularGrid($,tr,(f,yr)=>{
+ a.id='custom';a.s={...a.s,frequency:f};a.settings.foreground=yr;a.settings.angular='evolving'
+ if(a.mode==='clean'||a.mode==='isotropic')a.mode='network'
+ if(a.against===a.mode)a.against='independent'
+ localize();compute()
+},exportFile)
+$('angular').onchange=e=>{a.settings.angular=e.target.value;compute()}
 $('save').onclick=()=>{if(run)exportFile(a.id+'-evolution',seriesCSV(a,run.frames))}
 $('saveNoise').onclick=()=>{if(run)exportFile(a.id+'-modulation',cadenceCSV(a,run.highCadence))}
 $('focusSpan').onchange=e=>{a.window=+e.target.value;graphs();sync()}

@@ -2,7 +2,7 @@
 export const fields=['mass_1_source','mass_2_source','chirp_mass_source','chi_eff','luminosity_distance','network_matched_filter_snr','redshift']
 export const pairs=[[0,1],[2,3],[4,2]]
 export const periods=['O1','O2','O3a','O3b']
-export const traces=['GW200311_115853','GW200129_065458']
+export const traces=['GW200311_115853','GW200129_065458','GW190425','GW190503_185404','GW190513_205428','GW190514_065416','GW190701_203306','GW190924_021846','GW191109_010717','GW191113_071753','GW191127_050227','GW191219_163120','GW200112_155838','GW200115_042309']
 export const colors={O1:'#ffad75',O2:'#c5a3ff',O3a:'#65b4fd',O3b:'#61e4d3'}
 export const plots=[
  {x:0,y:1,xb:[.9,125],yb:[.9,100],xt:[1,2,5,10,20,50,100],yt:[1,2,5,10,20,50,100]},

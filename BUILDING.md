@@ -170,3 +170,21 @@ for engine in chromium firefox; do
   for name in galaxy33 gwtc33; do BROWSER=$engine node "tests/$name.cjs" http://127.0.0.1:8000/; done
 done
 ```
+
+## v3.4 双星扣除、天区推断和并合群体 / Binaries, sky inference and mergers
+
+在仓库根目录构建后运行。Build the site and serve the directory over HTTP. The optional generators for COSMIC and public strain data are documented in [evolution34](static/network/evolution34.md) and [GWTC-3](static/events/GWTC3.md). The release uses only committed derivatives.
+
+```sh
+python3 build.py --out dist
+node tests/sources.cjs dist
+for name in evolution34 subtract34 bayes34 populations34; do node tests/$name-model.cjs; done
+# Serve dist on port 8000 in a second terminal before the browser tests.
+for engine in chromium firefox; do
+  for name in galaxy33 gwtc33 subtract34 bayes34 populations34 gallery; do
+    BROWSER=$engine node tests/$name.cjs http://127.0.0.1:8000/
+  done
+done
+```
+
+浏览器下载的 CSV 保留信号与噪声模型标识。The snapshot used for rollback is the v3.3 source revision documented in README. Keep the old source archive and its byte-verified Pages artifact.

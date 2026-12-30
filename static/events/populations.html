@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GWTC-3 · GWLab</title>
+<link rel="icon" href="../gw.svg">
+<link rel="stylesheet" href="./populations.css">
+</head>
+<body>
+<main id="populations" translate="no" data-ready="false">
+ <div class="mast">
+  <h1>GWTC-3 <span data-en="Binary populations">双星群体</span></h1>
+  <nav><a href="./" data-en="Compare records">双列对比</a><a href="./?view=timing&amp;event=GW170814" data-en="Detector lags">多站时差</a><a href="./gwtc3.html" data-en="Events">事件图谱</a><a href="./populations.html" aria-current="page" data-en="Populations">群体分析</a></nav>
+  <button id="copy" data-en="Copy link">复制链接</button>
+  <button id="saveSubset" class="primary" data-en="Selection CSV ↓">选集 CSV ↓</button>
+ </div>
+ <p role="status" id="notice"></p>
+ <button id="retry" hidden data-en="Retry">重试</button>
+ <div class="body">
+  <div class="controls">
+   <label><span data-en="Run">观测轮次</span><select id="run"></select></label>
+   <label><span data-en="Mass">质量</span><select id="mass"></select></label>
+   <label><span data-en="Network SNR">网络 SNR</span><select id="snr"></select></label>
+   <label><input type="checkbox" id="onlyWave"><span data-en="With strain">含应变记录</span></label>
+   <button id="reset" data-en="Reset">重置</button>
+  </div>
+  <div id="exhibit">
+   <section class="cloud">
+    <div class="row">
+     <h2 id="count" aria-live="polite"></h2>
+     <div class="levels"><button id="spin" data-en="Effective spin">有效自旋</button><button id="z" data-en="Redshift">红移</button></div>
+     <label><input id="bars" type="checkbox"><span data-en="90% intervals">90% 区间</span></label>
+    </div>
+    <div id="legend"></div>
+    <canvas id="scatter" tabindex="0" role="img"></canvas>
+    <div class="row foot"><span id="hover"></span><span data-en="Click or ← → to inspect · Drag to filter">点选或按 ← → 查看 · 拖框筛选</span><button id="undo" data-en="Clear ranges">清除范围</button></div>
+   </section>
+   <section class="bins">
+    <div class="row"><h2 data-en="Distributions">分布</h2><span data-en="Selected / full catalog">选集 / 全目录</span></div>
+    <div id="histograms"></div>
+    <p data-en="Click a bar to filter. Medians use catalog estimates.">点选直方柱筛选。中位数取自目录中心值。</p>
+   </section>
+  </div>
+  <div id="ranges"></div>
+  <section id="inspect">
+   <div class="row">
+    <label><span data-en="Inspect">查看事件</span><select id="which"></select></label>
+    <span id="summary"></span>
+    <a id="detail" data-en="Event details ↗">事件详情 ↗</a>
+    <a id="strain" data-en="Open strain ↗">实测应变 ↗</a>
+   </div>
+   <p id="mode"></p>
+  </section>
+  <section>
+   <div class="row"><h2 data-en="By observing run">分轮次比较</h2><span data-en="Median [25th, 75th percentile]">中位数 [25%, 75% 分位数]</span></div>
+   <div class="scroll"><table id="groups"></table></div>
+  </section>
+  <div class="notes">
+   <div>
+    <h3 data-en="How to read the sample">如何解读样本</h3>
+    <p data-en="One point per detection. Masses are in the source frame. χeff is the mass-weighted spin component along orbital angular momentum. Redshift depends on the assumed cosmology. The cross shows one-dimensional 90% catalog intervals, clipped at the plot boundary.">每个点对应一个目录事件。质量为源系质量，有效自旋为沿轨道角动量方向的质量加权自旋投影，红移依赖宇宙学假设。十字线是目录一维 90% 区间，超出绘图区的部分截断。</p>
+    <p data-en="Equal log intervals in mass, linear bins in spin and redshift. Ranges include the lower edge only, except at the axis maximum. Each histogram has its own count scale. Run summaries use the current cuts.">质量按对数等宽分箱，自旋与红移按线性等宽分箱。筛选区间左闭右开，坐标最大值除外。各直方图独立标度，轮次统计仅计算当前选集。</p>
+   </div>
+   <div>
+    <h3 data-en="Selection effects">选择效应</h3>
+    <p data-en="These 90 catalog events include GW170817. Sensitivity, detection thresholds and run duration affect what was seen. The strain subset also reflects data availability and glitch cleaning. Counts give a descriptive view of detections, without selection correction, uncertainty propagation or inference of intrinsic rates.">90 个目录事件包含 GW170817。灵敏度、探测阈值与运行时长都会影响样本，应变子集还受公开数据与去毛刺处理的选择影响。这里描述已探测样本，未校正选择效应或传播测量误差，不能据此推断内禀分布或并合率。</p>
+    <p>LVK · <a href="https://gwosc.org/GWTC-1/">GWTC-1</a> · <a href="https://gwosc.org/GWTC-2.1/">GWTC-2.1</a> · <a href="https://gwosc.org/GWTC-3/">GWTC-3</a> · <a href="https://arxiv.org/abs/2111.03634" data-en="Population paper">群体研究</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+   </div>
+  </div>
+ </div>
+</main>
+<script type="module" src="./populations.mjs"></script>
+</body>
+</html>

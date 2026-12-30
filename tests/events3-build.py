@@ -68,6 +68,12 @@ def extract(path, site, start, zero, source):
             for flag in flags:
                 assert np.all(f['quality/'+key+'mask'][:] & (1 << names.index(flag)))
         x = h[:]
+    return condition(x,zero)
+
+
+def condition(x, zero):
+    """Condition a validated 32 s, 4096 Hz series. Keep its original sample clock."""
+    assert x.shape==(N,) and np.isfinite(x).all() and BEFORE<=zero<N-AFTER
     freq, psd = noise_reference(x)
     f = np.fft.rfftfreq(N, 1/FS)
     # Real nonnegative transfer with cosine shoulders, no lag adjustment.

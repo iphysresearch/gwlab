@@ -3,7 +3,7 @@ import {timePlot,noisePlot,nearest,renderCursor} from './plots.mjs'
 
 const $=s=>document.getElementById(s)
 const phrases={
- timingView:['多站时差','Detector lags'],compareView:['双列对比','Compare records'],
+ populations:['群体分析','Populations'],timingView:['多站时差','Detector lags'],compareView:['双列对比','Compare records'],
  timingTitle:['地面引力波多站时差','Ground detector time lags'],
  title:['地面引力波事件对比','Ground-based event comparison'],
  advanced:['GW150914 双站分析 ↗','GW150914 detector analysis ↗'],

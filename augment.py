@@ -1,4 +1,4 @@
-"""GWLab v3.3 assembly. Data are built separately. CI only needs Python."""
+"""GWLab v3.4 assembly. Data are built separately. CI only needs Python."""
 import re,base64,hashlib,json,shutil,sys,subprocess
 from pathlib import Path
 from nr.assemble import install
@@ -241,7 +241,7 @@ See [Drasco and Hughes](https://arxiv.org/abs/gr-qc/0509101) for the generic-orb
 
 [Phase checks](../emri/phase31.json) used [KerrGeoPy](https://github.com/BlackHolePerturbationToolkit/KerrGeoPy) and pybhpt offline. The [workspace](../lab/) uses the same released GWOSC data and Triangle Simulator ephemeris as the detector experiments. Details and provenance are on the [sources page](../sources/).
 """)
-    doc['release']='v3.3'
+    doc['release']='v3.4'
     def cite3(name,path,kind,url,**details):
         doc['sources'].append(dict(id=name,path=path,kind=kind,url=url,
             sha256=hashlib.sha256((out/path).read_bytes()).hexdigest(),**details))
@@ -273,6 +273,16 @@ See [Drasco and Hughes](https://arxiv.org/abs/gr-qc/0509101) for the generic-orb
     cite3('Galactic-covariance','network/covariance33.mjs','Anisotropic six-channel Galactic covariance and cumulative localization',
         'https://arxiv.org/abs/2609.16477',references=['https://arxiv.org/abs/'+n for n in
         ['1803.01944','gr-qc/0504112','2009.03476']],method='network/COVARIANCE33.md')
+    cite3('Galactic-foreground-34','network/evolution34-data.mjs','Frequency and subtraction-dependent CEb60 sky templates',
+        'https://doi.org/10.5281/zenodo.13872540',license='CC-BY-4.0',credit='Delfavero et al. (2024)',
+        references=['https://arxiv.org/abs/1803.01944'],method='network/evolution34.md')
+    cite3('Galactic-subtraction-34','network/subtract-model.mjs','Iterative narrow-band search with refitting',
+        'https://arxiv.org/abs/2103.09391',method='network/subtract.md')
+    cite3('Bayesian-sky-34','network/bayes-model.mjs','Simulated fixed-frequency sky posterior and projected Fisher matrix',
+        'https://arxiv.org/abs/2004.08464',references=['https://arxiv.org/abs/gr-qc/0703086'],method='network/BAYES34.md')
+    cite3('GWTC-3-population-34','events/populations-model.mjs','Descriptive filters and histograms for 90 event summaries',
+        'https://arxiv.org/abs/2111.03606',references=['https://doi.org/10.5281/zenodo.6477076','https://doi.org/10.5281/zenodo.5546680'],
+        method='events/GWTC3.md')
     gwtc=json.loads((out/'events/gwtc3.json').read_bytes())
     if gwtc['schema']!='gwlab.gwtc3/1' or len(gwtc['events'])!=90:
         raise ValueError('Incomplete GWTC-3 catalog')
@@ -282,9 +292,10 @@ See [Drasco and Hughes](https://arxiv.org/abs/gr-qc/0509101) for the generic-orb
             if event.get(kind):
                 records[event['name']+suffix]=event[kind]['sha256']
     actual={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in (out/'events/records').glob('*.json')}
-    if len(records)!=91 or records!=actual:
+    if (len(records)!=103 or sum(bool(e.get('strain')) for e in gwtc['events'])!=14
+        or sum(bool(e.get('pe')) for e in gwtc['events'])!=89 or records!=actual):
         raise ValueError('Missing or modified GWTC-3 records')
-    cite3('GWTC-3','events/gwtc3.json','O1–O3 catalog, 89 projected posteriors and two O3b strain events',
+    cite3('GWTC-3','events/gwtc3.json','O1–O3 catalog, 89 projected posteriors and selected O3 strain records',
         'https://gwosc.org/GWTC-3/',references=['https://doi.org/10.7935/b024-1886','https://arxiv.org/abs/2111.03606',
         'https://doi.org/10.5281/zenodo.6513631','https://doi.org/10.5281/zenodo.5546663'],
         license='CC-BY-4.0',credit='GWOSC and the LIGO, Virgo and KAGRA collaborations',method='events/GWTC3.md',
@@ -299,7 +310,9 @@ See [Drasco and Hughes](https://arxiv.org/abs/gr-qc/0509101) for the generic-orb
             method='events/METHODS.md',originals=event['files'])
     with p.open('a',encoding='utf-8') as fp:
         fp.write("""
-## GWLab v3.3
+## GWLab v3.4
+
+[Frequency-dependent weights](../network/evolution34.md) adapt the CC BY 4.0 COSMIC data below. [Iterative subtraction](../network/subtract.md) and [Bayesian sky inference](../network/BAYES34.md) simulate controlled experiments. The [population explorer](../events/populations.html) covers detected events. Its [strain records](../events/GWTC3.md) include CC BY 4.0 [LVK O3a](https://doi.org/10.5281/zenodo.6477076) and [O3b](https://doi.org/10.5281/zenodo.5546680) BayesWave data.
 
 [Galactic binaries](../network/galaxy.html) includes [Delfavero et al.](https://doi.org/10.5281/zenodo.13872540) synthetic binaries and [Kupfer et al.](https://doi.org/10.3847/1538-4357/ad2068) EM measurements under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Sample cuts, coordinate conversion and angular compression](../network/population33.md) · [Time-dependent cross-spectra and localization](../network/COVARIANCE33.md).
 
@@ -314,6 +327,6 @@ See [Drasco and Hughes](https://arxiv.org/abs/gr-qc/0509101) for the generic-orb
     dump(s,doc)
     subprocess.run([sys.executable,str(base/'manifest20.py'),str(out)],check=True)
     release=json.loads((out/'RELEASE.json').read_bytes())
-    dump(out/'ROLLBACK.json',dict(schema='gwlab.rollback.v2',current=dict(version='v3.3',manifest_sha256=release['manifest']['sha256']),
-        previous=dict(commit='594349d523e44d52a1163290b852951a1625d5f8',path='https://github.com/iphysresearch/gwlab/tree/v3.2'),
+    dump(out/'ROLLBACK.json',dict(schema='gwlab.rollback.v2',current=dict(version='v3.4',manifest_sha256=release['manifest']['sha256']),
+        previous=dict(commit='eecdf83032cf29458246b4f9a26402f47bacde35',path='https://github.com/iphysresearch/gwlab/tree/v3.3'),
         original='https://github.com/iphysresearch/iphysresearch.github.io/tree/eaa39b12d5cf9650435b33c86258e01072b11881/gwlab'))

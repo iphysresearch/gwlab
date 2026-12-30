@@ -7,6 +7,9 @@ const path = require('node:path')
 const {chromium, firefox} = require('playwright')
 
 const cases = [
+  ['./network/subtract.html', '#subtract[data-ready=true]'],
+  ['./network/bayes.html', '#bayes[data-ready=true]'],
+  ['./events/populations.html', '#populations[data-ready=true]'],
   ['./network/sky.html?metric=snr', '#sky[data-ready=true]'],
   ['./network/sky.html?frequency=0.001&fg=1#budget', '#sky[data-ready=true]'],
   ['./events/?view=timing&event=GW170814', '#timingPane[data-event=GW170814]'],

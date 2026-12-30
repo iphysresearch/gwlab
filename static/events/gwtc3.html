@@ -11,7 +11,7 @@
 <main id="gwtc3" translate="no" data-ready="false">
  <div class="mast">
    <h1>GWTC-3 <span data-en="Event explorer">事件图谱</span></h1>
-   <nav><a href="./" data-en="Compare records">双列对比</a><a href="./?view=timing&amp;event=GW170814" data-en="Detector lags">多站时差</a><a href="./gwtc3.html" aria-current="page">GWTC-3</a></nav>
+   <nav><a href="./" data-en="Compare records">双列对比</a><a href="./?view=timing&amp;event=GW170814" data-en="Detector lags">多站时差</a><a href="./gwtc3.html" aria-current="page">GWTC-3</a><a href="./populations.html" data-en="Populations">群体分析</a></nav>
    <button id="copy" data-en="Copy link">复制链接</button>
    <button id="saveEvents" class="primary" disabled data-en="Catalog CSV ↓">目录 CSV ↓</button>
  </div>
@@ -52,6 +52,7 @@
     <div class="levels"><button id="white" data-en="Whitened">白化</button><button id="strain" data-en="Bandpass">带通</button></div>
     <button id="saveTrace" data-en="Samples CSV ↓">时序 CSV ↓</button>
    </div>
+   <p id="product"></p>
    <p id="excluded" hidden></p>
    <div class="samples"><span id="sample"></span><span class="ramp">−8 <i></i> +16 dB</span></div>
    <canvas id="wave" role="slider" tabindex="0"></canvas>
@@ -62,7 +63,7 @@
    <div>
     <h3 data-en="Which events are included?">如何选取事件？</h3>
     <p data-en="90 distinct events through O3. We use the 54 GWTC-2.1 entries (10 from O1/O2 plus 44 from O3a), add GW170817 from GWTC-1 and the 35 GWTC-3 confident events from O3b. The O3b release and cumulative sample have different scopes.">截至 O3 共 90 个不同事件。采用 GWTC-2.1 的 54 项（O1 和 O2 共 10 项，O3a 共 44 项），补入 GWTC-1 的 GW170817，再加入 GWTC-3 的 35 个 O3b 可信事件。可按观测轮次筛选。</p>
-    <p data-en="Positions use catalog central estimates. The sample is affected by selection biases. Open strain for two O3b events here or use the five GWTC-1 records in Compare records.">散点位置取目录中心值，分布受探测和筛选偏差影响。本页提供两个 O3b 事件的实测应变，另有五个 GWTC-1 事件可进入双列对比。</p>
+    <p data-en="Positions use catalog central estimates. The sample is affected by selection biases. Open strain for 14 O3 events here or use the five GWTC-1 records in Compare records.">散点位置取目录中心值，分布受探测和筛选偏差影响。本页提供14 个 O3 事件的实测应变，另有五个 GWTC-1 事件可进入双列对比。</p>
     <a href="https://gwosc.org/GWTC-1/">GWTC-1</a> · <a href="https://gwosc.org/GWTC-2.1/">GWTC-2.1</a> · <a href="https://gwosc.org/GWTC-3/">GWTC-3</a> · <a href="https://arxiv.org/abs/2111.03606" data-en="Paper">目录论文</a>
    </div>
    <div>

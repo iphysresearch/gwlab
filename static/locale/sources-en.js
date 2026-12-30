@@ -1,4 +1,6 @@
 window.GWEnglish.add({
+ "贝叶斯天区定位":"Bayesian sky localization","双白矮星逐源扣除":"Subtract Galactic binaries","并合事件群体":"Merger populations",
+ "固定频率，边缘化两种复偏振振幅，并与同条件下的 Fisher 预测比较。":"Fix frequency, marginalize over two complex polarization amplitudes and compare with a Fisher forecast under matching assumptions.",
  "电磁观测与合成源族分列。采用弱源方向权重和随轨道演化的六通道复响应。定位椭圆只描述局部误差。":"EM systems and synthetic binaries are listed separately. The model combines weak-source angular weights with six complex channel responses along the orbits. Ellipses describe local uncertainty.",
  "使用 GWOSC 与 LVK 的公开目录、后验二维投影及部分实测应变。来源和处理记录见各事件条目。":"GWOSC and LVK provide public metadata, posterior samples for 2D projections and selected strain streams. See each event for provenance and processing.",
  "数据、文献与许可 · GWLab": "Data, references and licenses · GWLab",
