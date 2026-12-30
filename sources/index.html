@@ -41,7 +41,7 @@ body{font-size:15px}
 i{margin-right:8px}
 }
 </style>
-</head>
+<script src="../locale/runtime.js"></script><script src="../locale/public-en.js"></script><script src="../locale/sources-en.js"></script><link rel="stylesheet" href="../locale/ui.css"></head>
 <body id="top">
 <header><a class="brand" href="../"><img src="../gw.svg" width="34" height="34" alt="">GWLab</a><a href="./SOURCES.json">来源清单 JSON ↗</a></header>
 <main>
@@ -51,7 +51,7 @@ i{margin-right:8px}
 <nav aria-label="按实验查找">
 <a href="#solar"><i>01</i>太阳系</a>
 <a href="#taiji"><i>02</i>太极与 MOSA</a>
-<a href="#tdi"><i>03</i>延时干涉</a>
+<a href="#tdi"><i>03</i>时延干涉</a>
 <a href="#emri"><i>04</i>极端质量比旋近</a>
 <a href="#gw150914"><i>05</i>GW150914</a>
 <a href="#nr"><i>06</i>数值相对论</a>
@@ -76,13 +76,19 @@ i{margin-right:8px}
 <div class="head"><h2><i>03</i>时间延迟干涉 · TDI</h2><a href="../tdi/instrument.html">仪器级仿真 ↗</a></div>
 <p><a href="../tdi/">链路实验</a>把每颗卫星简化为一个有效激光器。波的单链路响应、相位与频移的区别和二代延迟组合分别参考下列工作。</p>
 <div class="links"><a href="https://arxiv.org/abs/gr-qc/0209011">Cornish 与 Rubbo · 响应</a><a href="https://arxiv.org/abs/2103.06976">相位与频移</a><a href="https://arxiv.org/abs/2212.05967">Tinto 等 · 二代 TDI</a></div>
-<p>仪器实验将六个激光器和 18 路干涉读出分开建模。时钟校正利用已知的模拟噪声，未从实际边带恢复时钟。非等臂或噪声不对称时，A、E、T 通道仍可能相关。消噪曲线仅适用于选定的合成输入。</p>
+<p>仪器实验分别模拟六台激光器、六路星间、六路参考和六路检验质量读出。非等臂或噪声不对称时，A、E、T 通道仍可能相关。消噪曲线仅适用于选定的合成输入。</p>
 <div class="links"><a href="https://arxiv.org/pdf/2211.02539#page=6">Nam 等 · 式 8–12</a><a href="https://arxiv.org/abs/2005.02430">Hartwig 与 Bayle · 时钟噪声</a><a href="https://arxiv.org/pdf/2303.15929#page=8">Hartwig 等 · A/E/T</a></div>
+<p><a href="../tdi/instrument.html#feedback">时钟边带与锁相</a> 将已知注入对照与测量反演分开。六组星间、六组参考上下边带提供差分相位。本实验用有限频带最小二乘反演恢复三台时钟的零均值偏差，校正全部 18 路载波读出。离线估计不回写环路。</p>
+<p>五个离散比例积分环以一台主激光器为参考，跟踪本地或星间拍频。稳定性按闭环极点判断。模型只描述已捕获后的线性基带跟踪，未模拟捕获、周跳、饱和及射频电子学。调制频率、锁定树及带宽为演示设定。</p>
+<div class="links"><a href="https://lisa-simulation.pages.in2p3.fr/frequency-plan/latest/locks.html">LISA Frequency Plan · 锁定拓扑</a><a href="https://arxiv.org/abs/1310.2486">Gerberding 等 · 数字锁相</a><a href="https://github.com/iphysresearch/gwlab/blob/main/static/tdi/control.mjs">时钟与环路算法</a></div>
 </section>
 <section id="emri">
 <div class="head"><h2><i>04</i>极端质量比旋近 · EMRI</h2><a href="../emri/">探索相对论轨道 ↗</a></div>
-<p>轨道按 <a href="https://arxiv.org/pdf/1506.04742#page=3">Hopper 等（2015），式 2.3–2.7</a> 积分 Schwarzschild 束缚测地线。慢演化采用 <a href="https://doi.org/10.5281/zenodo.15624459">Chapman-Bird 等发布的 FEW 数据 V2</a> 中的通量表。快照波形使用四极矩近似，不保证相隔较远的快照间保持相位相干，也未包含中心黑洞自旋。</p>
+<p>非自旋基准按 <a href="https://arxiv.org/pdf/1506.04742#page=3">Hopper 等（2015），式 2.3–2.7</a> 积分 Schwarzschild 束缚测地线。慢演化采用 <a href="https://doi.org/10.5281/zenodo.15624459">Chapman-Bird 等发布的 FEW 数据 V2</a> 中的通量表。本页各波形快照仅描述选中轨道附近的短时信号，不保证相隔较远的快照之间相位相干。</p>
 <div class="links"><a href="https://arxiv.org/abs/2104.04582">Katz 等 · FEW §IV A</a><a href="https://arxiv.org/abs/gr-qc/0607007">Babak 等 · 近似波形</a><a href="../emri/FEW-LICENSE.txt">FEW · MIT 许可</a></div>
+<p><a href="../emri/?preset=kerr">Kerr 旋近与太极响应</a> 采用赤道束缚偏心测地线，视线倾角只改变投影。绝热演化插值 FEW V2 的 KerrEccEqFluxData.h5 通量，止于分界轨道外侧 p = pₛ + 0.25。自旋、半通径与偏心率取 (0.7, 8, 0.35) 时提供 pybhpt 1.1.1 计算的 Teukolsky 快照，截断于 ℓ ≤ 5、|n| ≤ 20。其余轨道采用四极矩近似。</p>
+<p>太极响应用上文的 Triangle 模拟星历，沿时变臂长光路积分双偏振并合成二代 TDI 通道。此页只传播引力波信号，未叠加仪器噪声。</p>
+<div class="links"><a href="https://arxiv.org/abs/gr-qc/0203086">Kerr 赤道测地线</a><a href="https://arxiv.org/abs/1912.07609">稳定分界</a><a href="https://zenodo.org/records/15624459">FEW V2 · 通量</a><a href="https://doi.org/10.5281/zenodo.18317623">pybhpt 1.1.1</a><a href="https://pybhpt.readthedocs.io/en/latest/notebooks/waveform.html">Teukolsky 波形方法</a></div>
 </section>
 <section id="gw150914">
 <div class="head"><h2><i>05</i>GW150914 双站实测与后验</h2><a href="../workspace.html#gw150914">对照双站应变 ↗</a></div>
@@ -98,14 +104,16 @@ i{margin-right:8px}
 </section>
 <section id="amr">
 <div class="head"><h2><i>07</i>移动网格加密与共同视界</h2><a href="../workspace.html?view=merger&amp;field=mots&amp;frame=769#gw150914">查看候选面 ↗</a></div>
-<p>采用 <a href="https://github.com/IAS-Astrophysics/athenak/tree/d59a54baf7f35275998458672bd62e8eb62f19d2">AthenaK · d59a54b</a> 跟踪穿刺点。三组短程移动网格演化到 16 M，较宽间距的先导演化到 18 M。M 为几何单位下的质量时间尺度。3000 M 方案仅完成初始网格检查。</p>
-<p><strong>共同边缘外俘获面是候选面。</strong>数值残差不证明其为最外层，也未建立长旋近波形收敛性。可查阅<a href="https://github.com/iphysresearch/gwlab/tree/main/nr/amr27">网格对照与求解记录</a>和<a href="https://github.com/iphysresearch/gwlab/blob/main/nr/amr27/results.json">原始统计</a>。</p>
+<p>采用 <a href="https://github.com/IAS-Astrophysics/athenak/tree/d59a54baf7f35275998458672bd62e8eb62f19d2">AthenaK · d59a54b</a> 跟踪穿刺点。三组短程移动网格演化到 16 M，较宽间距的先导演化到 18 M。M 为几何单位下的质量时间尺度。3000 M 是计算目标。</p>
+<p><strong>共同边缘外俘获面是候选面。</strong>数值残差不证明其为最外层，也未建立长旋近波形收敛性。可查阅<a href="https://github.com/iphysresearch/gwlab/tree/main/nr/amr27">网格对照与求解记录</a>和<a href="https://github.com/iphysresearch/gwlab/blob/main/nr/amr27/results.json">原始统计</a>了解细节。</p>
 <div class="links"><a href="https://arxiv.org/abs/2409.10383">AthenaK 演化</a><a href="https://arxiv.org/abs/gr-qc/0404056">TwoPunctures 初值</a><a href="https://arxiv.org/abs/gr-qc/0512169">Thornburg · 视界搜索</a><a href="https://arxiv.org/abs/2104.10265">Pook-Kolb 等 · 边缘面</a></div>
 </section>
 <section>
 <h2>长旋近与共同表观视界</h2>
 <p><a href="https://doi.org/10.5281/zenodo.1215528">Kidder 等 · SXS:BBH:0305 v1</a> 的七档 Horizons.h5 提供分立视界中心和共同视界不可约质量。GWLab 对同一坐标时间重采样并计算差值，Lev6 仅为参照。数据按 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> 署名。</p>
 <div class="links"><a href="../components/nr/evidence/long.json">七档对照</a><a href="../components/nr/evidence/amr.json">移动网格</a><a href="https://github.com/iphysresearch/gwlab/tree/main/nr/amr27">演化与求解方法</a></div>
+<p><a href="../workspace.html?view=merger&amp;field=mots&amp;frame=769&amp;study=restart#gw150914">NR28 断点重启验证</a> 以 30 M 的连续先导运行为基准。补存粗网格插值数组、重划分龄期和网格更新状态后，在第 355 步检查的 960 个活跃块上，两种线程数的恢复分支与连续演化逐位一致。未激活槽位仍有差异，跨硬件和长程重启尚待验证。资源估算不能保证完成 3000 M 演化，也不能证明长旋近波形已经收敛。</p>
+<div class="links"><a href="https://arxiv.org/abs/2409.10383">Zhu 等 · AthenaK 与 Z4c</a><a href="https://github.com/iphysresearch/gwlab/tree/main/nr/run28">运行与校验脚本</a><a href="../components/nr/evidence/run28.json">NR28 重启记录 JSON</a></div>
 </section>
 <section id="ground">
 <div class="head"><h2><i>08</i>地基探测与光学读出</h2><a href="../workspace.html#ground">进入地面台站 ↗</a></div>
@@ -119,7 +127,8 @@ i{margin-right:8px}
 <section id="software">
 <div class="head"><h2><i>10</i>软件与再使用许可</h2><a href="../licenses/THIRD_PARTY.md">第三方许可清单 ↗</a></div>
 <p>三维绘制使用 Three.js r160，数学排版使用 KaTeX 0.16.25，浏览器 HDF5 读取使用 h5wasm 0.11.1 和 jsfive 0.4.2。请按各组件随附的许可保留版权声明。文献引用只说明方法依据，各数据集、图像和软件分别适用各自的许可。</p>
-<div class="links"><a href="./SOURCES.json">数据版本与校验值</a><a href="../RELEASE.json">发布记录</a><a href="https://github.com/iphysresearch/gwlab">代码仓库</a></div>
+<p>部分工作区英文初稿使用 <a href="https://github.com/argosopentech/argos-translate">Argos Translate</a> 的 <a href="https://argos-net.com/v1/translate-zh_en-1_9.argosmodel">zh_en-1_9 模型</a> 离线生成并校订。页面切换语言时使用随站点发布的词表，无须向翻译服务发送实验数据。首次访问按浏览器首选语言显示，手动选择保存在本机。</p>
+<div class="links"><a href="https://github.com/argosopentech/argos-translate/blob/master/LICENSE">Argos Translate · 软件许可</a><a href="./SOURCES.json">数据版本与校验值</a><a href="../RELEASE.json">发布记录</a><a href="https://github.com/iphysresearch/gwlab">代码仓库</a></div>
 </section>
 </div>
 </div>

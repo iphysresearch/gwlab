@@ -16,6 +16,10 @@ const ink=['#ffbd7b','#ee94a9','#b8a0f4','#7daaff','#77c8a0','#5ce6f5','#effbff'
 const stageNames=['星间 S','校正 ξ','合成 η']
 const lightColor='#80e5fa'
 const controls=[
+ ['modulation','调制时延误差',0,20,.25,'fs'],
+ ['sideRead','单边带读出误差',0,100,1,'μrad'],
+ ['natural','环路自然频率',.25,8,.05,'Hz'],
+ ['damping','阻尼比 ζ',.5,1.2,.01,''],
  ['laser','激光频率',0,100,1,'Hz'],
  ['bench','平台视线位移',0,30,.5,'nm'],
  ['clock','时钟时间偏差',0,10,.1,'ps'],
@@ -31,7 +35,14 @@ function mark(key,value){
  for(const b of all('[data-'+key+']'))b.setAttribute('aria-pressed',String(b.dataset[key]===value))
 }
 function setup(){
- $('sliders').innerHTML=controls.map(([key,title,a,b,inc])=>'<label class="slider"><span id="name-'+key+'">'+title+'</span><output id="val-'+key+'"></output><input aria-labelledby="name-'+key+'" id="'+key+'" min="'+a+'" max="'+b+'" step="'+inc+'" type="range"></label>').join('')
+ function sliders(owner,subset){$(owner).innerHTML=subset.map(([key,title,a,b,inc])=>'<label class="slider"><span id="name-'+key+'">'+title+'</span><output id="val-'+key+'"></output><input aria-labelledby="name-'+key+'" id="'+key+'" min="'+a+'" max="'+b+'" step="'+inc+'" type="range"></label>').join('')}
+ sliders('sliders',controls.slice(4));sliders('clockKnobs',controls.slice(0,2));sliders('loopKnobs',controls.slice(2,4))
+ for(const id of ['calibrate','locking'])$(id).onchange=()=>{inst[id]=$(id).value;schedule()}
+ $('servo').onchange=()=>change('port',$('servo').value)
+ $('exportControl').onclick=saveControls
+ $('loopLink').onclick=()=>$('loopMethods').open=true
+ $('sideReadouts').innerHTML=ports.map(id=>'<tr id="sb'+id+'"><td><button data-port="'+id+'">'+id+'</button></td>'+'<td></td>'.repeat(6)+'</tr>').join('')
+
  for(const [id,,,,,unit] of controls){
   $(id).disabled=!!source&&['f','h','day'].includes(id)
   $(id).oninput=()=>{
@@ -61,6 +72,7 @@ function setup(){
     const owner=id in inst?inst:o
     owner[id]=(id===mode||mode==='all')?value:0
    }
+   for(const name of ['modulation','sideRead'])inst[name]=['clock','all'].includes(mode)?settings[name]:0
    mark('run',mode);schedule();return
   }
   for(const id of ['stage','port','view','channel'])if(b.dataset[id])change(id,b.dataset[id])
@@ -103,13 +115,15 @@ function sync(){
 function schedule(delay=0){
  stop();clearTimeout(scheduled);const run=++key
  if(worker){worker.terminate();worker=null}
- $('export').disabled=true
+ $('export').disabled=true;$('exportControl').disabled=true
  $('lab').setAttribute('aria-busy','true');$('status').hidden=false
  put('status','正在计算三组二代时延组合…')
  const p=params()
  for(const [id,,,,,unit] of controls){
   $(id).value=p[id];put('val-'+id,Number(p[id].toPrecision(7))+' '+unit)
  }
+ $('calibrate').value=inst.calibrate;$('locking').value=inst.locking
+ $('correction').disabled=inst.calibrate==='sideband'
  $('geometry').value=o.geometry
  scheduled=setTimeout(()=>{
   function done(m){
@@ -132,10 +146,10 @@ function schedule(delay=0){
  },delay)
 }
 function show(){
- $('lab').setAttribute('aria-busy','false');$('status').hidden=true;$('export').disabled=false
+ $('lab').setAttribute('aria-busy','false');$('status').hidden=true;$('export').disabled=false;$('exportControl').disabled=false
  put('name-bias','测距偏差 '+model.bias[1]+' → '+model.bias[0])
  put('seed','种子 '+o.seed)
- put('dayLabel','第 '+Number(o.day.toFixed(6))+' 天 · '+$('geometry').selectedOptions[0].textContent)
+ put('dayLabel','第 '+Number(o.day.toFixed(6))+' 天 · '+({equal:'理想等臂',orbit:'运动臂',frozen:'静态不等臂'})[o.geometry])
  $('measurements').innerHTML=ports.map(id=>'<tr id="row'+id+'"><td><button data-port="'+id+'">'+id+'</button></td><td>'+id[1]+' → '+id[0]+'</td>'+'<td></td>'.repeat(5)+'</tr>').join('')
  put('audit','将 η 逐项直接求和与先合并激光相位再计算的结果对照，X、Y、Z 激光残差最大绝对差为 '+fmt(model.difference)+' rad。该值反映浮点相消误差。')
  port();output();time()
@@ -143,6 +157,7 @@ function show(){
 const nodes={12:[224,48],13:[356,48],21:[68,213],23:[140,276],31:[512,213],32:[440,276]}
 function port(){
  const local=inst.port,opposite=local[1]+local[0]
+ $('servo').value=local==='12'?'21':local
  $('port').value=local;put('portLabel',local[0]+' 号星 · '+local+' 平台')
  const names=['ISI 星间','RFI 参考','TMI 检验质量'],tones=[lightColor,'#ffbe7c','#c3b4ef']
  $('portRead').innerHTML=meters.map((key,i)=>'<div style="--tone:'+tones[i]+'"><span>'+names[i]+'</span><canvas id="trace-'+key+'" aria-label="'+names[i]+'平台相位"></canvas><b><output id="num-'+key+'"></output><small>rad</small></b></div>').join('')
@@ -176,6 +191,7 @@ function port(){
  $('diagramLines').innerHTML=lines;$('diagramNodes').innerHTML=buttons
  put('legname',local[1]+' → '+local[0])
  put('beat',fmt(model.coeff[local].isi/1e6,4)+' MHz')
+ feedback()
  for(const id of ports)$('row'+id).classList.toggle('selected',id===local)
 }
 function matrix(keys,target){
@@ -194,7 +210,7 @@ function matrix(keys,target){
 }
 let spec
 function output(){
- spec=null
+ spec=null;feedback()
  const m=model.data
  put('noiseTitle',inst.channel+' 通道 · 噪声 RMS / rad')
  $('stageTable').innerHTML='<div><span>处理</span><span>平台</span><span>激光</span><span>时钟</span></div>'+stages.map((s,i)=>{
@@ -202,7 +218,7 @@ function output(){
   return '<button data-stage="'+s+'"><span>'+stageNames[i]+'</span>'+['bench','laser','clock'].map(t=>'<span>'+fmt(rms(data[t]))+'</span>').join('')+'</button>'
  }).join('')
  const messages={isi:'先只拼接星间相位。六台激光器各自涨落，光路经过不同平台时，激光相位无法逐项抵消。',xi:'引入检验质量和参考读出，去掉两端平台运动。现在同一颗星上仍有两个独立激光相位。',eta:'用两台参考干涉仪的差把每星两个激光相位归并到同一参考。二代组合消去主要激光噪声，时钟与次级噪声仍可保留。'}
- put('lesson',messages[inst.stage]+(o.bias?' 当前测距偏差会使延迟采样错位。':''))
+ put('lesson',(model.pll.closed&&inst.stage!=='eta'?'锁相后六束光共享主激光的涨落，原始拍频也包含环路跟踪误差。':messages[inst.stage])+(o.bias?' 当前测距偏差会使延迟采样错位。':''))
  $('channels').innerHTML=channels.map(id=>'<button data-channel="'+id+'">'+id+'<small>'+fmt(rms(m[inst.stage][id].total))+'</small></button>').join('')
  for(const key of ['stage','channel','view'])mark(key,inst[key])
  matrix(channels.slice(0,3),'xyz');matrix(channels.slice(3),'aet')
@@ -227,7 +243,7 @@ function time(){
   for(let i=0;i<N;i+=5)if(isFinite(a[i]))c.lineTo(i*w/(N-1),h*(.5-.46*a[i]/max))
   c.stroke();c.fillStyle='#fff9';c.fillRect(k*w/(N-1),0,1,h)
  }
- draw();sync()
+ draw();clockAndLoop();sync()
 }
 function draw(){
  const {c,w,h}=fitted($('waves')),left=59,right=w-14
@@ -273,6 +289,92 @@ function draw(){
  }
  put('caption','通道按钮下方为合成相位 RMS（rad）。'+(freq?'横轴为频率 / mHz。图示周期 Hann 窗单边线幅度，按 2|DFT|/Σw 归一，省略直流和零值。':'两图分别缩放，横轴为相对时间 / s。点击波形定位到同一组十八路读数。'))
 }
+function feedback(){
+ const id=inst.port,clock=id[0],p=model.pll,active=p.loops[$('servo').value]
+ put('clockId','q'+clock)
+ put('clockErr',fmt(rms(model.clocks[clock].error)*1e15)+' fs')
+ put('clockClosure',fmt(model.closure[2]*1e15)+' fs')
+ const before=rms(model.uncorrected[inst.stage][inst.channel])
+ const after=rms(model.data[inst.stage][inst.channel].clock)
+ put('clockResult',fmt(after)+' rad')
+ put('clockInfo',(inst.calibrate==='sideband'?'已应用边带反演':'反演仅供对照')+' · '+inst.channel+' / '+stageNames[stages.indexOf(inst.stage)]+' · '+fmt(before)+' → '+fmt(after)+' rad')
+ put('pole',fmt(p.radius,5))
+ put('pllError',active?fmt(active.errRms)+' rad':'—')
+ put('pllPeak',active?fmt(active.peak)+' rad':'—')
+ const outside=Object.values(p.loops).some(a=>a.peak>Math.PI/2)
+ $('lockInfo').classList.toggle('warning',!p.stable||outside)
+ put('lockInfo',!p.stable?'极点超出稳定域，已使用独立激光。降低自然频率或调整阻尼。':!p.closed?'独立激光模式。阶跃曲线预览闭环响应。':outside?'采样误差超过 π/2，线性跟踪近似不再可靠。':'闭环稳定 · '+active.parent+' → '+$('servo').value+' · '+(active.remote?'星间锁定':'本地锁定'))
+}
+function clockAndLoop(){
+ const c=model.clocks[inst.port[0]],p=model.pll,a=p.loops[$('servo').value]
+ put('controlTime','t = '+k*dt+' s · '+inst.port+' · '+model.side[inst.port].localHz/1e9+' GHz')
+ for(const id of ports){
+  const x=model.side[id],e=p.loops[id],tr=$('sb'+id)
+  tr.classList.toggle('selected',id===inst.port)
+  ;[x.upper[k],x.lower[k],x.delta[k]*1000,x.refDelta[k]*1000,x.corrected[k]*1e12,e?e.error[k]:NaN].forEach((n,j)=>tr.cells[j+1].textContent=fmt(n,j<2?11:6))
+ }
+ function plot(name){
+  const {c:g,w,h}=fitted($(name))
+  const L=47,R=w-9
+  g.font='10px system-ui';g.textBaseline='middle'
+  const text=(s,x,y,align='right')=>{g.textAlign=align;g.fillStyle='#abc4d7';g.fillText(s,x,y)}
+  return function band(i,lines,factor,length=N,cursor=true){
+   const top=i?h*.5+6:8,bot=top+h*.5-28
+   const peak=Math.max(...lines.map(v=>Math.max(0,...v.filter(Number.isFinite).map(Math.abs))))||1/factor
+   const x=j=>L+(R-L)*j/(length-1),y=v=>top+(bot-top)*(.5-v*.48/peak)
+   g.fillStyle='#284459'
+   g.fillRect(L,y(0),R-L,1)
+   text(fmt(peak*factor,2),L-5,top+5);text('−'+fmt(peak*factor,2),L-5,bot-4)
+   text('0',L,bot+9,'left');text(length===N?'4094 s':((length-1)/32).toFixed(1)+' s',R,bot+9)
+   lines.forEach((v,j)=>{
+    g.beginPath();g.lineWidth=j?1.2:1.45;g.strokeStyle=i?'#ffbd74':j?'#e8fbff':'#48d5de'
+    g.setLineDash(j?[2,5]:[])
+    let visible=false
+    for(let t=0;t<length;t++){
+     if(!Number.isFinite(v[t])){visible=false;continue}
+     if(!visible)g.moveTo(x(t),y(v[t]));else g.lineTo(x(t),y(v[t]))
+     visible=true
+    }
+    g.stroke();g.setLineDash([])
+   })
+   if(cursor){g.fillStyle='#e8faff99';g.fillRect(x(k),top,1,bot-top)}
+  }
+ }
+ const clk=plot('clockPlot'),loop=plot('lockPlot')
+ clk(0,[c.injection,c.estimate],1e12);clk(1,[c.error],1e15)
+ loop(0,[p.step],1,96,false)
+ if(a)loop(1,[a.error],1)
+ else{
+  const canvas=$('lockPlot'),g=canvas.getContext('2d')
+  g.fillStyle='#b7cfdf';g.textAlign='center';g.fillText('环路未接入',canvas.clientWidth/2,canvas.clientHeight*.75)
+ }
+}
+function saveControls(){
+ const meta=['t_s','tcb_offset_s','mode','correction_pct','locking_request','closed','fn_Hz','zeta','pole_modulus','seed','side_read_urad','modulation_fs','geometry','bias_m','bias_rx_tx']
+ const columns=[]
+ const add=(id,values)=>columns.push([id,values])
+ for(const id of ports){
+  const a=model.side[id],b=model.pll.loops[id]
+  for(const key of ['upper','lower','refUpper','refLower','delta','refDelta','tau','corrected'])add(key+'_'+id+(['tau','corrected'].includes(key)?'_s':'_rad'),a[key])
+  if(id!=='12')for(const key of ['incident','control','error'])add(key+'_'+id+'_rad',b?.[key])
+ }
+ for(const number of [1,2,3])for(const key of ['injection','estimate','error'])add('clock_'+key+'_'+number+'_s',model.clocks[number][key])
+ for(const ch of channels){
+  add(ch+'_eta_clock_before_rad',model.uncorrected.eta[ch])
+  add(ch+'_eta_clock_after_rad',model.data.eta[ch].clock)
+ }
+ const csv=[meta.concat(columns.map(c=>c[0])).join(',')]
+ for(let i=0;i<N;i++){
+  const row=[i*dt,o.day*86400+512+i*dt,inst.calibrate,inst.calibrate==='manual'?inst.correction:'',inst.locking,+model.pll.closed,inst.natural,inst.damping,model.pll.radius,o.seed,inst.sideRead,inst.modulation,o.geometry,o.bias,model.bias]
+  for(const [,a] of columns)row.push(a&&Number.isFinite(a[i])?a[i]:'')
+  csv.push(row.join(','))
+ }
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([csv.join('\n')],{type:'text/csv;charset=utf-8'}))
+ a.download='GWLab-sidebands-PLL-'+o.seed+'.csv';a.click()
+ setTimeout(()=>URL.revokeObjectURL(a.href),10000)
+}
+
 function save(){
  const cols=['t_s','tcb_offset_s','geometry','bias_link_tx_rx','bias_m','seed','laser_Hz','bench_nm','clock_ps','tm_pm','read_pm','known_clock_percent','h0_ref','f_ref_mHz']
  const entries=[]
@@ -288,7 +390,7 @@ function save(){
  }
  const rows=[cols.join(',')]
  for(let i=0;i<N;i++){
-  const a=[i*dt,o.day*86400+512+i*dt,o.geometry,model.bias[1]+model.bias[0],o.bias,o.seed,o.laser,inst.bench,inst.clock,inst.tm,o.secondary,inst.correction,o.h*1e-21,o.f]
+  const a=[i*dt,o.day*86400+512+i*dt,o.geometry,model.bias[1]+model.bias[0],o.bias,o.seed,o.laser,inst.bench,inst.clock,inst.tm,o.secondary,inst.calibrate==='manual'?inst.correction:'',o.h*1e-21,o.f]
   for(const v of entries)a.push(Number.isFinite(v[i])?v[i]:'')
   rows.push(a.join(','))
  }

@@ -154,3 +154,46 @@ footer.wrap{margin:28px auto 0;padding:20px 0 27px;border-top:1px solid var(--bo
  .analysis .tabs{gap:1px}
  .nav .logo{font-size:17px}
 }
+.receiver{margin-top:18px}
+.instrument{display:grid;grid-template-columns:minmax(0,1fr) minmax(244px,29%);gap:clamp(22px,3vw,44px);align-items:center;margin-top:10px}
+.instrument .settings{display:grid;gap:9px}
+.instrument>div{min-width:0}
+#channel{padding:3px 7px;font:14px system-ui}
+#runDetector{color:var(--aqua)}
+#receiver .values{margin:10px 0}
+#responseValue,#receiveTime,#delay{font-variant-numeric:tabular-nums}
+#switchModel{margin-top:8px}
+#status{color:var(--gold)}
+#methods a{overflow-wrap:anywhere}
+#methods .math{overflow-x:auto}
+.guide>p button{color:var(--aqua);margin:14px 0 2px}
+.guide>p{font-size:14px;color:#b2cada}
+#geometry{display:block}
+:lang(en) .tabs,:lang(en) .sceneNote,:lang(en) .columns button,footer{flex-wrap:wrap;white-space:normal}
+:lang(en) .columns button{text-align:left}
+:lang(en) .measure{font-size:12px}
+:lang(en) .legend span{font-size:11px}
+@media(max-width:840px){
+ .instrument{grid-template-columns:minmax(0,1fr)}
+ .instrument .settings{grid-template-columns:1fr 1fr;gap:13px}
+ .settings p{grid-column:1/-1}
+ .intro .tabs{flex-wrap:wrap}
+ .intro .tabs button{flex:1 0 38%}
+ .intro .tabs button:first-child{order:0}
+ .intro .tabs button:nth-child(2){order:1}
+ .intro .tabs button:nth-child(3){order:2}
+ .intro .tabs button:nth-child(4){order:3}
+}
+@media(max-width:560px){
+ :lang(en) .labels{font-size:10px;gap:9px}
+ :lang(en) .legend b{font-size:12px}
+ :lang(en) .tools button{font-size:11px;padding:4px 5px}
+ :lang(en) .tools{right:7px;gap:3px}
+ :lang(en) .nav nav{gap:6px}
+ :lang(en) .nav button{font-size:11px}
+ :lang(en) .nav nav a{font-size:11px}
+ :lang(en) .transport{gap:5px}
+ :lang(en) #geometry{max-width:130px}
+ :lang(en) .measure strong{font-size:15px}
+ #receiver .values span{margin-left:0}
+}

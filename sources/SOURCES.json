@@ -6,7 +6,7 @@
       "id": "gwlab-v1.7",
       "kind": "local-legacy-bundle",
       "path": "legacy/gwlab-v1.7.html",
-      "sha256": "2fcdafcb6dcaf1394831c2e45dceacb9d6478fa86a932361a0aebff118d7c5bd"
+      "sha256": "58cd031d7484cb68516088564d54d3290b484867ba0dd43511be77245b554748"
     },
     {
       "id": "gwosc-catalog",
@@ -464,6 +464,46 @@
       "id": "gallery",
       "kind": "Nine captures of running GWLab scenes",
       "path": "gallery/"
+    },
+    {
+      "id": "FEW-Kerr",
+      "kind": "Kerr eccentric equatorial fluxes from FEW V2",
+      "path": "emri/kerr-flux.bin",
+      "sha256": "3f95b27436320e0a017a33a87e5f807a37caf658bff70803be7b5b0089f02443",
+      "url": "https://doi.org/10.5281/zenodo.15624459",
+      "method": "https://github.com/BlackHolePerturbationToolkit/FastEMRIWaveforms",
+      "license": "MIT",
+      "notice": "emri/FEW-LICENSE.txt",
+      "input": "KerrEccEqFluxData.h5",
+      "inputSHA256": "db332e617223a650eb9f890c610e928afd095edea1454b544ad06651c03a5014"
+    },
+    {
+      "id": "Teukolsky",
+      "kind": "Reference snapshot from pybhpt 1.1.1",
+      "path": "emri/teukolsky.json",
+      "sha256": "6005442b344d3c46e1f30921e7087d4721e0101fc0c1b9e12887e4589e145b95",
+      "url": "https://doi.org/10.5281/zenodo.18317623",
+      "method": "https://pybhpt.readthedocs.io/en/latest/notebooks/waveform.html"
+    },
+    {
+      "id": "NR28",
+      "kind": "30 M pilot and short restart replays",
+      "url": "https://github.com/iphysresearch/gwlab/tree/main/nr/run28",
+      "audit": "components/nr/evidence/run28.json"
+    },
+    {
+      "id": "TDI-control",
+      "kind": "Clock sidebands and small-signal phase locking",
+      "url": "https://arxiv.org/abs/2005.02430",
+      "plan": "https://lisa-simulation.pages.in2p3.fr/frequency-plan/latest/locks.html",
+      "path": "tdi/instrument.html"
+    },
+    {
+      "id": "OPUS-MT",
+      "kind": "Offline draft translation of workspace strings, Argos zh-en 1.9",
+      "url": "https://aclanthology.org/2020.eamt-1.61/",
+      "model": "https://argos-net.com/v1/translate-zh_en-1_9.argosmodel",
+      "license": "CC BY 4.0"
     }
   ]
 }

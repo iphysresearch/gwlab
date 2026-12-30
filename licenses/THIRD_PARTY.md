@@ -83,3 +83,7 @@ Radice, Gamba, Zhu & Rashti, [CQG 42, 185003](https://doi.org/10.1088/1361-6382/
 ## FEW and SXS data
 
 [FEW V2](https://doi.org/10.5281/zenodo.15624459) flux table, [MIT](../emri/FEW-LICENSE.txt). [SXS:BBH:0305 v1](https://doi.org/10.5281/zenodo.1215528), Kidder et al., [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). GWLab resampled horizons at seven levels and computed coordinate phase and area differences. [Provenance](../sources/).
+
+## NR28
+
+FEW V2 Kerr fluxes follow the FEW terms above. Reference modes were computed with [pybhpt](https://doi.org/10.5281/zenodo.18317623). [Model boundaries](../sources/#emri). English workspace copy includes edited offline drafts from Argos zh-en 1.9, based on [OPUS-MT, Tiedemann and Thottingal (2020)](https://aclanthology.org/2020.eamt-1.61/), original model [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

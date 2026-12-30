@@ -1,3 +1,4 @@
+import {separatrix,kerrEL,kerrSlopes,kerrRates} from './kerr.mjs'
 // G = c = M = 1 inside orbit and flux routines. Mass inputs use detector-frame
 // solar masses. gmSun is the IAU 2015 B3 nominal solar mass parameter.
 export const tau=2*Math.PI, gmSun=1.3271244e20, light=299792458
@@ -31,13 +32,16 @@ export function elements(p,e){
 }
 // Cumulative Simpson quadrature. Use monotonic t(chi) and cubic Hermite
 // interpolation of chi(t), phi(t) rather than advancing at constant anomaly.
-export function geodesic(p,e,N=1024){
- const {rp,ra,energy,angular}=elements(p,e)
+export function geodesic(p,e,N=1024,spin=0){
+ if(!(p>separatrix(spin,e)))throw RangeError('Unstable orbit')
+ const orbit=spin?kerrEL(p,e,spin):elements(p,e)
+ const {energy,angular}=orbit,rp=p/(1+e),ra=p/(1-e)
+ const slope=x=>spin?kerrSlopes(p,e,x,orbit):slopes(p,e,x)
  const t=new Float64Array(N+1),f=t.slice(),ic=t.slice(),df=t.slice(),step=tau/N
- let [a,b]=slopes(p,e,0)
+ let [a,b]=slope(0)
  ic[0]=1/a;df[0]=b/a
  for(let i=1;i<=N;i++){
-  const [c,d]=slopes(p,e,(i-.5)*step),[g,h]=slopes(p,e,i*step)
+  const [c,d]=slope((i-.5)*step),[g,h]=slope(i*step)
   t[i]=t[i-1]+(a+4*c+g)*step/6
   f[i]=f[i-1]+(b+4*d+h)*step/6
   ic[i]=1/g;df[i]=h/g;a=g;b=h
@@ -52,14 +56,15 @@ export function geodesic(p,e,N=1024){
   const chi=H(lo*step,hi*step,ic[lo],ic[hi]),phi=n*advance+H(f[lo],f[hi],df[lo],df[hi])
   return {chi:n*tau+chi,phi,r:p/(1+e*Math.cos(chi))}
  }
- return {p,e,rp,ra,energy,angular,period,advance,omega:advance/period,at}
+ return {...orbit,p,e,rp,ra,energy,angular,period,advance,omega:advance/period,at}
 }
 // A planar numerical kludge, no adiabatic derivatives within one window.
 // Coordinate derivatives via chain rule, analytic even at turning points.
-export function polarizations({p,e},{chi,phi,r},inclination,mu,distance){
- const [t,f]=slopes(p,e,chi),z=e*Math.sin(chi),c=e*Math.cos(chi)
- const dlog=2*z/(1+c)-z/(p-6-2*c)-2*z/(p-2-2*c)
- const R1=r*z/(1+c),R2=r*(c/(1+c)+2*(z/(1+c))**2),F2=-f*z/(p-6-2*c)
+export function polarizations(o,{chi,phi,r},inclination,mu,distance){
+ const {p,e}=o,z=e*Math.sin(chi),c=e*Math.cos(chi)
+ const [t,f,dt,df]=o.a?kerrSlopes(p,e,chi,o):slopes(p,e,chi)
+ const dlog=o.a?dt:2*z/(1+c)-z/(p-6-2*c)-2*z/(p-2-2*c)
+ const R1=r*z/(1+c),R2=r*(c/(1+c)+2*(z/(1+c))**2),F2=o.a?df:-f*z/(p-6-2*c)
  const ar=(R2-R1*dlog-r*f*f)/(t*t),af=(2*R1*f+r*(F2-dlog*f))/(t*t)
  const a=Math.cos(phi),b=Math.sin(phi),u=Math.cos(inclination)
  const X=r*a*u,Y=r*b,VX=(R1*a-r*f*b)*u/t,VY=(R1*b+r*f*a)/t
@@ -150,10 +155,11 @@ export function rates(flux,p,e){
  return {Edot,Ldot,pdot,edot}
 }
 // p decreases monotonically. Integrating in -p resolves the final rapid changes.
-export function inspiral(flux,p0,e0,steps=300){
+export function inspiral(flux,p0,e0,steps=300,spin=0){
+ const sep=(p,e)=>p-separatrix(spin,e)
  const result=[{p:p0,e:e0,time:0}]
  const rhs=(p,e)=>{
-  const {pdot,edot}=rates(flux,p,e)
+  const {pdot,edot}=spin?kerrRates(flux,p,e,spin):rates(flux,p,e)
   return [-edot/pdot,-1/pdot]
  }
  const step=(p,e,time,h)=>{
@@ -163,7 +169,7 @@ export function inspiral(flux,p0,e0,steps=300){
  if(!(sep(p0,e0)>cutoff&&p0<=30&&e0>=.04&&e0<=.68))throw Error('旋近初值越界')
  for(let i=0;i<=steps+400;i++){
   const {p,e,time}=result.at(-1)
-  let h=Math.min((p0-6-cutoff)/steps,.06)
+  let h=Math.min((p0-separatrix(spin,0)-cutoff)/steps,.06)
   const next=step(p,e,time,h)
   if(sep(next.p,next.e)<=cutoff){
    let l=0

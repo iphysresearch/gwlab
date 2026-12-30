@@ -50,7 +50,7 @@ export function orbitArt(canvas,o,view){
  ring(o.rp,'#ffbf7c63',[3,5]);ring(o.ra,'#72d8ff44',[3,7])
  for(let i=0;i<12;i++)line(c,...project(2,i*tau/12),...project(o.ra*1.05,i*tau/12),'#81d5f71c')
  for(let i=0;i<144;i++)line(c,...project(o.ra*1.028,i*tau/144),...project(o.ra*(i%6?1.04:1.055),i*tau/144),'#73deff4f',.75)
- const horizon=scale*2
+ const horizon=scale*(1+Math.sqrt(1-(o.a||0)**2))
  halo(c,cx,cy,horizon*2.6,[[0,'#b66721'],[.39,'#ecab63a1'],[.54,'#ef76251b'],[1,'#ed862700']])
  function horizonDisk(g){
   disk(g,cx,cy,horizon,'#020407')

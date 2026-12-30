@@ -1,0 +1,68 @@
+#gw-language{position:fixed;z-index:2147483646;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));padding:0 11px;display:inline-grid;place-items:center;height:35px;min-width:60px;background:#0d2335;color:#b0ecff;border:1px solid #38627a;border-radius:8px;font:600 14px/1.2 system-ui,sans-serif;letter-spacing:.02em;cursor:pointer;box-shadow:0 2px 12px #030e1844}
+#gw-language:hover,#gw-language:focus-visible{background:#13354b;border-color:#77e3ff;color:#fff}
+html #gw #gw-header,body>header,body>main>header{padding-right:85px}
+html[lang=en] #gw :is(button,summary){letter-spacing:normal}
+html[lang=en] #gw #gw-header .r-menu-panel{width:min(310px,90vw)}
+html[lang=en] .intro h1{font-size:clamp(35px,4.5vw,70px);letter-spacing:-.04em;line-height:1.04}
+html[lang=en] .card h2{font-size:clamp(18px,1.7vw,24px);letter-spacing:-.02em}
+html[lang=en] .exhibits h3{letter-spacing:-.015em}
+html[lang=en] .gallery h2{letter-spacing:-.01em}
+@media(max-width:900px){
+ html #gw #gw-current{display:none}
+ html #gw #gw-header{gap:3px;padding-right:75px}
+ html #gw #gw-header summary{padding-inline:6px;gap:6px}
+ html[lang=en] header .nav{flex-wrap:wrap;justify-content:space-between;height:auto;row-gap:5px;padding-block:8px}
+ html[lang=en] header .nav nav{display:flex;flex-wrap:wrap;gap:8px}
+}
+@media(max-width:620px){
+ #gw-language{top:9px;right:7px;min-width:52px;height:34px;font-size:12px;padding:0 8px}
+ html #gw #gw-header{padding-left:6px;padding-right:64px}
+ html #gw #gw-header summary{font-size:12px;padding-inline:4px}
+ html #gw #gw-header .gw-brand{font-size:14px;gap:0}
+ html #gw #gw-header .gw-brand svg{display:none}
+ html #gw #gw-header details .r-menu-panel{position:fixed;top:54px;right:8px;left:auto;max-width:94vw}
+ body>header,body>main>header{padding-right:61px}
+ html[lang=en] .intro h1{font-size:clamp(28px,7.8vw,38px)}
+ html[lang=en] .card h2{font-size:17px}
+ html[lang=en] .card{overflow-wrap:anywhere}
+}
+html[lang=en] .intro h1 br{display:initial}
+html[lang=en] .intro h1{white-space:normal}
+html[lang=en] .intro p{max-width:39ch;line-height:1.55;letter-spacing:0}
+@media(max-width:690px){html[lang=en] .intro p{margin-inline:auto}html[lang=en] .intro p br{display:none}}
+/* Reserve the switch independently of the second row of scene links. */
+html[lang=en] #gw #gw-header #gw-nav button{font-size:14px;padding-inline:clamp(6px,.8vw,14px)}
+@media(max-width:1290px){
+ html #gw:not(.roaming) #gw-current{display:none}
+ html[lang=en] #gw #gw-header #gw-nav button{font-size:12px;padding-inline:4px}
+}
+@media(min-width:901px) and (max-width:1100px){
+ html #gw #gw-header{gap:4px}
+ html #gw #gw-header summary{padding-inline:5px}
+ html #gw #gw-header #gw-nav button{padding-inline:3px;font-size:12px}
+}
+@media(max-width:900px){
+ html #gw:not(.roaming) #gw-header #gw-nav{margin-right:-55px;width:calc(100% + 55px);height:41px;align-items:stretch}
+ html #gw:not(.roaming) #gw-header #gw-nav button{padding:0 1px;min-width:0;line-height:1.14;white-space:normal;font-size:clamp(10px,2.85vw,13px)}
+}
+@media(max-width:369px){
+ html #gw #gw-header .r-scene-menu summary,html #gw #gw-header summary{font-size:11px;padding-inline:2px;gap:4px}
+ html #gw #gw-header .gw-brand{font-size:12px}
+ html #gw #gw-header{gap:2px;padding-left:3px}
+}
+@media(min-width:700px) and (max-width:1350px){
+ html #gw #gw-event .gw-evtop{padding-right:46px}
+}
+#gw-language{box-sizing:border-box;width:68px;padding-inline:0}
+@media(min-width:621px) and (max-width:900px){html #gw #gw-header{padding-right:86px}}
+@media(max-width:620px){#gw-language{width:54px}}
+/* Platform font metrics vary. Keep all six destinations visible above the scene. */
+@media(max-width:620px){
+ html[lang=en] #gw:not(.roaming) #gw-header #gw-nav{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2, minmax(0,1fr));height:48px}
+ html[lang=en] #gw:not(.roaming) #gw-header #gw-nav button{height:100%;min-height:0;line-height:1.1;font-size:12px;padding:0 2px}
+ html[lang=en] #gw:not(.roaming) #gw-header summary{padding-block:5px}
+}
+@media(max-width:370px){
+ html #gw #gw-header summary::after{display:none}
+ html[lang=en] #gw:not(.roaming) #gw-header #gw-nav button{font-size:11px}
+}

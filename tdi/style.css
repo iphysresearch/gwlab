@@ -19,3 +19,11 @@
 #journey:not([hidden]){display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;color:#bdd4e4;padding:11px 0;border-bottom:1px solid var(--border);font-size:13px}
 #journey b{color:var(--teal)}#journey span{margin-right:auto}
 @media(max-width:500px){.methods-link{display:none}nav{gap:9px}nav a,nav button{font-size:12px}.cursor{flex-wrap:wrap}.cursor output{min-width:48px}.cursor input{min-width:100px}}
+:lang(en) .tabs button,:lang(en) #residuals button{white-space:normal;line-height:1.25}
+:lang(en) .step{flex-wrap:wrap}
+:lang(en) .tabs.preset{align-items:stretch}
+@media(max-width:600px){
+ :lang(en) .tabs.preset{display:grid;grid-template-columns:1fr 1fr}
+ :lang(en) .tabs.flat button{padding:5px 2px;flex:1;min-width:0}
+ :lang(en) #residuals button{padding:8px 4px;font-size:12px}
+}

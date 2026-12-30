@@ -8,7 +8,7 @@
  const unit=v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite)&&Math.abs(Math.hypot(...v)-1)<1e-5
  const sourceSpec={kind:['dwd','mbhb'],f:[.7499,3.0001],h:[0,1e12],inc:[0,180],ra:[-360,360],dec:[-90,90],psi:[-360,360],phase:[-1e9,1e9],sec:[0,1e10],duration:[.001,1e10],distFactor:[.0001,1e5],cursor0:[0,2047,1],k:unit,p:unit,q:unit,tc:[0,1e12],dwsX:[-100,100],dwsY:[-100,100],pair:[0,2,1],rev:[true,false],day:[0,364],rate:[0,100]}
  const tdiSpec={day:[0,363.9466],geometry:['orbit','frozen','equal'],vertex:[1,3,1],laser:[0,100],bias:[-100,100],secondary:[0,20],seed:[0,4294967295,1],f:[.49,24],h:[0,1e12]}
- const instSpec={bench:[0,30],clock:[0,10],tm:[0,10],correction:[0,100],stage:['isi','xi','eta'],channel:['X','Y','Z','A','E','T'],view:['time','spectrum'],port:['12','13','21','23','31','32']}
+ const instSpec={calibrate:['manual','sideband'],locking:['free','tree'],modulation:[0,20],sideRead:[0,100],natural:[0.25,8],damping:[0.5,1.2],bench:[0,30],clock:[0,10],tm:[0,10],correction:[0,100],stage:['isi','xi','eta'],channel:['X','Y','Z','A','E','T'],view:['time','spectrum'],port:['12','13','21','23','31','32']}
  function select(src,spec){
   const dst={}
   for(const [name,r] of Object.entries(spec)){
