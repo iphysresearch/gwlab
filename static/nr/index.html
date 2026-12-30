@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>分布式数值相对论 · GWLab</title>
+<link rel="icon" href="../gw.svg">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="nr.mjs"></script>
+</head>
+<body>
+<main>
+ <div class="headline">
+  <div><small>ATHENAK &nbsp; / &nbsp; Z4c &nbsp; · &nbsp; MPI</small>
+   <h1>分布式数值相对论</h1>
+   <p>在同一台机器上分区推进双黑洞初值，检查重启后数值解能否复现。</p>
+  </div>
+  <a class="action" href="../workspace.html?view=merger&amp;field=enn&amp;frame=752#gw150914">查看 SXS 双黑洞视界 ↗</a>
+ </div>
+ <p id="error" role="status">正在读取核验记录…</p>
+ <div id="body" hidden>
+ <div class="columns">
+  <section class="plot">
+   <small>01 &nbsp; / &nbsp; MPI × <span id="ranks"></span></small>
+   <h2>双黑洞的坐标间距</h2>
+   <div class="metrics">
+    <div><span>坐标时刻</span><b id="time"></b></div>
+    <div><span>穿刺点间距</span><b id="sep"></b></div>
+    <div><span>活动网格块</span><b id="blocks"></b></div>
+   </div>
+   <canvas id="track"></canvas>
+   <label for="frame"><span>选择输出帧</span><output id="step"></output></label>
+   <input type="range" id="frame" min="0" step="1">
+   <p id="allocation" translate="no"></p>
+   <p>点为实际输出，连线仅辅助阅读。时间与间距以总质量 M 为单位，间距依赖坐标规范。此段独立演化尚未到达并合。</p>
+   <a href="../workspace.html?view=merger&amp;field=mots&amp;frame=769&amp;study=restart#gw150914">回看前一段重启实验 ↗</a>
+  </section>
+  <section>
+   <small>02 &nbsp; / &nbsp; RESTART</small>
+   <h2>重启后，数值解还一致吗？</h2>
+   <label for="branch">对照实验</label>
+   <select id="branch">
+    <option value="same">固定分区 · 2 → 2</option>
+    <option value="change">重新分区 · 2 → 4</option>
+    <option value="serial">OpenMP → MPI × 1</option>
+    <option value="split">OpenMP → MPI × 2</option>
+    <option value="long">OpenMP → MPI × 6</option>
+   </select>
+   <div id="result" translate="no"></div>
+   <dl>
+    <dt>比较区间</dt><dd id="span"></dd>
+    <dt>不同的场值</dt><dd id="count"></dd>
+    <dt>场值最大绝对差</dt><dd id="max"></dd>
+    <dt>场值均方根差</dt><dd id="rms"></dd>
+    <dt>最大轨迹偏差</dt><dd id="delta"></dd>
+   </dl>
+   <p id="detail" translate="no"></p>
+   <div id="cells" hidden>
+    <table>
+     <caption>细网格双精度场值差异计数</caption>
+     <thead><tr><th>演化步</th><th>网格内部</th><th>幽灵区</th></tr></thead>
+     <tbody id="differences"></tbody>
+    </table>
+    <p>幽灵区为相邻块交换边界数据所用的网格层。表中只计数值差异，未确定误差来源。</p>
+   </div>
+   <p>按网格位置配对 22 个单精度演化场，轨迹单独比较。不同变量的尺度各异，绝对差仅用于复现检查。</p>
+  </section>
+ </div>
+ <section class="budget">
+  <div><small>03 &nbsp; / &nbsp; 3000 M</small><h2>长时程资源估算</h2>
+  <p>按初始网格均分，每 50 M 输出一次并保留三份检查点。未计通信、额外缓冲区和自适应加密峰值。此处为预算，尚未执行多节点长旋近。</p></div>
+  <div>
+   <div class="fields">
+    <div><label for="grid">基础网格</label><select id="grid"></select></div>
+    <div><label for="jobs">MPI 进程数</label><select id="jobs"></select></div>
+   </div>
+   <dl><dt>单进程最大负载下限</dt><dd id="peak"></dd>
+   <dt>总工作内存下限</dt><dd id="mem"></dd>
+   <dt>每进程网格块</dt><dd id="load" translate="no"></dd>
+   <dt>单份检查点</dt><dd id="checkpoint"></dd>
+   <dt>预计归档占用</dt><dd id="disk"></dd></dl>
+  </div>
+ </section>
+ </div>
+ <footer>
+  <a href="results.json">核验记录 · JSON</a>
+  <a href="https://github.com/iphysresearch/gwlab/tree/main/nr/run29">MPI 复算与 Slurm 脚本 ↗</a>
+  <a href="https://arxiv.org/abs/2409.10383">Zhu et al. · AthenaK ↗</a>
+  <a href="../sources/#nr">数据与文献 ↗</a>
+ </footer>
+</main>
+</body>
+</html>

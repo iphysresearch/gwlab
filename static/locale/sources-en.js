@@ -53,7 +53,6 @@ window.GWEnglish.add({
  "Babak 等 · 近似波形": "Babak et al. · Approximate waveforms",
  "FEW · MIT 许可": "FEW · MIT license",
  "Kerr 旋近与太极响应": "Kerr inspiral and Taiji response",
- "采用赤道束缚偏心测地线，视线倾角只改变投影。绝热演化插值 FEW V2 的 KerrEccEqFluxData.h5 通量，止于分界轨道外侧 p = pₛ + 0.25。自旋、半通径与偏心率取 (0.7, 8, 0.35) 时提供 pybhpt 1.1.1 计算的 Teukolsky 快照，截断于 ℓ ≤ 5、|n| ≤ 20。其余轨道采用四极矩近似。": "uses bound eccentric equatorial geodesics. Viewing inclination changes only the projection. Adiabatic evolution interpolates FEW V2 fluxes from KerrEccEqFluxData.h5 and stops outside the separatrix at p = pₛ + 0.25. For spin, semilatus rectum and eccentricity (0.7, 8, 0.35), a Teukolsky snapshot computed with pybhpt 1.1.1 includes modes up to ℓ ≤ 5 and |n| ≤ 20. Other orbits use the quadrupole approximation.",
  "太极响应用上文的 Triangle 模拟星历，沿时变臂长光路积分双偏振并合成二代 TDI 通道。此页只传播引力波信号，未叠加仪器噪声。": "The response uses the Triangle ephemeris above. It integrates both polarizations along time-dependent light paths and constructs second-generation TDI channels. This experiment propagates the GW signal alone, without instrument noise.",
  "Kerr 赤道测地线": "Equatorial Kerr geodesics",
  "稳定分界": "Separatrix",
@@ -143,4 +142,13 @@ window.GWEnglish.add({
  "代码仓库": "Code repository",
  "← 返回 GWLab": "← Back to GWLab",
  "回到目录 ↑": "Back to contents ↑"
+})
+window.GWEnglish.add({
+ "采用赤道束缚偏心测地线，视线倾角只改变投影。绝热演化使用 FEW V2 的 KerrEccEqFluxData.h5 通量，止于分界轨道外侧。支持在已验证范围内插值 Teukolsky 模式，或导入指定轨道的本地直算。截断模式快照、绝热轨道和四极矩近似分别标注。": " uses bound eccentric equatorial orbits. Viewing inclination only affects the projection. Adiabatic evolution uses FEW V2 KerrEccEqFluxData.h5 fluxes and stops outside the separatrix. Interpolate Teukolsky modes within the tested domain or import a local solve for a specific orbit. Truncated snapshots, adiabatic tracks and quadrupole approximations are labeled separately.",
+ "下载 pybhpt 直算脚本": "Download the pybhpt solver",
+ "独立轨道对照": "Held-out orbits",
+ "分布式推进使用同一节点上的多个 MPI 进程。分别核验固定进程数重启、跨进程数重分区与跨后端计算。长旋近的内存和归档数值为初始网格估算。": "MPI ranks share a single node in this experiment. Fixed-size restart, redistribution and cross-backend tests are reported separately. Inspiral memory and archive estimates use the initial mesh.",
+ "对照 MPI 续跑": "Compare MPI restarts",
+ "核验数据 · NR29": "NR29 comparison data",
+ "MPI 与 Slurm": "MPI and Slurm"
 })

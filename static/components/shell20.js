@@ -8,14 +8,18 @@
   const route = () => root.location.hash || '#teach';
   const target = cfg.legacyPath;
   const status = loader.querySelector('span');
+  const retry=document.getElementById('retry');
+  retry.addEventListener('click',()=>location.reload());
   function delayed(){
+    retry.hidden=false;
     status.textContent='场景仍在载入。请检查网络和浏览器的 WebGL 支持。';
   }
   const timer=setTimeout(delayed,30000);
-  frame.addEventListener('load', () => {
+  frame.addEventListener('load', async () => {
     clearTimeout(timer);
     try {
       if (frame.contentWindow.location.href === 'about:blank') return;
+      await frame.contentWindow.GW29?.ready;
       if (!frame.contentWindow.gwLab) { delayed(); return; }
       const sync=()=>{
         if (frame.contentWindow.location.hash!==route()) frame.contentWindow.location.replace(new URL(target+route(),location.href).href);

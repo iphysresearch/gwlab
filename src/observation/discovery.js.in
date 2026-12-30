@@ -1025,6 +1025,7 @@ function lab8(event,change,stop){
    recompute(true);host.scrollTop=0
  }
  function show(yes,restored=false){
+   if(yes&&GW29.guard('discovery',()=>show(yes,restored)))return
    halt();o.active=yes;host.hidden=!yes;el.classList.toggle('on',yes);$('r').classList.toggle('discover8',yes)
    if(!yes)return
    stop();document.querySelectorAll('#gw-header [data-tour]').forEach(e=>e.classList.remove('on'))

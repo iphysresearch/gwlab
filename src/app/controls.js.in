@@ -284,6 +284,8 @@ function refresh(resetClock=false,keepTransport=false){
 }
 function go(mode,inside=false){
  if(!modes.includes(mode))return
+ if(mode==='solar')GW29.textures('all')
+ else if(mode==='earth')GW29.textures('earth')
  const parameterName={earth:'台网参数',space:'星座参数',ground:'台站参数',source:'波源参数',field:'形变参数'}[mode]||'场景参数'
  write('adjust-label',parameterName);write('adjust-title',parameterName)
  s.inside=!!inside&&(mode==='ground'||mode==='space')
@@ -322,7 +324,10 @@ function zoomIt(){
 $('inside').onclick=()=>go(s.mode,!s.inside)
 $('opts').onclick=()=>$('optics').classList.toggle('mobileShow')
 $('measure').onclick=()=>{if(low()){s.channel='y';go('space',true)}else go('ground',true)}
-$('bg').onclick=()=>{s.useBg=!s.useBg;refresh()}
+$('bg').onclick=()=>{
+ if(!s.useBg&&GW29.guard('raw',()=>$('bg').click()))return
+ s.useBg=!s.useBg;refresh()
+}
 $('noise').oninput=e=>{s.noise=Number(e.target.value);refresh()}
 $('reseed').onclick=()=>{s.seed=(s.seed+1)%1000000;refresh()}
 $('inject').onchange=e=>{s.inject=e.target.checked;refresh()}

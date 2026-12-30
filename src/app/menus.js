@@ -57,8 +57,10 @@ function setupWorkspaceNav(){
    if(location.hash===hash||(!location.hash&&name==='teach'))return
    try{
      history.replaceState(history.state,'',hash)
-     if(window!==parent&&window.frameElement?.id==='gw20-legacy'&&parent.location.hash!==hash)
+     if(window!==parent&&window.frameElement?.id==='gw20-legacy'&&parent.location.hash!==hash){
        parent.history.replaceState(parent.history.state,'',hash)
+       parent.dispatchEvent(new parent.Event('gw-route'))
+     }
    }catch(_){/* Opaque local file and sandboxed iframe origins may forbid this. */}
  }
  const observer=new MutationObserver(reflect)

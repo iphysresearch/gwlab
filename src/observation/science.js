@@ -27,6 +27,7 @@ function setupScience21(dialog,onManual){
    else show(true,mode==='network'||mode==='merger'?mode:'compare')
  }
  function show(value,view='compare'){
+   if(GW29.guard(value?view:'manual',()=>{if(dialog.open)show(value,view)}))return
    ext.leave();mode=view
    $('compare21').hidden=mode!=='compare'
    $('network22').hidden=mode!=='network'

@@ -140,7 +140,7 @@ function setupObservation(){
    curve()
  }
  function open(){
-   if(dialog.open)return
+   if(dialog.open||GW29.guard(GW29.data['gw150914-raw']?'raw':'observe',open))return
    stopSweep();cancelShot();s.playing=false;dirty=true
    if(!M){
      M=observationModel20(E,imrTable,bandEvent)

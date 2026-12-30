@@ -39,6 +39,8 @@ function workspace(url,hash) {
     const loader = wrapper.match(/src=["']([^"']*shell20\.js[^"']*)/)
     assert(frame && loader,'Missing workspace configuration')
     app = read(local(new URL(frame[1],url)))
+    const src=app.match(/<script type="module" id="gw-core29" src="([^"]+)"/)
+    if(src)app+='\n'+read(local(new URL(src[1],new URL(frame[1],url))))
     shell = read(local(new URL(loader[1],url)))
   }
   assert(app.includes('data-route="'+hash+'"') ||

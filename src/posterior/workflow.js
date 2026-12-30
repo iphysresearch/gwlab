@@ -243,6 +243,7 @@ function teaching10(infer,lab,stop){
  ui('csv').onclick=()=>saveContent(csv(),'csv','text/csv;charset=utf-8','GWLab-MCMC-'+(taskId?.slice(0,8)||state().id))
  ui('report').onclick=()=>report()
  function show(yes,restored=false){
+   if(yes&&GW29.guard('teach',()=>show(yes,restored)))return
    let incoming=null
    if(yes&&!restored){
      if(infer.active&&infer.state().page!=='space')incoming=infer.state()

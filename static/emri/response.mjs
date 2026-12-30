@@ -20,7 +20,7 @@ export function incident(o,params,source){
  const step=dt/(params.mass*tSun)
  let plus,cross
  if(source){
-  if(Math.abs(o.p-source.p)>1e-10||Math.abs(o.e-source.e)>1e-10||Math.abs(o.a-source.a)>1e-10||!o.a)throw Error('Teukolsky reference mismatch')
+  if(Math.abs(o.p-source.p)>1e-10||Math.abs(o.e-source.e)>1e-10||Math.abs((o.a??0)-source.a)>1e-10)throw Error('Teukolsky reference mismatch')
   const modes=teukModes(source,params.inclination)
   const k=params.mu*tSun*C/(params.distance*mpc)
   ;({plus,cross}=teukSeries(modes,-guard*step,step,count,k))

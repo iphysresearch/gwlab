@@ -48,7 +48,7 @@ function serializeScene(){
  return {version:'gwlab-1.0',teaching:roam5.teach.state(),inference:roam5.infer.state(),discovery:roam5.lab.state(),measurement:check7(roam5.chain.state()),propagation:syncSelection6(sync6),utcAnchor:earth3data.utc,orbitRevision:'e6c7d0d',selection,tour,
     view:{eye:(old?.eye??camera.position).toArray(),target:(old?.target??controls.target).toArray()},previous:lastView,previousInside:lastInside}
 }
-function loadScene(raw){
+async function loadScene(raw){
  const out={},a=raw?.version==="gwlab-0.3"?{...raw.selection,inside:false,focused:false,inject:true,useBg:false,pole:"coupled",noise:1,seed:17}:raw?.selection,v=raw?.view
  if(!['gwlab-0.3','gwlab-0.4','gwlab-0.5','gwlab-0.6','gwlab-0.7','gwlab-0.8','gwlab-0.9','gwlab-1.0'].includes(raw?.version)||raw?.utcAnchor!==earth3data.utc||raw.orbitRevision!=='e6c7d0d'||!a||!v)throw Error('需要 v0.3 至 v1.0 场景与对应历元。')
  const tour=['gwlab-0.5','gwlab-0.6','gwlab-0.7','gwlab-0.8','gwlab-0.9','gwlab-1.0'].includes(raw.version)&&raw.tour!=null?tourSelection(raw.tour):null
@@ -72,6 +72,7 @@ function loadScene(raw){
   if(!Array.isArray(q)||q.length!==3||!q.every(x=>Number.isFinite(x)&&Math.abs(x)<10000))throw Error('不支持的镜头位置。')
  }
  if(V(...v.eye).distanceTo(V(...v.target))<.01)throw Error('镜头距离无效。')
+ if(out.useBg)await GW29.get('gw150914-raw')
  if(roam5?.active)roam5.exit()
  Object.assign(sync6,joint,{joint:false})
  Object.assign(s,out,{playing:false,zoom:false,sweep:false})
@@ -152,7 +153,7 @@ function setupFiles(){
    if(!file)return
    try{
      if(file.size>65536)throw Error('文件大于 64 KB。')
-     loadScene(JSON.parse(await file.text()));$('files').close()
+     await loadScene(JSON.parse(await file.text()));$('files').close()
    }catch(err){write('files-msg','导入失败。'+String(err.message).slice(0,120))}
  }
 }

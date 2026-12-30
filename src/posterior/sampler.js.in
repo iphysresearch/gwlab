@@ -618,6 +618,7 @@ function createWorld10(host,{onPick}={}){
  '  rgb=mix(rgb,heat,front*(.44*t+.5*inside));rgb+=vec3(.52,.81,.84)*(front*line);',
  '  gl_FragColor=vec4(rgb*(.25+.75*front),1.);}'
  ].join('\n'),{...glow,forceSinglePass:false})
+ GW29.textures('earth')
  const earthMap=globalThis.__solar?.planets?.find(p=>p.data?.name==='地球')?.mesh?.material?.map
  const earth=shader(sky,unit,{map:U(earthMap||null),present:U(earthMap?1:0)},
  'varying vec3 n;varying vec2 st;void main(){n=normalize(normalMatrix*normal);st=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -745,7 +746,7 @@ function createWorld10(host,{onPick}={}){
  function draw(){
    if(dead||!w||!h)return
    arrange()
-   if(!earth.material.uniforms.map.value&&sourceMap()){
+   if(earth.material.uniforms.map.value!==sourceMap()&&sourceMap()){
      earth.material.uniforms.map.value=sourceMap();earth.material.uniforms.present.value=1
    }
    const text=(x,y,label,color='#b4cadb',align='left',font=12)=>{
@@ -1101,7 +1102,7 @@ function run10(dataset,options={},notify=()=>{}){
  const o={...base9,...options,notch:dataset.notch??options.notch??true}
  if(typeof R==='number'&&o.data==='real')o.data='empty'
  const real=o.data==='real'&&ids.length===2
- const url=URL.createObjectURL(new Blob([$('engine9').textContent],{type:'text/javascript'}))
+ const url=URL.createObjectURL(new Blob([GW29.data.engine],{type:'text/javascript'}))
  const worker=new Worker(url)
  URL.revokeObjectURL(url)
  let timer,rejectPending

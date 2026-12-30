@@ -1,5 +1,5 @@
-"""NR28 assembly. Data are built separately. CI only needs Python."""
-import base64,hashlib,json,shutil,sys,subprocess
+"""NR29 assembly. Data are built separately. CI only needs Python."""
+import re,base64,hashlib,json,shutil,sys,subprocess
 from pathlib import Path
 from nr.assemble import install
 from optimize import apply as deduplicate
@@ -40,17 +40,27 @@ def localize(out):
         section=path.parent.relative_to(out).as_posix()
         prefix='../' if section!='.' else './'
         js=['locale/runtime.js','locale/public-en.js']
-        if section=='legacy':js.extend(['locale/workspace-en.js','locale/analysis-en.js','locale/merger-en.js','locale/scenes-en.js'])
+        if section=='legacy':js.extend(['locale/workspace-en.js','locale/analysis-en.js','locale/merger-en.js','locale/scenes-en.js','locale/physics-en.js'])
         if section=='sources':js.append('locale/sources-en.js')
-        if section in ('emri','tdi'):js.append(section+'/en.js')
+        if section in ('emri','tdi','nr'):js.append(section+'/en.js')
         if not all((out/f).is_file() for f in js):raise ValueError("Missing language catalog")
         scripts=''.join(f'<script src="{prefix}{file}"></script>' for file in js)
         markup=scripts+f'<link rel="stylesheet" href="{prefix}locale/ui.css">'
         text=path.read_text()
+        if section!='legacy':
+            page=section if section!='.' else ('workspace' if path.name=='workspace.html' else 'home')
+            bar=(base/'src/ui/sitebar.html').read_text().replace('@BASE@',prefix).replace('@PAGE@',page)
+            text,count=re.subn(r'(<body\b[^>]*>)',lambda m:m[1]+bar,text,count=1)
+            if count!=1:raise ValueError('No body: '+str(path))
+            text=text.replace('<html lang=',f'<html data-gw-page="{page}" lang=',1)
+            markup+=f'<link rel="stylesheet" href="{prefix}components/sitebar.css"><script defer src="{prefix}components/sitebar.js"></script>'
+
         assert '</head>' in text,path
         path.write_text(text.replace('</head>',markup+'</head>',1))
 
 def finalize(out):
+    import split29
+    split29.apply(out)
     localize(out)
     shutil.copytree(base/'notices',out/'licenses',dirs_exist_ok=True)
     p=out/'licenses/THIRD_PARTY.md'
@@ -96,9 +106,40 @@ def finalize(out):
         dict(id='OPUS-MT',kind='Offline draft translation of workspace strings, Argos zh-en 1.9',url='https://aclanthology.org/2020.eamt-1.61/',model='https://argos-net.com/v1/translate-zh_en-1_9.argosmodel',license='CC BY 4.0')])
     with p.open('a',encoding='utf-8') as fp:
         fp.write('\n## NR28\n\nFEW V2 Kerr fluxes follow the FEW terms above. Reference modes were computed with [pybhpt](https://doi.org/10.5281/zenodo.18317623). [Model boundaries](../sources/#emri). English workspace copy includes edited offline drafts from Argos zh-en 1.9, based on [OPUS-MT, Tiedemann and Thottingal (2020)](https://aclanthology.org/2020.eamt-1.61/), original model [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).\n')
+    results=base/'nr/run29/results.json'
+    record=json.loads(results.read_bytes())
+    if (record.get('schema')!='gwlab-nr29/1' or record.get('preview',True)
+            or record['tEnd']!=record['frames'][-1]['t']
+            or {test['label'] for test in record['runs']}!={'same','change','split','serial','long'}):
+        raise ValueError('Incomplete MPI comparison')
+    shutil.copyfile(results,out/'nr/results.json')
+    doc['sources'].append(dict(id='NR29',kind='Single-node MPI continuation and decomposition checks',
+        url='https://github.com/iphysresearch/gwlab/tree/main/nr/run29',
+        engine='https://arxiv.org/abs/2409.10383',path='nr/results.json',
+        sha256=hashlib.sha256(results.read_bytes()).hexdigest()))
+    validation=json.loads((out/'emri/validation.json').read_bytes())
+    for name,digest in [
+        ('fine','711ef4f5b17ba4c0c74d6905f97aa5072654aac4d0a2c375fc91fac1ba15abf4'),
+        ('extended','12a78afe637d8059ed390d624aae3882c2f460bb14ef6067a72d56e9de4183a0')]:
+        grid=validation[name]
+        asset='emri/'+grid['file']
+        if (grid['sha256']!=digest or hashlib.sha256((out/asset).read_bytes()).hexdigest()!=digest
+                or not grid['results'] or grid['worst']!=max(case['worst'] for case in grid['results'])):
+            raise ValueError('Invalid Kerr grid or checks: '+name)
+        doc['sources'].append(dict(id='Kerr-modes-'+name,kind=validation['model'],path=asset,
+            domain=grid['domain'],sha256=digest,audit='emri/validation.json',generator='emri/teukolsky_modes.py',
+            url=validation['references'][0],method=validation['references'][1],reproduce=validation['reproduce']))
+    with p.open('a',encoding='utf-8') as fp:
+        fp.write("""
+## NR29
+
+[Single-node AthenaK MPI tests](../nr/results.json) report a continuation and restart checks by domain decomposition. [Replication scripts](https://github.com/iphysresearch/gwlab/tree/main/nr/run29) include the cluster preparation steps.
+
+[pybhpt 1.1.1](https://doi.org/10.5281/zenodo.18317623) was used offline to generate the finite-order equatorial Kerr mode tables. [Methods, domains and independent comparisons](../emri/validation.json). [Reproduction](https://github.com/iphysresearch/gwlab/blob/main/tests/emri-grid-report.py). The mode generator requires a separate local installation of pybhpt.
+""")
     dump(s,doc)
     subprocess.run([sys.executable,str(base/'manifest20.py'),str(out)],check=True)
     release=json.loads((out/'RELEASE.json').read_bytes())
-    dump(out/'ROLLBACK.json',dict(schema='gwlab.rollback.v2',current=dict(version='NR28',manifest_sha256=release['manifest']['sha256']),
-        previous=dict(commit='1d6369b008db19b3e1d737afc3843cff58e30db9',path='https://github.com/iphysresearch/gwlab/tree/nr27'),
+    dump(out/'ROLLBACK.json',dict(schema='gwlab.rollback.v2',current=dict(version='NR29',manifest_sha256=release['manifest']['sha256']),
+        previous=dict(commit='8ba7a3658305155328ba5b1cd5410b3c4885c3c8',path='https://github.com/iphysresearch/gwlab/tree/nr28'),
         original='https://github.com/iphysresearch/iphysresearch.github.io/tree/eaa39b12d5cf9650435b33c86258e01072b11881/gwlab'))

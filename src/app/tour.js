@@ -279,7 +279,7 @@ function buildSolar5(scene){
        p.tag.copy(p.globe.position).add(V(0,p.radius+.28,0))
      }
    }
-   for(const p of planets)if(!p.globe.material.map&&p.orig.material.map){
+   for(const p of planets)if(p.globe.material.map!==p.orig.material.map&&p.orig.material.map){
      p.globe.material.map=p.orig.material.map;p.globe.material.needsUpdate=true
    }
    frame.position.copy(goal.center);frame.scale.setScalar(goal.radius)

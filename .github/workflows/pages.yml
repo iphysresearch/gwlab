@@ -107,6 +107,11 @@ jobs:
                 node tests/tdi-control-model.cjs
                 node tests/emri-kerr-model.cjs
                 tests+=(tdi-control tdi-locales emri-kerr locale)
+                if [[ -f tests/nav29.cjs && -f dist/nr/results.json ]]; then
+                  python3 -B nr/run29/verify.py
+                  node tests/emri-grid-model.cjs
+                  tests+=(nav29 emri-grid lazy)
+                fi
               fi
             fi
             for test in "${tests[@]}"; do

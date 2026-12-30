@@ -197,3 +197,20 @@ footer.wrap{margin:28px auto 0;padding:20px 0 27px;border-top:1px solid var(--bo
  :lang(en) .measure strong{font-size:15px}
  #receiver .values span{margin-left:0}
 }
+.modeActions{justify-content:flex-start;gap:8px;margin-top:11px}
+#modePanel{background:#071726;border-left:2px solid #5acde6;margin-top:14px;padding:13px 15px;font-size:13px;line-height:1.7;overflow-wrap:anywhere}
+#modePanel p{margin:5px 0}
+.modeStats{display:flex;flex-wrap:wrap;gap:4px 12px}
+.modeStats output,.domain{color:var(--aqua);font-variant-numeric:tabular-nums}
+#modePanel summary{cursor:pointer;margin-top:10px;color:var(--white)}
+#modePanel pre{font-size:12px;white-space:pre-wrap;color:#c1ecff;background:#030e19;padding:10px;border:1px solid #26465a;border-radius:6px}
+#modePanel a{font-size:13px}
+#modePanel #importStatus:empty{display:none}
+#openModes{background:#143c4e;color:#a8f1ff;border-color:#41869d}
+#exactOrbit{display:flex;gap:7px;align-items:end;flex-wrap:wrap;margin:14px 0 8px}
+#exactOrbit label{flex:1 1 62px;color:var(--muted)}
+#exactOrbit input{cursor:text;background:#03111f;color:#e8f9ff;border:1px solid #36536b;padding:8px;border-radius:6px;font-size:14px;line-height:18px;appearance:textfield}
+#exactOrbit input::-webkit-inner-spin-button{display:none}
+#orbitError{color:var(--gold)}
+#widePanel{padding:12px 0 6px;margin-top:12px;border-block:1px solid var(--border)}
+#widePanel button{white-space:normal}

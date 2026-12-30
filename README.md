@@ -23,8 +23,9 @@ GWLab 是一个在浏览器中运行的引力波虚拟实验室。可以从太�
 
 - **观测与模拟。** 实测应变来自 GWOSC，后验来自 GWTC-2.1。SXS 视界、CCE 波形和本项目的 Z4c 近场计算各有独立时钟。并合界面采用约定的峰值对时。黑色低 lapse 截断与回溯到数据起点的紫灰区域均不能用于测量事件视界。
 - **数值证据。** [移动网格](nr/amr27/README.md)包含三档 16 M 短程演化及一组不同初值的 18 M 先导。另有 [30 M 先导与分支重启实验](https://iphysresearch.github.io/gwlab/workspace.html?view=merger&field=mots&frame=769&study=restart#gw150914)，可[复核重启](nr/run28/README.md)和估算资源。3000 M 的两档任务只做了建网检查。共同边缘外俘获面（MOTS）候选通过残差筛选，最外性仍未证明。[七档公开视界记录](nr/long27/README.md)可追踪约 13.42 圈，档间差异未显示稳定收敛阶。
+- **分布式计算。** [逐帧检查 MPI 演化](https://iphysresearch.github.io/gwlab/nr/)，对比固定分区重启与重分区。单节点两进程重启通过逐位核对，改为四进程后有数值差异。多节点长旋近尚待运行。
 - **空间仪器。** 六台激光器、18 路载波与 12 对上下边带。用模拟边带反演三台时钟，比较校正前后的残余噪声。五个从激光器使用 32 Hz 离散 PI 跟踪。[锁相实验](https://iphysresearch.github.io/gwlab/tdi/instrument.html#feedback)限于捕获后的小信号基带模型。臂长或噪声不对称时，A/E/T 仍可能相关。
-- **EMRI。** 使用 [FEW V2](https://doi.org/10.5281/zenodo.15624459) 通量推进 Schwarzschild 或 Kerr 赤道偏心轨道。同一快照驱动太极六条有向链路及延迟组合。仅在自旋 0.7、半通径 8 M、偏心率 0.35 的基准轨道提供 [pybhpt](https://doi.org/10.5281/zenodo.18317623) 的 Teukolsky 模式。其他轨道使用局部四极近似。
+- **EMRI。** 使用 [FEW V2](https://doi.org/10.5281/zenodo.15624459) 通量推进 Schwarzschild 或 Kerr 赤道偏心轨道。同一快照驱动太极六条有向链路及延迟组合。[pybhpt](https://doi.org/10.5281/zenodo.18317623) 生成两组 Teukolsky 模式表。精细网格含 252 个节点，扩展网格含 936 个，按需下载。可用[本地脚本](static/emri/teukolsky_modes.py)生成并导入指定轨道。模式表描述赤道固定轨道的短时快照。查看[误差检验](static/emri/validation.json)与截断条件。
 - **语言。** 首次打开按浏览器首选语言匹配中文或英文。右上角可随时切换，选择仅在本机保存。英文版含离线初译及人工校订，个别动态说明仍在校对。
 
 ### 运行、复核与回退
@@ -54,8 +55,9 @@ GWLab is a browser-based gravitational-wave laboratory. Follow a wavefront from 
 
 - **Observations and simulations.** GWOSC supplies strain and GWTC-2.1 supplies posterior samples. The SXS horizons, CCE strain and independent Z4c evolution use separate clocks. The merger display aligns specified peaks. Neither the low-lapse cutoff nor the earliest available slice measures the event horizon.
 - **Numerical evidence.** [Moving AMR](nr/amr27/README.md) covers three 16 M plunges and a separate 18 M pilot. Compare [short restart branches and a 30 M pilot](https://iphysresearch.github.io/gwlab/workspace.html?view=merger&field=mots&frame=769&study=restart#gw150914) with the [native checks](nr/run28/README.md). Only the initial meshes were checked for the two 3000 M configurations. The residual tests select candidate marginally outer trapped surfaces without proving outermostness. [Seven public horizon series](nr/long27/README.md) span about 13.42 orbits in the common window. Their differences do not establish a convergence order.
+- **Distributed computing.** [Explore the MPI snapshots](https://iphysresearch.github.io/gwlab/nr/) and compare restarts. A fixed two-rank restart reproduced the reference bitwise on one node. Changing to four ranks introduced differences. The multi-node inspiral remains unrun.
 - **Space instrumentation.** Six lasers, 18 carriers and 12 sideband pairs. Compare clock recovery with and without correction. Five followers run discrete PI tracking at 32 Hz. The [phase lock experiment](https://iphysresearch.github.io/gwlab/tdi/instrument.html#feedback) models small signals after acquisition. Unequal arms or asymmetric noise can correlate A/E/T.
-- **EMRIs.** Evolve eccentric equatorial Schwarzschild or Kerr orbits with [FEW V2](https://doi.org/10.5281/zenodo.15624459) fluxes. A shared waveform snapshot drives six moving Taiji links and delayed combinations. [pybhpt](https://doi.org/10.5281/zenodo.18317623) Teukolsky modes are provided at spin 0.7, semi-latus rectum 8 M and eccentricity 0.35 only. Other orbits use local quadrupole snapshots.
+- **EMRIs.** Evolve eccentric equatorial Schwarzschild or Kerr orbits with [FEW V2](https://doi.org/10.5281/zenodo.15624459) fluxes. A shared waveform snapshot drives six moving Taiji links and delayed combinations. The two [pybhpt](https://doi.org/10.5281/zenodo.18317623) Teukolsky tables use 252 fine and 936 extended nodes. Load the extended grid on demand or import a [local solve](static/emri/teukolsky_modes.py). See the [validation and truncation study](static/emri/validation.json) for these frozen equatorial snapshots.
 - **Language.** Your browser’s first language selects Chinese or English on first visit. The top-right switch saves your choice locally. Some dynamic descriptions are still under review. No IP lookup or translation service is used.
 
 <a id="run"></a>

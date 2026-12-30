@@ -2,6 +2,7 @@ function setupRoaming5(){
  const panel=$('r'),ui=id=>$('r-'+id),set=(id,t)=>write('r-'+id,t)
  const R={route:'ground',p:0,yaw:0,pitch:0,zoom:1,speed:1},hit=ui('hit')
  let active=false,engine=null,E=null,needs=true,paused=null,destination=null,nextRoute=null,wave=false,restore=null,layers=[],graph=null,response=null,loadFrames=0
+ window.addEventListener('gw29texture',()=>{needs=true})
  const names=()=>R.route==='ground'?['太阳系','地球台网',s.site+' 台站','X 臂光腔','悬挂端镜']:['太阳系','太极编队','单星近景','MOSA','检验质量']
  const labels=()=>R.route==='ground'?['太阳系','地球台网',s.site+' · '+stationText[s.site],'干涉仪臂腔','悬挂端镜']:['太阳系','太极三星编队','单星近景','可移动光学组件','自由检验质量']
  const focus=()=>Math.round(R.p),v5=v=>Number.isFinite(v)?sci(v):'窗口外'
@@ -295,6 +296,8 @@ function setupRoaming5(){
     if(wave){s.sec=Math.min(m.duration,s.sec+dt*s.rate/m.f0);if(s.sec>=m.duration)wave=false;needs=true}
     if(!needs&&loadFrames<=0)return
     loadFrames--;needs=false
+    if(R.p<1)GW29.textures('all')
+    else if(R.route==='ground'&&R.p<1.8)GW29.textures('earth')
     const measured=R.p>=2.1?chain.local(R.route):null
     layers=engine.draw(R,E,measured)
     hud(E.at(s.sec),measured)

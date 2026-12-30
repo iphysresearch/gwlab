@@ -10,7 +10,8 @@
   function workerSource(){
     try{return root.document?.getElementById('gw-hdf5-worker15')?.textContent||''}catch(_){return ''}
   }
-  function parseFile(file,opts={}){
+  async function parseFile(file,opts={}){
+    await root.GW29?.hdf5(typeof Worker!=='function'||typeof Blob!=='function'||typeof URL?.createObjectURL!=='function');
     if(typeof Worker!=='function'||typeof Blob!=='function'||typeof URL?.createObjectURL!=='function'||!workerSource())return fallback(file,opts);
     if(!file||typeof file.slice!=='function'||!finite(Number(file.size)))return Promise.reject(Object.assign(new Error('worker parser expects a browser File or Blob'),{code:'FILE_API'}));
     const workerUrl=URL.createObjectURL(new Blob([workerSource()],{type:'application/javascript'}));const worker=new Worker(workerUrl);
@@ -36,7 +37,8 @@
 const finite=Number.isFinite;
 function fallback(file,opts){const api=root.healpix14;if(!api||typeof api.parseH5!=='function')return Promise.reject(Object.assign(new Error('v1.4 HEALPix parser unavailable'),{code:'DECODER_MISSING'}));return api.parseH5(file,opts)}
 function source(){try{return root.document?.getElementById('gw-healpix-worker16')?.textContent||''}catch(_){return ''}}
-function parseFile(file,opts={}){
+async function parseFile(file,opts={}){
+    await root.GW29?.hdf5(typeof Worker!=='function'||typeof Blob!=='function'||typeof URL?.createObjectURL!=='function');
  if(typeof Worker!=='function'||typeof Blob!=='function'||typeof URL?.createObjectURL!=='function'||!source())return fallback(file,opts);
  if(!file||typeof file.slice!=='function'||!finite(Number(file.size)))return Promise.reject(Object.assign(new Error('HEALPix Worker expects File or Blob'),{code:'FILE_API'}));
  const workerUrl=URL.createObjectURL(new Blob([source()],{type:'application/javascript'})),worker=new Worker(workerUrl),signal=opts.signal;let done=false,abortHandler;

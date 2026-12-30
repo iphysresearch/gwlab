@@ -647,7 +647,7 @@ function infer9(lab,stop){
    (Array.isArray(choices)?choices.map(x=>[x,x]):Object.entries(choices)).map(([v,label])=>'<option value="'+v+'" '+(String(o[k])===String(v)?'selected':'')+'>'+label+unit+'</option>').join('')+'</select></label>'
  const box=(k,label)=>'<label><input data-key9="'+k+'" type="checkbox" '+(o[k]?'checked':'')+'>'+label+'</label>'
  const slider=(k,label,min,max,step)=>'<label>'+label+'<input data-key9="'+k+'" type="range" aria-label="'+label+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+o[k]+'"><output>'+o[k]+'</output></label>'
- let o={...base9},R=null,B=null,D=null,coh=null,timing=null,worker=null,job='',progress='',failure='',inverse,pick
+ let o={...base9,page:GW29.dwd?'space':base9.page},R=null,B=null,D=null,coh=null,timing=null,worker=null,job='',progress='',failure='',inverse,pick
  const log=[],space=()=>o.page==='space',real=()=>o.data==='real',post=()=>R?.posts[o.prior],map=()=>o.sky==='timing'?timing:coh
  const truth=()=>o.truth&&!real()&&o.data!=='empty'?{ra:o.ra,dec:o.dec}:null
  const ready=()=>space()?!!D:!!R&&(o.page==='bank'||o.page==='far'&&!!B||o.page==='post'&&R.ok||o.page==='map'&&map()?.ok)
@@ -662,7 +662,7 @@ function infer9(lab,stop){
      const {calibrated,asd,lag,plus,cross}=data[id]
      net[id]={calibrated,asd,lag,plus,cross,off:real()?search8.series(id):null}
    }
-   const url=URL.createObjectURL(new Blob([$('engine9').textContent],{type:'text/javascript'}))
+   const url=URL.createObjectURL(new Blob([GW29.data.engine],{type:'text/javascript'}))
    const active=worker=new Worker(url)
    URL.revokeObjectURL(url)
    active.onerror=e=>{if(active===worker){failure=e.message||'计算线程出错';job='';render()}}
@@ -680,6 +680,7 @@ function infer9(lab,stop){
  }
  function update(){
    if(!o.active)return
+   if(GW29.guard(space()?'dwd':'inference',update))return
    try{
      if(space()){
        D=separate9({seed:o.spinSeed,gap:o.gap,noise:o.noise,count:o.count,steps:o.steps})

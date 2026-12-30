@@ -139,7 +139,8 @@ function setupViews22(state,helpers){
    return v[j]*(1-u)+v[j+1]*u
  }
  const at=(v,ms)=>interpolate(v,(ms-state.t[0])/phaseStep)
- const replay=setupReplay23(state,{...helpers,at})
+ let replay
+ const ensureReplay=()=>replay??=setupReplay23(state,{...helpers,at})
  function csv(mode){
    if(mode==='merger')return replay.csv()
    const {P,t,ps,ref}=state,a=P.refs[ref],data=[]
@@ -148,5 +149,5 @@ function setupViews22(state,helpers){
    t.forEach((ms,j)=>data.push([a.index,ps,P.meta.gps,ms,...['H1','L1'].flatMap(s=>[P.sites[s][ps].data[j],d[s].model[j],d[s].residual[j]]),d.rho[j],d.peak,d.geoMs,d.lagMs,d.gain,d.phaseDeg,d.deficit,d.rawR,d.residualR,d.q05,d.q95,d.tail].join(',')))
    download(data,'Coherent-'+ps+'-'+a.index)
  }
- return {...replay,csv,render:mode=>mode==='network'?network():replay.render()}
+ return {stop:()=>replay?.stop(),leave:()=>replay?.leave(),csv,render:mode=>mode==='network'?network():ensureReplay().render()}
 }

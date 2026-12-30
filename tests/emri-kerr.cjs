@@ -77,7 +77,7 @@ const report={url,errors:[],widths:[],passed:false}
     assert(extra<=1,'Overflow '+lang+width+' by '+extra)
    }
    if(lang==='en'){
-    report.untranslated=(await page.locator('body').innerText()).split('\n').filter(x=>/[一-鿿]/.test(x))
+    report.untranslated=(await page.locator('body').innerText()).split('\n').filter(x=>x.trim()!=='中文'&&/[一-鿿]/.test(x))
     assert.deepEqual(report.untranslated,[])
    }
   }

@@ -1,6 +1,6 @@
 # 工作区构建
 
-在项目根目录运行以下命令。Python 3.9 及以上版本可直接完成 NR28 构建，全程读取仓库内的公开文件。
+在项目根目录运行以下命令。Python 3.9 及以上版本可直接完成 NR29 构建，全程读取仓库内的公开文件。
 
 ```sh
 python3 build.py --out dist
@@ -39,7 +39,7 @@ python3 build.py --baseline --out "$baseline"
 (cd "$baseline" && shasum -a 256 --check MANIFEST.sha256)
 ```
 
-## NR28 浏览器检查
+## NR29 浏览器检查
 
 本地装好 Node.js 和 Playwright 浏览器并启动上述 HTTP 服务后，以下检查会访问真实工作区和 TDI 页面。Chrome 稳定通道可设置 `CHROME_CHANNEL=chrome`。未设置时使用 Playwright 自带的 Chromium。精细光线测试耗时更长，可另设 `FULL_DETAIL=1` 运行 study.cjs。
 
@@ -54,8 +54,10 @@ node tests/emri-model.cjs
 python3 -B nr/run28/verify.py
 node tests/tdi-control-model.cjs
 node tests/emri-kerr-model.cjs
+python3 -B nr/run29/verify.py
+node tests/emri-grid-model.cjs
 for browser in chromium firefox; do
-  for name in smoke verify dynamic study amr tdi tdi-instrument emri journey gallery tdi-control tdi-locales emri-kerr locale; do
+  for name in smoke verify dynamic study amr tdi tdi-instrument emri journey gallery tdi-control tdi-locales emri-kerr locale nav29 lazy emri-grid; do
     BROWSER=$browser node tests/$name.cjs http://127.0.0.1:8000/
   done
 done
@@ -77,3 +79,10 @@ done
 - [Kerr reference data](tests/emri-kerr-inputs.py) are generated offline. The release checks the flux binary and the reference modes by SHA-256. The numerical test compares those assets against fixed reference outputs.
 - The English catalogs in `static/locale/` use UTF-8 text keys. The shared runtime loads early, before rendering, and applies section-specific translations last. Keep explicit option values independent of language. Add scientific terms to the reviewed catalogs whenever labels change.
 - The browser tests check browser-language defaults, persistence, the real iframe, frame 752, live geometry, mobile layout and the NR28 evidence. Source and license records are built by `augment.py`.
+
+
+## NR29 资源与复算 / Assets and replay
+
+在 HTTPS 或 localhost 下运行。构建会用 [split29.py](split29.py) 将旧工作区拆为入口与带内容哈希的脚本、图像、计算模块及数据。保留相对路径，整套发布。不要把单个 HTML 当作离线副本。可从 [NR29 对照](nr/run29/) 和 [Kerr 误差对照](tests/emri-grid-report.py) 复算。常规静态构建读取已经生成的数据，毋须启动 MPI 或安装 pybhpt。
+
+Serve the complete output on HTTPS or localhost. The module loader uses Web Crypto and the content-addressed resources listed in `legacy/chunks.json`. The browser checks exercise retries after corrupted responses, rapid navigation, both languages, restart comparisons, interpolated waveforms, and local mode import. Native MPI and pybhpt calculations run separately from the static build. Keep earlier releases intact for rollback.

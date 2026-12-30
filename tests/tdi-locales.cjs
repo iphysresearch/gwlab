@@ -12,7 +12,7 @@ const root=process.argv[2],ff=process.env.BROWSER==='firefox'
  const ui=k=>page.locator('#'+k)
  const ready=()=>page.locator('#lab[aria-busy=false]').waitFor()
  async function english(id){
-  assert.equal(await ui('gw-language').innerText(),'CN/EN')
+  assert.equal(await ui('gw-language').innerText(),'中文')
   assert.equal(await page.locator('html').getAttribute('lang'),'en')
   const missed=await page.evaluate(()=>[...document.querySelectorAll('body *')].filter(el=>!el.matches('style,script,noscript,#gw-language')).map(el=>[...el.childNodes].filter(n=>n.nodeType===3).map(n=>n.data).join('').trim()+(el.getAttribute('aria-label')||'')+(el.getAttribute('title')||'')).filter(x=>/[㐀-鿿]/.test(x)))
   assert.deepEqual(missed,[],id)
@@ -32,7 +32,7 @@ const root=process.argv[2],ff=process.env.BROWSER==='firefox'
   await english('instrument')
   const result=await ui('clockResult').innerText()
   await ui('gw-language').click()
-  assert.equal(await ui('gw-language').innerText(),'中/英')
+  assert.equal(await ui('gw-language').innerText(),'English')
   assert.match(await ui('dayLabel').innerText(),/运动臂/)
   assert.match(await ui('lockInfo').innerText(),/闭环稳定/)
   await ui('gw-language').click()
@@ -47,7 +47,7 @@ const root=process.argv[2],ff=process.env.BROWSER==='firefox'
   assert.equal(await page.locator('a[href="../tdi/instrument.html#feedback"]').count(),1)
   await ui('gw-language').click()
   await page.reload()
-  assert.equal(await ui('gw-language').innerText(),'中/英')
+  assert.equal(await ui('gw-language').innerText(),'English')
   assert.match(await page.locator('#tdi').innerText(),/相位/)
   assert.deepEqual(report.errors,[])
   report.passed=true

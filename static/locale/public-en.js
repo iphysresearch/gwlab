@@ -28,3 +28,4 @@ window.GWEnglish.add({
  '三视界共存时的法向潮汐曲率':'Normal tidal curvature while all three apparent horizons coexist',
  '三维场景':'3D scenes','工作区':'Workspace','引力波实验工作区':'GWLab workspace','实验室首页':'Home','三维漫游':'3D tours'
 })
+window.GWEnglish.add({'重新加载':'Retry','继续实验':'Resume','在工作区打开':'Open in workspace','查看数据':'View data'})
