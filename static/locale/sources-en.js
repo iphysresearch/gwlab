@@ -168,7 +168,7 @@ window.GWEnglish.add({
 })
 
 window.GWEnglish.add({
-  "空间联测采用解析轨道、同一单频平面波和运动臂时延。三座探测器均只模拟引力波分量。": "The space network applies one plane wave to three analytic constellations with moving-arm delays. Outputs contain only the gravitational signal.",
+  "三座星座共享解析轨道时钟与单频波源。TDI 读出使用运动臂，联测预测使用慢变等臂 A/E、仪器噪声及计划观测窗口。": "Three constellations share analytic orbits, a clock and a monochromatic source. TDI readouts use moving arms. The forecast uses slowly varying equal-arm A/E responses, instrumental noise and scheduled windows.",
   "空间联合观测": "Space detector network",
   "五场双黑洞并合的 13 条观测记录来自 GWOSC。谱估计、带通和白化方法与单场精细分析分开列出。": "Thirteen GWOSC records span five binary black hole mergers. Spectral estimation, filtering and whitening are documented separately from the single-event analysis.",
   "地面事件对照": "Compare ground events"

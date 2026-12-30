@@ -1,6 +1,6 @@
 # 工作区构建
 
-在项目根目录运行以下命令。Python 3.9 及以上版本可直接完成 v3.0 构建，全程读取仓库内的公开文件。
+在项目根目录运行以下命令。Python 3.9 及以上版本可直接完成 v3.1 构建，全程读取仓库内的公开文件。
 
 ```sh
 python3 build.py --out dist
@@ -127,5 +127,20 @@ node tests/events3-model.cjs
 for browser in chromium firefox; do
   BROWSER=$browser node tests/network3.cjs http://127.0.0.1:8000/
   BROWSER=$browser node tests/events3.cjs http://127.0.0.1:8000/
+done
+```
+
+## v3.1 联合探测与导航 / Network forecasting and navigation
+
+在上面的静态站点运行时执行以下测试。数值复核覆盖六链噪声传播、独立角向积分、单星座和联合信噪比、天区协方差及停测区间。浏览器检查覆盖多语言、窄屏、交互、CSV 和 Worker 回退。
+
+Start the local static server first. These tests check independent link-noise propagation, sky quadrature and covariance, single and network SNR, observing windows, bilingual navigation, mobile layouts, CSV exports and worker fallback.
+
+```sh
+node tests/noise31-model.cjs
+node tests/forecast31-model.cjs
+for browser in chromium firefox; do
+  BROWSER=$browser node tests/comparison31.cjs http://127.0.0.1:8000/
+  BROWSER=$browser node tests/navigation31.cjs http://127.0.0.1:8000/
 done
 ```

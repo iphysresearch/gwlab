@@ -7,6 +7,7 @@
 <title>空间联合观测 · GWLab</title>
 <link rel="icon" href="../gw.svg">
 <link rel="stylesheet" href="./network.css">
+<link rel="stylesheet" href="./compare.css">
 </head>
 <body>
 <main id="array" translate="no">
@@ -19,14 +20,19 @@
  </defs></svg>
  <div class="topline">
   <div><h1 data-en="Space detector network">空间联合观测</h1><span class="sim" data-en="Simulation">模拟</span></div>
+  <nav id="localNav" aria-label="GWLab">
+   <a href="#orbits" data-en="Orbits &amp; source">轨道与波源</a>
+   <a href="#joint" data-en="Network forecast">联合探测</a>
+   <a href="#channels" data-en="TDI readouts">TDI 读出</a>
+  </nav>
   <div class="tools">
    <button id="reset"><svg><use href="#repeat"/></svg><span data-en="Reset">重置</span></button>
    <button id="share"><svg><use href="#chain"/></svg><span data-en="Copy link">复制链接</span></button>
-   <button class="primary" id="download" disabled><svg><use href="#down"/></svg><span data-en="Export CSV">导出 CSV</span></button>
+   <button class="primary" id="download" disabled><svg><use href="#down"/></svg><span data-en="TDI CSV">读出 CSV</span></button>
   </div>
  </div>
  <div id="notice" role="status" hidden></div>
- <div class="instrument">
+ <div class="instrument" id="orbits">
   <div class="atlas">
    <div class="bar orbitbar">
     <div id="targets" class="tabs">
@@ -45,6 +51,7 @@
      <button id="play" class="primary" aria-label="播放"><svg viewBox="0 0 20 20"><path d="M6 4l9 6-9 6z"/></svg></button>
      <select id="speed" aria-label="模拟速度"><option value="1">1×</option><option value="60" selected>60×</option><option value="3600">1 h/s</option><option value="86400">1 d/s</option></select>
      <output id="clock"></output>
+     <a href="#joint" id="orbitInfo"></a>
      <div class="advance"><button id="prev"><svg><use href="#chevron"/></svg></button><span data-en="Day">天</span><input id="day" type="number" min="0" max="365" step="1" value="0" aria-label="模拟日"><button id="next"><svg><use href="#chevron"/></svg></button></div>
     </div>
     <input type="range" min="0" max="31557600" value="43200" step="1" id="year" aria-label="模拟时间">
@@ -64,7 +71,69 @@
    </div>
   </section>
  </div>
- <section class="plots" aria-labelledby="analysis">
+ <section class="plots" id="joint" aria-labelledby="joint-title" data-ready="false">
+  <div class="bar chartbar">
+   <h2 id="joint-title" data-en="Network forecast">联合探测</h2>
+   <div class="tabs" id="analyses">
+    <button data-panel="snr" data-en="SNR growth">累积 SNR</button>
+    <button data-panel="noise" data-en="Sensitivity">灵敏度</button>
+    <button data-panel="sky" data-en="Localization">天区定位</button>
+   </div>
+   <div class="tools plan-actions">
+    <label><span data-en="Start day">起始日</span><input id="fromDay" type="number" min="0" max="364" step="1" value="0"></label>
+    <label><span data-en="Duration">时长</span><select id="duration"><option>365.25 d</option></select></label>
+    <button id="exportPlan" disabled><svg><use href="#down"/></svg><span data-en="Forecast CSV">预测 CSV</span></button>
+   </div>
+  </div>
+  <div class="plan-body">
+   <div id="visual">
+    <div class="plotkeys" id="planKeys"></div>
+    <div class="fore-plot">
+     <canvas id="planGraph" tabindex="0" role="slider"></canvas>
+     <span id="working" role="status" data-en="Computing…">计算中…</span>
+    </div>
+    <div class="plan-foot">
+     <output id="pointerLabel"></output>
+     <label id="weighted" hidden><input type="checkbox" id="adjust"><span data-en="Apply schedule">按观测窗口折算</span></label>
+     <label id="zoomSky" hidden><input type="checkbox" id="detail"><span data-en="Zoom to network">放大联合天区</span></label>
+     <button type="button" id="toOrbit" data-en="Show in orbit view ↑">查看对应轨道 ↑</button>
+    </div>
+    <p id="chartHint"></p>
+   </div>
+   <aside class="bench">
+    <div class="network-bar"><h3 data-en="Network members">参与联合观测</h3>
+     <div class="tools"><button id="allDet" data-en="All three">全部</button><button id="oneDet"></button></div>
+    </div>
+    <table id="compare">
+     <thead><tr><th data-en="Detector">星座</th><th data-en="Duty">占空比</th><th data-en="Live (d)">有效天数</th><th>SNR</th><th>Ω₉₀ (deg²)</th></tr></thead>
+     <tbody id="stations"></tbody>
+     <tfoot><tr id="sum"><th colspan="3" data-en="Selected network">联合结果</th><td></td><td></td></tr></tfoot>
+    </table>
+    <label class="season"><input id="seasonal" type="checkbox"><span data-en="TianQin · alternate three months on and off">天琴每观测三个月，停测三个月</span></label>
+    <div id="gain" aria-live="polite"></div>
+    <p id="limits"></p>
+   </aside>
+  </div>
+  <details id="assumptions">
+   <summary data-en="Noise budgets, assumptions and references">仪器噪声、计算假设与文献</summary>
+   <div class="explanations">
+    <div><h3 data-en="Single-link noise floors">单链路噪声白底</h3>
+     <table id="budgets">
+      <thead><tr><th data-en="Detector">星座</th><th data-en="Optical path">光程噪声</th><th data-en="Acceleration">加速度噪声</th></tr></thead>
+      <tbody></tbody>
+     </table>
+     <p data-en="Optical path in pm/√Hz and acceleration in fm/s²/√Hz. The spectra include frequency-dependent terms. The sky-averaged sensitivity combines A and E. Instrument noise only, excluding the Galactic foreground.">光程噪声单位为 pm/√Hz，加速度噪声单位为 fm/s²/√Hz。计算使用含频率修正的谱。天空平均灵敏度合并 A 和 E，仅含仪器噪声，未加入银河系前景。</p>
+     <a href="https://arxiv.org/abs/2008.05812">Taiji</a> · <a href="https://arxiv.org/abs/1803.01944">LISA</a> · <a href="https://arxiv.org/abs/1803.03368">TianQin</a> · <a href="https://github.com/iphysresearch/gwlab/blob/v3.1/static/network/NOISE.md" data-en="Noise model">噪声模型</a>
+    </div>
+    <div><h3 data-en="Reading the forecast">如何解读预测</h3>
+     <p data-en="A monochromatic binary drives independent A and E channels. The forecast uses a slowly varying finite-arm approximation. Network SNR adds in quadrature. Duty is the assumed live fraction inside an open window. The optional TianQin schedule starts on day 0 with alternating quarters of a 365.25-day year.">单频双星的 A、E 通道采用慢变有限臂近似，假设噪声独立。联合 SNR 为各站 SNR 平方和的平方根。占空比表示窗口内的平均可用率。天琴可从第 0 天开始，按 365.25 天的一年逐季交替开关。</p>
+     <p data-en="Close to a transfer null we omit the affected detector from the forecast. The 90% ellipse is a local Fisher forecast around the injected sky direction. It accounts for unknown frequency and four amplitude coefficients. It cannot reveal distant sky aliases or replace a posterior.">传递零点附近不对相应星座加权。90% 椭圆为注入位置附近的局部 Fisher 预测，考虑未知频率及四个振幅系数。该近似无法识别远处的简并天区，不能替代后验分布。</p>
+     <a href="https://doi.org/10.1103/PhysRevD.103.103013" data-en="Sky localization">天区定位</a> · <a href="https://arxiv.org/abs/2502.20138" data-en="TianQin schedule">天琴观测窗口</a> · <a href="https://github.com/iphysresearch/gwlab/blob/v3.1/static/network/FORECAST.md" data-en="Forecast method">预测方法</a>
+    </div>
+   </div>
+  </details>
+ </section>
+ <section class="plots" id="channels" aria-labelledby="analysis">
   <div class="bar chartbar">
    <h2 id="analysis" data-en="Detector response">探测器响应</h2>
    <div class="tabs" id="modes">
@@ -89,13 +158,13 @@
  <div class="notes">
   <div><h3 data-en="Orbits and time">轨道与时钟</h3>
    <p data-en="The clock starts with Earth on the positive ecliptic x-axis. Taiji leads Earth by 20° and LISA trails by 20°. TianQin orbits Earth with its normal pointing toward RX J0806.3+1527. Analytic trajectories, no mission ephemeris or UTC.">第 0 天地球位于黄道坐标 x 正轴。太极领先地球 20°，LISA 落后 20°，天琴绕地球运行，星座法向指向 RX J0806.3+1527。采用解析轨道，模拟时钟与实际任务星历和 UTC 无关。</p>
-   <p data-en="Drag to rotate, scroll to zoom or double-click a constellation. Sizes of bodies and spacecraft are enlarged. The overview shows projected phase fronts on the ecliptic when resolved. Close-ups follow each constellation’s center.">拖动旋转，滚轮缩放，双击星座进入近景。天体与航天器尺寸已放大。全景在可分辨时显示等相位面与黄道面的交线，近景跟随星座中心。</p>
+   <p data-en="Drag to rotate, scroll to zoom or double-click a constellation. Sizes of bodies and spacecraft are enlarged. The overview shows projected phase fronts on the ecliptic when resolved. In the overview each outer arc shows the enabled duty fraction at the cursor. Close-ups follow each constellation’s center.">拖动旋转，滚轮缩放，双击星座进入近景。天体与航天器尺寸已放大。全景在可分辨时显示等相位面与黄道面的交线，星座外圈显示当前时刻参与联测的窗口内占空比，近景跟随星座中心。</p>
    <a href="https://arxiv.org/abs/2010.00771">LISA · Taiji</a>　<a href="https://arxiv.org/abs/1803.03368">TianQin</a>
   </div>
   <div><h3 data-en="What is measured?">读数的物理含义</h3>
    <p data-en="One circular monochromatic binary drives all three detectors. Longitude and latitude locate the source on the ecliptic sky. Inclination sets the two polarizations, ψ rotates the polarization basis and φ₀ sets the phase at the Sun at t = 0. Presets are illustrative.">三座探测器接收同一圆轨道双星的单频平面波。黄经、黄纬指定来向，倾角决定两种偏振的比例，ψ 旋转偏振基，φ₀ 是零时刻的日心相位。预设为模拟参数。</p>
-   <p data-en="The output is a dimensionless fractional frequency shift Δν/ν from the wave alone. TDI uses nested moving-arm delays. A, E, T combine X₂, Y₂, Z₂. Instrument noise, duty cycles and data gaps are omitted. Larger signals alone do not imply better sensitivity.">纵轴为引力波单独引起的分数频率变化 Δν/ν。时延干涉采用运动臂的嵌套时延，A、E、T 由 X₂、Y₂、Z₂ 线性组合。未加入仪器噪声、占空比或数据缺口，响应大小不能直接代表灵敏度。</p>
-   <a href="https://arxiv.org/abs/gr-qc/0209011" data-en="Link response">链路响应</a>　<a href="https://arxiv.org/abs/2212.05967" data-en="Second-generation TDI">二代 TDI</a>　<a href="https://arxiv.org/abs/2103.06976" data-en="Doppler delays">多普勒时延</a>　<a href="https://github.com/iphysresearch/gwlab/blob/v3.0/static/network/METHODS.md" data-en="Model equations">模型方程</a>
+   <p data-en="The output is a dimensionless fractional frequency shift Δν/ν from the wave alone. TDI uses nested moving-arm delays. A, E, T combine X₂, Y₂, Z₂. These time traces show the signal only. The network forecast above combines A and E with instrument noise and observing windows.">纵轴为引力波单独引起的分数频率变化 Δν/ν。时延干涉采用运动臂的嵌套时延，A、E、T 由 X₂、Y₂、Z₂ 线性组合。此处仅显示信号。上方联合探测以 A、E 通道、仪器噪声及观测窗口预测探测能力。</p>
+   <a href="https://arxiv.org/abs/gr-qc/0209011" data-en="Link response">链路响应</a>　<a href="https://arxiv.org/abs/2212.05967" data-en="Second-generation TDI">二代 TDI</a>　<a href="https://arxiv.org/abs/2103.06976" data-en="Doppler delays">多普勒时延</a>　<a href="https://github.com/iphysresearch/gwlab/blob/v3.1/static/network/METHODS.md" data-en="Model equations">模型方程</a>
   </div>
  </div>
 </main>

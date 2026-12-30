@@ -1,0 +1,90 @@
+#array :is(#orbits,#joint,#channels){scroll-margin-top:78px}
+#array #localNav{display:flex;gap:clamp(10px,1.6vw,30px);align-items:center;margin-right:auto;padding-left:clamp(2px,1vw,18px)}
+#array #localNav a,#array #orbitInfo{font-size:13px;color:#b7d0e1;text-decoration:none;padding:6px 0;border-bottom:1px solid #426379}
+#array #localNav a:hover,#array #orbitInfo:hover{color:white;border-color:var(--aqua)}
+#array #orbitInfo{margin-inline:auto;line-height:1.25;color:#92e8ef;position:relative;z-index:1;border:0}
+#array #orbitInfo::after{content:" ↓";font-weight:600}
+#array .plan-actions{margin-left:auto;flex-wrap:wrap}
+#array #fromDay{width:59px;padding:4px 5px}
+#joint .plan-body{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(447px,1fr)}
+#joint #visual,#joint .bench{min-width:0}
+#joint #visual{display:flex;flex-direction:column;padding:0 16px 14px;background:#071724}
+#joint .plotkeys{display:flex;align-items:center;flex-wrap:wrap;gap:1px 12px;padding:9px 0 0}
+#array .plotkeys button,#array .bench .tools button,#array #toOrbit{border:none;background:none;padding:3px;min-height:26px;color:var(--tone,var(--aqua));font-size:13px}
+#array .plotkeys button span{font:12px ui-monospace,monospace}
+#array .plotkeys button[aria-pressed=true]{box-shadow:inset 0 -1px var(--tone);border-radius:0}
+#array #key-network-plan i{width:16px;height:0;background:none;border-top:2px dashed;border-radius:0}
+#array .plotkeys button:hover,#array #toOrbit:hover,#array .bench .tools button:hover{color:#fff}
+#joint .fore-plot{min-height:270px;flex:1;position:relative}
+#joint #planGraph{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:pan-y;outline-offset:-2px}
+#joint #working{position:absolute;right:10px;top:15px;color:var(--aqua);background:#0c293a;padding:4px 8px;border-radius:4px;font-size:13px}
+#joint[data-ready=false] :is(#compare td:not(:first-child),#gain,#planGraph,.plotkeys span){opacity:.36}
+#joint .plan-foot{display:flex;align-items:center;flex-wrap:wrap;gap:5px 18px;margin-top:3px}
+#joint #pointerLabel{color:#cbe2f4;font-size:13px;margin-right:auto}
+#joint #chartHint,#joint #limits,#joint .explanations p{font-size:13px;color:var(--muted);margin-top:5px}
+#joint .bench{background:var(--panel);border-left:1px solid var(--grid);padding:15px 18px}
+#joint .network-bar{display:flex;justify-content:space-between;flex-wrap:wrap;align-items:center;gap:3px 12px}
+#joint table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums}
+#joint th{color:#a9c5d8}
+#joint td,#joint th{white-space:nowrap;padding:5px 3px}
+#joint th:first-child,#joint td:first-child{text-align:left;padding-left:1px}
+#joint td:last-child,#joint th:last-child{padding-right:1px}
+#joint td{color:var(--tone,#ecf9ff);font-size:14px}
+#joint #compare td:nth-child(3){color:#bed2dd}
+#joint #stations label{font-size:14px;color:var(--tone);font-weight:550}
+#joint #stations input{accent-color:var(--tone)}
+#joint #stations input[type=number]{min-height:29px;border-color:#294860;background:#061827;padding:4px 3px;text-align:center;width:50px;font-weight:500}
+#joint #stations td:nth-child(2){font-size:12px;color:#95b3c7}
+#joint #stations tr{cursor:pointer;border-top:1px solid #193345}
+#joint #stations tr.picked,#joint #stations tr:hover{background:#0f2a3d}
+#joint #sum{border-block:1px solid #385369}
+#joint #sum>*{font-weight:650;color:#f2fcff;padding-block:8px}
+#joint .season{margin:13px 0 10px}
+#joint #gain{font-size:14px;color:#ccdfed}
+#joint #gain strong{font-weight:640;color:#94f2ec}
+#joint #limits:empty{display:none}
+#joint #assumptions{border-top:1px solid var(--grid)}
+#joint summary{padding:12px 18px;cursor:pointer;color:#adc9dd;font-size:13px}
+#joint .explanations{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:4px 18px 18px}
+#joint .explanations a{display:inline-block;margin-top:8px;color:var(--aqua);font-size:13px}
+#joint #budgets tbody tr{cursor:default;background:none}
+@media(max-width:1100px){
+ #array #localNav{gap:12px}
+ #joint .bench{padding:13px}
+ #joint .plotkeys{gap:2px 9px}
+ #joint #visual{padding-inline:10px}
+}
+@media(max-width:995px){
+ #joint .plan-body{grid-template-columns:1fr}
+ #joint .bench{border-left:0;border-top:1px solid var(--grid)}
+ #joint .fore-plot{min-height:300px}
+ #array #localNav{order:3;width:100%;padding-left:0;gap:20px}
+ #array .topline{row-gap:7px}
+}
+@media(max-width:665px){
+ #array #analyses{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #array #localNav{justify-content:space-between;gap:0}
+ #array #localNav a{font-size:12px}
+ #joint .plan-actions{width:100%;margin:0;gap:5px;justify-content:space-between}
+ #joint .plan-actions :is(select,button,label,input){font-size:12px;padding-inline:3px}
+ #joint #exportPlan svg{display:none}
+ #array #orbitInfo{order:4;width:100%;padding:2px 0 0;text-align:center}
+ #joint .plan-foot{gap:2px 8px}
+ #joint .explanations{grid-template-columns:minmax(0,1fr);padding-inline:10px}
+ #joint .bench{padding:10px}
+ #joint .fore-plot{min-height:260px}
+ #array #joint :is(.plotkeys button,.plotkeys button span,#chartHint,#limits,label,#toOrbit){font-size:12px}
+ #joint .plotkeys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #array #joint .plotkeys button{justify-content:flex-start;gap:4px}
+ #array #joint :is(#stations label,td,#sum th){font-size:12px}
+ #array #joint th{font-size:11px}
+ #array #joint :is(th,td){padding-inline:1px}
+ #array #joint #stations input[type=number]{width:38px;appearance:textfield;font-size:12px}
+ #joint input::-webkit-inner-spin-button{display:none}
+}
+@media(max-width:380px){
+ #joint .bench,#joint #visual{padding-inline:6px}
+ #array #joint :is(#stations label,td,.plotkeys button,.plotkeys button span){font-size:11px}
+ #joint #stations label{gap:3px}
+ #array #joint :is(th,#sum th){font-size:10px}
+}

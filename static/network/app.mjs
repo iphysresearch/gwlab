@@ -1,4 +1,5 @@
 import {defaults,readouts,IDS,YEAR,DAY,snapshot,arms} from './model.mjs'
+import {comparison} from './compare.mjs'
 import {createOrbits} from './orbits.mjs'
 import {bounds,cursorIndex,jobKey,compute,csv} from './analysis.mjs'
 import {colors,plot,gestures,sci} from './chart.mjs'
@@ -37,10 +38,12 @@ function restore(){
 }
 let state=restore(),frame,runner,busy=false,queue,animation=0,lastTick=0,timer=0
 const scene=createOrbits($('spaceMap'),{onSelect:id=>select(id),onFocus:id=>focus(id)})
+const joint=comparison({state:()=>state,apply:()=>{sync();refresh()},select,halt,save,saveSoon})
 function link(){
  const u=new URL(location.href)
  u.search=''
  for(const [k,v] of Object.entries({...state,...state.s}))if(k!=='s')u.searchParams.set(k,typeof v==='boolean'?+v:v)
+ joint.write(u.searchParams)
  return u.href
 }
 let saveTimer=0
@@ -98,7 +101,7 @@ function translate(){
    $('row-'+id).onclick=$('key-'+id).onclick=()=>select(id)
    $('row-'+id).title=names(id)+' · '+(arms[id]/1000).toLocaleString('en-US',{maximumFractionDigits:0})+' km'
  }
- playButton();sync();refresh()
+ joint.translate();playButton();sync();refresh()
 }
 function sync(){
  $('preset').value=Object.keys(templates).find(k=>Object.keys(defaults).every(p=>Math.abs(templates[k][0][p]-state.s[p])<=Math.abs(state.s[p])*1e-10))||'custom'
@@ -174,7 +177,8 @@ function draw(){
 }
 function refresh(){
  const {s:source,t,selected,focus,wave}=state
- scene.update({t,source,selected,focus,wave,en:english()})
+ scene.update({t,source,selected,focus,wave,en:english(),availability:joint.availability(t)})
+ joint.render()
  if(state.mode==='trace'){
    const half=state.cycles*.5/source.frequency
    const center=bounds(state.center,half,YEAR-half)
@@ -273,11 +277,11 @@ for(const k of ['norm','channel','cycles','wave','speed'])$(k).onchange=e=>{
  if(k==='cycles')state.center=state.t
  sync();refresh();save()
 }
-$('reset').onclick=()=>{halt();state=fresh();sync();refresh();scene.reset();save()}
+$('reset').onclick=()=>{halt();state=fresh();joint.reset();sync();refresh();scene.reset();save()}
 $('home').onclick=()=>scene.reset()
 $('share').onclick=async()=>{
  halt();save()
- try{await navigator.clipboard.writeText(link());message(tr('已复制当前波源、时刻和通道的链接。','Link copied with the current source, time and channel.'))}
+ try{await navigator.clipboard.writeText(link());message(tr('已复制波源、时刻、观测计划和通道的链接。','Link copied with the current source, time, schedule and channel.'))}
  catch{message(link())}
 }
 $('download').onclick=()=>{

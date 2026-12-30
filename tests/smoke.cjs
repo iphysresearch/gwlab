@@ -26,6 +26,12 @@ async function main() {
     const home = await page.goto(base.href);
     assert.ok(home.ok(), 'Homepage did not load');
     const link = page.locator('a[href$="workspace.html#gw150914"]').first();
+    // The GW150914 strain view belongs to the experiment tools menu.
+    if (!await link.isVisible()) {
+      const tools = page.locator('#sb-tools');
+      await tools.click();
+      assert.equal(await tools.getAttribute('aria-expanded'), 'true');
+    }
     await link.click();
     await page.waitForURL(new URL('workspace.html#gw150914',base).href);
     const app = page.locator('iframe[data-ready="true"]');

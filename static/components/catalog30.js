@@ -28,7 +28,7 @@
  ['curve',2,'workspace.html?view=merger&field=curved&frame=754#gw150914','近区曲率体绘制','Curvature volume','切开强场区域，查看曲率随时间演化','Slice the near zone and follow its evolution','NR Z4c GW150914'],
  ['amr',2,'workspace.html?view=merger&field=mots&frame=769&study=amr#gw150914','移动网格与共同视界','Mesh refinement and MOTS','比较不同网格上的候选边缘外俘获面','Compare candidate surfaces at different resolutions','AMR 收敛'],
  ['nr',2,'nr/','数值相对论归档','Numerical relativity archive','复核多分辨率演化和 MPI 重分区','Review resolution and MPI restart tests','NR31 convergence 收敛 NR30 AthenaK Z4c HPC 网格'],
- ['constellations',3,'network/','三座空间探测器联合观测','Space detector network','共用一个波源，对比太极、LISA 和天琴的响应','Compare Taiji, LISA and TianQin on a common clock','TDI X2 XYZ AET constellation 轨道 联测'],
+ ['constellations',3,'network/','三座空间探测器联合观测','Space detector network','比较太极、LISA 和天琴的灵敏度、信噪比与定位','Compare Taiji, LISA and TianQin sensitivity, SNR and sky localization','TDI X2 XYZ AET constellation 轨道 响应 联测 空间联合观测 噪声 占空比 Fisher duty cycle noise orbit response'],
  ['inclined',3,'emri/inclined.html','倾斜 Kerr 轨道','Inclined Kerr orbits','追踪连续相位与太极长期响应','Follow the accumulated phase and long-term Taiji response','EMRI Teukolsky 三频'],
  ['kerr',3,'emri/?preset=kerr','赤道 EMRI 波形','Equatorial EMRIs','改变自旋与偏心率，计算太极响应','Vary spin and eccentricity and inspect the Taiji response','Kerr Teukolsky 旋近'],
  ['tdi',3,'tdi/','时延干涉','Time-delay interferometry','拼接虚拟光路，比较激光噪声抵消效果','Build delayed paths and compare laser noise cancellation','TDI X2'],

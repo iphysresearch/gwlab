@@ -129,6 +129,11 @@ jobs:
               node tests/events3-model.cjs
               tests+=(network3 events3)
             fi
+            if [[ -f tests/comparison31.cjs ]]; then
+              node tests/noise31-model.cjs
+              node tests/forecast31-model.cjs
+              tests+=(comparison31 navigation31)
+            fi
             for test in "${tests[@]}"; do
               if [[ "$BROWSER" == firefox ]]; then
                 xvfb-run -a node "tests/$test.cjs" "$site"

@@ -15,6 +15,7 @@ GWLab 是一个在浏览器中运行的引力波虚拟实验室。可以从太�
 
 | 问题 | 建议操作 |
 | --- | --- |
+| 多星座能改善多少？ | 在[联合探测](https://iphysresearch.github.io/gwlab/network/?panel=snr#joint)切换参与星座和窗口内占空比。分别查看[灵敏度](https://iphysresearch.github.io/gwlab/network/?panel=noise#joint)与[90% 定位椭圆](https://iphysresearch.github.io/gwlab/network/?panel=sky#joint)。 |
 | 同一颗双星在三座空间天文台中有什么不同？ | 在[空间联合观测](https://iphysresearch.github.io/gwlab/network/)选定波源，拖动时间游标，对比太极、LISA 和天琴的三维轨道、六条有向链路及第二代 TDI。切换全年调制和扫频，导出同步 CSV。 |
 | 为什么同一场并合在不同台站看起来不同？ | 在[地面事件对比](https://iphysresearch.github.io/gwlab/events/?a=GW170814-H1&b=GW170814-V1)从 GW170814 的 H1 和 V1 开始，对照白化应变、时频图和噪声幅度谱密度，也可跨事件选择。 |
 | 同一波前如何经过三颗卫星？ | 打开[太阳系](https://iphysresearch.github.io/gwlab/workspace.html#solar)，选择「太极漫游」，再进入 [MOSA](https://iphysresearch.github.io/gwlab/workspace.html?view=mosa#space)。从场景里的「TDI 时序」或「18 路读出」继续，可保留波源、观测时刻和仪器设置。 |
@@ -27,7 +28,8 @@ GWLab 是一个在浏览器中运行的引力波虚拟实验室。可以从太�
 
 - **观测与模拟。** 实测应变来自 GWOSC，后验来自 GWTC-2.1。SXS 视界、CCE 波形和本项目的 Z4c 近场计算各有独立时钟。并合界面采用约定的峰值对时。黑色低 lapse 截断与回溯到数据起点的紫灰区域均不能用于测量事件视界。
 - **数值证据。** [移动网格](nr/amr27/README.md)包含三档 16 M 短程演化及一组不同初值的 18 M 先导。另有 [30 M 先导与分支重启实验](https://iphysresearch.github.io/gwlab/workspace.html?view=merger&field=mots&frame=769&study=restart#gw150914)，可[复核重启](nr/run28/README.md)和估算资源。3000 M 的两档任务只做了建网检查。共同边缘外俘获面（MOTS）候选通过残差筛选，最外性仍未证明。[七档公开视界记录](nr/long27/README.md)可追踪约 13.42 圈，档间差异未显示稳定收敛阶。
-- **v3.0 数据边界**　[空间模型](static/network/METHODS.md)采用解析轨道和单色圆双星，仅比较信号，不能据此给出探测灵敏度排名。[五场地面事件](static/events/METHODS.md)来自 GWOSC 的 13 条实测记录，横轴零点采用精度为 0.1 秒的目录时间，保留台站之间的原始相对定时。
+- **v3.1 联合探测**　[运动臂读出](static/network/METHODS.md)与[联测预测](static/network/FORECAST.md)共享解析轨道和单频圆双星。预测采用慢变等臂近似和三套[仪器噪声模型](static/network/NOISE.md)。联合 SNR 由独立的 A/E 数据加权，天区取局部 Fisher 椭圆。未加入银河系前景。天琴低频和传递零点附近需特别留意近似误差。
+- **地面数据**　[五场地面事件](static/events/METHODS.md)来自 GWOSC 的 13 条实测记录，横轴零点采用精度为 0.1 秒的目录时间，保留台站之间的原始相对定时。
 - **NR31 归档。** [收敛图和 CSV](https://iphysresearch.github.io/gwlab/nr/)收录两档公开 AthenaK 长时程波形、七档 SXS 遗迹以及三档本机 12 M 演化。约束整体下降，轨迹差未稳定减小。尚无全程物理收敛结论。[方法、限制与复算](nr/run31/)
 - **分布式计算。** [逐帧检查 MPI 演化](https://iphysresearch.github.io/gwlab/nr/)，对比固定分区重启与重分区。[六组单机复算](nr/run30/)在所列端点的双精度粗细网格与单精度输出逐位一致。新边界处理改变了数值解，物理收敛性仍需验证。六进程独立续算从 42.048 M 到 50.016 M。Slurm 脚本已预检，多节点长旋近尚待运行。
 - **空间仪器。** 六台激光器、18 路载波与 12 对上下边带。用模拟边带反演三台时钟，比较校正前后的残余噪声。五个从激光器使用 32 Hz 离散 PI 跟踪。[锁相实验](https://iphysresearch.github.io/gwlab/tdi/instrument.html#feedback)限于捕获后的小信号基带模型。臂长或噪声不对称时，A/E/T 仍可能相关。
@@ -38,7 +40,7 @@ GWLab 是一个在浏览器中运行的引力波虚拟实验室。可以从太�
 
 ### 运行、复核与回退
 
-按下方[构建命令](#run)启动。发布只包含静态文件。GitHub Actions 在 Chromium 和 Firefox 验证后发布到独立的项目站。通过 [Pages 工作流](https://github.com/iphysresearch/gwlab/actions/workflows/pages.yml)选择 main，填写历史提交的完整 SHA 即可重新构建旧版。v3.0 的回退版本为 [nr31](https://github.com/iphysresearch/gwlab/tree/nr31)，提交见下方。
+按下方[构建命令](#run)启动。发布只包含静态文件。GitHub Actions 在 Chromium 和 Firefox 验证后发布到独立的项目站。通过 [Pages 工作流](https://github.com/iphysresearch/gwlab/actions/workflows/pages.yml)选择 main，填写历史提交的完整 SHA 即可重新构建旧版。v3.1 的回退版本为 [v3.0](https://github.com/iphysresearch/gwlab/tree/v3.0)，提交见下方。
 
 请按[来源页](https://iphysresearch.github.io/gwlab/sources/)的具体条目引用。各数据、软件、原始太阳系组件及纹理保留各自使用条件，公开仓库没有统一授予再分发或商用许可。不要将未发表数据、私有模板和凭据提交到公开仓库。
 
@@ -57,6 +59,7 @@ Browse 30 experiments in five categories in the [workspace](https://iphysresearc
 | --- | --- |
 | How does a wavefront reach three spacecraft? | Open the [Solar System](https://iphysresearch.github.io/gwlab/workspace.html#solar), select 太极漫游, and enter [MOSA](https://iphysresearch.github.io/gwlab/workspace.html?view=mosa#space). The scene's TDI links carry the source, epoch and instrument settings into the next view. |
 | How does time-delay interferometry suppress laser noise? | Compare generations of [delayed light paths](https://iphysresearch.github.io/gwlab/tdi/). Switch individual noise sources on and off in the [six-laser experiment](https://iphysresearch.github.io/gwlab/tdi/instrument.html) and examine 18 phase readouts, X/Y/Z and A/E/T. |
+| How much does the network gain? | Select members and live fractions in the [network forecast](https://iphysresearch.github.io/gwlab/network/?panel=snr#joint). Compare [strain sensitivity](https://iphysresearch.github.io/gwlab/network/?panel=noise#joint) and [90% sky ellipses](https://iphysresearch.github.io/gwlab/network/?panel=sky#joint). |
 | How do three space observatories respond to the same binary? | In the [space network](https://iphysresearch.github.io/gwlab/network/), move one cursor across Taiji, LISA and TianQin. Compare the 3D orbits, six directed links and second-generation TDI. Inspect annual modulation or sweep frequency and export a shared CSV. |
 | How do the ground stations differ? | Start with [GW170814 at H1 and V1](https://iphysresearch.github.io/gwlab/events/?a=GW170814-H1&b=GW170814-V1). Compare whitened strain, spectrograms and noise amplitude spectral densities or change one event. |
 | Why does the periapsis move? | Change masses, eccentricity and semi-latus rectum in the [extreme mass-ratio inspiral experiment](https://iphysresearch.github.io/gwlab/emri/?preset=kerr). Compare precession, secular evolution and local harmonic spectra. |
@@ -67,7 +70,8 @@ Browse 30 experiments in five categories in the [workspace](https://iphysresearc
 
 - **Observations and simulations.** GWOSC supplies strain and GWTC-2.1 supplies posterior samples. The SXS horizons, CCE strain and independent Z4c evolution use separate clocks. The merger display aligns specified peaks. Neither the low-lapse cutoff nor the earliest available slice measures the event horizon.
 - **Numerical evidence.** [Moving AMR](nr/amr27/README.md) covers three 16 M plunges and a separate 18 M pilot. Compare [short restart branches and a 30 M pilot](https://iphysresearch.github.io/gwlab/workspace.html?view=merger&field=mots&frame=769&study=restart#gw150914) with the [native checks](nr/run28/README.md). Only the initial meshes were checked for the two 3000 M configurations. The residual tests select candidate marginally outer trapped surfaces without proving outermostness. [Seven public horizon series](nr/long27/README.md) span about 13.42 orbits in the common window. Their differences do not establish a convergence order.
-- **v3.0 interpretation**　The [space model](static/network/METHODS.md) uses analytic orbits and a monochromatic circular binary. Signal response alone does not rank detector sensitivity. [Five ground events](static/events/METHODS.md) use 13 GWOSC records. The catalog time has 0.1 s precision and serves as a reference while preserving intersite timing.
+- **v3.1 network**　[Moving-arm readouts](static/network/METHODS.md) and [network forecasts](static/network/FORECAST.md) share the same analytic orbits and circular monochromatic source. Forecasts use slowly varying equal arms, independent A/E [instrument noise](static/network/NOISE.md) and local Fisher ellipses. The Galactic foreground is excluded. Take care at low frequencies for TianQin and near transfer zeros.
+- **Ground data**　 [Five ground events](static/events/METHODS.md) use 13 GWOSC records. The catalog time has 0.1 s precision and serves as a reference while preserving intersite timing.
 - **NR31 archive.** [Inspect plots and download CSV](https://iphysresearch.github.io/gwlab/nr/) for two public long AthenaK waveforms, seven SXS remnant levels and three local 12 M runs. Overall constraints decrease while coordinate separation differences grow. Full physical convergence remains open. [Methods and replication](nr/run31/)
 - **Distributed computing.** [Inspect the MPI snapshots](https://iphysresearch.github.io/gwlab/nr/). In [six single-host checks](nr/run30/), FP64 arrays on both grids and FP32 outputs match bitwise at the tested endpoints. Updated boundary handling changes the solution relative to NR29. Physical convergence remains open. A separate six-rank run continued from 42.048 M to 50.016 M. Slurm preflight was local. The multi-node inspiral is pending.
 - **Space instrumentation.** Six lasers, 18 carriers and 12 sideband pairs. Compare clock recovery with and without correction. Five followers run discrete PI tracking at 32 Hz. The [phase lock experiment](https://iphysresearch.github.io/gwlab/tdi/instrument.html#feedback) models small signals after acquisition. Unequal arms or asymmetric noise can correlate A/E/T.
@@ -86,7 +90,7 @@ python3 build.py --out dist
 python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
 ```
 
-Open [localhost](http://127.0.0.1:8000/). GitHub Actions tests Chromium and Firefox before deploying the static site. To roll back, run [GWLab Pages](https://github.com/iphysresearch/gwlab/actions/workflows/pages.yml) on main with the full historical SHA. The previous release is [nr31](https://github.com/iphysresearch/gwlab/tree/nr31) at `d57563b44aa0f5ce442990a7243848a20e17f073`.
+Open [localhost](http://127.0.0.1:8000/). GitHub Actions tests Chromium and Firefox before deploying the static site. To roll back, run [GWLab Pages](https://github.com/iphysresearch/gwlab/actions/workflows/pages.yml) on main with the full historical SHA. The previous release is [v3.0](https://github.com/iphysresearch/gwlab/tree/v3.0) at `101fd3b92915e7600df0ebb0d668ffbfc98837cd`.
 
 ### 署名与使用条件 / Attribution and terms
 

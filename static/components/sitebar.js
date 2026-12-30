@@ -9,18 +9,25 @@
   const names=[...bar.querySelectorAll('[data-en]'),...document.querySelectorAll('.path31 [data-en]')].map(node=>[node,node.textContent])
   const links=[...nav.querySelectorAll('a')]
   const wide=matchMedia('(min-width: 1031px)')
-  const active=()=>{
-    const current=page==='workspace'?(location.hash.slice(1)||'teach'):page
-    const route=page==='lab'?'labdir':page!=='workspace'?page:['lab','roam','classic','ground','space','solar'].includes(current)?'solar':
-      ['chain','joint','teach','discovery'].includes(current)?'labdir':current
-    const named=links.find(a=>a.dataset.route29===current)
-    const chosen=!wide.matches&&named?named:links.find(a=>a.dataset.route29===route)
+  const tools=bar.querySelector('#sb-tools'),panel=bar.querySelector('#sb-panel')
+  function active(){
+    let route=page
+    if(page==='workspace'){
+      route=location.hash.slice(1)||'teach'
+      if(['lab','roam','classic'].includes(route))route='solar'
+    }else if(page==='lab')route='labdir'
+    else if(page==='tdi'&&location.pathname.endsWith('/instrument.html'))route='instrument'
+    else if(page==='emri'&&location.pathname.endsWith('/inclined.html'))route='inclined'
+    const chosen=links.find(a=>a.dataset.route29===route)
     for(const a of links){
      if(a===chosen)a.setAttribute('aria-current','page')
      else a.removeAttribute('aria-current')
     }
-    const home=bar.querySelector('.sb-brand')
-    if(page==='home')home.setAttribute('aria-current','page')
+    if(page==='home')bar.querySelector('.sb-brand').setAttribute('aria-current','page')
+    const inside=chosen&&panel.contains(chosen)
+    tools.classList.toggle('sb-current',!!inside)
+    if(inside)tools.setAttribute('aria-label',tools.title+' · '+chosen.textContent.trim())
+    else tools.removeAttribute('aria-label')
   }
   function labels(){
     const en=window.GWEnglish.lang==='en'
@@ -30,18 +37,37 @@
     const tip=en?'Find an experiment':'查找实验'
     search.title=tip+'  ·  '+(/Mac/.test(navigator.platform)?'⌘ K':'Ctrl K')
     search.setAttribute('aria-label',tip)
-    menu.title=en?'Browse experiments':'选择实验'
+    menu.title=en?'Main navigation':'全站导航'
+    tools.title=en?'Lab tools':'实验工具'
+    active()
   }
-  const toggle=open=>{
-    menu.setAttribute('aria-expanded',String(open))
+  // A single disclosure on desktop. At small widths it becomes the same
+  // inline list inside the mobile drawer, without a second menu to open.
+  function toggle(open){
+    menu.setAttribute('aria-expanded',String(open&&!wide.matches))
+    tools.setAttribute('aria-expanded',String(open&&wide.matches))
     bar.classList.toggle('sb-open',open)
   }
-  menu.addEventListener('click',()=>toggle(!bar.classList.contains('sb-open')))
+  const isOpen=()=>bar.classList.contains('sb-open')
+  const button=()=>wide.matches?tools:menu
+  const contents=()=>wide.matches?panel:nav
+  for(const control of [menu,tools]){
+    control.addEventListener('click',()=>toggle(!isOpen()))
+    control.addEventListener('keydown',e=>{
+      if(!['ArrowDown','ArrowUp'].includes(e.key))return
+      e.preventDefault();toggle(true)
+      const list=contents().querySelectorAll('a')
+      list[e.key==='ArrowUp'?list.length-1:0].focus()
+    })
+  }
   document.addEventListener('keydown',e=>{
-    if(e.key==='Escape'&&bar.classList.contains('sb-open')){toggle(false);menu.focus()}
+    if(e.key==='Escape'&&isOpen()){
+      e.preventDefault()
+      toggle(false);button().focus()
+    }
   })
   for(const name of ['focusin','pointerdown'])document.addEventListener(name,e=>{
-   if(!bar.contains(e.target))toggle(false)
+    if(isOpen()&&!contents().contains(e.target)&&!button().contains(e.target))toggle(false)
   })
   window.addEventListener('blur',()=>toggle(false))
   wide.addEventListener('change',()=>{toggle(false);active()})
@@ -76,7 +102,11 @@
     })
    }
   }
-  nav.addEventListener('click',()=>toggle(false))
+  nav.addEventListener('click',e=>{
+    if(!isOpen()||!e.target.closest('a'))return
+    if(contents().contains(document.activeElement))button().focus({preventScroll:true})
+    toggle(false)
+  })
   const catalog=window.GWCatalog30
   if(catalog){
    catalog.setup(bar,()=>toggle(false))
@@ -116,7 +146,7 @@
    window.addEventListener('hashchange',()=>{if(location.hash){input.value='';find()}})
    find()
   }
-  labels();active()
+  labels()
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start)
  else start()

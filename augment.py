@@ -1,4 +1,4 @@
-"""GWLab v3.0 assembly. Data are built separately. CI only needs Python."""
+"""GWLab v3.1 assembly. Data are built separately. CI only needs Python."""
 import re,base64,hashlib,json,shutil,sys,subprocess
 from pathlib import Path
 from nr.assemble import install
@@ -241,13 +241,19 @@ See [Drasco and Hughes](https://arxiv.org/abs/gr-qc/0509101) for the generic-orb
 
 [Phase checks](../emri/phase31.json) used [KerrGeoPy](https://github.com/BlackHolePerturbationToolkit/KerrGeoPy) and pybhpt offline. The [workspace](../lab/) uses the same released GWOSC data and Triangle Simulator ephemeris as the detector experiments. Details and provenance are on the [sources page](../sources/).
 """)
-    doc['release']='v3.0'
+    doc['release']='v3.1'
     def cite3(name,path,kind,url,**details):
         doc['sources'].append(dict(id=name,path=path,kind=kind,url=url,
             sha256=hashlib.sha256((out/path).read_bytes()).hexdigest(),**details))
     cite3('Space-network','network/model.mjs','Analytic Taiji, LISA and TianQin signal response',
           'https://arxiv.org/abs/2212.05967',references=['https://arxiv.org/abs/'+n for n in
           ['2010.00771','1803.03368','gr-qc/0209011','2103.06976']],method='network/METHODS.md')
+    cite3('Space-noise','network/noise.mjs','Instrumental A/E noise and sky-averaged sensitivity',
+          'https://arxiv.org/abs/1803.01944',references=['https://arxiv.org/abs/2008.05812','https://arxiv.org/abs/1803.03368'],
+          method='network/NOISE.md')
+    cite3('Space-forecast','network/forecast.mjs','Single and network SNR and local Fisher ellipses',
+          'https://doi.org/10.1103/PhysRevD.103.103013',references=['https://arxiv.org/abs/2502.20138'],
+          method='network/FORECAST.md')
     catalog=json.loads((out/'events/catalog.json').read_bytes())
     if catalog['schema']!='gwlab.events/1' or len(catalog['events'])!=5 or sum(len(e['files']) for e in catalog['events'])!=13:
         raise ValueError('Incomplete GWOSC comparison set')
@@ -258,15 +264,15 @@ See [Drasco and Hughes](https://arxiv.org/abs/gr-qc/0509101) for the generic-orb
             method='events/METHODS.md',originals=event['files'])
     with p.open('a',encoding='utf-8') as fp:
         fp.write("""
-## GWLab v3.0
+## GWLab v3.1
 
 [Event comparisons](../events/) use derived [GWTC-1](https://gwosc.org/GWTC-1/) data from GWOSC, the LIGO Scientific Collaboration and Virgo Collaboration under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Processing and attribution](../events/METHODS.md) · [Originals and checksums](../events/catalog.json).
 
-[Space detector network](../network/) uses analytic trajectories and a simulated monochromatic source. [Model references](../network/METHODS.md).
+[Space detector network](../network/) uses analytic trajectories and a simulated monochromatic source. [Moving-arm model](../network/METHODS.md) · [Instrument noise](../network/NOISE.md) · [SNR and Fisher forecasts](../network/FORECAST.md).
 """)
     dump(s,doc)
     subprocess.run([sys.executable,str(base/'manifest20.py'),str(out)],check=True)
     release=json.loads((out/'RELEASE.json').read_bytes())
-    dump(out/'ROLLBACK.json',dict(schema='gwlab.rollback.v2',current=dict(version='v3.0',manifest_sha256=release['manifest']['sha256']),
-        previous=dict(commit='d57563b44aa0f5ce442990a7243848a20e17f073',path='https://github.com/iphysresearch/gwlab/tree/nr31'),
+    dump(out/'ROLLBACK.json',dict(schema='gwlab.rollback.v2',current=dict(version='v3.1',manifest_sha256=release['manifest']['sha256']),
+        previous=dict(commit='101fd3b92915e7600df0ebb0d668ffbfc98837cd',path='https://github.com/iphysresearch/gwlab/tree/v3.0'),
         original='https://github.com/iphysresearch/iphysresearch.github.io/tree/eaa39b12d5cf9650435b33c86258e01072b11881/gwlab'))
