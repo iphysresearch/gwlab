@@ -41,7 +41,7 @@ body{font-size:15px}
 i{margin-right:8px}
 }
 </style>
-<script src="../locale/runtime.js"></script><script src="../locale/public-en.js"></script><script src="../locale/sources-en.js"></script><link rel="stylesheet" href="../locale/ui.css"><link rel="stylesheet" href="../components/sitebar.css"><link rel="stylesheet" href="../components/lab30.css"><script defer src="../components/catalog30.js"></script><script defer src="../components/sitebar.js"></script></head>
+<script src="../locale/runtime.js"></script><script src="../locale/public-en.js"></script><script src="../locale/sources-en.js"></script><link rel="stylesheet" href="../locale/ui.css"><link rel="stylesheet" href="../components/sitebar.css"><link rel="stylesheet" href="../components/lab30.css"><script defer src="../components/catalog30.js"></script><script defer src="../components/sitebar.js"></script><link rel="stylesheet" href="../components/studio31.css"></head>
 <body id="top"><div id="sitebar" data-page="sources" data-base="../" translate="no">
  <div class="sb-inner">
   <a href="../" class="sb-brand" aria-label="GWLab"><img src="../gw.svg" width="33" height="33" alt="">GWLab</a>
@@ -54,13 +54,13 @@ i{margin-right:8px}
    <a href="../workspace.html#solar" data-route29="solar" data-en="3D scenes">三维场景</a>
    <a href="../workspace.html#ground" class="sb-shortcut" data-route29="ground" data-en="Ground detectors">地基探测</a>
    <a href="../workspace.html#space" class="sb-shortcut" data-route29="space" data-en="Space detectors">空基探测</a>
-   <a href="../workspace.html#gw150914" data-route29="gw150914">GW150914</a>
-   <a href="../nr/" data-route29="nr" data-en="NR" title="Numerical relativity">数值相对论</a>
-   <a href="../tdi/" data-route29="tdi">TDI</a>
+   <a href="../tdi/" data-route29="tdi" data-en="Taiji TDI">太极 TDI</a>
    <a href="../emri/?preset=kerr" data-route29="emri">EMRI</a>
+   <a href="../workspace.html#gw150914" data-route29="gw150914">GW150914</a>
    <a href="../workspace.html#inference" data-route29="inference" data-en="Inference">科学推断</a>
-   <a href="../sources/" data-route29="sources" data-en="Sources">数据与文献</a>
    <a href="../workspace.html#teach" class="sb-shortcut" data-route29="teach" data-en="Event studies">事件研究</a>
+   <a href="../nr/" data-route29="nr" data-en="NR archive" title="Numerical relativity">NR 归档</a>
+   <a href="../sources/" data-route29="sources" data-en="Sources">数据与文献</a>
   </div>
   <button type="button" id="sb-search" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k" aria-label="查找实验">
    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><circle cx="8" cy="8" r="5.7"/><path d="m12.5 12.5 5 5"/></svg>
@@ -111,6 +111,7 @@ i{margin-right:8px}
 </section>
 <section id="emri">
 <div class="head"><h2><i>04</i>极端质量比旋近 · EMRI</h2><a href="../emri/">探索相对论轨道 ↗</a></div>
+<p>独立轨道积分使用相同的通量求解器。步长和模式截断的影响分别列出。 <a href="../emri/phase31.json">NR31 JSON</a> · <a href="https://github.com/BlackHolePerturbationToolkit/KerrGeoPy">KerrGeoPy</a> · <a href="https://arxiv.org/abs/2102.02713">Hughes et al.</a></p>
 <p>倾斜 Kerr 轨道同时追踪径向、极向与方位角相位。两个 90 天样例采用有限谐波截断和绝热演化。核验范围仅限所列参数与采样点。</p>
 <div class="links"><a href="../emri/inclined.html">倾斜轨道与太极响应</a><a href="../emri/inclined-validation.json">数值核验</a><a href="https://arxiv.org/abs/gr-qc/0509101">Drasco &amp; Hughes · Kerr</a><a href="https://doi.org/10.5281/zenodo.18317623">pybhpt</a></div>
 <p>非自旋基准按 <a href="https://arxiv.org/pdf/1506.04742#page=3">Hopper 等（2015），式 2.3–2.7</a> 积分 Schwarzschild 束缚测地线。慢演化采用 <a href="https://doi.org/10.5281/zenodo.15624459">Chapman-Bird 等发布的 FEW 数据 V2</a> 中的通量表。本页各波形快照仅描述选中轨道附近的短时信号，不保证相隔较远的快照之间相位相干。</p>
@@ -128,6 +129,7 @@ i{margin-right:8px}
 </section>
 <section id="nr">
 <div class="head"><h2><i>06</i>数值相对论与强场成像</h2><a href="../workspace.html?view=merger&amp;field=dynamic&amp;frame=773#gw150914">查看动态度规 ↗</a></div>
+<p>NR31 分别比较长时程辐射相位、遗迹质量与自旋，以及本机短时演化的约束残差。 <a href="../nr/results31.json">NR31 JSON</a> · <a href="https://doi.org/10.1088/1361-6382/adfffa">AthenaK CCE</a> · <a href="https://doi.org/10.5281/zenodo.1215528">SXS:BBH:0305</a></p>
 <p>NR30 记录了单机 MPI 重分区、跨检查点复算及六进程延续演化。两版使用的边界处理不同，复现性与物理收敛性需分别评估。</p>
 <div class="links"><a href="../nr/">查看重分区实验</a><a href="../nr/mpi30.json">NR30 · JSON</a><a href="https://github.com/iphysresearch/gwlab/tree/main/nr/run30">复算与集群脚本</a></div>
 <p>三组 SpEC 模拟由 SXS 合作组发布，按 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> 使用。站点对视界和辐射等序列进行重采样、缩放和时轴映射。模拟视图展示坐标相关的几何和光线传播，双站探测器未直接拍摄黑洞图像。</p>

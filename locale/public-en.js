@@ -1,4 +1,7 @@
 window.GWEnglish.add({
+ '在太极星座中追踪激光，':'Trace light through the Taiji constellation. ',
+ '用两座地面干涉仪的数据还原黑洞并合。':'Reconstruct a merger with two LIGO detectors.',
+ '探索太极 TDI':'Explore Taiji TDI','GW150914 双站实测':'GW150914 data',
  '从地面干涉仪到太极星座，':'From ground interferometers to Taiji in space, ','看看双黑洞并合的信号如何被记录和分析。':'discover how we detect and study black hole mergers.', '探测器系':'detector frame','应变':'strain', '引力波探测虚拟实验室 · GWLab':'GWLab · Gravitational-Wave Virtual Lab',
  '引力波探测虚拟实验室':'Gravitational-Wave Virtual Lab','引力波探测':'Gravitational-Wave','虚拟实验室':'Virtual Lab',
  '实验工作区':'Workspace','返回实验室首页':'Back to GWLab','正在载入三维场景和观测数据…':'Loading scenes and observations…',

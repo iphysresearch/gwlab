@@ -99,3 +99,9 @@ FEW V2 Kerr fluxes follow the FEW terms above. Reference modes were computed wit
 [Single-host MPI restart checks](../nr/mpi30.json) and [reproduction scripts](https://github.com/iphysresearch/gwlab/tree/main/nr/run30).
 [Inclined Kerr inspirals](../emri/inclined.html) use local [pybhpt](https://doi.org/10.5281/zenodo.18317623) calculations.
 See [Drasco and Hughes](https://arxiv.org/abs/gr-qc/0509101) for the generic-orbit frequency-domain formalism and [validation](../emri/inclined-validation.json) for the tested domain.
+
+## NR31
+
+[Convergence archive](../nr/results31.json). The waveform comparison uses public [AthenaK CCE data](https://github.com/dradice/athenak-tutorial-gw150914/tree/1a343eac9ec82aa1e7bad26f80799b7ae32cc38b/data), CC0. The remnant comparison gives common-interval time averages and adjacent-level differences derived from [Kidder et al., SXS:BBH:0305 v1](https://doi.org/10.5281/zenodo.1215528) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The three local Z4c runs used separate initial data.
+
+[Phase checks](../emri/phase31.json) used [KerrGeoPy](https://github.com/BlackHolePerturbationToolkit/KerrGeoPy) and pybhpt offline. The [workspace](../lab/) uses the same released GWOSC data and Triangle Simulator ephemeris as the detector experiments. Details and provenance are on the [sources page](../sources/).

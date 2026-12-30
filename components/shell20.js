@@ -36,6 +36,11 @@
         }
         if(route()==='#inference'&&view==='dwd')doc.querySelector('[data-mode9=space]')?.click();
         if(route()==='#space'&&view==='mosa')input(el('r-path'),'30000','input');
+        if(route()==='#gw150914'&&!view&&query.has('sample')){
+          const index=query.get('sample'),slider=el('sindex');
+          if(/^[0-9]{1,4}$/.test(index)&&slider&&Number(index)>=Number(slider.min)&&Number(index)<=Number(slider.max))
+            input(slider,index,'input');
+        }
         if(route()==='#gw150914'&&view==='merger'){
           const pos=query.get('frame'),field=query.get('field'),nr=query.get('nr');
           if(/^[0-9]{1,3}$/.test(pos)&&Number(pos)<=916)input(el('mindex'),pos,'input');

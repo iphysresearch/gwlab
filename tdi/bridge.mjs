@@ -4,6 +4,9 @@ export const incoming=journey?.read()??{}
 export const source=incoming.source||null
 export function adopt(defaults){
  const settings={...defaults,...incoming.tdi}
+ const day=new URL(location.href).searchParams.get('day')
+ if(!source&&!incoming.tdi&&/^[0-9]{1,3}$/.test(day)&&Number(day)<=363)
+  Object.assign(settings,{day:Number(day),geometry:'orbit'})
  if(source)Object.assign(settings,{f:source.f,h:source.h,source})
  return settings
 }

@@ -119,7 +119,7 @@ export function strain(s,from,count,dt,distance){
  }
  return {plus,cross,scale}
 }
-export function measure(s,ephem,p,t0,duration=span,spacing=step){
+export function measure(s,ephem,p,t0,duration=span,spacing=step,bank){
  if(t0<0||t0+duration>s.duration+1e-6||t0%spacing!==0||duration%spacing!==0)throw RangeError('Window alignment')
  // Coarse display cadence is separate from the interpolation grid.
  const div=Math.max(1,Math.ceil(1.e6/s.mass)),dt=spacing/div
@@ -138,7 +138,7 @@ export function measure(s,ephem,p,t0,duration=span,spacing=step){
   return r/w
  }
  const data=Array.from({length:len},(_,j)=>({t:t0+j*spacing}))
- const out=response({seconds:s.duration,project,data},ephem,p)
+ const out=response({seconds:s.duration,project,data},ephem,p,bank)
  const pair=arr=>Float64Array.from(data,(_,i)=>arr[guard+i*div])
  return {t0,spacing,plus:pair(plus),cross:pair(cross),phase:Float64Array.from(out,v=>v.phase)}
 }

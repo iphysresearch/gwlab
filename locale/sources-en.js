@@ -161,3 +161,8 @@ window.GWEnglish.add({
   "查看重分区实验": "Explore repartitioning",
   "复算与集群脚本": "Replication and cluster scripts"
 })
+
+window.GWEnglish.add({
+  "NR31 分别比较长时程辐射相位、遗迹质量与自旋，以及本机短时演化的约束残差。": "NR31 compares long-duration radiation phase, remnant mass and spin, and constraint residuals from a short local evolution.",
+  "独立轨道积分使用相同的通量求解器。步长和模式截断的影响分别列出。": "Independent orbit integration shares the flux solver. Step size and mode truncation are tested separately."
+})

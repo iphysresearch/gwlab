@@ -6,7 +6,7 @@
       "id": "gwlab-v1.7",
       "kind": "local-legacy-bundle",
       "path": "legacy/gwlab-v1.7.html",
-      "sha256": "edf431f3f479dd0d51c98f7fa5b96471bdcd01cfd14a4099fbd90a6e7b681ca5"
+      "sha256": "f8a9663fcd6eed4020da7144e29e7f8377f51e8574997420bdb1203271effac4"
     },
     {
       "id": "gwosc-catalog",
@@ -401,6 +401,20 @@
       "reference": "Figures 3.5, 3.6 and 5.1. Original schematic of bidirectional links, two MOSAs per spacecraft and interferometric readouts. Not a Taiji engineering drawing. No thesis figures redistributed."
     },
     {
+      "id": "Preview-H1-L1",
+      "path": "lab/strain.json",
+      "url": "https://gwosc.org/eventapi/html/GWTC-1-confident/GW150914/v3/",
+      "kind": "Unshifted Welch-whitened samples from the two detector timelines, matching the GW150914 viewer",
+      "sha256": "8d67fc26334349ee3e42918efdcadcb9d19af7d994f51d8f10108edd4b00cc72"
+    },
+    {
+      "id": "Preview-Taiji",
+      "path": "tdi/orbit.bin",
+      "url": "https://github.com/TriangleDataCenter/Triangle-Simulator/tree/e6c7d0d6caa29232139d8b8a6947c211f6a676d7",
+      "kind": "Daily directed one-way light times at t = day * 86400 s + 1536 s computed from the same moving-arm ephemeris as the TDI viewer",
+      "sha256": "74e809b9aa93dce875d7ba244f0c90007bf5e42b5b2d4ce1aa4901b4aae2d3c6"
+    },
+    {
       "id": "BY25",
       "kind": "Independent finite-domain numerical experiment",
       "url": "https://github.com/iphysresearch/gwlab/tree/main/nr",
@@ -564,6 +578,42 @@
       "sha256": "d8ef76689c678c1eec7b5835a2a3ffb35b42bbd545ceda47d7d9caea05c8cef4",
       "audit": "emri/inclined-validation.json",
       "generator": "emri/kerr_inclined.py"
+    },
+    {
+      "id": "NR31-CCE",
+      "path": "nr/results31.json",
+      "sha256": "772d0e5522bc2ee442135db75650032ad9c831742828cbc651628488d6c8f187",
+      "url": "https://github.com/dradice/athenak-tutorial-gw150914/tree/1a343eac9ec82aa1e7bad26f80799b7ae32cc38b/data",
+      "license": "CC0-1.0",
+      "credit": "AthenaK Z4c",
+      "method": "https://github.com/iphysresearch/gwlab/tree/nr31/nr/run31"
+    },
+    {
+      "id": "NR31-SXS",
+      "path": "nr/results31.json",
+      "sha256": "772d0e5522bc2ee442135db75650032ad9c831742828cbc651628488d6c8f187",
+      "url": "https://doi.org/10.5281/zenodo.1215528",
+      "license": "CC-BY-4.0",
+      "credit": "Kidder et al., SXS:BBH:0305 v1",
+      "method": "https://github.com/iphysresearch/gwlab/tree/nr31/nr/run31"
+    },
+    {
+      "id": "NR31-local",
+      "path": "nr/results31.json",
+      "sha256": "772d0e5522bc2ee442135db75650032ad9c831742828cbc651628488d6c8f187",
+      "url": "https://github.com/iphysresearch/gwlab/tree/nr31/nr/run31",
+      "license": "GWLab numerical experiment",
+      "credit": "AthenaK Z4c",
+      "method": "https://github.com/iphysresearch/gwlab/tree/nr31/nr/run31"
+    },
+    {
+      "id": "EMRI-phase31",
+      "kind": "Independent orbital evolution and phase tests with a shared modal solver",
+      "path": "emri/phase31.json",
+      "sha256": "2faee31cfb4fd620e175a6f69cb26797498abaad567197908cde6fd1202ce6b0",
+      "url": "https://github.com/BlackHolePerturbationToolkit/KerrGeoPy",
+      "solver": "https://doi.org/10.5281/zenodo.18317623",
+      "script": "https://github.com/iphysresearch/gwlab/blob/nr31/tests/emri-phase31.py"
     }
   ]
 }

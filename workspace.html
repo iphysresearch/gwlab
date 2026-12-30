@@ -11,7 +11,7 @@ body{margin:0}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
 #loading{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#061421;gap:14px}
 #loading[hidden]{display:none}a{color:#83e5ff}
 </style>
-<script src="./locale/runtime.js"></script><script src="./locale/public-en.js"></script><link rel="stylesheet" href="./locale/ui.css"><link rel="stylesheet" href="./components/sitebar.css"><link rel="stylesheet" href="./components/lab30.css"><script defer src="./components/catalog30.js"></script><script defer src="./components/sitebar.js"></script></head>
+<script src="./locale/runtime.js"></script><script src="./locale/public-en.js"></script><link rel="stylesheet" href="./locale/ui.css"><link rel="stylesheet" href="./components/sitebar.css"><link rel="stylesheet" href="./components/lab30.css"><script defer src="./components/catalog30.js"></script><script defer src="./components/sitebar.js"></script><link rel="stylesheet" href="./components/studio31.css"></head>
 <body><div id="sitebar" data-page="workspace" data-base="./" translate="no">
  <div class="sb-inner">
   <a href="./" class="sb-brand" aria-label="GWLab"><img src="./gw.svg" width="33" height="33" alt="">GWLab</a>
@@ -24,13 +24,13 @@ body{margin:0}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
    <a href="./workspace.html#solar" data-route29="solar" data-en="3D scenes">三维场景</a>
    <a href="./workspace.html#ground" class="sb-shortcut" data-route29="ground" data-en="Ground detectors">地基探测</a>
    <a href="./workspace.html#space" class="sb-shortcut" data-route29="space" data-en="Space detectors">空基探测</a>
-   <a href="./workspace.html#gw150914" data-route29="gw150914">GW150914</a>
-   <a href="./nr/" data-route29="nr" data-en="NR" title="Numerical relativity">数值相对论</a>
-   <a href="./tdi/" data-route29="tdi">TDI</a>
+   <a href="./tdi/" data-route29="tdi" data-en="Taiji TDI">太极 TDI</a>
    <a href="./emri/?preset=kerr" data-route29="emri">EMRI</a>
+   <a href="./workspace.html#gw150914" data-route29="gw150914">GW150914</a>
    <a href="./workspace.html#inference" data-route29="inference" data-en="Inference">科学推断</a>
-   <a href="./sources/" data-route29="sources" data-en="Sources">数据与文献</a>
    <a href="./workspace.html#teach" class="sb-shortcut" data-route29="teach" data-en="Event studies">事件研究</a>
+   <a href="./nr/" data-route29="nr" data-en="NR archive" title="Numerical relativity">NR 归档</a>
+   <a href="./sources/" data-route29="sources" data-en="Sources">数据与文献</a>
   </div>
   <button type="button" id="sb-search" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k" aria-label="查找实验">
    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><circle cx="8" cy="8" r="5.7"/><path d="m12.5 12.5 5 5"/></svg>
@@ -41,7 +41,7 @@ body{margin:0}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
 
 <template id="gw20-frame"><iframe id="gw20-legacy" title="引力波实验工作区" allow="fullscreen"></iframe></template>
 <div id="loading" role="status"><span>正在载入三维场景和观测数据…</span><button type="button" hidden id="retry">重新加载</button><a href="./">返回实验室首页</a></div>
-<script>window.GWLabV20Config={legacyPath:'./legacy/gwlab-v1.7.html?rev=nr30',assetBase:'./'};</script>
+<script>window.GWLabV20Config={legacyPath:'./legacy/gwlab-v1.7.html?rev=nr31',assetBase:'./'};</script>
 <script src="./components/lazy_loader20.js"></script>
 <script src="./components/registry20.js"></script>
 <script src="./components/api_switch20.js"></script>

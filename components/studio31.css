@@ -1,0 +1,106 @@
+/* One set of plot, path, and action colours across the observatory. */
+:root{--ocean:#061320;--sheet:#0b1e2f;--edge31:#294357;--ice31:#81e6f7;--sun31:#ffc07a;--text31:#ebf6ff;--sub31:#a6bfd3;--type31:"Avenir Next","Helvetica Neue","PingFang SC","Microsoft Yahei",system-ui,sans-serif}
+html[data-gw-page] body{font-family:var(--type31);background-color:var(--ocean)}
+html[data-gw-page] :is(button,select,input,output){font-variant-numeric:tabular-nums}
+html[data-gw-page]:not([data-gw-page=workspace]) :is(a,button,input,select,summary):focus-visible{outline:2px solid var(--ice31);outline-offset:3px}
+html[data-gw-page] #sitebar .sb-brand{font-size:21px}
+html[data-gw-page] #sitebar #sb-links [data-route29=nr]:not([aria-current]):not(:hover){color:#9eb4c5}
+@media(min-width:1031px){
+ #sitebar .sb-inner{gap:clamp(14px,2.25vw,36px)}
+ #sitebar #sb-links{gap:clamp(12px,1.67vw,27px)}
+ #sitebar #sb-links [data-route29=nr]{margin-left:6px}
+ #sitebar #sb-links [data-route29=nr]::before{content:"";position:absolute;left:calc(-.9vw - 3px);width:1px;height:15px;background:#2a475d}
+}
+@media(min-width:1031px) and (max-width:1160px){
+ #sitebar .sb-inner{padding-inline:20px;gap:14px}
+ #sitebar #sb-links{gap:13px}
+ #sitebar #sb-links a{font-size:13px}
+}
+html[data-gw-page=home] .start30 .browse30{display:inline-flex;min-height:46px;border-bottom:1px solid #49697e}
+html[data-gw-page=home] .start30 .browse30:after{display:none}
+html[data-gw-page=home] .feature{border-radius:8px;background:var(--ice31)}
+html[data-gw-page=home] .card{background:linear-gradient(120deg,#0e2639,#091926);border:1px solid #264053;border-radius:10px}
+html[data-gw-page=home] .card:hover{border-color:var(--tint)}
+html[data-gw-page=home] .card .insignia{margin-bottom:13px}
+html[data-gw-page=home] .hero{padding-block:clamp(35px,4.8vw,72px)}
+html[data-gw-page=home] .hero .intro{position:relative;z-index:1}
+html[data-gw-page=home] .hero p{line-height:1.66}
+html[data-gw-page=home] .intro h1{font-weight:650;letter-spacing:-.018em}
+html[data-gw-page=home] .topics30 button{border-radius:6px}
+@media(max-width:690px){
+ html[data-gw-page=home] .hero{padding-block:0 24px}
+ html[data-gw-page=home] .hero p{font-size:14px}
+ html[data-gw-page=home] .start30{gap:6px 13px}
+ html[data-gw-page=home] .start30 .feature{padding:11px 13px;font-size:14px}
+ html[data-gw-page=home] .start30 .browse30{min-height:40px;font-size:14px}
+}
+/* A common instrument strip keeps the primary experiment in view. */
+html[data-gw-page] body>header:has(.strip31){background:#091b2a;position:relative;top:0;z-index:4;border-bottom:1px solid #213b51}
+html[data-gw-page] body>header .strip31.nav{display:flex;justify-content:space-between;min-height:50px;gap:6px 22px;padding:5px 0}
+html[data-gw-page] body>header .strip31.nav .path31{display:flex;flex-wrap:wrap;align-items:center;gap:2px 5px;margin:0}
+html[data-gw-page] body>header .strip31.nav .path31 a{font:550 13px/1.4 var(--type31);display:inline-flex;align-items:center;padding:7px 11px;border:0;border-radius:6px;background:none;color:#c1d5e4}
+html[data-gw-page] body>header .strip31.nav .path31 a:hover{color:white;background:#183449}
+html[data-gw-page] body>header .strip31.nav .path31 a[aria-current]{background:#174154;color:#a1f2ff}
+html[data-gw-page] body>header .strip31.nav nav:not(.path31){display:flex;align-items:center;gap:7px 16px;margin:0 0 0 auto}
+html:is([data-gw-page=tdi],[data-gw-page=emri]) main.wrap{padding-top:29px}
+html:is([data-gw-page=tdi],[data-gw-page=emri],[data-gw-page=nr]) main h1{font:630 clamp(30px,3.05vw,45px)/1.2 var(--type31);letter-spacing:-.03em}
+html:is([data-gw-page=tdi],[data-gw-page=emri]) main .intro{margin-top:0}
+html:is([data-gw-page=tdi],[data-gw-page=emri]) main .intro p{color:var(--sub31);max-width:69ch}
+html:is([data-gw-page=tdi],[data-gw-page=emri],[data-gw-page=nr]) main :is(.panel,.card,.plot,.knobs,section.budget){border-color:#233f54;border-radius:11px}
+html:is([data-gw-page=tdi],[data-gw-page=emri],[data-gw-page=nr]) main :is(button,select){border-radius:6px}
+html:is([data-gw-page=tdi],[data-gw-page=emri],[data-gw-page=nr]) :is(input[type=range],input[type=checkbox]){accent-color:var(--ice31)}
+@media(max-width:1040px){
+ html[data-gw-page] body>header .strip31.nav .path31{gap:1px}
+ html[data-gw-page] body>header .strip31.nav .path31 a{padding-inline:7px;font-size:12px}
+ html[data-gw-page] body>header .strip31.nav nav:not(.path31){gap:6px 11px}
+}
+@media(max-width:820px){
+ html[data-gw-page] body>header .strip31.nav .path31{width:100%;justify-content:space-between}
+ html[data-gw-page] body>header .strip31.nav nav:not(.path31){justify-content:flex-end;width:100%;padding-top:4px;border-top:1px solid #1a3449}
+ html[data-gw-page] body>header .strip31.nav nav:not(.path31) :is(button,a){padding:5px;font-size:12px}
+ html:is([data-gw-page=tdi],[data-gw-page=emri]) main.wrap{padding-top:18px}
+}
+@media(max-width:485px){
+ html[data-gw-page] body>header .strip31.nav .path31{display:grid;grid-template-columns:repeat(3,1fr)}
+ html[data-gw-page] body>header .strip31.nav .path31 a{justify-content:center;padding:6px 1px}
+}
+/* Compact interactive samples. Never scale the detectors independently. */
+#library{padding-top:clamp(23px,3.1vw,46px)}
+#library .lib-head{margin-bottom:23px}
+#library .lib-input{border-radius:9px;background:#091c2d}
+#library .lib-section{margin-bottom:27px}
+#library .lib-lead{border-radius:8px;min-height:85px;padding:17px 23px}
+#library .lib-lead h2{font-size:22px}
+#library .lib-row a{padding:13px 2px}
+#previews31:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0 0 34px;border-block:1px solid #294459;background:linear-gradient(100deg,#0b2133,#081a29)}
+#previews31 article{min-width:0;padding:18px clamp(14px,1.7vw,25px)}
+#previews31 article+article{border-left:1px solid var(--edge31)}
+#previews31 :is(.panel31,.info31,.read31){display:flex;align-items:center;justify-content:space-between;gap:4px 12px;flex-wrap:wrap}
+#previews31 h2{margin:0;font-size:clamp(16px,1.42vw,21px);line-height:1.3;font-weight:610;letter-spacing:-.01em}
+#library #previews31 .go31{font-size:14px;font-weight:600;color:var(--ice31);padding-block:4px}
+#previews31 .info31{min-height:30px;font-size:12px;color:var(--sub31)}
+#library #previews31 a:hover{text-decoration:underline;text-underline-offset:4px}
+#library #previews31 button{font-size:12px;padding:3px 0;color:var(--ice31)}
+#previews31 .chart31{position:relative;margin-block:8px 10px}
+#previews31 canvas{width:100%;height:122px;display:block}
+#library #previews31 input{position:absolute;top:0;width:auto;right:-2px;height:100%;margin:0;opacity:0;cursor:crosshair;touch-action:pan-y}
+#previews31 .chart31:focus-within{outline:2px solid #7fdff8;outline-offset:4px}
+#previews31 .read31{font:500 13px/1.6 var(--type31);color:var(--text31);font-variant-numeric:tabular-nums}
+#previews31 .read31 span{display:flex;gap:5px clamp(12px,1.6vw,21px);flex-wrap:wrap}
+#previews31 .read31 b{font-weight:550;white-space:nowrap}
+@media(max-width:960px){
+ #previews31:not([hidden]){grid-template-columns:1fr}
+ #previews31 article+article{border-left:0;border-top:1px solid var(--edge31)}
+ #previews31 canvas{height:104px}
+}
+@media(max-width:570px){
+ #library .lib-head{margin-bottom:15px}
+ #previews31:not([hidden]){margin-bottom:16px}
+ #previews31 article{padding:12px}
+ #previews31 canvas{height:90px}
+ #previews31 .read31{font-size:12px}
+ #library #previews31 .go31{font-size:13px}
+ #previews31 h2{font-size:16px}
+ #previews31 .info31{min-height:24px}
+ #previews31 .read31 span{column-gap:11px}
+}

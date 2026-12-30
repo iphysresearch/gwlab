@@ -3,11 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>分布式数值相对论 · GWLab</title>
+<title>数值相对论归档 · GWLab</title>
 <link rel="icon" href="../gw.svg">
 <link rel="stylesheet" href="style.css">
+<script type="module" src="study31.mjs"></script>
 <script type="module" src="nr.mjs"></script>
-<script src="../locale/runtime.js"></script><script src="../locale/public-en.js"></script><script src="../nr/en.js"></script><link rel="stylesheet" href="../locale/ui.css"><link rel="stylesheet" href="../components/sitebar.css"><link rel="stylesheet" href="../components/lab30.css"><script defer src="../components/catalog30.js"></script><script defer src="../components/sitebar.js"></script></head>
+<script src="../locale/runtime.js"></script><script src="../locale/public-en.js"></script><script src="../nr/en.js"></script><link rel="stylesheet" href="../locale/ui.css"><link rel="stylesheet" href="../components/sitebar.css"><link rel="stylesheet" href="../components/lab30.css"><script defer src="../components/catalog30.js"></script><script defer src="../components/sitebar.js"></script><link rel="stylesheet" href="../components/studio31.css"></head>
 <body><div id="sitebar" data-page="nr" data-base="../" translate="no">
  <div class="sb-inner">
   <a href="../" class="sb-brand" aria-label="GWLab"><img src="../gw.svg" width="33" height="33" alt="">GWLab</a>
@@ -20,13 +21,13 @@
    <a href="../workspace.html#solar" data-route29="solar" data-en="3D scenes">三维场景</a>
    <a href="../workspace.html#ground" class="sb-shortcut" data-route29="ground" data-en="Ground detectors">地基探测</a>
    <a href="../workspace.html#space" class="sb-shortcut" data-route29="space" data-en="Space detectors">空基探测</a>
-   <a href="../workspace.html#gw150914" data-route29="gw150914">GW150914</a>
-   <a href="../nr/" data-route29="nr" data-en="NR" title="Numerical relativity">数值相对论</a>
-   <a href="../tdi/" data-route29="tdi">TDI</a>
+   <a href="../tdi/" data-route29="tdi" data-en="Taiji TDI">太极 TDI</a>
    <a href="../emri/?preset=kerr" data-route29="emri">EMRI</a>
+   <a href="../workspace.html#gw150914" data-route29="gw150914">GW150914</a>
    <a href="../workspace.html#inference" data-route29="inference" data-en="Inference">科学推断</a>
-   <a href="../sources/" data-route29="sources" data-en="Sources">数据与文献</a>
    <a href="../workspace.html#teach" class="sb-shortcut" data-route29="teach" data-en="Event studies">事件研究</a>
+   <a href="../nr/" data-route29="nr" data-en="NR archive" title="Numerical relativity">NR 归档</a>
+   <a href="../sources/" data-route29="sources" data-en="Sources">数据与文献</a>
   </div>
   <button type="button" id="sb-search" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k" aria-label="查找实验">
    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><circle cx="8" cy="8" r="5.7"/><path d="m12.5 12.5 5 5"/></svg>
@@ -37,14 +38,38 @@
 
 <main>
  <div class="headline">
-  <div><small>ATHENAK &nbsp; / &nbsp; Z4c &nbsp; · &nbsp; MPI</small>
-   <h1>分布式数值相对论</h1>
-   <p>在同一台机器上分区推进双黑洞初值，检查重启后数值解能否复现。</p>
+  <div><small>NR31 &nbsp; / &nbsp; AthenaK &nbsp; + &nbsp; SpEC</small>
+   <h1>数值相对论归档</h1>
+   <p>比较波形、余留黑洞与约束残差随分辨率的变化。</p>
   </div>
   <a class="action" href="../workspace.html?view=merger&amp;field=enn&amp;frame=752#gw150914">查看 SXS 双黑洞视界 ↗</a>
  </div>
+ <div id="plate31" translate="no">
+  <div class="study-tabs" role="group" aria-label="NR31">
+   <button data-study31="cce" aria-pressed="true">CCE</button>
+   <button data-study31="sxs" aria-pressed="false">SXS</button>
+   <button data-study31="local" aria-pressed="false">Z4c</button>
+   <a href="#body">MPI ↓</a>
+  </div>
+  <p id="loading31" role="status">NR31…</p>
+  <div id="analysis31" hidden>
+   <div class="measurement">
+    <div class="variables"><h2 id="what31"></h2><div id="modes31"></div></div>
+    <p id="axes31"></p>
+    <canvas id="figure31"></canvas>
+    <div class="pick31"><label for="slice31" id="where31"></label><input type="range" id="slice31" min="0" step="1"><output for="slice31" id="time31"></output></div>
+    <div id="values31"></div>
+    <p id="convention31"></p>
+   </div>
+   <aside><h2 id="finding31"></h2><dl id="metrics31"></dl>
+    <p id="interpret31"></p><p id="caveat31"></p>
+    <div class="sources31"><a id="paper31"></a><a href="results31.json">JSON</a><a id="csv31" download></a></div>
+   </aside>
+  </div>
+ </div>
  <p id="error" role="status">正在读取核验记录…</p>
  <div id="body" hidden>
+ <h2>MPI · 重启与重分区</h2>
  <div class="versions" translate="no">
   <button id="current30" aria-pressed="true"></button>
   <button id="baseline29" aria-pressed="false"></button>
@@ -128,6 +153,7 @@
  </section>
  </div>
  <footer>
+  <a href="https://github.com/iphysresearch/gwlab/tree/nr31/nr/run31">NR31 · AthenaK / SXS ↗</a>
   <a href="mpi30.json">NR30 · JSON</a>
   <a href="https://github.com/iphysresearch/gwlab/tree/main/nr/run30">NR30 · MPI &amp; Slurm ↗</a>
   <a href="results.json">NR29 · 核验记录 · JSON</a>

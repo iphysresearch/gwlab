@@ -7,7 +7,7 @@
 <meta name="description" content="从太极星座的六条单向链路出发，逐项拼接两束虚拟光，比较运动臂下一代和二代时延干涉对激光相位噪声的抑制。">
 <link rel="icon" href="../gw.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./style.css">
-<script src="../locale/runtime.js"></script><script src="../locale/public-en.js"></script><script src="../tdi/en.js"></script><link rel="stylesheet" href="../locale/ui.css"><link rel="stylesheet" href="../components/sitebar.css"><link rel="stylesheet" href="../components/lab30.css"><script defer src="../components/catalog30.js"></script><script defer src="../components/sitebar.js"></script></head>
+<script src="../locale/runtime.js"></script><script src="../locale/public-en.js"></script><script src="../tdi/en.js"></script><link rel="stylesheet" href="../locale/ui.css"><link rel="stylesheet" href="../components/sitebar.css"><link rel="stylesheet" href="../components/lab30.css"><script defer src="../components/catalog30.js"></script><script defer src="../components/sitebar.js"></script><link rel="stylesheet" href="../components/studio31.css"></head>
 <body><div id="sitebar" data-page="tdi" data-base="../" translate="no">
  <div class="sb-inner">
   <a href="../" class="sb-brand" aria-label="GWLab"><img src="../gw.svg" width="33" height="33" alt="">GWLab</a>
@@ -20,13 +20,13 @@
    <a href="../workspace.html#solar" data-route29="solar" data-en="3D scenes">三维场景</a>
    <a href="../workspace.html#ground" class="sb-shortcut" data-route29="ground" data-en="Ground detectors">地基探测</a>
    <a href="../workspace.html#space" class="sb-shortcut" data-route29="space" data-en="Space detectors">空基探测</a>
-   <a href="../workspace.html#gw150914" data-route29="gw150914">GW150914</a>
-   <a href="../nr/" data-route29="nr" data-en="NR" title="Numerical relativity">数值相对论</a>
-   <a href="../tdi/" data-route29="tdi">TDI</a>
+   <a href="../tdi/" data-route29="tdi" data-en="Taiji TDI">太极 TDI</a>
    <a href="../emri/?preset=kerr" data-route29="emri">EMRI</a>
+   <a href="../workspace.html#gw150914" data-route29="gw150914">GW150914</a>
    <a href="../workspace.html#inference" data-route29="inference" data-en="Inference">科学推断</a>
-   <a href="../sources/" data-route29="sources" data-en="Sources">数据与文献</a>
    <a href="../workspace.html#teach" class="sb-shortcut" data-route29="teach" data-en="Event studies">事件研究</a>
+   <a href="../nr/" data-route29="nr" data-en="NR archive" title="Numerical relativity">NR 归档</a>
+   <a href="../sources/" data-route29="sources" data-en="Sources">数据与文献</a>
   </div>
   <button type="button" id="sb-search" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k" aria-label="查找实验">
    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><circle cx="8" cy="8" r="5.7"/><path d="m12.5 12.5 5 5"/></svg>
@@ -35,9 +35,7 @@
  </div>
 </div>
 
-<header><div class="wrap nav"><a class="logo" href="../"><img alt="" src="../gw.svg">GWLab</a>
-<a class="space" href="../workspace.html#space">空基探测</a>
-<nav><a data-target="instrument" href="./instrument.html">仪器级 TDI ↗</a><a class="methods-link" href="#methods">计算方法</a><button id="export" disabled>数据 CSV ↓</button></nav>
+<header><div class="wrap nav strip31"><nav class="path31" translate="no" aria-label="Taiji"><a href="../workspace.html#space" data-path31="space" data-en="Constellation">星座</a><a href="../workspace.html?view=mosa#space" data-path31="mosa" data-en="MOSA" data-target="mosa">MOSA</a><a href="../tdi/" data-path31="tdi" data-en="Delay paths" aria-current="page">时延组合</a><a href="../tdi/instrument.html" data-path31="instrument" data-en="Readouts" data-target="instrument">仪器读出</a><a href="../emri/?preset=kerr" data-path31="emri" data-en="Equatorial">赤道轨道</a><a href="../emri/inclined.html" data-path31="inclined" data-en="Inclined">倾斜轨道</a></nav><nav><a class="methods-link" href="#methods">计算方法</a><button id="export" disabled>数据 CSV ↓</button></nav>
 </div></header>
 <main class="wrap">
  <div id="journey" hidden><b></b><span></span><a href="../workspace.html?view=mosa#space" data-target="mosa">返回 MOSA ↗</a><a href="../workspace.html#solar" data-target="solar">太阳系 ↗</a><a href="./">独立实验</a></div>

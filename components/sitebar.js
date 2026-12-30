@@ -6,7 +6,7 @@
   if(!bar)return
   const page=bar.dataset.page
   const menu=bar.querySelector('.sb-mobile'),nav=bar.querySelector('#sb-links')
-  const names=[...bar.querySelectorAll('[data-en]')].map(node=>[node,node.textContent])
+  const names=[...bar.querySelectorAll('[data-en]'),...document.querySelectorAll('.path31 [data-en]')].map(node=>[node,node.textContent])
   const links=[...nav.querySelectorAll('a')]
   const wide=matchMedia('(min-width: 1031px)')
   const active=()=>{
@@ -62,7 +62,7 @@
      e.preventDefault()
      if(location.hash!==link.hash && location.search){
        const dest=new URL(location.href)
-       for(const k of ['view','field','frame','study','run','nr'])dest.searchParams.delete(k)
+       for(const k of ['view','field','frame','study','run','nr','sample'])dest.searchParams.delete(k)
        const oldURL=location.href
        dest.hash=link.hash
        history.pushState(history.state,'',dest)
