@@ -6,7 +6,7 @@
       "id": "gwlab-v1.7",
       "kind": "local-legacy-bundle",
       "path": "legacy/gwlab-v1.7.html",
-      "sha256": "b7271419e9fff9009892c87dcc57363a787b07adc6eb244e940bcfe71654b759"
+      "sha256": "edf431f3f479dd0d51c98f7fa5b96471bdcd01cfd14a4099fbd90a6e7b681ca5"
     },
     {
       "id": "gwosc-catalog",
@@ -536,6 +536,34 @@
       "url": "https://doi.org/10.5281/zenodo.18317623",
       "method": "https://pybhpt.readthedocs.io/en/latest/notebooks/waveform.html",
       "reproduce": "https://github.com/iphysresearch/gwlab/blob/main/tests/emri-grid-report.py"
+    },
+    {
+      "id": "NR30",
+      "kind": "Single-host MPI replays, TCP probe and six-rank continuation",
+      "url": "https://github.com/iphysresearch/gwlab/tree/main/nr/run30",
+      "engine": "https://arxiv.org/abs/2409.10383",
+      "path": "nr/mpi30.json",
+      "sha256": "01b568b5fdad2b36b08d01d4b50c34fc037b3ec955d244074a5eea0fc8964d77"
+    },
+    {
+      "id": "Inclined-Kerr-pro",
+      "kind": "Adiabatic three-frequency Kerr trajectory and truncated Teukolsky modes",
+      "url": "https://arxiv.org/abs/gr-qc/0509101",
+      "engine": "https://doi.org/10.5281/zenodo.18317623",
+      "path": "emri/inclined-pro.json",
+      "sha256": "e129c7a4b3e7668c701a0e230d84dfc0c8db77b2bb886ca192db7812773dccf6",
+      "audit": "emri/inclined-validation.json",
+      "generator": "emri/kerr_inclined.py"
+    },
+    {
+      "id": "Inclined-Kerr-retro",
+      "kind": "Adiabatic three-frequency Kerr trajectory and truncated Teukolsky modes",
+      "url": "https://arxiv.org/abs/gr-qc/0509101",
+      "engine": "https://doi.org/10.5281/zenodo.18317623",
+      "path": "emri/inclined-retro.json",
+      "sha256": "d8ef76689c678c1eec7b5835a2a3ffb35b42bbd545ceda47d7d9caea05c8cef4",
+      "audit": "emri/inclined-validation.json",
+      "generator": "emri/kerr_inclined.py"
     }
   ]
 }

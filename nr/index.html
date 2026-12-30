@@ -7,8 +7,8 @@
 <link rel="icon" href="../gw.svg">
 <link rel="stylesheet" href="style.css">
 <script type="module" src="nr.mjs"></script>
-<script src="../locale/runtime.js"></script><script src="../locale/public-en.js"></script><script src="../nr/en.js"></script><link rel="stylesheet" href="../locale/ui.css"><link rel="stylesheet" href="../components/sitebar.css"><script defer src="../components/sitebar.js"></script></head>
-<body><div id="sitebar" data-page="nr" translate="no">
+<script src="../locale/runtime.js"></script><script src="../locale/public-en.js"></script><script src="../nr/en.js"></script><link rel="stylesheet" href="../locale/ui.css"><link rel="stylesheet" href="../components/sitebar.css"><link rel="stylesheet" href="../components/lab30.css"><script defer src="../components/catalog30.js"></script><script defer src="../components/sitebar.js"></script></head>
+<body><div id="sitebar" data-page="nr" data-base="../" translate="no">
  <div class="sb-inner">
   <a href="../" class="sb-brand" aria-label="GWLab"><img src="../gw.svg" width="33" height="33" alt="">GWLab</a>
   <button type="button" class="sb-mobile" aria-controls="sb-links" aria-expanded="false">
@@ -16,17 +16,21 @@
     <span data-en="Explore">导航</span>
   </button>
   <div role="navigation" aria-label="GWLab" id="sb-links">
+   <a href="../lab/" data-route29="labdir"><svg viewBox="0 0 18 18" width="16" height="16" aria-hidden="true"><path d="M2 2h5v5H2zM11 2h5v5h-5zM2 11h5v5H2zM11 11h5v5h-5z"/></svg><span data-en="Workspace">实验工作区</span></a>
    <a href="../workspace.html#solar" data-route29="solar" data-en="3D scenes">三维场景</a>
    <a href="../workspace.html#ground" class="sb-shortcut" data-route29="ground" data-en="Ground detectors">地基探测</a>
    <a href="../workspace.html#space" class="sb-shortcut" data-route29="space" data-en="Space detectors">空基探测</a>
    <a href="../workspace.html#gw150914" data-route29="gw150914">GW150914</a>
-   <a href="../nr/" data-route29="nr" data-en="Numerical relativity">数值相对论</a>
+   <a href="../nr/" data-route29="nr" data-en="NR" title="Numerical relativity">数值相对论</a>
    <a href="../tdi/" data-route29="tdi">TDI</a>
    <a href="../emri/?preset=kerr" data-route29="emri">EMRI</a>
    <a href="../workspace.html#inference" data-route29="inference" data-en="Inference">科学推断</a>
-   <a href="../sources/" data-route29="sources" data-en="References">数据与文献</a>
-   <a href="../workspace.html#teach" class="sb-shortcut" data-route29="teach" data-en="Workspace">实验工作区</a>
+   <a href="../sources/" data-route29="sources" data-en="Sources">数据与文献</a>
+   <a href="../workspace.html#teach" class="sb-shortcut" data-route29="teach" data-en="Event studies">事件研究</a>
   </div>
+  <button type="button" id="sb-search" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k" aria-label="查找实验">
+   <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><circle cx="8" cy="8" r="5.7"/><path d="m12.5 12.5 5 5"/></svg>
+  </button>
   <span class="sb-slot"></span>
  </div>
 </div>
@@ -41,6 +45,10 @@
  </div>
  <p id="error" role="status">正在读取核验记录…</p>
  <div id="body" hidden>
+ <div class="versions" translate="no">
+  <button id="current30" aria-pressed="true"></button>
+  <button id="baseline29" aria-pressed="false"></button>
+ </div>
  <div class="columns">
   <section class="plot">
    <small>01 &nbsp; / &nbsp; MPI × <span id="ranks"></span></small>
@@ -57,7 +65,22 @@
    <p>点为实际输出，连线仅辅助阅读。时间与间距以总质量 M 为单位，间距依赖坐标规范。此段独立演化尚未到达并合。</p>
    <a href="../workspace.html?view=merger&amp;field=mots&amp;frame=769&amp;study=restart#gw150914">回看前一段重启实验 ↗</a>
   </section>
-  <section>
+  <section id="comparison30" translate="no">
+   <small>02 &nbsp; / &nbsp; MPI &nbsp; · &nbsp; FP64</small>
+   <h2 id="title30"></h2>
+   <label for="case30" id="test30"></label>
+   <select id="case30"></select>
+   <div id="result30" role="status"></div>
+   <table>
+    <caption id="caption30"></caption>
+    <thead><tr><th id="mesh30"></th><th id="inner30"></th><th id="ghost30"></th></tr></thead>
+    <tbody id="deltas30"></tbody>
+   </table>
+   <p id="change30"></p><p id="explain30"></p>
+   <p id="method30"></p>
+   <p id="tcp30"></p>
+  </section>
+  <section id="comparison29" hidden>
    <small>02 &nbsp; / &nbsp; RESTART</small>
    <h2>重启后，数值解还一致吗？</h2>
    <label for="branch">对照实验</label>
@@ -105,7 +128,9 @@
  </section>
  </div>
  <footer>
-  <a href="results.json">核验记录 · JSON</a>
+  <a href="mpi30.json">NR30 · JSON</a>
+  <a href="https://github.com/iphysresearch/gwlab/tree/main/nr/run30">NR30 · MPI &amp; Slurm ↗</a>
+  <a href="results.json">NR29 · 核验记录 · JSON</a>
   <a href="https://github.com/iphysresearch/gwlab/tree/main/nr/run29">MPI 复算与 Slurm 脚本 ↗</a>
   <a href="https://arxiv.org/abs/2409.10383">Zhu et al. · AthenaK ↗</a>
   <a href="../sources/#nr">数据与文献 ↗</a>

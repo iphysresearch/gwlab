@@ -1,0 +1,167 @@
+{
+  "schema": "gwlab-kerr-inclined-validation/1",
+  "code": "pybhpt 1.1.1",
+  "method": "https://arxiv.org/abs/2102.02713",
+  "reproduction": "https://github.com/iphysresearch/gwlab/blob/main/tests/emri-inclined-check.py",
+  "convention": "Detector-frame masses. Coordinate-time angular frequencies in inverse M. No fit of amplitude, phase or time.",
+  "checks": "Each orbit at days 0, 31.71 and 89.75. Independent geodesic, signed mode and angular solves at the interpolated parameters. Frequencies integrated by independent quadrature of the same interpolant. Orbit tested at 101 points on each frozen geodesic.",
+  "truncation": "Local series with 241 points. Compare (7,11,16) against (8,13,19) at 512 samples, holding the starting phases fixed. Response comparison uses a 4 s and a 2 s rendering grid with identical links.",
+  "warning": "At retrograde day 89.75 the high-resolution reference solve warned about the infinity boundary for m=0,k=9,n=-14 near zero frequency. AUTO and MST checks gave mode amplitude below 1e-25. The browser tables prune mode pairs only below 1e-8 across all knots.",
+  "limits": "First-order, adiabatic and nonresonant. The local checks do not bound cumulative phase or detector errors over 90 days. No post-adiabatic phase, plunge or instrument noise.",
+  "cases": {
+    "pro": {
+      "sha256": "e129c7a4b3e7668c701a0e230d84dfc0c8db77b2bb886ca192db7812773dccf6",
+      "pairs": 1944,
+      "days": 90,
+      "cut": [
+        7,
+        11,
+        16
+      ],
+      "residual": 5.425349058896245e-11,
+      "initial": [
+        9.000000000000043,
+        0.21999999999999492,
+        0.7000000000000002
+      ],
+      "final": [
+        8.697294482524876,
+        0.20852168071870775,
+        0.6996392920419356
+      ],
+      "cycles": [
+        6070.963158285456,
+        8569.121885409635,
+        8992.53974950404
+      ],
+      "checks": [
+        {
+          "day": 0,
+          "maxPhaseRad": 0,
+          "maxFrequency": 1.8735013540549517e-16,
+          "strainRelativeError": 7.670729045549855e-7,
+          "higherTruncationRMS": 0.001213179066044023,
+          "rateTruncationDifference": 0.00003466449187751222,
+          "maxCoordinateDifference": 2.3092638912203256e-14
+        },
+        {
+          "day": 31.71,
+          "maxPhaseRad": 3.637978807091713e-12,
+          "maxFrequency": 1.6167622796103842e-15,
+          "strainRelativeError": 0.0000014815829531581608,
+          "higherTruncationRMS": 0.0006553352891346796,
+          "rateTruncationDifference": 0.000035989752061041566,
+          "maxCoordinateDifference": 4.085620730620576e-14
+        },
+        {
+          "day": 89.75,
+          "maxPhaseRad": 2.1827872842550278e-11,
+          "maxFrequency": 2.983724378680108e-16,
+          "strainRelativeError": 8.234543981664663e-7,
+          "higherTruncationRMS": 0.0007515999866213376,
+          "rateTruncationDifference": 0.000038810818346775845,
+          "maxCoordinateDifference": 3.019806626980426e-14
+        }
+      ],
+      "channels": {
+        "12": {
+          "time": 14400,
+          "jump": 0,
+          "responseStepRMS": 4.113652540377992e-12
+        },
+        "A": {
+          "time": 1296000,
+          "jump": 0,
+          "responseStepRMS": 6.452007170351553e-12
+        },
+        "E": {
+          "time": 5184000,
+          "jump": 0,
+          "responseStepRMS": 1.9089427202743946e-11
+        },
+        "T": {
+          "time": 7761600,
+          "jump": 0,
+          "responseStepRMS": 9.36944378173802e-9
+        }
+      }
+    },
+    "retro": {
+      "sha256": "d8ef76689c678c1eec7b5835a2a3ffb35b42bbd545ceda47d7d9caea05c8cef4",
+      "pairs": 2096,
+      "days": 90,
+      "cut": [
+        7,
+        11,
+        16
+      ],
+      "residual": 2.184741276778368e-11,
+      "initial": [
+        12.000000000000032,
+        0.2699999999999975,
+        -0.6500000000000001
+      ],
+      "final": [
+        11.828987678656093,
+        0.2643513535337895,
+        -0.6500869210948516
+      ],
+      "cycles": [
+        3728.449797676121,
+        5769.710485548575,
+        -5620.76067075269
+      ],
+      "checks": [
+        {
+          "day": 0,
+          "maxPhaseRad": 0,
+          "maxFrequency": 1.5439038936193583e-16,
+          "strainRelativeError": 0.000001002615723124616,
+          "higherTruncationRMS": 0.0021930588589235164,
+          "rateTruncationDifference": 0.000013498349277851326,
+          "maxCoordinateDifference": 2.842170943040401e-14
+        },
+        {
+          "day": 31.71,
+          "maxPhaseRad": 3.637978807091713e-12,
+          "maxFrequency": 2.463307335887066e-16,
+          "strainRelativeError": 3.382342813662022e-7,
+          "higherTruncationRMS": 0.001199351506227955,
+          "rateTruncationDifference": 0.000013715605589773408,
+          "maxCoordinateDifference": 5.3290705182007514e-14
+        },
+        {
+          "day": 89.75,
+          "maxPhaseRad": 3.637978807091713e-12,
+          "maxFrequency": 3.469446951953614e-17,
+          "strainRelativeError": 1.5377672049689682e-7,
+          "higherTruncationRMS": 0.0003043566108313049,
+          "rateTruncationDifference": 0.00001414252967894061,
+          "maxCoordinateDifference": 2.6645352591003757e-14
+        }
+      ],
+      "channels": {
+        "12": {
+          "time": 14400,
+          "jump": 0,
+          "responseStepRMS": 1.8469789840837894e-12
+        },
+        "A": {
+          "time": 1296000,
+          "jump": 0,
+          "responseStepRMS": 3.71356170037294e-11
+        },
+        "E": {
+          "time": 5184000,
+          "jump": 0,
+          "responseStepRMS": 2.5077016706098886e-11
+        },
+        "T": {
+          "time": 7761600,
+          "jump": 0,
+          "responseStepRMS": 2.5623352447525206e-8
+        }
+      }
+    }
+  }
+}

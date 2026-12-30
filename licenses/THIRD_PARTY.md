@@ -93,3 +93,9 @@ FEW V2 Kerr fluxes follow the FEW terms above. Reference modes were computed wit
 [Single-node AthenaK MPI tests](../nr/results.json) report a continuation and restart checks by domain decomposition. [Replication scripts](https://github.com/iphysresearch/gwlab/tree/main/nr/run29) include the cluster preparation steps.
 
 [pybhpt 1.1.1](https://doi.org/10.5281/zenodo.18317623) was used offline to generate the finite-order equatorial Kerr mode tables. [Methods, domains and independent comparisons](../emri/validation.json). [Reproduction](https://github.com/iphysresearch/gwlab/blob/main/tests/emri-grid-report.py). The mode generator requires a separate local installation of pybhpt.
+
+## NR30
+
+[Single-host MPI restart checks](../nr/mpi30.json) and [reproduction scripts](https://github.com/iphysresearch/gwlab/tree/main/nr/run30).
+[Inclined Kerr inspirals](../emri/inclined.html) use local [pybhpt](https://doi.org/10.5281/zenodo.18317623) calculations.
+See [Drasco and Hughes](https://arxiv.org/abs/gr-qc/0509101) for the generic-orbit frequency-domain formalism and [validation](../emri/inclined-validation.json) for the tested domain.

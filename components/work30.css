@@ -1,0 +1,65 @@
+/* The global destination bar owns site navigation. This strip only switches
+   experiment and scene state that belongs to the live WebGL context. */
+html[data-embedded] #gw{--experiment-head:48px;--ink30:#cce0ed;--border30:#213c4f}
+html[data-embedded] #gw.roaming #gw-header{height:var(--experiment-head)}
+html[data-embedded] #gw #gw-header{border-bottom:1px solid var(--border30);background:#081927;gap:10px;padding-inline:clamp(12px,2.6vw,42px)}
+html[data-embedded] #gw #gw-header .r-workspace-menu{order:-1;margin-left:0;min-width:0}
+html[data-embedded] #gw #gw-header .r-workspace-menu .r-menu-panel{left:0;right:auto;width:min(334px,94vw);grid-template-columns:1fr 1fr;padding:12px}
+html[data-embedded] #gw #gw-header .r-menu-panel{border-radius:12px;background:#091d2c;border:1px solid #2b4759;max-height:calc(100dvh - 70px);overflow-y:auto;overscroll-behavior:contain}
+html[data-embedded] #gw #gw-header .r-menu-panel .tdi26link{padding:9px 10px;color:#95e6f6;text-decoration:none;border:none;background:none;font-size:14px}
+html[data-embedded] #gw #gw-header .r-menu-panel :is(a,button){border-radius:7px;font-weight:500;line-height:1.4;min-height:38px}
+html[data-embedded] #gw #gw-header .r-menu-panel #gw-r-teach{grid-column:auto}
+html[data-embedded] #gw #gw-header .r-menu-panel .tdi26link:hover{background:#163649}
+html[data-embedded] #gw #gw-header #gw-current{display:block;max-width:none;min-width:0;margin:0;border:0;font-weight:600;letter-spacing:.005em;color:#dcf3ff;font-size:15px}
+html[data-embedded] #gw #gw-header .r-workspace-menu summary{padding:6px 9px;min-width:0;background:#0e2b3d;border:1px solid #25485f}
+html[data-embedded] #gw #gw-header summary{border-radius:6px;color:#b5cedf;font-size:14px}
+html[data-embedded] #gw #gw-header .r-scene-menu{margin-left:auto}
+html[data-embedded] #gw:not(.roaming) #gw-header #gw-nav{justify-content:center;gap:clamp(5px,1.1vw,17px)}
+html[data-embedded] #gw #gw-header #gw-nav button{background:transparent;border:none;position:relative;color:#adcadc;box-shadow:none}
+html[data-embedded] #gw #gw-header #gw-nav :is(button.on,button:hover){color:#8ce9ff}
+html[data-embedded] #gw #gw-header #gw-nav button.on::after{position:absolute;content:"";height:2px;bottom:0;left:12%;right:12%;background:#8ae5f4}
+html[data-embedded] #gw #gw-u :is(.u-tab,.u-nav button,.u-nav select){border-radius:7px;font-weight:520}
+html[data-embedded] #gw #gw-u .u-nav{min-height:62px;padding-block:10px}
+html[data-embedded] #gw #gw-u .u-tab.u-tab-main{height:38px;min-height:0;background:transparent;border-color:transparent;color:#b1c9d8}
+html[data-embedded] #gw #gw-u .u-tab.u-tab-main:is(.on,:hover){color:#b8f4ff;background:#123449;border-bottom-color:transparent}
+html[data-embedded] #gw #gw-u .u-step{display:none}
+html[data-embedded] #gw #gw-u .u-route17{border:0;min-height:0;padding:0 0 10px}
+html[data-embedded] #gw #gw-u .u-route17 strong{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+html[data-embedded] #gw #gw-u button:not(:disabled){cursor:pointer}
+html[data-embedded] #gw #gw-u-control button{color:#bde6f0;border-color:#34556a}
+html[data-embedded] #gw #gw-u-control button:disabled{opacity:.48}
+html[data-embedded] #gw #gw-u :is(.u-grid,.u-nav){border-color:#284459}
+html[data-embedded] #gw :is(#gw-u,#gw-j,#gw-i,#gw-d,#gw-c){background-color:#071623}
+html[data-embedded] #gw :is(#gw-u,#gw-j,#gw-i,#gw-d,#gw-c) h2{letter-spacing:-.012em}
+html[data-embedded] #gw :is(.r-scope,.u-panel,.gw-evtop,.r-menu-panel) :is(button,select){border-radius:7px}
+html[data-embedded] #gw :is(button,summary,a):focus-visible{outline:2px solid #81e1f7;outline-offset:2px}
+@media(max-width:900px){
+ html[data-embedded] #gw #gw-header{padding-inline:11px;gap:4px}
+ html[data-embedded] #gw #gw-header .r-workspace-menu .r-menu-panel{left:8px;top:46px}
+ html[data-embedded] #gw #gw-header .r-scene-menu{margin-left:auto}
+ html[data-embedded] #gw:not(.roaming) #gw-header .r-tool-menu{margin-left:auto}
+ html[data-embedded] #gw #gw-header summary,html[data-embedded] #gw #gw-header #gw-current{font-size:13px}
+ html[data-embedded] #gw:not(.roaming) #gw-header #gw-nav{gap:0}
+ html[data-embedded] #gw #gw-u .u-nav{flex-wrap:wrap;gap:8px}
+}
+@media(max-width:740px){
+ html[data-embedded] #gw #gw-u #gw-u-control{justify-content:space-between;gap:8px;flex-wrap:wrap}
+ html[data-embedded] #gw #gw-u #gw-u-mainnav17{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:3px;margin-bottom:6px}
+ html[data-embedded] #gw #gw-u .u-tab.u-tab-main{white-space:normal;height:auto;min-height:37px;padding-inline:2px;line-height:1.2}
+ html[data-embedded] #gw #gw-u .u-tab-main span:last-child{font-size:clamp(11px,3.1vw,13px)}
+ html[data-embedded] #gw #gw-u #gw-u-control :is(select,button){font-size:12px;min-width:0;max-width:38%;padding:5px 6px}
+ html[data-embedded] #gw #gw-u .u-route17{padding:0}
+}
+@media(max-width:540px){
+ html[data-embedded] #gw #gw-header{padding-inline:7px}
+ html[data-embedded] #gw #gw-header summary{gap:7px;padding:8px 5px;font-size:12px}
+ html[data-embedded] #gw #gw-header #gw-current{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ html[data-embedded] #gw #gw-header .r-workspace-menu summary{max-width:43vw}
+ html[data-embedded] #gw #gw-header .r-workspace-menu summary:after{flex:none}
+ html[data-embedded] #gw #gw-header summary:after{width:5px;height:5px}
+}
+html[data-embedded] #gw .r-workspace-menu .tdi26link{grid-column:1/-1}
+@media(max-width:640px){
+ html[lang=en] #gw.roaming #gw-r-marks button{width:23%;white-space:normal;line-height:1.04;font-size:10px;padding:1px 0}
+ html[lang=en] #gw.roaming .r-track{margin-inline:26px}
+}

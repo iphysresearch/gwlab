@@ -74,3 +74,29 @@ html[data-gw-page] :is(#export,#save,#sideExport):hover{background:#19425d;borde
  #sitebar .sb-brand img{width:25px;height:25px}
  #sitebar #sb-links a{font-size:13px}
 }
+/* Site destinations stay separate from local instrument controls. */
+#sitebar {background:#07131ffc;border-color:#243847}
+#sitebar .sb-inner{gap:clamp(12px,2.1vw,32px);max-width:1510px}
+#sitebar #sb-links{gap:clamp(13px,1.9vw,32px)}
+#sitebar #sb-links a{font-size:14px;color:#b5c7d7}
+#sitebar #sb-links a:is(:hover,[aria-current]){color:#a1edfc}
+#sitebar #sb-links a[aria-current]::after{background:#79def3}
+#sitebar .sb-slot{min-width:auto}
+#sitebar #gw-language{background:transparent;border-color:#354c5f;border-radius:20px;height:33px}
+#sitebar #sb-search{display:inline-flex;align-items:center;width:33px;height:33px;min-width:33px;justify-content:center;background:transparent;color:#c2d9e8;padding:0;border:none;border-radius:100%;margin:0 -6px 0 0}
+#sitebar #sb-search:hover,#sitebar #gw-language:hover{background:#142e40}
+#sitebar :is(#sb-links,#sb-search) svg{flex:none;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#sitebar #sb-links a[data-route29=labdir] svg{color:var(--sb-accent)}
+@media(min-width:1031px) and (max-width:1160px){
+ #sitebar .sb-inner{padding:0 24px;gap:12px}
+ #sitebar #sb-links{gap:16px}
+ #sitebar #sb-links a{font-size:13px}
+}
+@media(max-width:1030px){#sitebar .sb-inner{gap:10px}#sitebar #sb-links{gap:0 12px}}
+@media(max-width:460px){
+ #sitebar .sb-inner{gap:6px;padding:0 10px}
+ #sitebar #sb-search{margin:0}
+ #sitebar .sb-mobile{padding-inline:7px}
+ #sitebar #gw-language{padding-inline:8px}
+}
+@media(max-width:360px){#sitebar .sb-mobile svg{display:none}#sitebar #gw-language svg{display:none}#sitebar #sb-links a{font-size:12px}}

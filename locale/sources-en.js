@@ -152,3 +152,12 @@ window.GWEnglish.add({
  "核验数据 · NR29": "NR29 comparison data",
  "MPI 与 Slurm": "MPI and Slurm"
 })
+
+window.GWEnglish.add({
+  "倾斜 Kerr 轨道同时追踪径向、极向与方位角相位。两个 90 天样例采用有限谐波截断和绝热演化。核验范围仅限所列参数与采样点。": "Inclined Kerr orbits track the radial, polar and azimuthal phases. The two 90-day examples use a finite mode sum and adiabatic evolution. Checks apply only to the listed parameters and epochs.",
+  "倾斜轨道与太极响应": "Inclined orbits and Taiji",
+  "数值核验": "Numerical checks",
+  "NR30 记录了单机 MPI 重分区、跨检查点复算及六进程延续演化。两版使用的边界处理不同，复现性与物理收敛性需分别评估。": "NR30 records single-host MPI repartitioning, checkpoint replays and a six-rank continuation. The two versions handle boundaries differently. Reproducibility and physical convergence require separate tests.",
+  "查看重分区实验": "Explore repartitioning",
+  "复算与集群脚本": "Replication and cluster scripts"
+})

@@ -11,8 +11,8 @@
   const wide=matchMedia('(min-width: 1031px)')
   const active=()=>{
     const current=page==='workspace'?(location.hash.slice(1)||'teach'):page
-    const route=page!=='workspace'?page:['lab','roam','classic','ground','space','solar'].includes(current)?'solar':
-      ['chain','joint','teach','discovery'].includes(current)?'inference':current
+    const route=page==='lab'?'labdir':page!=='workspace'?page:['lab','roam','classic','ground','space','solar'].includes(current)?'solar':
+      ['chain','joint','teach','discovery'].includes(current)?'labdir':current
     const named=links.find(a=>a.dataset.route29===current)
     const chosen=!wide.matches&&named?named:links.find(a=>a.dataset.route29===route)
     for(const a of links){
@@ -26,6 +26,10 @@
     const en=window.GWEnglish.lang==='en'
     for(const [el,zh] of names)el.textContent=en?el.dataset.en:zh
     nav.setAttribute('aria-label',en?'Main navigation':'全站导航')
+    const search=bar.querySelector('#sb-search')
+    const tip=en?'Find an experiment':'查找实验'
+    search.title=tip+'  ·  '+(/Mac/.test(navigator.platform)?'⌘ K':'Ctrl K')
+    search.setAttribute('aria-label',tip)
     menu.title=en?'Browse experiments':'选择实验'
   }
   const toggle=open=>{
@@ -42,6 +46,7 @@
   window.addEventListener('blur',()=>toggle(false))
   wide.addEventListener('change',()=>{toggle(false);active()})
   window.addEventListener('hashchange',active)
+  window.addEventListener('popstate',active)
   window.addEventListener('pageshow',active)
   window.addEventListener('gw-route',active)
   window.addEventListener('gw-language',labels)
@@ -55,6 +60,15 @@
      const frame=document.getElementById('gw20-legacy')
      if(frame?.dataset.ready!=='true')return
      e.preventDefault()
+     if(location.hash!==link.hash && location.search){
+       const dest=new URL(location.href)
+       for(const k of ['view','field','frame','study','run','nr'])dest.searchParams.delete(k)
+       const oldURL=location.href
+       dest.hash=link.hash
+       history.pushState(history.state,'',dest)
+       window.dispatchEvent(new HashChangeEvent('hashchange',{oldURL,newURL:dest.href}))
+       return
+     }
      if(location.hash===link.hash){
        frame.contentWindow.dispatchEvent(new Event('hashchange'))
      }else location.hash=link.hash
@@ -63,6 +77,45 @@
    }
   }
   nav.addEventListener('click',()=>toggle(false))
+  const catalog=window.GWCatalog30
+  if(catalog){
+   catalog.setup(bar,()=>toggle(false))
+   window.addEventListener('gw-route',catalog.track)
+   window.addEventListener('hashchange',catalog.track)
+   window.addEventListener('popstate',catalog.track)
+   window.addEventListener('pageshow',catalog.track)
+  }
+  if(page==='home'){
+   const buttons=bar.ownerDocument.querySelectorAll('.topics30 button')
+   for(const button of buttons)button.addEventListener('click',()=>{
+    const k=button.dataset.filter
+    for(const b of buttons)b.setAttribute('aria-pressed',String(b===button))
+    for(const item of document.querySelectorAll('#gallery [data-topic]'))item.hidden=k!=='all'&&k!==item.dataset.topic
+   })
+  }
+  if(page==='sources'){
+   const input=document.getElementById('ref-query'),counts=document.getElementById('ref-count')
+   const records=[...document.querySelectorAll('main section[id]')].map(section=>{
+    const link=document.querySelector('main nav a[href="#'+section.id+'"]')
+    return {section,link,raw:section.textContent,urls:[...section.querySelectorAll('a')].map(a=>a.href)}
+   })
+   function find(){
+    const words=input.value.toLowerCase().trim().split(/\s+/)
+    let n=0
+    for(const {section,link,raw,urls} of records){
+     const corpus=[raw,section.id,section.textContent,...urls].join(' ').toLowerCase()
+     const visible=words.every(w=>corpus.includes(w))
+     if(link)link.hidden=!visible
+     section.hidden=!visible
+     if(visible)n++
+    }
+    counts.textContent=n? n+' / '+records.length : (window.GWEnglish.lang==='en'?'No results':'未找到匹配项')
+   }
+   input.oninput=find
+   window.addEventListener('gw-language',find)
+   window.addEventListener('hashchange',()=>{if(location.hash){input.value='';find()}})
+   find()
+  }
   labels();active()
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start)

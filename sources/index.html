@@ -41,8 +41,8 @@ body{font-size:15px}
 i{margin-right:8px}
 }
 </style>
-<script src="../locale/runtime.js"></script><script src="../locale/public-en.js"></script><script src="../locale/sources-en.js"></script><link rel="stylesheet" href="../locale/ui.css"><link rel="stylesheet" href="../components/sitebar.css"><script defer src="../components/sitebar.js"></script></head>
-<body id="top"><div id="sitebar" data-page="sources" translate="no">
+<script src="../locale/runtime.js"></script><script src="../locale/public-en.js"></script><script src="../locale/sources-en.js"></script><link rel="stylesheet" href="../locale/ui.css"><link rel="stylesheet" href="../components/sitebar.css"><link rel="stylesheet" href="../components/lab30.css"><script defer src="../components/catalog30.js"></script><script defer src="../components/sitebar.js"></script></head>
+<body id="top"><div id="sitebar" data-page="sources" data-base="../" translate="no">
  <div class="sb-inner">
   <a href="../" class="sb-brand" aria-label="GWLab"><img src="../gw.svg" width="33" height="33" alt="">GWLab</a>
   <button type="button" class="sb-mobile" aria-controls="sb-links" aria-expanded="false">
@@ -50,17 +50,21 @@ i{margin-right:8px}
     <span data-en="Explore">导航</span>
   </button>
   <div role="navigation" aria-label="GWLab" id="sb-links">
+   <a href="../lab/" data-route29="labdir"><svg viewBox="0 0 18 18" width="16" height="16" aria-hidden="true"><path d="M2 2h5v5H2zM11 2h5v5h-5zM2 11h5v5H2zM11 11h5v5h-5z"/></svg><span data-en="Workspace">实验工作区</span></a>
    <a href="../workspace.html#solar" data-route29="solar" data-en="3D scenes">三维场景</a>
    <a href="../workspace.html#ground" class="sb-shortcut" data-route29="ground" data-en="Ground detectors">地基探测</a>
    <a href="../workspace.html#space" class="sb-shortcut" data-route29="space" data-en="Space detectors">空基探测</a>
    <a href="../workspace.html#gw150914" data-route29="gw150914">GW150914</a>
-   <a href="../nr/" data-route29="nr" data-en="Numerical relativity">数值相对论</a>
+   <a href="../nr/" data-route29="nr" data-en="NR" title="Numerical relativity">数值相对论</a>
    <a href="../tdi/" data-route29="tdi">TDI</a>
    <a href="../emri/?preset=kerr" data-route29="emri">EMRI</a>
    <a href="../workspace.html#inference" data-route29="inference" data-en="Inference">科学推断</a>
-   <a href="../sources/" data-route29="sources" data-en="References">数据与文献</a>
-   <a href="../workspace.html#teach" class="sb-shortcut" data-route29="teach" data-en="Workspace">实验工作区</a>
+   <a href="../sources/" data-route29="sources" data-en="Sources">数据与文献</a>
+   <a href="../workspace.html#teach" class="sb-shortcut" data-route29="teach" data-en="Event studies">事件研究</a>
   </div>
+  <button type="button" id="sb-search" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k" aria-label="查找实验">
+   <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><circle cx="8" cy="8" r="5.7"/><path d="m12.5 12.5 5 5"/></svg>
+  </button>
   <span class="sb-slot"></span>
  </div>
 </div>
@@ -69,6 +73,7 @@ i{margin-right:8px}
 <main>
 <h1>数据、文献与许可</h1>
 <p>沿着实验查找原始数据、计算方法和适用范围。引用实验结果时，请同时注明原始作者、数据版本和所做的处理。</p>
+<label class="reference-search"><input type="search" id="ref-query" placeholder="查找数据、方法、作者或 DOI" aria-label="查找文献"><output id="ref-count" translate="no"></output></label>
 <div class="grid">
 <nav aria-label="按实验查找">
 <a href="#solar"><i>01</i>太阳系</a>
@@ -106,6 +111,8 @@ i{margin-right:8px}
 </section>
 <section id="emri">
 <div class="head"><h2><i>04</i>极端质量比旋近 · EMRI</h2><a href="../emri/">探索相对论轨道 ↗</a></div>
+<p>倾斜 Kerr 轨道同时追踪径向、极向与方位角相位。两个 90 天样例采用有限谐波截断和绝热演化。核验范围仅限所列参数与采样点。</p>
+<div class="links"><a href="../emri/inclined.html">倾斜轨道与太极响应</a><a href="../emri/inclined-validation.json">数值核验</a><a href="https://arxiv.org/abs/gr-qc/0509101">Drasco &amp; Hughes · Kerr</a><a href="https://doi.org/10.5281/zenodo.18317623">pybhpt</a></div>
 <p>非自旋基准按 <a href="https://arxiv.org/pdf/1506.04742#page=3">Hopper 等（2015），式 2.3–2.7</a> 积分 Schwarzschild 束缚测地线。慢演化采用 <a href="https://doi.org/10.5281/zenodo.15624459">Chapman-Bird 等发布的 FEW 数据 V2</a> 中的通量表。本页各波形快照仅描述选中轨道附近的短时信号，不保证相隔较远的快照之间相位相干。</p>
 <div class="links"><a href="https://arxiv.org/abs/2104.04582">Katz 等 · FEW §IV A</a><a href="https://arxiv.org/abs/gr-qc/0607007">Babak 等 · 近似波形</a><a href="../emri/FEW-LICENSE.txt">FEW · MIT 许可</a></div>
 <p><a href="../emri/?preset=kerr">Kerr 旋近与太极响应</a> 采用赤道束缚偏心测地线，视线倾角只改变投影。绝热演化使用 FEW V2 的 KerrEccEqFluxData.h5 通量，止于分界轨道外侧。支持在已验证范围内插值 Teukolsky 模式，或导入指定轨道的本地直算。截断模式快照、绝热轨道和四极矩近似分别标注。</p>
@@ -121,6 +128,8 @@ i{margin-right:8px}
 </section>
 <section id="nr">
 <div class="head"><h2><i>06</i>数值相对论与强场成像</h2><a href="../workspace.html?view=merger&amp;field=dynamic&amp;frame=773#gw150914">查看动态度规 ↗</a></div>
+<p>NR30 记录了单机 MPI 重分区、跨检查点复算及六进程延续演化。两版使用的边界处理不同，复现性与物理收敛性需分别评估。</p>
+<div class="links"><a href="../nr/">查看重分区实验</a><a href="../nr/mpi30.json">NR30 · JSON</a><a href="https://github.com/iphysresearch/gwlab/tree/main/nr/run30">复算与集群脚本</a></div>
 <p>三组 SpEC 模拟由 SXS 合作组发布，按 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> 使用。站点对视界和辐射等序列进行重采样、缩放和时轴映射。模拟视图展示坐标相关的几何和光线传播，双站探测器未直接拍摄黑洞图像。</p>
 <div class="links"><a href="https://doi.org/10.5281/zenodo.1215528">Kidder 等 · 0305 v1 Lev6</a><a href="https://doi.org/10.5281/zenodo.1214859">Blackman 等 · 0180 v1 Lev4</a><a href="https://doi.org/10.5281/zenodo.1214432">Kidder 等 · 0306 v1 Lev4</a></div>
 <p>体积度规来自独立的 <a href="https://github.com/iphysresearch/gwlab/blob/main/nr/STUDY.md">AthenaK 短程 Z4c 演化</a>。作为对照，<a href="https://doi.org/10.1088/1361-6382/adfffa">Radice 等的 GW150914 教程</a>提供 <a href="https://github.com/dradice/athenak-tutorial-gw150914/tree/1a343eac9ec82aa1e7bad26f80799b7ae32cc38b/data">N128、N192 的 CCE 波形（CC0）</a>。这些远区应变模式不能补全长时程近区度规。</p>
