@@ -1,4 +1,4 @@
-"""GWLab v3.2 assembly. Data are built separately. CI only needs Python."""
+"""GWLab v3.3 assembly. Data are built separately. CI only needs Python."""
 import re,base64,hashlib,json,shutil,sys,subprocess
 from pathlib import Path
 from nr.assemble import install
@@ -241,7 +241,7 @@ See [Drasco and Hughes](https://arxiv.org/abs/gr-qc/0509101) for the generic-orb
 
 [Phase checks](../emri/phase31.json) used [KerrGeoPy](https://github.com/BlackHolePerturbationToolkit/KerrGeoPy) and pybhpt offline. The [workspace](../lab/) uses the same released GWOSC data and Triangle Simulator ephemeris as the detector experiments. Details and provenance are on the [sources page](../sources/).
 """)
-    doc['release']='v3.2'
+    doc['release']='v3.3'
     def cite3(name,path,kind,url,**details):
         doc['sources'].append(dict(id=name,path=path,kind=kind,url=url,
             sha256=hashlib.sha256((out/path).read_bytes()).hexdigest(),**details))
@@ -265,6 +265,30 @@ See [Drasco and Hughes](https://arxiv.org/abs/gr-qc/0509101) for the generic-orb
     cite3('GWTC-1-timing','events/timing-background.json','Off-event timing comparisons for the 13 GWOSC strain streams',
           'https://gwosc.org/GWTC-1/',references=['https://arxiv.org/abs/1908.11170','https://arxiv.org/abs/1709.09660'],
           license='CC-BY-4.0',credit='GWOSC, LIGO Scientific Collaboration and Virgo Collaboration',method='events/METHODS.md')
+    cite3('Galactic-binaries','network/population33.mjs','EM binaries and selected COSMIC CEb60 systems. Weak-source angular cubature.',
+        'https://doi.org/10.5281/zenodo.13872540',license='CC-BY-4.0',
+        references=['https://doi.org/10.3847/1538-4357/ad2068','https://arxiv.org/abs/1103.2354','https://arxiv.org/abs/2409.15230'],
+        input_sha256='20fbd16742cca34b1b5cffd403e10a5f7ba2621b4ad35c3629e496becf9f8a62',
+        credit='Delfavero et al. (2024), Kupfer et al. (2024), Kilic et al. (2011)',method='network/population33.md')
+    cite3('Galactic-covariance','network/covariance33.mjs','Anisotropic six-channel Galactic covariance and cumulative localization',
+        'https://arxiv.org/abs/2609.16477',references=['https://arxiv.org/abs/'+n for n in
+        ['1803.01944','gr-qc/0504112','2009.03476']],method='network/COVARIANCE33.md')
+    gwtc=json.loads((out/'events/gwtc3.json').read_bytes())
+    if gwtc['schema']!='gwlab.gwtc3/1' or len(gwtc['events'])!=90:
+        raise ValueError('Incomplete GWTC-3 catalog')
+    records={}
+    for event in gwtc['events']:
+        for kind,suffix in [('pe','-pe.json'),('strain','.json')]:
+            if event.get(kind):
+                records[event['name']+suffix]=event[kind]['sha256']
+    actual={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in (out/'events/records').glob('*.json')}
+    if len(records)!=91 or records!=actual:
+        raise ValueError('Missing or modified GWTC-3 records')
+    cite3('GWTC-3','events/gwtc3.json','O1–O3 catalog, 89 projected posteriors and two O3b strain events',
+        'https://gwosc.org/GWTC-3/',references=['https://doi.org/10.7935/b024-1886','https://arxiv.org/abs/2111.03606',
+        'https://doi.org/10.5281/zenodo.6513631','https://doi.org/10.5281/zenodo.5546663'],
+        license='CC-BY-4.0',credit='GWOSC and the LIGO, Virgo and KAGRA collaborations',method='events/GWTC3.md',
+        records='events/records/',index=gwtc['sources'])
     catalog=json.loads((out/'events/catalog.json').read_bytes())
     if catalog['schema']!='gwlab.events/1' or len(catalog['events'])!=5 or sum(len(e['files']) for e in catalog['events'])!=13:
         raise ValueError('Incomplete GWOSC comparison set')
@@ -275,7 +299,11 @@ See [Drasco and Hughes](https://arxiv.org/abs/gr-qc/0509101) for the generic-orb
             method='events/METHODS.md',originals=event['files'])
     with p.open('a',encoding='utf-8') as fp:
         fp.write("""
-## GWLab v3.2
+## GWLab v3.3
+
+[Galactic binaries](../network/galaxy.html) includes [Delfavero et al.](https://doi.org/10.5281/zenodo.13872540) synthetic binaries and [Kupfer et al.](https://doi.org/10.3847/1538-4357/ad2068) EM measurements under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Sample cuts, coordinate conversion and angular compression](../network/population33.md) · [Time-dependent cross-spectra and localization](../network/COVARIANCE33.md).
+
+[GWTC-3](../events/gwtc3.html) uses public LIGO, Virgo and KAGRA data from [GWOSC](https://gwosc.org/GWTC-3/), [GWTC-2.1](https://doi.org/10.5281/zenodo.6513631) and [GWTC-3](https://doi.org/10.5281/zenodo.5546663) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Projected posteriors, time-series processing and data quality](../events/GWTC3.md) · [File provenance](../events/gwtc3.json).
 
 [All-sky maps](../network/sky.html) show predictions for three source models. [Methods and citations](../network/SCIENCE32.md). The [star table](../network/stars32.mjs) is adapted from [HYG v4.1](https://github.com/astronexus/HYG-Database/tree/c7f7f883fe678cc7680169a50ccd7dcc49b060ce/hyg) by David Nash / Astronexus. The filtered, rotated, quantized table is shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 
@@ -286,6 +314,6 @@ See [Drasco and Hughes](https://arxiv.org/abs/gr-qc/0509101) for the generic-orb
     dump(s,doc)
     subprocess.run([sys.executable,str(base/'manifest20.py'),str(out)],check=True)
     release=json.loads((out/'RELEASE.json').read_bytes())
-    dump(out/'ROLLBACK.json',dict(schema='gwlab.rollback.v2',current=dict(version='v3.2',manifest_sha256=release['manifest']['sha256']),
-        previous=dict(commit='33320400aaf81fd0b07825d58b4d54256cff4096',path='https://github.com/iphysresearch/gwlab/tree/v3.1'),
+    dump(out/'ROLLBACK.json',dict(schema='gwlab.rollback.v2',current=dict(version='v3.3',manifest_sha256=release['manifest']['sha256']),
+        previous=dict(commit='594349d523e44d52a1163290b852951a1625d5f8',path='https://github.com/iphysresearch/gwlab/tree/v3.2'),
         original='https://github.com/iphysresearch/iphysresearch.github.io/tree/eaa39b12d5cf9650435b33c86258e01072b11881/gwlab'))

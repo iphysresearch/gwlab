@@ -157,3 +157,16 @@ for engine in chromium firefox; do
   for name in sky32 events32; do BROWSER=$engine node "tests/$name.cjs" http://127.0.0.1:8000/; done
 done
 ```
+
+## v3.3 银河系双星与 GWTC-3 / Galactic binaries and GWTC-3
+
+静态构建校验 GWTC-3 目录中的 91 个文件。构建和回归不需要下载原始 HDF5。离线科学数据的来源、筛选、再生成和模型验证分别见 [双白矮星](static/network/population33.md)、[复协方差](static/network/COVARIANCE33.md)、[事件目录](static/events/GWTC3.md)。
+
+The build verifies the hashes of the 91 generated GWTC-3 records. Neither build nor regression requires original HDF5 files. To check the additional modules against the served site, run the following commands in the test environment described above.
+
+```sh
+for name in population33 covariance33 galaxy33 gwtc33; do node "tests/$name-model.cjs"; done
+for engine in chromium firefox; do
+  for name in galaxy33 gwtc33; do BROWSER=$engine node "tests/$name.cjs" http://127.0.0.1:8000/; done
+done
+```

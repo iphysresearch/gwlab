@@ -138,6 +138,10 @@ jobs:
               for model in science32 globe32 atlas32 events32; do node "tests/$model-model.cjs"; done
               tests+=(sky32 events32)
             fi
+            if [[ -f tests/galaxy33.cjs ]]; then
+              for model in population33 covariance33 galaxy33 gwtc33; do node "tests/$model-model.cjs"; done
+              tests+=(galaxy33 gwtc33)
+            fi
             for test in "${tests[@]}"; do
               if [[ "$BROWSER" == firefox ]]; then
                 xvfb-run -a node "tests/$test.cjs" "$site"

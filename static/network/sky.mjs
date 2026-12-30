@@ -15,7 +15,7 @@ const clamp=(x,l,h)=>Math.max(l,Math.min(h,x))
 const round=(x,p=6)=>+x.toFixed(p)
 const params=[
  ['frequency','参考频率 f₂','Frequency f₂',.1,100,.001,1000,'mHz'],
- ['amplitude','参考应变 h₀','Strain h₀',.05,10,.01,1e21,'×10⁻²¹'],
+ ['amplitude','参考应变 h₀','Strain h₀',.01,10,.01,1e21,'×10⁻²¹'],
  ['inclination','倾角 ι','Inclination ι',0,180,1,1,'°'],
  ['psi','偏振角 ψ','Polarization ψ',0,180,1,1,'°'],
  ['mass','红移啁啾质量','Redshifted ℳ',.1,1000,.1,1,'M☉','chirp'],
@@ -53,6 +53,14 @@ function url(orbit=false){
 }
 function sync(save=true){
  $('orbitLink').href=url(true)
+ const galaxy=new URL('./galaxy.html',location.href)
+ galaxy.search=new URL(url()).search
+ const p=galaxy.searchParams
+ p.set('source',p.get('binary')||'custom');p.set('returned','1')
+ p.set('mode',p.get('skyMode')||'network');p.delete('skyMode')
+ for(const k of ['binary','kind','layer','nx','metric','mass','ecc'])p.delete(k)
+ $('galaxyLink').href=galaxy.href
+ $('galaxyLink').textContent=o.kind==='tone'?tr('银河系双星定位 ↗','Galactic binaries ↗'):tr('按 f₂ 查看单频定位 ↗','Tone localization at f₂ ↗')
  if(save)history.replaceState(null,'',url())
 }
 function note(text){

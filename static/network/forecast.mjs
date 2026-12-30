@@ -88,6 +88,9 @@ export function receiver(id,basis,duration,middle){
        }
      }
    }
+   // A correlated network must whiten the complex channels together,
+   // before forming a Gram matrix. This view is reused at the next epoch.
+   if(fisher===null)return channels
    if(sample&&sample.pattern){
      let tt=0
      for(let k=0;k<4;k++)tt+=channels[k]**2+channels[k+10]**2

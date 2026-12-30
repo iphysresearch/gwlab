@@ -34,7 +34,7 @@ const report={site:root.href,errors:[],pages:[],passed:false}
   await link('labdir').click()
   await get('lab-query').waitFor()
   const rows=p.locator('#lib-results .lib-link')
-  assert.equal(await rows.count(),32)
+  assert.equal(await rows.count(),34)
   await layout('library-zh')
   await lang.click()
   await get('lab-query').fill('inclined Kerr')
