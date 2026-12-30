@@ -1,0 +1,33 @@
+<div id="gw-restart">
+ <div class="z-title"><b>断点之后，数值解还一致吗？</b>
+  <a class="cite27" href="../components/nr/evidence/run28.json" target="_blank" rel="noopener">原始核验记录 ↗</a>
+  <a class="cite27" href="https://github.com/iphysresearch/gwlab/tree/main/nr/run28" target="_blank" rel="noopener">复算方法 ↗</a></div>
+ <div class="z-grid">
+  <article>
+   <header><strong>移动网格块数</strong><span id="gw-r28-duration"></span></header>
+   <canvas id="gw-r28-plot" aria-label="网格块数随坐标时间的变化"></canvas>
+   <input id="gw-r28-frame" aria-label="演化切片" type="range" min="0" step="1">
+   <output id="gw-r28-frameinfo"></output>
+   <p id="gw-r28-cost"></p>
+   <p>横轴为独立短程演化的坐标时间。穿刺点间距依赖坐标，不能直接解释为视界间的固有距离或探测器时间。</p>
+  </article>
+  <article>
+   <header><strong>重启分支</strong><select id="gw-r28-branch" aria-label="重启分支"></select></header>
+   <output id="gw-r28-stamp"></output>
+   <div class="r28-read"><strong id="gw-r28-compare"></strong><div id="gw-r28-check"></div><div id="gw-r28-tracker"></div><div id="gw-r28-fine"></div></div>
+   <p>将重启分支与连续演化的同一步比较。检查有效区的 22 个单精度 Z4c 场，并对指定分支核对含幽灵区的双精度细网格场摘要。</p>
+   <p id="gw-r28-ablate"></p>
+  </article>
+ </div>
+ <article>
+  <header><strong>长旋近资源预检</strong>
+   <label>初始网格 <select id="gw-r28-mesh"></select></label>
+   <label>内存 GB <input type="number" id="gw-r28-ram" min="1" max="1000000" value="512"></label>
+   <label>存储 GB <input type="number" id="gw-r28-disk" min="1" max="100000000" value="4096"></label>
+   <label>场输出间隔 <select id="gw-r28-stride"><option>10</option><option selected>50</option><option>100</option><option>250</option></select> M</label>
+  </header>
+  <output id="gw-r28-budget"></output>
+  <p class="z-caution" id="gw-r28-warning"></p>
+  <p>按初始网格估算 3000 M，保留三代检查点。未计后续加密、临时缓冲区和通信开销。尚未完成该长时程演化，重启一致性也不能证明物理解收敛。</p>
+ </article>
+</div>

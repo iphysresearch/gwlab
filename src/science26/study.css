@@ -20,3 +20,10 @@
 .tdi26link:hover{text-decoration:underline}
 .tdi26link[hidden]{display:none}
 #gw #gw-zsurface.z-drift{color:#ffc2a1;border-color:#f58a70;background:#302329}
+#gw-restart{border-top:1px solid #2a465a;padding-top:20px;scroll-margin-top:68px}
+#gw #gw-restart input[type=range]{width:100%}
+#gw #gw-restart input[type=number]{width:6em;color:#dfedf6;background:#102738;border:1px solid #416078;border-radius:5px;padding:6px}
+#gw #gw-restart output{display:block;color:#b4e4f2;margin:10px 0;font-variant-numeric:tabular-nums}
+.r28-read{background:#061322;border-radius:8px;padding:12px 18px;line-height:1.85;font-variant-numeric:tabular-nums}
+#gw .r28-read strong{font-size:19px;color:#ffc27c}
+#gw .r28-read strong[data-exact=true]{color:#81efd0}

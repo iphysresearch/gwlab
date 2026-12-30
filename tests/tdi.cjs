@@ -6,7 +6,7 @@ async function test(){
  const url=new URL('tdi/',process.argv[2]).href
  if(out)fs.mkdirSync(out,{recursive:true})
  const b=await (ff?firefox:chromium).launch({headless:process.env.HEADED!=='1',...ff?{}:{channel:process.env.CHROME_CHANNEL}})
- const p=await b.newPage({viewport:{width:1440,height:960},reducedMotion:'reduce'})
+ const p=await b.newPage({locale:'zh-CN',viewport:{width:1440,height:960},reducedMotion:'reduce'})
  const report={url,version:b.version(),errors:[],views:[],rms:{},passed:false}
  p.on('pageerror',e=>report.errors.push(e.message))
  p.on('response',r=>{if(r.status()>=400)report.errors.push([r.status(),r.url()])})

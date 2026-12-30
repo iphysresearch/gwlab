@@ -9,7 +9,7 @@ const report={url,passed:false,errors:[],views:[]}
  const b=await(ff?firefox:chromium).launch({headless:process.env.HEADED!=='1',...ff?{}:{channel:process.env.CHROME_CHANNEL}})
  if(out)fs.mkdirSync(out,{recursive:true})
  report.browser=b.version()
- const page=await b.newPage({viewport:{width:1440,height:1010},reducedMotion:'reduce'})
+ const page=await b.newPage({locale:'zh-CN',viewport:{width:1440,height:1010},reducedMotion:'reduce'})
  page.setDefaultTimeout(100000)
  page.on('pageerror',e=>report.errors.push(e.message))
  page.on('response',r=>{if(r.status()>=400)report.errors.push([r.url(),r.status()])})

@@ -18,7 +18,7 @@ const set=(locator,value)=>locator.evaluate((e,x)=>{
  })
  if(out)fs.mkdirSync(out,{recursive:true})
  report.browser=browser.version()
- const page=await browser.newPage({viewport:{width:1460,height:1080},reducedMotion:'reduce'})
+ const page=await browser.newPage({locale:'zh-CN',viewport:{width:1460,height:1080},reducedMotion:'reduce'})
  page.setDefaultTimeout(60000)
  page.on('pageerror',e=>report.errors.push(e.message.slice(0,220)))
  page.on('response',r=>{if(r.status()>=400)report.errors.push([r.status(),r.url()])})

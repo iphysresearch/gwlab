@@ -76,7 +76,7 @@ async function exercise(encoded) {
       {firefoxUserPrefs:{'webgl.force-enabled':true}})
   });
   try {
-    const page = await browser.newPage();
+    const page = await browser.newPage({locale:'zh-CN'});
     const errors = [];
     page.on('pageerror', e=>errors.push(e.message));
     page.setDefaultTimeout(120000);

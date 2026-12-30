@@ -17,7 +17,7 @@ const n=s=>Number(s.trim().replaceAll('−','-').replace(/^\+/,''))
 ;(async()=>{
  const browser=await (fox?firefox:chromium).launch(fox?{headless:process.env.HEADED!=='1',firefoxUserPrefs:{'webgl.force-enabled':true}}:{headless:true,channel:process.env.CHROME_CHANNEL,args:['--enable-unsafe-swiftshader']})
  result.browser=browser.version()
- const page=await browser.newPage({viewport:{width:1480,height:1060},deviceScaleFactor:1})
+ const page=await browser.newPage({locale:'zh-CN',viewport:{width:1480,height:1060},deviceScaleFactor:1})
  page.setDefaultTimeout(30000)
  page.on('console',msg=>{if(msg.type()==='error')result.errors.push(msg.text().slice(0,320))})
  page.on('pageerror',err=>result.errors.push(String(err).slice(0,320)))

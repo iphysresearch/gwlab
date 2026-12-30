@@ -8,7 +8,7 @@ const url=new URL('workspace.html?view=merger&field=mots&frame=769#gw150914',bas
 const report={url,frames:[],errors:[],passed:false}
 ;(async()=>{
  const b=await (ff?firefox:chromium).launch(ff?{headless:process.env.HEADED!=='1',firefoxUserPrefs:{'webgl.force-enabled':true}}:{channel:process.env.CHROME_CHANNEL,args:['--enable-unsafe-swiftshader']})
- const page=await b.newPage({viewport:{width:1460,height:1080}})
+ const page=await b.newPage({locale:'zh-CN',viewport:{width:1460,height:1080}})
  if(out)fs.mkdirSync(out,{recursive:true})
  report.browser=b.version()
  page.setDefaultTimeout(120000)

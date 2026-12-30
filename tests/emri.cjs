@@ -8,7 +8,7 @@ const fox=process.env.BROWSER==='firefox'
 const report={url,widths:[],errors:[],passed:false}
 ;(async()=>{
  const b=await (fox?firefox:chromium).launch({headless:process.env.HEADED!=='1',...fox?{}:{channel:process.env.CHROME_CHANNEL}})
- const page=await b.newPage({viewport:{width:1440,height:1000},reducedMotion:'reduce'})
+ const page=await b.newPage({locale:'zh-CN',viewport:{width:1440,height:1000},reducedMotion:'reduce'})
  report.version=b.version()
  page.on('pageerror',e=>report.errors.push(e.message))
  const el=k=>page.locator('#'+k)

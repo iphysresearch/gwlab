@@ -8,7 +8,7 @@ const report={site:base.href,errors:[],passed:false}
 ;(async()=>{
  const b=await (ff?firefox:chromium).launch(ff?{headless:process.env.HEADED!=='1',firefoxUserPrefs:{'webgl.force-enabled':true}}:{channel:process.env.CHROME_CHANNEL,args:['--enable-unsafe-swiftshader']})
  if(out)fs.mkdirSync(out,{recursive:true})
- const p=await b.newPage({viewport:{width:1370,height:850}})
+ const p=await b.newPage({locale:'zh-CN',viewport:{width:1370,height:850}})
  report.browser=b.version()
  p.setDefaultTimeout(55000)
  p.on('pageerror',e=>report.errors.push(e.message.slice(0,240)))

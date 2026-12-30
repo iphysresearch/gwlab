@@ -1,7 +1,7 @@
 // v1.1: the complete site, terrain, buildings and arms share one TT-gauge
 // deformation matrix. `display` is an explicit visual exaggeration only.
 // +x / −z 两臂用不同颜色标识，色彩与光点速度不代表激光波长或实际传播时间。
-function gwSite3d(scene) {
+function gwSite3d(scene,embedded=false) {
   const T = THREE, pi = Math.PI, h = .52;
   const deform = globalThis.groundDeformation11;
   const group = (parent,x=0,y=0,z=0,ry=0) => {
@@ -223,7 +223,14 @@ function gwSite3d(scene) {
       spark.scale.setScalar(.86+.09*Math.cos(phase));
     };
   }
-  const alongX=arm(0,0x23e5ff,0xc3fbff,1);
+  // A single moving two-mirror assembly replaces the X-arm proxy in the tour.
+  // The site itself, including the Y arm, still uses the original strain tensor.
+  const alongX=embedded?()=>{}:arm(0,0x23e5ff,0xc3fbff,1);
+  if(embedded){
+    box(origin,pavement,4,.042,0,7.92,.082,.53)
+    box(origin,blue,8.11,.068,0,1.07,.129,1.07)
+    hall(origin,8.476,0,.32,.72,.55)
+  }
   const alongZ=arm(pi/2,0xff9c31,0xffeba7,-1);
   flush();
   // Apply the same local TT-gauge transform to every object below `base`.
@@ -239,6 +246,11 @@ function gwSite3d(scene) {
   }
   return s=>{
     setDeformation(s);
+    if(embedded){
+      base.visible=s.reveal<1
+      base.matrix.elements[13]=-s.reveal*s.reveal*19
+      base.matrixWorldNeedsUpdate=true
+    }
     // The global matrix already moves the arm pipes and their end stations.
     // Keep this callback for laser pulse animation only, avoiding double strain.
     alongX(0,s.phase);alongZ(0,s.phase);

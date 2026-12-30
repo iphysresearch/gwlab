@@ -15,7 +15,7 @@ async function main() {
       {firefoxUserPrefs:{'webgl.force-enabled':true}})
   });
   try {
-    const page = await browser.newPage({viewport:{width:1400,height:900}});
+    const page = await browser.newPage({locale:'zh-CN',viewport:{width:1400,height:900}});
     page.setDefaultTimeout(120000);
     const errors = [];
     page.on('pageerror', error=>errors.push(error.message));

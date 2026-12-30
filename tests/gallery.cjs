@@ -15,10 +15,10 @@ const cases = [
   ['./workspace.html?view=merger&field=curved&frame=754#gw150914',
    '#gw-mcanvas[data-mode=curved][data-frame="754"][data-nr-status=ready]'],
   ['./workspace.html?view=dwd#inference', '#gw-dwd-scale'],
-  ['./emri/', '#lab:not([hidden]) #orbitView'],
+  ['./emri/?preset=kerr', '#lab:not([hidden]) #orbitView'],
   ['./tdi/instrument.html', '#lab[aria-busy=false] #triangle'],
-  ['./workspace.html?view=merger&field=mots&frame=769#gw150914',
-   '#gw-mcanvas[data-mode=mots][data-frame="769"][data-nr-status=ready]']
+  ['./workspace.html?view=merger&field=enn&frame=752#gw150914',
+   '#gw-mcanvas[data-mode=enn][data-frame="752"][data-nr-status=ready]']
 ]
 
 async function main(){
@@ -34,7 +34,7 @@ async function main(){
   })
   const report = {origin:base.href,engine,version:browser.version(),widths:[],links:[],failures:[]}
   try{
-    const page = await browser.newPage()
+    const page = await browser.newPage({locale:'zh-CN'})
     page.setDefaultTimeout(120000)
     page.on('pageerror',e=>report.failures.push(e.message.slice(0,240)))
     page.on('response',r=>{
@@ -93,7 +93,7 @@ async function main(){
         await page.locator(selector).waitFor()
         if(href==='./tdi/')await page.locator('#paths button').first().waitFor()
         if(href==='./tdi/instrument.html')assert.equal(await page.locator('#measurements tr').count(),6)
-        if(href==='./emri/')await page.locator('#save:enabled').waitFor()
+        if(href==='./emri/?preset=kerr')await page.locator('#save:enabled').waitFor()
       }else{
         await page.locator('iframe[data-ready=true]').waitFor()
         await frame.locator(selector).waitFor()

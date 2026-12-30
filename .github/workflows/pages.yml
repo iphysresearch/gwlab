@@ -102,6 +102,12 @@ jobs:
               node tests/tdi-instrument-model.cjs
               node tests/emri-model.cjs
               tests+=(amr tdi-instrument emri journey)
+              if [[ -f tests/locale.cjs && -f dist/components/nr/evidence/run28.json ]]; then
+                python3 -B nr/run28/verify.py
+                node tests/tdi-control-model.cjs
+                node tests/emri-kerr-model.cjs
+                tests+=(tdi-control tdi-locales emri-kerr locale)
+              fi
             fi
             for test in "${tests[@]}"; do
               if [[ "$BROWSER" == firefox ]]; then

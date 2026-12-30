@@ -75,3 +75,23 @@ header{background:#06111f}
 @media(max-width:390px){.matrices{grid-template-columns:1fr}.mapkey{gap:6px}.mapkey span:before{width:10px}.chain h2{font-size:15px}.chain select{font-size:13px;padding:3px 5px}}
 .subtraction{margin-top:8px}.subtraction span{font-size:12px;color:var(--teal)}
 @media(max-width:440px){h1{font-size:min(6.8vw,27px)}#triangle #light{font-size:21px}#triangle #beat{font-size:17px}.subtraction{gap:1px 8px}}
+.feedback{border:1px solid #295068;background:#091c2e;border-radius:16px;margin:16px 0 0;padding:20px 23px;scroll-margin-top:12px}
+.feedback-top{border-bottom:1px solid #244558;padding-bottom:13px}
+.feedback h3{color:#d3e9fa;font-size:16px;font-weight:550;margin:0}
+.feedback p{color:#a8c2d5;font-size:13px;line-height:1.65;margin:9px 0}
+.feedback select{font-size:13px;padding:6px 8px;max-width:100%}
+.feedback canvas{height:154px;width:100%;display:block;background:#061524;border-radius:8px}
+.feedback .slider{margin:9px 0}
+.feedback>.scroll{margin:12px 0;border-top:1px solid #294255;padding-top:8px}
+.feedback .scroll table{min-width:830px}
+.pair28{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4%;padding-top:16px}
+.pair28>section{min-width:0}
+.grid28{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;font-size:12px;color:#8eabbf;margin-top:9px}
+.grid28 output{display:block;color:#e5f7ff;font-size:15px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.tags28{justify-content:flex-start;font-size:12px;min-height:39px;gap:12px}
+.tags28 span{color:#59e5ed}.tags28 span:last-child{color:#ffc07c}
+#lockInfo.warning{color:#ffba76}#clockInfo{color:#8be1dc}
+.readouts table td{font-variant-numeric:tabular-nums}
+@media(max-width:940px){.pair28{grid-template-columns:1fr;gap:16px}.pair28 section+section{border-top:1px solid #1d3a50;padding-top:19px}}
+@media(max-width:620px){.feedback{padding:14px}.feedback .row{flex-wrap:wrap}.feedback select,.grid28 output{font-size:12px}.grid28{font-size:11px}.tags28{gap:7px;font-size:11px}.feedback .slider{font-size:12px}}
+@media(max-width:490px){header nav a[href="#feedback"]{display:none}}

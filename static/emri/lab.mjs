@@ -1,11 +1,14 @@
-import {tau,tSun,geodesic,cycles,samples,windowed,spectrum,clamp,inspiral,table,fluxFile,fluxSHA} from './model.mjs'
+import {kerrSHA,teukSHA,kerrFlux,separatrix} from './kerr.mjs'
+import {incident,response} from './response.mjs'
+import {ephemeris,orbitSHA,D} from '../tdi/model.mjs'
+import {tau,tSun,geodesic,cycles,samples,spectrum,clamp,inspiral,table,fluxFile,fluxSHA} from './model.mjs'
 import {orbitArt,axes} from './plot.mjs'
 
 const el=id=>document.getElementById(id),write=(id,value)=>{const k=el(id);if(k.textContent!==value)k.textContent=value}
 const pressed=(e,b)=>e.setAttribute('aria-pressed',String(b))
 const number=k=>+el(k).value
-const fields=['p','e','mass','mu','distance','inclination']
-const presets={flower:[10,.55,6,10,1000,42],whirl:[7.75,.61,6,10,1000,30],wide:[22,.41,6,10,1000,52]}
+const fields=['p','e','mass','mu','distance','inclination','spin']
+const presets={kerr:[8,.35,6,10,1000,42,.7],flower:[10,.55,6,10,1000,42,0],whirl:[7.75,.61,6,10,1000,30,0],wide:[22,.41,6,10,1000,52,0]}
 const view={tilt:.86,yaw:.51,newton:false}
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
 const short=x=>x>=1000?Math.round(x).toString():x>=100?x.toFixed(1):x>=10?x.toFixed(2):x.toPrecision(3)
@@ -14,19 +17,21 @@ const fmt=(x,n=3)=>x.toFixed(n)
 let f,params,curve,geodesics,trajectory,state,art,readings,epochAt,signalAt
 let running=false,animation=0,mark=0,tick=0,mode='time',bin=0,power
 function setup(){
- const e=number('e')
- el('p').min=(Math.ceil((6+2*e+.45)*20-1e-7)/20).toFixed(2)
- params={mass:10**number('mass'),mu:number('mu'),p:number('p'),e,distance:number('distance'),inclination:number('inclination')}
+ const e=number('e'),spin=number('spin'),edge=separatrix(spin,e)
+ el('p').min=(Math.ceil((edge+.45)*20-1e-7)/20).toFixed(2)
+ params={spin,mass:10**number('mass'),mu:number('mu'),p:number('p'),e,distance:number('distance'),inclination:number('inclination')}
  const {p,mass,mu,distance,inclination}=params
+ write('geometry',spin?'Kerr · '+(spin>0?'顺行':'逆行'):'Schwarzschild · 无自旋')
+ write('spinText',spin.toFixed(2))
  write('pText',fmt(p,2));write('eText',fmt(e,2))
  write('massText',short(mass/1e4)+' 万 M☉');write('muText',mu+' M☉')
  write('distanceText',distance+' Mpc');write('inclinationText',inclination+'°')
- write('margin','稳定边界 pₛ = '+fmt(6+2*e,2)+'　初始余量 '+fmt(p-6-2*e,2))
+ write('margin','稳定边界 pₛ = '+fmt(edge,2)+'　初始余量 '+fmt(p-edge,2))
  write('ratio','质量比 μ/M = '+(mu/mass).toExponential(2).replace('-','−')+'　·　探测器系')
  for(const b of document.querySelectorAll('[data-preset]'))pressed(b,presets[b.dataset.preset].every((x,i)=>x===number(fields[i])))
 }
 function updateTrack(){
- trajectory=inspiral(f,params.p,params.e)
+ trajectory=inspiral(params.spin?fluxK:f,params.p,params.e,300,params.spin)
  el('epoch').value=0
 }
 function epoch(){
@@ -35,7 +40,7 @@ function epoch(){
  const k=Math.max(1,trajectory.findIndex(s=>s.time>=t)),a=trajectory[k-1],b=trajectory[k],d=(t-a.time)/(b.time-a.time)
  const p=a.p+d*(b.p-a.p),e=a.e+d*(b.e-a.e),maxDays=maxTime*scale/86400
  state={p,e,seconds:t*scale,scale}
- geodesics=geodesic(p,e)
+ geodesics=geodesic(p,e,1024,params.spin)
  write('pNow','p = '+fmt(p,3));write('eNow','e = '+fmt(e,3))
  write('epochText','第 '+short(t*scale/86400)+' 天')
  write('stopTime',short(maxDays)+' 天 · 模型截止')
@@ -128,14 +133,24 @@ function paint(){
  el('cursor').value=Math.round(tick)
  el('cursor').setAttribute('aria-valuetext',el('stamp').textContent)
  if(mode==='time')signal()
+ paintResponse()
 }
 function render(){
  epoch();orbit()
- readings=windowed(geodesics,params)
+ const allowed=params.spin===.7&&params.p===8&&params.e===.35&&number('epoch')===0
+ el('switchModel').hidden=!allowed
+ const use=allowed&&teuk
+ write('switchModel',use?'对照四极近似':'恢复 Teukolsky')
+ pressed(el('switchModel'),use)
+ write('waveModel',use?'Teukolsky · 204 组谐波':'局部四极近似')
+ el('strain').dataset.model=use?'teukolsky':'kludge'
+ readings=incident(geodesics,params,use?modes:null)
+ computeResponse()
  wave();signal();paint()
 }
 function playing(on){
  running=on
+ write('runDetector',on?'暂停':'播放')
  cancelAnimationFrame(animation);write('play',on?'暂停':'播放')
  if(on){
   if(tick>=samples)tick=0
@@ -156,13 +171,15 @@ function setView(){
  view.tilt=.86;view.yaw=.51
 }
 function setPreset(name,lesson=false){
+ if(name==='kerr'&&!fluxK)return loadKerr(()=>setPreset(name,lesson))
+ teuk=true
  playing(false)
  presets[name].forEach((x,i)=>{if(i===0)el('p').min='6';el(fields[i]).value=x})
  tick=name==='flower'&&!lesson?samples*.629:0
  setView();view.newton=lesson&&name==='flower';pressed(el('kepler'),view.newton);el('keyOrbit').hidden=!view.newton
  mode=name==='wide'&&lesson?'fft':'time';pressed(el('time'),mode==='time');pressed(el('fft'),mode==='fft')
  setup();updateTrack();render()
- write('lessonText',lesson?{flower:'实验 01 · 已叠加同参数的牛顿椭圆。',whirl:'实验 02 · 已切到近心绕转轨道。',wide:'实验 03 · 已显示频谱。'}[name]:'')
+ write('lessonText',lesson?{kerr:'实验 04 · 已切换至 Teukolsky 波形。',flower:'实验 01 · 已叠加同参数的牛顿椭圆。',whirl:'实验 02 · 已切到近心绕转轨道。',wide:'实验 03 · 已显示频谱。'}[name]:'')
  if(lesson)el('lab').scrollIntoView({block:'start',behavior:reduced?'instant':'smooth'})
 }
 function download(name,rows){
@@ -172,14 +189,29 @@ function download(name,rows){
 const cols=['M_detector_Msun','mu_detector_Msun','D_L_Mpc','inclination_deg','initial_p','initial_e']
 const attrs=()=>[params.mass,params.mu,params.distance,params.inclination,params.p,params.e]
 function bind(){
+ el('switchModel').onclick=()=>{teuk=!teuk;render()}
+ el('runDetector').onclick=()=>playing(!running)
+ el('output').onclick=e=>seek(projected.position(e.offsetX)*samples)
+ el('exportPhase').onclick=()=>download('taiji-'+detector.channel,[[...cols,'spin','epoch_s','p','e','model_teukolsky','orbit_day','lon_deg','lat_deg','psi_deg','t_s','h_plus','h_cross','phase_rad_'+detector.channel,...(detector.channel.length===2?['light_time_s','retarded_receive_s']:[])],...readings.data.map((s,i)=>{
+  const v=projected.series[i]
+  return [...attrs(),params.spin,state.seconds,state.p,state.e,+(el('strain').dataset.model==='teukolsky'),detector.day,detector.lon,detector.lat,detector.psi,s.t,s.plus,s.cross,v.phase,...(v.tau?[v.tau,v.arrival]:[])]
+ })])
+ for(const k of ['lon','lat','day','psi','channel'])el(k).oninput=()=>{
+   playing(false);computeResponse();paintResponse()
+ }
  fields.forEach(k=>el(k).oninput=()=>{
-  playing(false);setup()
-  if(k==='p'||k==='e')updateTrack()
+  playing(false)
+  if(k==='spin'&&number('spin')&&!fluxK)return loadKerr(()=>el(k).oninput())
+  setup()
+  if(k==='p'||k==='e'||k==='spin')updateTrack()
   render()
  })
  document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>setPreset(b.dataset.preset))
  document.querySelectorAll('[data-lesson]').forEach(b=>b.onclick=()=>setPreset(b.dataset.lesson,true))
- el('reset').onclick=()=>setPreset('flower')
+ el('reset').onclick=()=>{
+  for(const [k,v] of Object.entries({day:120,lon:30,lat:20,psi:0,channel:'12'}))el(k).value=v
+  setPreset('flower')
+ }
  el('epoch').oninput=()=>{playing(false);tick=0;render()}
  el('track').onclick=e=>{el('epoch').value=Math.round(epochAt(e.offsetX)*1000);el('epoch').oninput()}
  el('strain').onclick=e=>{
@@ -219,21 +251,77 @@ function bind(){
   orbit();paint()
  }
  document.addEventListener('visibilitychange',()=>{if(document.hidden)playing(false)})
- el('save').onclick=()=>download('quadrupole',[[...cols,'epoch_s','p','e','window_t_s','r_over_rg','chi_rad','phi_rad','strain_plus_kludge','strain_cross_kludge'],...readings.data.map(s=>[...attrs(),state.seconds,state.p,state.e,s.t,s.r,s.chi,s.phi,s.plus,s.cross])])
- el('history').onclick=()=>download('adiabatic',[[...cols,'epoch_s','p','e','margin','rp_over_rg','ra_over_rg'],...trajectory.map(s=>[...attrs(),s.time*state.scale,s.p,s.e,s.p-6-2*s.e,s.p/(1+s.e),s.p/(1-s.e)])])
+ el('save').onclick=()=>{
+  const model=el('strain').dataset.model
+  download(model,[[...cols,'epoch_s','p','e','window_t_s','r_over_rg','chi_rad','phi_rad','strain_plus_'+model,'strain_cross_'+model,...(params.spin?['spin']:[])],...readings.data.map(s=>[...attrs(),state.seconds,state.p,state.e,s.t,s.r,s.chi,s.phi,s.plus,s.cross,...(params.spin?[params.spin]:[])])])
+ }
+ el('history').onclick=()=>download('adiabatic',[[...cols,'epoch_s','p','e','margin','rp_over_rg','ra_over_rg',...(params.spin?['spin']:[])],...trajectory.map(s=>[...attrs(),s.time*state.scale,s.p,s.e,s.p-separatrix(params.spin,s.e),s.p/(1+s.e),s.p/(1-s.e),...(params.spin?[params.spin]:[])])])
  let resize
  new ResizeObserver(()=>{cancelAnimationFrame(resize);resize=requestAnimationFrame(render)}).observe(el('lab'))
 }
-async function start(){
- const response=await fetch('./'+fluxFile)
+let constellation,detector,projected,fluxK,modes,teuk=true,busy=false
+function computeResponse(){
+ el('day').max=Math.min(362,Math.floor(364-readings.seconds/D))
+ detector={channel:el('channel').value}
+ for(const k of ['day','lon','lat','psi']){
+  detector[k]=number(k)
+  write(k+'Text',number(k)+(k==='day'?' d':'°'))
+ }
+ const series=response(readings,constellation,detector)
+ const peak=Math.max(1e-45,...series.map(v=>Math.abs(v.phase)))
+ const exp=Math.floor(Math.log10(peak)),scale=10**exp,max=peak/scale*1.08
+ const div=readings.seconds>=7200?3600:60,dur=readings.seconds/div
+ const canvas=el('output')
+ const a=axes(canvas,[0,dur],[[-max,max]],[x=>x.toFixed(dur<10?2:1),x=>x.toFixed(1)])
+ a.draw(series.map((s,i)=>[dur*i/samples,s.phase/scale]))
+ write('responseUnit','t / '+(div===60?'min':'h')+' · 10'+sup(exp)+' rad')
+ projected={series,scale,position:a.position,bg:copy(canvas)}
+ Object.assign(canvas.dataset,{channel:detector.channel,peak,model:el('strain').dataset.model})
+}
+function paintResponse(){
+ const i=Math.round(tick),v=projected.series[i]
+ const canvas=el('output'),c=canvas.getContext('2d'),w=canvas.clientWidth,h=canvas.clientHeight
+ c.drawImage(projected.bg,0,0,w,h)
+ const x=45+(w-63)*tick/samples
+ c.beginPath();c.moveTo(x,13);c.lineTo(x,h-28);c.strokeStyle='#e2f4ff';c.lineWidth=1;c.stroke()
+ write('responseValue','ΔΦ = '+fmt(v.phase/projected.scale,3))
+ write('receiveTime','t = '+clock(readings.seconds*tick/samples))
+ write('delay',v.tau?'τ = '+fmt(v.tau,6)+' s · u = '+fmt(v.arrival,2)+' s':'TDI · '+el('channel').selectedOptions[0].textContent)
+ canvas.dataset.frame=i
+}
+async function verified(url,hash){
+ const response=await fetch(url)
  if(!response.ok)throw Error('HTTP '+response.status)
  const bytes=await response.arrayBuffer()
  if(!crypto.subtle)throw Error('请使用 HTTPS 或 localhost 访问')
  const sha=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('')
- if(sha!==fluxSHA)throw Error('通量表校验失败')
+ if(sha!==hash)throw Error('通量表校验失败')
+ return bytes
+}
+async function getKerr(){
+ const [raw,m]=await Promise.all([verified('./kerr-flux.bin',kerrSHA),verified('./teukolsky.json',teukSHA)])
+ modes=JSON.parse(new TextDecoder().decode(m));fluxK=kerrFlux(raw)
+}
+async function loadKerr(next){
+ if(busy)return
+ busy=true;playing(false)
+ el('lab').inert=true;el('status').hidden=false
+ write('status','加载 Kerr 通量与 Teukolsky 模式…')
+ try{
+   await getKerr()
+   el('status').hidden=true;next()
+ }catch(err){
+   el('spin').value=0;setPreset('flower')
+   write('status','Kerr 数据不可用，已恢复零自旋。'+err.message)
+ }finally{el('lab').inert=false;busy=false}
+}
+async function start(){
+ const kerr=new URL(location.href).searchParams.get('preset')==='kerr'
+ const [bytes,sat]=await Promise.all([verified('./'+fluxFile,fluxSHA),verified('../tdi/orbit.bin',orbitSHA),kerr?getKerr():null])
+ constellation=ephemeris(sat)
  f=table(new TextDecoder().decode(bytes))
  el('lab').hidden=false
- setPreset('flower');bind();el('save').disabled=false;el('status').hidden=true
+ setPreset(kerr?'kerr':'flower');bind();el('save').disabled=false;el('status').hidden=true
  if(!reduced)playing(true)
 }
 start().catch(err=>{

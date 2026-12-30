@@ -41,7 +41,7 @@
         if(['ricci','enn','wave','rays','volume','radiation','curved','dynamic','mots'].includes(field))input(el('nrfield'),field,'change');
         if(['0180','0305','0306'].includes(nr))input(el('nrcase'),nr,'change');
         const panel=query.get('study');
-        if(['amr','long'].includes(panel)&&!el('study').hidden){
+        if(['amr','long','restart'].includes(panel)&&!el('study').hidden){
           requestAnimationFrame(()=>el(panel).scrollIntoView({block:'start'}));
         }
       }

@@ -1193,7 +1193,12 @@ function classroom10({ui,msg,analyse,visit,evidence,report,current}){
  })
  const answer=()=>{
    if(!task||!current(task.id))throw Error('请先载入本次作业。')
-   return c.submission(task,val('author'),Object.fromEntries(c.rules.map(([k])=>[k,val('ans-'+k).trim()])),val('note'))
+   const entries=c.rules.map(([k])=>{
+     const value=val('ans-'+k).trim()
+     // Keep the canonical assignment format identical in both languages.
+     return [k,['mc','area'].includes(k)&&value.toUpperCase()==='N/A'?'无':value]
+   })
+   return c.submission(task,val('author'),Object.fromEntries(entries),val('note'))
  }
  ui('submit').onclick=guard(()=>{
    const a=answer()

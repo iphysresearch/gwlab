@@ -4,7 +4,7 @@
   const finite=Number.isFinite, PI=Math.PI;
   const colors=['#ffbe6f','#7dc6e8','#b88cff','#7fe0b5','#ff7f9c','#f4df72'];
   const PARAMS=[
-    ['chirp_mass_source','\u5577\u53e6\u8d28\u91cf \ud835\udc2c / M\u2609'],
+    ['chirp_mass_source','源系啁啾质量 ℳ / M☉'],
     ['mass_1_detector','m\u2081 / M\u2609'],
     ['mass_2_detector','m\u2082 / M\u2609'],
     ['chi_eff','\u03c7eff'],

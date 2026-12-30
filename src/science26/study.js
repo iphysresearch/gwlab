@@ -54,6 +54,7 @@ function paintMots26(canvas,yaw,tilt,args){
 }
 function setupStudy26(canvas,seek,show){
  setupLong27(canvas)
+ setupRestart28(canvas)
  const moving=setupMesh27(canvas)
  const {comparison:{frames},cce}=study26
  const palette=['#ffba7c','#78e4df','#bba9ff']

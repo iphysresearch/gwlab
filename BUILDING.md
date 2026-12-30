@@ -1,6 +1,6 @@
 # 工作区构建
 
-在项目根目录运行以下命令。Python 3.9 及以上版本可直接完成 NR27 构建，全程读取仓库内的公开文件。
+在项目根目录运行以下命令。Python 3.9 及以上版本可直接完成 NR28 构建，全程读取仓库内的公开文件。
 
 ```sh
 python3 build.py --out dist
@@ -39,7 +39,7 @@ python3 build.py --baseline --out "$baseline"
 (cd "$baseline" && shasum -a 256 --check MANIFEST.sha256)
 ```
 
-## NR27 浏览器检查
+## NR28 浏览器检查
 
 本地装好 Node.js 和 Playwright 浏览器并启动上述 HTTP 服务后，以下检查会访问真实工作区和 TDI 页面。Chrome 稳定通道可设置 `CHROME_CHANNEL=chrome`。未设置时使用 Playwright 自带的 Chromium。精细光线测试耗时更长，可另设 `FULL_DETAIL=1` 运行 study.cjs。
 
@@ -51,8 +51,11 @@ node tests/sources.cjs dist
 node tests/tdi-model.cjs
 node tests/tdi-instrument-model.cjs
 node tests/emri-model.cjs
+python3 -B nr/run28/verify.py
+node tests/tdi-control-model.cjs
+node tests/emri-kerr-model.cjs
 for browser in chromium firefox; do
-  for name in smoke verify dynamic study amr tdi tdi-instrument emri journey gallery; do
+  for name in smoke verify dynamic study amr tdi tdi-instrument emri journey gallery tdi-control tdi-locales emri-kerr locale; do
     BROWSER=$browser node tests/$name.cjs http://127.0.0.1:8000/
   done
 done
@@ -66,3 +69,11 @@ done
 - [长旋近坐标相位和共同面面积](nr/long27/README.md)列出各档输入和独立复算方法。
 - EMRI 的交叉检验使用 [SciPy 参考积分](tests/emri-reference.py)。前端使用未经修改的 FEW 原始表，发布前核对其 SHA-256。
 - 联动入口使用 `journey=1`，同一标签页保存白名单内的公开模拟参数。禁用会话存储时使用 URL 传递这些参数。普通直达链接使用各自的默认设置。
+
+
+## NR28 verification
+
+- [Independent checkpoint tests and resource estimates](nr/run28/README.md) include mismatched-pair rejection on the native run directory. The static build reads the public summary.
+- [Kerr reference data](tests/emri-kerr-inputs.py) are generated offline. The release checks the flux binary and the reference modes by SHA-256. The numerical test compares those assets against fixed reference outputs.
+- The English catalogs in `static/locale/` use UTF-8 text keys. The shared runtime loads early, before rendering, and applies section-specific translations last. Keep explicit option values independent of language. Add scientific terms to the reviewed catalogs whenever labels change.
+- The browser tests check browser-language defaults, persistence, the real iframe, frame 752, live geometry, mobile layout and the NR28 evidence. Source and license records are built by `augment.py`.

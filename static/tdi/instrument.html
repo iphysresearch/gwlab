@@ -13,7 +13,7 @@
 <header><div class="wrap nav">
  <a class="logo" href="../"><img alt="" src="../gw.svg">GWLab</a>
  <a class="space" data-target="mosa" href="../workspace.html?view=mosa#space">太极 MOSA</a>
- <nav><a data-target="tdi" href="./">时延拼接 ↗</a><a class="methods-link" href="#method">测量方程</a><button disabled id="export">数据 CSV ↓</button></nav>
+ <nav><a data-target="tdi" href="./">时延拼接 ↗</a><a class="methods-link" href="#method">测量方程</a><a href="#feedback">边带与锁相</a><button disabled id="export">数据 CSV ↓</button></nav>
 </div></header>
 <main class="wrap">
  <div id="journey" hidden><b></b><span></span><a href="../workspace.html?view=mosa#space" data-target="mosa">返回 MOSA ↗</a><a href="../workspace.html#solar" data-target="solar">太阳系 ↗</a><a href="./instrument.html">独立实验</a></div>
@@ -55,6 +55,53 @@
     <p id="lesson"></p>
    </section>
   </div>
+  <section class="feedback" id="feedback">
+   <div class="row feedback-top"><h2>时钟传递与光学锁相</h2><button id="exportControl" disabled>边带与环路 CSV ↓</button></div>
+   <div class="pair28">
+    <section>
+     <div class="row"><h3>从边带恢复时钟</h3>
+      <select id="calibrate" aria-label="时钟校正方法"><option value="manual">已知注入对照</option><option value="sideband">六链路边带反演</option></select>
+     </div>
+     <p>双边带拍频给出延迟时钟差，参考边带补偿本地调制差。切换到反演后，估计结果用于全部十八路读出。</p>
+     <div id="clockKnobs"></div>
+     <div class="row tags28"><b id="clockId"></b><span>注入与恢复 / ps</span><span>差值 / fs</span></div>
+     <canvas id="clockPlot" aria-label="三时钟反演中所选时钟的注入、估计与误差"></canvas>
+     <div class="grid28"><div>恢复误差 RMS<output id="clockErr"></output></div><div>六链路闭合 RMS<output id="clockClosure"></output></div><div>组合时钟残差 RMS<output id="clockResult"></output></div></div>
+     <p id="clockInfo"></p>
+    </section>
+    <section>
+     <div class="row"><h3>从激光器如何跟踪主激光器？</h3>
+      <select id="locking" aria-label="激光锁定模式"><option value="free">六台独立</option><option value="tree">一主五从闭环</option></select>
+     </div>
+     <p>以 12 为主激光器，13、23、32 锁定本地参考，21、31 锁定远端星间拍频。选择环路可查看相应误差。</p>
+     <div id="loopKnobs"></div>
+     <div class="row tags28"><select id="servo" aria-label="选择从激光器"><option>21</option><option>13</option><option>23</option><option>31</option><option>32</option></select><span>单位阶跃</span><span>锁相误差 / rad</span></div>
+     <canvas id="lockPlot" aria-label="离散锁相环的阶跃响应和锁相误差"></canvas>
+     <div class="grid28"><div>最大极点模<output id="pole"></output></div><div>误差 RMS<output id="pllError"></output></div><div>采样峰值<output id="pllPeak"></output></div></div>
+     <p id="lockInfo" role="status"></p>
+    </section>
+   </div>
+   <div class="scroll"><table><thead><tr><th>光学平台</th><th>上边带 / rad</th><th>下边带 / rad</th><th>星间半差 / mrad</th><th>参考半差 / mrad</th><th>校正后时差 / ps</th><th>锁相误差 / rad</th></tr></thead><tbody id="sideReadouts"></tbody></table></div>
+   <div class="row"><small id="controlTime"></small><a href="#loopMethods" id="loopLink">反演与锁相方程 ↗</a></div>
+  </section>
+  <details id="loopMethods"><summary>时钟边带、PI 环路和数值边界</summary>
+   <article>
+    <h3>仅由边带测量恢复时钟</h3>
+    <p>参照 <a href="https://arxiv.org/abs/2005.02430" target="_blank" rel="noopener">Hartwig 与 Bayle（2021）</a> 的时钟差分思路，采用本实验独立实现的有限带宽反演。接收平台 ij 使用调制频率 Fᵢⱼ，循环后继方向取 2.400 GHz，反向取 2.401 GHz。q 是时钟偏差，m 是各平台独立的调制时延噪声。合成上、下边带的相位扰动，移除名义拍频和多普勒趋势。</p>
+    <div class="formula" tabindex="0">S⁺⁄⁻ᵢⱼ = Sᵢⱼ ± 2π [ Fⱼᵢ (Dᵢⱼ qⱼ − qᵢ + Dᵢⱼ mⱼᵢ) − Fᵢⱼ mᵢⱼ ] + n⁺⁄⁻</div>
+    <div class="formula" tabindex="0">R⁺⁄⁻ᵢⱼ = Rᵢⱼ ± 2π (Fᵢₖ mᵢₖ − Fᵢⱼ mᵢⱼ) + n⁺⁄⁻</div>
+    <p>星间及参考各六对边带。取每对半差，再除以 2π 得 s 和 r。取 uᵢⱼ = (rᵢₖ − rᵢⱼ)/4，去除同星调制差分项。独立的边带读出噪声 n 和共模调制误差仍留在结果中。</p>
+    <div class="formula" tabindex="0">yᵢⱼ = (sᵢⱼ − D̂ᵢⱼ uⱼᵢ + uᵢⱼ) / Fⱼᵢ ≈ D̂ᵢⱼ qⱼ − qᵢ</div>
+    <p>对 4096 s 周期记录的第 1–97 个正频率格点，用中点延迟建立六行三列复数最小二乘逆。按逐时刻的估计延迟和 16 点周期插值重建残差，迭代三次。输入只包括边带差、频率和测距，不读取注入时钟。闭合量为六路剩余时差的合并 RMS。零频共模不可观测，取三时钟均值各为零。</p>
+    <p>用估计时钟补偿 −2π fₕₑₜ q 项。通道中的时钟项包含边带估计误差。该实验假设上下边带光学增益相同，忽略边带多普勒比例修正及非线性交叉项。有限旋近窗口外无光学波形时只模拟消去公共光相位后的差分读出。未求解绝对时间同步或真实任务的宽带时钟噪声。</p>
+    <h3>五个离散光学锁相环</h3>
+    <p>示例锁定树参照 <a href="https://lisa-simulation.pages.in2p3.fr/frequency-plan/latest/locks.html" target="_blank" rel="noopener">LISA Frequency Plan</a>，离散环路借鉴 <a href="https://arxiv.org/abs/1310.2486" target="_blank" rel="noopener">Gerberding 等（2013）</a>。在已捕获、移除名义偏频的条件下，比例积分控制器驱动相位累加器。误差 e 为未校正时钟的本地参考或星间拍频相位，x 为叠加到自由激光的控制相位，u 为每步积分项。</p>
+    <div class="formula" tabindex="0">xₙ₊₁ = xₙ + uₙ + Kₚ eₙ　·　uₙ₊₁ = uₙ + Kᵢ eₙ</div>
+    <div class="formula" tabindex="0">w = 2π fₙ / 32 Hz　·　Kₚ = 2ζw　·　Kᵢ = w²　·　(z − 1)² + Kₚ(z − 1) + Kᵢ = 0</div>
+    <p>激光、平台、时钟、读出与引力波分量均经相同的线性环路传播。先在 2 Hz 网格按真实光行时采样，再用十点多项式插值驱动 32 Hz 控制器。每级舍去前 20 s，控制相位以 2 Hz 保存并作十二点延迟插值。时钟反演在锁相之后离线执行，不反馈到环内。</p>
+    <p>最大极点模达到 1 时拒绝闭环并回到独立激光。采样误差超过 π/2 时提示小信号近似失效。此模型用于基带跟踪，未模拟捕获、周跳、执行器饱和、射频电子学或抗混叠链路，环路频率用于演示，不能据此指定真实硬件参数。</p>
+   </article>
+  </details>
   <div class="observe">
    <section class="plot">
     <div class="row"><h2>二代组合输出</h2><div class="tabs"><button data-view="time">时域</button><button data-view="spectrum">幅度谱</button></div></div>
@@ -74,12 +121,12 @@
     <div id="sliders"></div>
     <div class="row control"><label for="geometry">星座</label><select id="geometry"><option value="orbit">运动臂</option><option value="frozen">静态不等臂</option><option value="equal">理想等臂</option></select></div>
     <div class="row control"><span id="seed"></span><button id="shuffle">更换噪声实现</button></div>
-    <p>时钟校正直接扣除给定比例的已知注入。真实任务需额外的时钟边带或等效校正信息。<a href="https://arxiv.org/abs/2005.02430" target="_blank" rel="noopener">时钟噪声研究 ↗</a></p>
+    <p>已知注入仅用作对照。在「边带与锁相」切换为仅由测量恢复时钟。<a href="https://arxiv.org/abs/2005.02430" target="_blank" rel="noopener">时钟噪声研究 ↗</a></p>
    </section>
   </div>
   <section class="readouts">
    <div class="row"><h2>十八路拍频相位</h2><span id="rawTime"></span></div>
-   <p>同一接收时刻，单位 rad。选中行与上方光路联动。下标首位为本星，末位为对星。表中相位已扣除所选的时钟注入比例。</p>
+   <p>同一接收时刻，单位 rad。选中行与上方光路联动。下标首位为本星，末位为对星。表中相位按当前时钟校正模式处理。</p>
    <div class="scroll"><table><thead><tr><th>激光器</th><th>收光方向</th><th>ISI 星间</th><th>RFI 参考</th><th>TMI 检验质量</th><th>ξ</th><th>η</th></tr></thead><tbody id="measurements"></tbody></table></div>
    <p id="audit"></p>
   </section>
@@ -89,7 +136,7 @@
     <p>使用 <a href="https://arxiv.org/pdf/2211.02539#page=6" target="_blank" rel="noopener">Nam 等，式 8–12</a> 的等波长和统一拍频符号约定，简化到相位域。在本页 ij 表示航天器 i 上面向 j 的光学平台，实际收光方向为 j → i。k 为第三颗星。D 表示按真实光行时向过去采样，合成时用估计的延时。下式省略了每台相位计的时钟与读出误差。</p>
     <div class="formula" tabindex="0"><math><msub><mi>S</mi><mi>ij</mi></msub><mo>=</mo><msub><mi>D</mi><mi>ij</mi></msub><msub><mi>p</mi><mi>ji</mi></msub><mo>−</mo><msub><mi>p</mi><mi>ij</mi></msub><mo>+</mo><msub><mi>B</mi><mi>ij</mi></msub><mo>+</mo><msub><mi>D</mi><mi>ij</mi></msub><msub><mi>B</mi><mi>ji</mi></msub><mo>+</mo><msub><mi>G</mi><mi>ij</mi></msub></math></div>
     <div class="formula" tabindex="0"><math><msub><mi>R</mi><mi>ij</mi></msub><mo>=</mo><msub><mi>p</mi><mi>ik</mi></msub><mo>−</mo><msub><mi>p</mi><mi>ij</mi></msub><mo>,</mo><mspace width="1em"/><msub><mi>U</mi><mi>ij</mi></msub><mo>=</mo><msub><mi>R</mi><mi>ij</mi></msub><mo>+</mo><mn>2</mn><mo>(</mo><msub><mi>B</mi><mi>ij</mi></msub><mo>+</mo><msub><mi>δ</mi><mi>ij</mi></msub><mo>)</mo></math></div>
-    <p>S、R、U 是 ISI、RFI 和 TMI。p 是独立激光相位，B 和 δ 是带符号的平台及检验质量投影位移乘以 2π/λ。检验质量取正的方向定义为增加本地反射读出的方向，波长取 1064 nm。G 是引力波引起的星间相位。</p>
+    <p>S、R、U 是 ISI、RFI 和 TMI。p 是自由或锁定的激光相位，B 和 δ 是带符号的平台及检验质量投影位移乘以 2π/λ。检验质量取正的方向定义为增加本地反射读出的方向，波长取 1064 nm。G 是引力波引起的星间相位。</p>
     <div class="formula" tabindex="0"><math><msub><mi>ξ</mi><mi>ij</mi></msub><mo>=</mo><msub><mi>S</mi><mi>ij</mi></msub><mo>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>[</mo><msub><mi>U</mi><mi>ij</mi></msub><mo>−</mo><msub><mi>R</mi><mi>ij</mi></msub><mo>+</mo><msub><mover><mi>D</mi><mo>^</mo></mover><mi>ij</mi></msub><mo>(</mo><msub><mi>U</mi><mi>ji</mi></msub><mo>−</mo><msub><mi>R</mi><mi>ji</mi></msub><mo>)</mo><mo>]</mo></math></div>
     <p>定义本地差分 rᵢⱼ = (Rᵢⱼ − Rᵢₖ)/2。当 j 是 i 的循环后继，ηᵢⱼ = ξᵢⱼ + D̂ᵢⱼ rⱼᵢ。否则 ηᵢⱼ = ξᵢⱼ − rᵢⱼ。这样每星只剩一个有效激光相位。三个处理阶段均用相同的二代光路拼接，只有最后一档为完整的 η 组合。</p>
     <h3>传播与通道</h3>
@@ -97,8 +144,8 @@
     <p>每个顶点从接收时刻回溯两条往返路径 ABBA 与 BAAB，取前者减后者。A 指向循环后继，B 指向另一颗星。与文献中的整体符号差异不影响幅度。参见 <a href="https://arxiv.org/abs/2212.05967" target="_blank" rel="noopener">Tinto 等，二代 TDI</a>。通道变换遵循 <a href="https://arxiv.org/pdf/2303.15929#page=8" target="_blank" rel="noopener">Hartwig 等，式 2.26</a>。</p>
     <div class="formula" tabindex="0"><math><mi>A</mi><mo>=</mo><mfrac><mrow><mi>Z</mi><mo>−</mo><mi>X</mi></mrow><msqrt><mn>2</mn></msqrt></mfrac><mo>,</mo><mspace width=".7em"/><mi>E</mi><mo>=</mo><mfrac><mrow><mi>X</mi><mo>−</mo><mn>2</mn><mi>Y</mi><mo>+</mo><mi>Z</mi></mrow><msqrt><mn>6</mn></msqrt></mfrac><mo>,</mo><mspace width=".7em"/><mi>T</mi><mo>=</mo><mfrac><mrow><mi>X</mi><mo>+</mo><mi>Y</mi><mo>+</mo><mi>Z</mi></mrow><msqrt><mn>3</mn></msqrt></mfrac></math></div>
     <h3>噪声假设与数值精度</h3>
-    <p>每星共用一个合成时钟偏差 q，在线性近似下引起 −2π fₕₑₜ q 的拍频相位误差。示例光频偏置按 12、13、23、21、31、32 顺序取 5、12、3、17、7、15 MHz。星间拍频再按记录中点的光行时导数估算多普勒项。本地两台干涉仪使用相同拍频。此处未求解边带、时钟同步与锁相环，详见 <a href="https://arxiv.org/abs/2005.02430" target="_blank" rel="noopener">Hartwig 与 Bayle</a>。</p>
-    <p>采样间隔 2 s，记录 2048 点。各激光、时钟、平台、检验质量与读出噪声独立生成，单个噪声使用 16 个离散谐波，约 0.49–23.68 mHz，随机相位由种子确定。两页共用几何、波源和各输入尺度，切换到六激光器模型时会重新生成噪声。激光相位由频率噪声积分。用连续谐波按实际延时求值，按三角差公式合并几乎相同的激光相位。未引入插值、光纤非互易性、抗混叠、臂间平台耦合或真实电子学。仪器参数为合成示例，不代表太极任务灵敏度。</p>
+    <p>每星共用一个合成时钟偏差 q，在线性近似下引起 −2π fₕₑₜ q 的拍频相位误差。示例光频偏置按 12、13、23、21、31、32 顺序取 5、12、3、17、7、15 MHz。星间拍频再按记录中点的光行时导数估算多普勒项。本地两台干涉仪使用相同拍频。边带与锁相模型在上方单独说明。时钟参考文献见 <a href="https://arxiv.org/abs/2005.02430" target="_blank" rel="noopener">Hartwig 与 Bayle</a>。</p>
+    <p>采样间隔 2 s，记录 2048 点。各激光、时钟、平台、检验质量与读出噪声独立生成，单个噪声使用 16 个离散谐波，约 0.49–23.68 mHz，随机相位由种子确定。两页共用几何、波源和各输入尺度，切换到六激光器模型时会重新生成噪声。激光相位由频率噪声积分。用连续谐波按实际延时求值，按三角差公式合并几乎相同的激光相位。锁相与边带的插值另见上文。未引入光纤非互易性、抗混叠、臂间平台耦合或真实电子学。仪器参数为合成示例，不代表太极任务灵敏度。</p>
    </article>
   </details>
  </div>

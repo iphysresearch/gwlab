@@ -527,6 +527,12 @@ function routeCamera5(){
    const arm=at.armView??event.ground
    const xArm=arm.proj(arm.x,u)*s.gain/m.peak
    const motion=clamp(.39*xArm,-.34,.34),end=4+8*.136*xArm
+   // Both suspended optics stay rigid. Only the sectioned vacuum envelope
+   // changes axial display scale, keeping the moving ETM as camera anchor.
+   const enter=sp?0:smooth(p,2.38,2.88),k=.161
+   const halfSpan=3.63+(1-enter)*((end+4-.86)/k-motion-7.26)/2
+   const anchor=frame(V(end-k*(halfSpan+motion),.52,4),k)
+   const reveal=smooth(p,2.32,2.69),inputSpan=2.27+(.86/k-2.27)*(1-enter)
    const armScale=(end+4)/(7.26+motion)
    const tripod=sp?frame(sats[g.rx],.152,zSpin):frame(V(-4+3.63*armScale,.52,4),armScale)
    const sphere=sp?aim(V(3.5,16.5,14.8),V(0,0,.18)):fromSpec(globe.focus('both'))
@@ -583,6 +589,20 @@ function routeCamera5(){
      level=1;src='fleet';t=p-1
      view=adjust(mix(sphere,site,smooth(t),smooth(t,0,.76),smooth(t,.05,.95)))
      detail=smooth(t,.08,.83)
+   }else if(!sp){
+     // No alpha blending, no hidden handoff. Traverse the same instrument in
+     // site coordinates, first down the X arm, then into the end chamber.
+     level=p<3?2:3;src='site';t=p-level;detail=1
+     const close=aim(V(-5.45,3.2,7.95),V(0,.68,0))
+     const chamber=anchor.outer({...close,focus:close.focus.clone().add(V(halfSpan+motion,0,0))})
+     const wide=anchor.outer(instrument),mirror=anchor.outer(zoom)
+     if(p<=2.49){
+       const u=smooth(p,2,2.49)
+       view=adjust(mix(site,chamber,u,smooth(p,2,2.4),smooth(p,2.04,2.49)))
+     }else if(p<3){
+       const u=smooth(p,2.49,3)
+       view=adjust(mix(chamber,wide,u,u,u))
+     }else view=adjust(mix(wide,mirror,smooth(p-3)))
    }else if(p<3){
      level=2;src=sp?'fleet':'site';dst=section;t=p-2
      turn=tripod
@@ -599,7 +619,7 @@ function routeCamera5(){
    const parts=[]
    if(alpha<1)parts.push({key:src,pose:view,weight:1-alpha})
    if(alpha>0&&dst)parts.push({key:dst,pose:turn.inner(view),weight:alpha})
-   return {parts,alpha,detail,level,t,at,sats,end,motion}
+   return {parts,alpha,detail,level,t,at,sats,end,motion,anchor,halfSpan,reveal,inputSpan}
  }
  return {shots}
 }
@@ -611,14 +631,24 @@ function renderTour5(){
  const A=THREE,cam=routeCamera5(),cache={},labels=$('r-labels')
  const targets=[0,1].map(()=>new A.WebGLRenderTarget(1,1,{depthBuffer:true,stencilBuffer:false,colorSpace:A.SRGBColorSpace}))
  const composite=new A.Scene(),ortho=new A.OrthographicCamera(-1,1,1,-1,0,1)
- const un={one:{value:targets[0].texture},two:{value:targets[1].texture},amount:{value:0}}
+ const un={one:{value:targets[0].texture},two:{value:targets[1].texture},amount:{value:0},iris:{value:0},origin:{value:new A.Vector2()},aspect:{value:1}}
  const quad=new A.Mesh(new A.PlaneGeometry(2,2),new A.ShaderMaterial({
     uniforms:un,depthTest:false,depthWrite:false,toneMapped:false,
     vertexShader:'varying vec2 p;void main(){p=uv;gl_Position=vec4(position.xy,0.,1.);}',
-    fragmentShader:`varying vec2 p;uniform sampler2D one;uniform sampler2D two;uniform float amount;
+    fragmentShader:`varying vec2 p;uniform sampler2D one;uniform sampler2D two;uniform float amount,iris,aspect;uniform vec2 origin;
       void main(){
         vec3 a=texture2D(one,p).rgb;
-        if(amount>0.)a=mix(a,texture2D(two,p).rgb,amount);
+        if(amount>0.){
+          float weight=amount;
+          if(iris>0.){
+            vec2 size=vec2(aspect,1.);
+            float radius=length(max(origin,1.-origin)*size)*amount;
+            float delta=length((p-origin)*size)-radius;
+            weight=1.-smoothstep(-.0015,.0015,delta);
+            a=mix(a,texture2D(two,p).rgb,weight);
+            a+=vec3(.15,.52,.59)*(1.-smoothstep(.0,.003,abs(delta)))*sin(3.14159*amount);
+          }else a=mix(a,texture2D(two,p).rgb,weight);
+        }
         gl_FragColor=vec4(a,1.);
         #include <colorspace_fragment>
       }`
@@ -630,7 +660,11 @@ function renderTour5(){
    let view
    if(key==='solar')view=buildSolar5(scene)
    else if(key==='earth')view=gwEarth3d(scene)
-   else if(key==='site')view={campus:gwSite3d(scene),land:terrain5(scene)}
+   else if(key==='site'){
+     view={campus:gwSite3d(scene,true),land:terrain5(scene),arm:gwInside4(scene,false,true)}
+     // Use a single lighting setup on both sides of the approach.
+     for(const item of scene.children)if(item.isLight)item.intensity*=.65
+   }
    else if(key==='fleet')view={update:spaceStage(scene,true)}
    else view={update:gwInside4(scene,key==='bench',true)}
    return cache[key]={scene,...view}
@@ -661,7 +695,7 @@ function renderTour5(){
  }
  let occupied=[],count=0
  const stamp=(text,point,shade,alpha,offset=0)=>{
-    if(alpha<.09)return
+    if(alpha<.09)return; text=window.GWEnglish?.t(text)??text
     const pt=point.clone().project(camera)
     const x=(1+pt.x)*.5*w0,y=(1-pt.y)*.5*h0+offset,h=7+Array.from(text).reduce((a,c)=>a+(c.charCodeAt(0)>255?6:3.4),0)
     if(pt.z>1||pt.z< -1||x<left+h||x>w0-right-h||y<top-6||y>h0-bot+9||occupied.some(([u,v,d])=>Math.abs(u-x)<h+d+8&&Math.abs(y-v)<24))return
@@ -675,9 +709,11 @@ function renderTour5(){
  const cyan='#97efff',warm='#ffcf88',cool='#cedeee'
  function annotate(part,v,R){
    const {key,weight:k}=part
+   if(R.route==='space'&&v.level===2&&v.t>.27&&v.t<.77)return
    if(k<=.46)return
    const a=clamp((k-.46)/.54,0,1)
-   const label=(t,p,c=cyan,y=0,fade=1)=>stamp(t,p,c,a*fade,y)
+   const local=key==='site'&&R.p>2.32
+   const label=(t,p,c=cyan,y=0,fade=1)=>stamp(t,local?v.anchor.lift(p):p,c,a*fade,y)
    if(key==='solar'){
      const small=w0<=840
      for(const o of [...sol.labels].sort((a,b)=>Number(b.role===R.route)-Number(a.role===R.route))){
@@ -691,7 +727,7 @@ function renderTour5(){
        const p=sky.sites[id].xyz,q=V(p[0],p[2],-p[1]).multiplyScalar(5.8/6378137)
        if(camera.position.clone().sub(q).dot(q)>0)label(id+' · '+stationText[id],q,id==='H1'?cyan:warm,id==='H1'?-31:30)
      }
-   }else if(key==='site'){
+   }else if(key==='site'&&!local){
      if(R.p>=1.85){
        label(v.at.det?'X 臂 · '+v.at.det.arm.Lx.toFixed(3)+' m':'X 臂 · 4 km',V(v.end,1.3,4),cyan,-14)
        label(v.at.det?'Y 臂 · '+v.at.det.arm.Ly.toFixed(3)+' m':'Y 臂 · 4 km',V(-4,1.3,v.at.det?.valid?-4-8*.136*s.gain*v.at.det.y/m.peak:-4),warm,-12)
@@ -705,10 +741,10 @@ function renderTour5(){
        label('双向收发',pos.clone().add(V(0,.78,0)),cyan,-12)
        if(R.p>1.78)for(let i=0;i<3;i++)if(i!==g.rx)label('双向激光',pos.clone().lerp(v.sats[i],.109),cool,-37)
      }
-   }else if(key==='cavity'){
-     label('端镜 · ETM',V(3.59+v.motion,-.64,.28),cyan,25)
-     label('输入镜 · ITM',V(-3.65,-.64,.25),warm,25)
-     if(R.p<3.46){label('四级悬挂',V(3.66,3.53,.13),cool,-21);label('腔内光路',V(.1,.04,0),cyan,-30)}
+   }else if(key==='cavity'||local){
+     label('端镜 · ETM',V(v.halfSpan-.04+v.motion,-.64,.28),cyan,25)
+     label('输入镜 · ITM',V(-v.halfSpan,-.64,.25),warm,25)
+     if(R.p<3.46){label('四级悬挂',V(v.halfSpan,3.53,.13),cool,-21);label('腔内光路',V(.1,.04,0),cyan,-30)}
      else{label('熔石英纤维',V(3.49+v.motion*.55,.97,.75),warm,-20);label('上一级悬挂质量',V(3.63,1.93,.1),cool,-17)}
    }else{
      label('GRS 内的检验质量',V(2.85,.88,.23),warm,-42)
@@ -732,15 +768,24 @@ function renderTour5(){
    sol.update(R.route,0,sceneG,sceneSky)
    const v=cam.shots(R.route,R.p,R,E,sol,globe),o=v.at
    occupied=[];count=0
+   un.iris.value=R.route==='space'&&v.level===2?1:0
+   un.aspect.value=w0/h0
    const state=[]
    for(let i=0;i<v.parts.length;i++){
       const part=v.parts[i],k=part.key,view=get(k)
       place(k,part.pose)
+      if(un.iris.value&&k==='fleet'){
+        const pt=v.sats[g.rx].clone().project(camera)
+        un.origin.value.set((pt.x+1)*.5,(pt.y+1)*.5)
+      }
       if(k==='solar')view.update(R.route,v.detail,sceneG,sceneSky,v.sats)
       else if(k==='earth')view.update(E.geo?sceneSky:{...sky,field:false},v.level===1?v.t:0)
       else if(k==='site'){
          const scale=.136*s.gain/m.peak,det=o.armView??E.ground
-         view.campus({dx:det.proj(det.x,o.u)*scale,dy:det.proj(det.y,o.u)*scale,phase:o.u.phase,field:s.field})
+         const kit=view.arm.rig
+         kit.position.copy(v.anchor.lift(V()));kit.scale.setScalar(v.anchor.scale)
+         view.arm(o.u,det,m,sceneG,sceneSky,Number.isFinite(o.u.clock)?o.u.clock:0,{halfSpan:v.halfSpan,inputSpan:v.inputSpan})
+         view.campus({reveal:v.reveal,dx:det.proj(det.x,o.u)*scale,dy:det.proj(det.y,o.u)*scale,phase:o.u.phase,field:s.field})
          view.land(s.site,v.level===1?v.t:1)
       }else if(k==='fleet')view.update(o.spaceWave??o.h,o.spaceView??E.space,m,sceneG,sceneSky)
       else if(k==='cavity')view.update(o.u,o.armView??E.ground,m,sceneG,sceneSky,Number.isFinite(o.u.clock)?o.u.clock:0)
@@ -754,7 +799,7 @@ function renderTour5(){
       annotate(part,v,R)
       renderer.setRenderTarget(targets[i])
       renderer.render(view.scene,camera)
-      state.push({readout:measured?.read,tm_m:measured?.recv,key:k,weight:part.weight,distance:part.pose.d,eye:camera.position.toArray(),q:camera.quaternion.toArray(),focus:part.pose.focus.toArray()})
+      state.push({assembly:view.arm?.joins??view.update?.joins,section:k==='site'?{halfSpan:v.halfSpan,reveal:v.reveal,etm:v.anchor.lift(V(v.halfSpan+v.motion,0,0)).toArray(),end:v.end}:null,readout:measured?.read,tm_m:measured?.recv,key:k,weight:part.weight,distance:part.pose.d,eye:camera.position.toArray(),q:camera.quaternion.toArray(),focus:part.pose.focus.toArray()})
    }
    for(let j=count;j<nodes.length;j++)nodes[j].hidden=true
    un.amount.value=v.parts.length>1?v.alpha:0

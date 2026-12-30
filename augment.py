@@ -1,4 +1,4 @@
-"""NR27 assembly. Data are built separately. CI only needs Python."""
+"""NR28 assembly. Data are built separately. CI only needs Python."""
 import base64,hashlib,json,shutil,sys,subprocess
 from pathlib import Path
 from nr.assemble import install
@@ -26,11 +26,32 @@ def apply(html,out):
     if long_run['levels']!=list(range(7)) or long_run['referenceLevel']!=6:
         raise ValueError('Invalid SpEC comparison')
     shutil.copyfile(series,dest/'evidence/long.json')
-    for name,token in [('LONG',json.dumps(long_run,allow_nan=False,separators=(',',':'))),('AMR',json.dumps(amr,allow_nan=False,separators=(',',':'))),('STUDY',study),('WASM',base64.b64encode((base/'nr'/'dynamic.wasm').read_bytes()).decode())]:
+    audit=base/'nr/run28/results.json'
+    r=json.loads(audit.read_bytes())
+    if r['schema']!='gwlab-nr28/1' or r['run']['tEnd']!=30 or len(r['run']['frames'])!=31:
+        raise ValueError('Incomplete NR28 pilot')
+    shutil.copyfile(audit,dest/'evidence/run28.json')
+    for name,token in [('RUN28',json.dumps(r,allow_nan=False,separators=(',',':'))),('LONG',json.dumps(long_run,allow_nan=False,separators=(',',':'))),('AMR',json.dumps(amr,allow_nan=False,separators=(',',':'))),('STUDY',study),('WASM',base64.b64encode((base/'nr'/'dynamic.wasm').read_bytes()).decode())]:
         assert html.count('@@'+name+'@@')==1
         html=html.replace('@@'+name+'@@',token)
     return deduplicate(sensor(html))
+def localize(out):
+    for path in out.rglob('*.html'):
+        section=path.parent.relative_to(out).as_posix()
+        prefix='../' if section!='.' else './'
+        js=['locale/runtime.js','locale/public-en.js']
+        if section=='legacy':js.extend(['locale/workspace-en.js','locale/analysis-en.js','locale/merger-en.js','locale/scenes-en.js'])
+        if section=='sources':js.append('locale/sources-en.js')
+        if section in ('emri','tdi'):js.append(section+'/en.js')
+        if not all((out/f).is_file() for f in js):raise ValueError("Missing language catalog")
+        scripts=''.join(f'<script src="{prefix}{file}"></script>' for file in js)
+        markup=scripts+f'<link rel="stylesheet" href="{prefix}locale/ui.css">'
+        text=path.read_text()
+        assert '</head>' in text,path
+        path.write_text(text.replace('</head>',markup+'</head>',1))
+
 def finalize(out):
+    localize(out)
     shutil.copytree(base/'notices',out/'licenses',dirs_exist_ok=True)
     p=out/'licenses/THIRD_PARTY.md'
     p.write_text(p.read_text().replace('Apache-2.0 notice is retained in the project vendor directory','[NIST license statement and bundled HDF5 notices](h5wasm-0.11.1.txt)')+
@@ -59,9 +80,25 @@ def finalize(out):
         raise ValueError('FEW data hash mismatch')
     with p.open('a',encoding='utf-8') as fp:
         fp.write('\n## FEW and SXS data\n\n[FEW V2](https://doi.org/10.5281/zenodo.15624459) flux table, [MIT](../emri/FEW-LICENSE.txt). [SXS:BBH:0305 v1](https://doi.org/10.5281/zenodo.1215528), Kidder et al., [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). GWLab resampled horizons at seven levels and computed coordinate phase and area differences. [Provenance](../sources/).\n')
+    for name,asset,checksum,url,kind,method in [
+        ('FEW-Kerr','kerr-flux.bin','3f95b27436320e0a017a33a87e5f807a37caf658bff70803be7b5b0089f02443','https://doi.org/10.5281/zenodo.15624459','Kerr eccentric equatorial fluxes from FEW V2','https://github.com/BlackHolePerturbationToolkit/FastEMRIWaveforms'),
+        ('Teukolsky','teukolsky.json','6005442b344d3c46e1f30921e7087d4721e0101fc0c1b9e12887e4589e145b95','https://doi.org/10.5281/zenodo.18317623','Reference snapshot from pybhpt 1.1.1','https://pybhpt.readthedocs.io/en/latest/notebooks/waveform.html')]:
+        path='emri/'+asset
+        if hashlib.sha256((out/path).read_bytes()).hexdigest()!=checksum:
+            raise ValueError('Incorrect EMRI asset: '+asset)
+        data=dict(id=name,kind=kind,path=path,sha256=checksum,url=url,method=method)
+        if name=='FEW-Kerr':
+            data.update(license='MIT',notice='emri/FEW-LICENSE.txt',input='KerrEccEqFluxData.h5',inputSHA256='db332e617223a650eb9f890c610e928afd095edea1454b544ad06651c03a5014')
+        doc['sources'].append(data)
+    doc['sources'].extend([
+        dict(id='NR28',kind='30 M pilot and short restart replays',url='https://github.com/iphysresearch/gwlab/tree/main/nr/run28',audit='components/nr/evidence/run28.json'),
+        dict(id='TDI-control',kind='Clock sidebands and small-signal phase locking',url='https://arxiv.org/abs/2005.02430',plan='https://lisa-simulation.pages.in2p3.fr/frequency-plan/latest/locks.html',path='tdi/instrument.html'),
+        dict(id='OPUS-MT',kind='Offline draft translation of workspace strings, Argos zh-en 1.9',url='https://aclanthology.org/2020.eamt-1.61/',model='https://argos-net.com/v1/translate-zh_en-1_9.argosmodel',license='CC BY 4.0')])
+    with p.open('a',encoding='utf-8') as fp:
+        fp.write('\n## NR28\n\nFEW V2 Kerr fluxes follow the FEW terms above. Reference modes were computed with [pybhpt](https://doi.org/10.5281/zenodo.18317623). [Model boundaries](../sources/#emri). English workspace copy includes edited offline drafts from Argos zh-en 1.9, based on [OPUS-MT, Tiedemann and Thottingal (2020)](https://aclanthology.org/2020.eamt-1.61/), original model [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).\n')
     dump(s,doc)
     subprocess.run([sys.executable,str(base/'manifest20.py'),str(out)],check=True)
     release=json.loads((out/'RELEASE.json').read_bytes())
-    dump(out/'ROLLBACK.json',dict(schema='gwlab.rollback.v2',current=dict(version='NR27',manifest_sha256=release['manifest']['sha256']),
-        previous=dict(commit='9531844de6cbae2f255e587eb1bb6b57ebb5e82d',path='https://github.com/iphysresearch/gwlab/tree/nr26'),
+    dump(out/'ROLLBACK.json',dict(schema='gwlab.rollback.v2',current=dict(version='NR28',manifest_sha256=release['manifest']['sha256']),
+        previous=dict(commit='1d6369b008db19b3e1d737afc3843cff58e30db9',path='https://github.com/iphysresearch/gwlab/tree/nr27'),
         original='https://github.com/iphysresearch/iphysresearch.github.io/tree/eaa39b12d5cf9650435b33c86258e01072b11881/gwlab'))

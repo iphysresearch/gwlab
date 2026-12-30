@@ -10,7 +10,9 @@ let studio4
 function gwInside4(scene,space,tour=false){
  const A=THREE,P=Math.PI,TAU=2*P
  const group=(p,x=0,y=0,z=0)=>{const u=new A.Group();u.position.set(x,y,z);p.add(u);return u}
- const base=group(scene),ray=group(scene)
+ const rig=group(scene),base=group(rig),ray=group(rig)
+ const joins={count:0,maxError:0}
+ rig.userData.joins=joins
  base.name=space?'Receiver · instrument section':'X arm · cavity and suspension'
  // A tiny studio reflection map gives curved rims and polished surfaces shape.
  if(!studio4){
@@ -58,8 +60,26 @@ function gwInside4(scene,space,tour=false){
  }
  function rail(p,c,a,b,r,m=metal){
    const v=b.clone().sub(a),k=a.clone().lerp(b,.5)
-   const rot=new A.Euler().setFromQuaternion(new A.Quaternion().setFromUnitVectors(V(0,1,0),v.clone().normalize()))
+   const rot=new A.Euler().setFromQuaternion(new A.Quaternion().setFromUnitVectors(V(0,1,0),v.clone().normalize()),'YXZ')
    add(p,shape('d8',()=>new A.CylinderGeometry(1,1,1,8)),m,c,k.x,k.y,k.z,r,v.length(),r,rot.x,rot.y,rot.z)
+   // Test the actual transform sent to the instanced cylinder, including the
+   // Euler order used by add(). A reversed endpoint matters for fibre ports.
+   const matrix=new A.Matrix4().fromArray(new Float32Array(temp.matrix.elements))
+   const err=Math.max(V(0,-.5,0).applyMatrix4(matrix).distanceTo(a),V(0,.5,0).applyMatrix4(matrix).distanceTo(b))
+   joins.maxError=Math.max(err,joins.maxError);joins.count++
+   if(!(err<1e-5))throw Error('Invalid instrument rail')
+ }
+ function cable(p,c,points,r){
+   const curve=new A.CatmullRomCurve3(points,false,'centripetal')
+   const path=new A.TubeGeometry(curve,56,r,10,false)
+   const sheath=metal.clone();sheath.color.set(c);sheath.metalness=.3
+   node(p,path,sheath)
+   for(let i=0;i<2;i++){
+     const port=curve.getPoint(i)
+     const error=port.distanceTo(points[i?points.length-1:0])
+     if(!(error<1e-6))throw Error('Disconnected fibre termination')
+     joins.count++;joins.maxError=Math.max(error,joins.maxError)
+   }
  }
  function ring(p,c,x,y,z,r,width,axis='y',m=metal,start=0,len=TAU){
    add(p,shape(['r',r,width,start,len].join('/'),()=>{
@@ -131,30 +151,34 @@ function gwInside4(scene,space,tour=false){
    }
  }
  let move
+ const arms=[]
+ let carriage,window28
  function cavity(){
+   carriage=group(base)
+   window28=group(base)
    // A compressed vacuum envelope surrounds each suspended main chain.
-   plate(base,0,-1.85,0,10.9,3.82,.22,.62,dark)
-   plate(base,0,-1.695,0,10.67,3.58,.06,.56,0x394e60,satin)
+   plate(carriage,0,-1.85,0,10.9,3.82,.22,.62,dark)
+   plate(carriage,0,-1.695,0,10.67,3.58,.06,.56,0x394e60,satin)
    for(const d of [-1,1]){
-     box(base,dark,0,-1.59,d*1.34,9.8,.15,.28)
-     box(base,steel,0,-1.5,d*1.34,9.8,.022,.07)
-     box(base,ice,0,-1.78,d*1.917,6.2,.022,.012,lum)
-     for(let j=-10;j<=10;j++)box(base,j%5?mid:steel,j*.21,-1.65,d*1.62,.018,.015,j%5?.09:.2,satin)
+     box(carriage,dark,0,-1.59,d*1.34,9.8,.15,.28)
+     box(carriage,steel,0,-1.5,d*1.34,9.8,.022,.07)
+     box(carriage,ice,0,-1.78,d*1.917,6.2,.022,.012,lum)
+     for(let j=-10;j<=10;j++)box(carriage,j%5?mid:steel,j*.21,-1.65,d*1.62,.018,.015,j%5?.09:.2,satin)
    }
    // Half-shell and longitudinal cut faces. The two propagation directions
    // share the optical axis. Bright tracers denote direction, not transit time.
-   pipe(base,mid,0,0,0,.77,.77,5.3,'x',metal,P*.465,P*.75)
+   pipe(window28,mid,0,0,0,.77,.77,5.3,'x',metal,P*.465,P*.75)
    for(const a of [P*.465,P*1.215]){
-     box(base,steel,0,-.77*Math.sin(a),.77*Math.cos(a),5.3,.055,.075)
+     box(window28,steel,0,-.77*Math.sin(a),.77*Math.cos(a),5.3,.055,.075)
    }
    for(let i=-5;i<=5;i++){
      const x=i*.45
-     ring(base,steel,x,0,0,.798,.049,'x',polish,1.465*P,.75*P)
-     ring(base,mid,x,0,0,.751,.021,'x',metal,1.465*P,.75*P)
+     ring(window28,steel,x,0,0,.798,.049,'x',polish,1.465*P,.75*P)
+     ring(window28,mid,x,0,0,.751,.021,'x',metal,1.465*P,.75*P)
      if(Math.abs(i)===3){
-       box(base,dark,x,-1.26,0,.22,.69,.83)
-       box(base,mid,x,-1.56,0,.44,.18,1.37)
-       box(base,steel,x,-.925,0,.36,.18,.88)
+       box(window28,dark,x,-1.26,0,.22,.69,.83)
+       box(window28,mid,x,-1.56,0,.44,.18,1.37)
+       box(window28,steel,x,-.925,0,.36,.18,.88)
      }
    }
    const test=[],fibers=[]
@@ -203,6 +227,7 @@ function gwInside4(scene,space,tour=false){
          box(chain,gold,v*.207,1.799,u*.679,.074,.134,.067)
        }
      }
+     arms.push(chain)
      const mirror=group(chain)
      test.push(mirror)
      drum(mirror,0x8cc6d7,0,0,0,.782,.918,'x',lens,64)
@@ -221,7 +246,8 @@ function gwInside4(scene,space,tour=false){
      const dot=spot(ray,V(j*3.148,0,0),ice,.076)
      mirror.userData.dot=dot
    }
-   beam(V(-5.9,0,0),V(-3.16,0,0),amber,.58,.19,.019)
+   const injection=bar(ray,.032,amber,.93)
+   const inlet=spot(ray,V(),amber,.055)
    // The shared axis extends to the moving end mirror at every frame.
    const cavityBeam=[]
    for(const [r,alpha] of [[.023,.97],[.049,.25],[.08,.14],[.149,.055]]){
@@ -237,12 +263,21 @@ function gwInside4(scene,space,tour=false){
    tag('40 kg · 端镜',()=>V(3.55+test[1].position.x,-.46,.45),[55,57],'#91efff',2)
    tag('熔石英纤维',()=>V(3.423+test[1].position.x*.51,.918,.75),[83,-12],'#d0eafc',2)
    tag('上一级悬挂质量',V(3.22,1.78,0),[-78,28],'#ffcf86',2,1)
-   move=(h,w,m,g,clock)=>{
+   move=(h,w,m,g,clock,measured)=>{
      const dx=clamp(.39*s.gain*w.proj(w.x,h)/m.peak,-.34,.34)
+     const half=measured?.halfSpan??3.63
+     arms[0].position.x=-half;arms[1].position.x=half
+     carriage.scale.x=half/3.63
+     window28.scale.x=(half-.98)/2.65
+     const input=V(-half-(measured?.inputSpan??2.27),0,0),front=V(-half+.46,0,0)
+     connect(injection,input,front)
+     inlet.position.lerpVectors(input,front,A.MathUtils.euclideanModulo(clock*.58+.19,1))
+     start.x=-half+.461
+     test[0].userData.dot.position.x=start.x
      test[1].position.x=dx
-     test[1].userData.dot.position.x=3.148+dx
+     test[1].userData.dot.position.x=half-.461+dx
      for(const {fiber,top,foot,mirror} of fibers)connect(fiber,top,foot.clone().add(mirror.position))
-     end.x=3.146+dx
+     end.x=half-.461+dx
      for(const b of cavityBeam)connect(b,start,end)
      pulse.position.lerpVectors(start,end,1-Math.abs(1-2*A.MathUtils.euclideanModulo(clock*.56,1)))
    }
@@ -363,8 +398,11 @@ function gwInside4(scene,space,tour=false){
    const splitZ=-.51
    drum(base,steel,tm,Y,-.861,.094,.246,'z')
    box(base,mid,tm,.175,-.861,.169,.257,.218)
-   const fibre=[V(tm,Y,-.983),V(tm,.82,-1.31),V(tm,1,-1.78),V(.55,1,-2.29),V(.48,.47,-2.682)]
-   for(let i=1;i<fibre.length;i++)rail(base,backlink,fibre[i-1],fibre[i],.026)
+   // The backlink ends at a feedthrough on the near face of the aft panel.
+   drum(base,dark,.48,.435,-2.54,.116,.145,'z')
+   drum(base,gold,.48,.435,-2.44,.072,.105,'z')
+   drum(base,gold,tm,Y,-1.02,.061,.097,'z')
+   cable(base,backlink,[V(tm,Y,-1.052),V(tm,Y,-1.12),V(tm,.83,-1.40),V(.70,.94,-1.76),V(.49,.53,-2.18),V(.48,.435,-2.35),V(.48,.435,-2.405)],.031)
    optic(tm,splitZ,.317,P/4,true)
    beam(V(tm,Y,-.735),V(tm,Y,Z),backlink,.76,.15,.016)
    beam(V(tm,Y,splitZ),V(ref,Y,splitZ),backlink,.92,.55,.017)
@@ -384,9 +422,16 @@ function gwInside4(scene,space,tour=false){
      for(const d of [-1,1])drum(diode,steel,d*.079,0,.258,.044,.148,'z',polish,12)
      beam(V(x,Y,z),V(x,Y,1.24),output,1.11,.58,.019)
      spot(ray,V(x,Y,1.201),output,.044)
-     const connector=V(x+.079,Y,1.8),bend=V(x+.079,Y,2.05)
-     rail(base,gold,connector,bend,.023)
-     rail(base,gold,bend,V(x===ref?.35:x,-.365,2.26),.023)
+     // Separate two conductors. Anchor each to a pin and a socket above
+     // its own readout channel, outside the optical path and cooling fins.
+     const sink=x===ref?-.40:x
+     box(base,mid,sink,-.296,2.34,.35,.104,.235)
+     for(const side of [-1,1]){
+       const a=x+.079*side,b=sink+.08*side
+       drum(base,steel,b,-.213,2.34,.056,.088)
+       drum(base,gold,a,Y,1.808,.05,.06,'z')
+       cable(base,side===1?gold:0x82b5d8,[V(a,Y,1.824),V(a,Y,1.94),V(a,Y-.045,2.148),V(b,.06,2.326),V(b,-.183,2.34)],.024)
+     }
    }
    drum(base,steel,-1.742,Y,-1.15,.157,.52,'x')
    drum(base,black,-1.659,Y,-1.15,.169,.135,'x')
@@ -468,7 +513,7 @@ function gwInside4(scene,space,tour=false){
  if(space)spacecraft()
  else cavity()
  finish()
- return (h,w,m,g,sky,clockAt=s.sec,measured=null)=>{
+ const update=(h,w,m,g,sky,clockAt=s.sec,measured=null)=>{
    // Use only waveform cursor time as the clock so pause and snapshots agree.
    const clock=clockAt*m.f0
    ray.visible=!!s.field
@@ -476,6 +521,8 @@ function gwInside4(scene,space,tour=false){
    for(const q of runners)q.light.position.lerpVectors(q.a,q.b,A.MathUtils.euclideanModulo(q.phase+clock*q.speed,1))
    if(!tour)annotate(g)
  }
+ update.rig=rig;update.joins=joins
+ return update
 }
 
 ;
