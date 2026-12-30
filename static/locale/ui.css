@@ -56,3 +56,13 @@ html[lang=en] #gw #gw-header #gw-nav button{font-size:14px;padding-inline:clamp(
 #gw-language{box-sizing:border-box;width:68px;padding-inline:0}
 @media(min-width:621px) and (max-width:900px){html #gw #gw-header{padding-right:86px}}
 @media(max-width:620px){#gw-language{width:54px}}
+/* Platform font metrics vary. Keep all six destinations visible above the scene. */
+@media(max-width:620px){
+ html[lang=en] #gw:not(.roaming) #gw-header #gw-nav{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2, minmax(0,1fr));height:48px}
+ html[lang=en] #gw:not(.roaming) #gw-header #gw-nav button{height:100%;min-height:0;line-height:1.1;font-size:12px;padding:0 2px}
+ html[lang=en] #gw:not(.roaming) #gw-header summary{padding-block:5px}
+}
+@media(max-width:370px){
+ html #gw #gw-header summary::after{display:none}
+ html[lang=en] #gw:not(.roaming) #gw-header #gw-nav button{font-size:11px}
+}
