@@ -6,7 +6,7 @@
       "id": "gwlab-v1.7",
       "kind": "local-legacy-bundle",
       "path": "legacy/gwlab-v1.7.html",
-      "sha256": "cf2d146b04a8743ebc275b565501f7bb33b4874761e8c91d60bd7177ac116fea"
+      "sha256": "2fcdafcb6dcaf1394831c2e45dceacb9d6478fa86a932361a0aebff118d7c5bd"
     },
     {
       "id": "gwosc-catalog",
@@ -429,8 +429,40 @@
       "sha256": "74e809b9aa93dce875d7ba244f0c90007bf5e42b5b2d4ce1aa4901b4aae2d3c6"
     },
     {
+      "id": "AMR27",
+      "kind": "Three moving-grid plunges, common MOTS candidates and a separate 18 M pilot",
+      "url": "https://github.com/iphysresearch/gwlab/tree/main/nr/amr27",
+      "method": "https://arxiv.org/abs/2409.10383",
+      "audit": "components/nr/evidence/amr.json"
+    },
+    {
+      "id": "SXS-long27",
+      "kind": "Kidder et al., SXS:BBH:0305 v1, Lev0–6 Horizons.h5. Resampled coordinate phase and common apparent horizon area differences",
+      "url": "https://doi.org/10.5281/zenodo.1215528",
+      "license": "CC BY 4.0",
+      "audit": "components/nr/evidence/long.json"
+    },
+    {
+      "id": "TDI-instrument",
+      "kind": "Six laser phases, 18 readouts, injected clocks, bench motion, XYZ and AET",
+      "url": "https://arxiv.org/abs/2211.02539",
+      "channels": "https://arxiv.org/abs/2303.15929",
+      "clock": "https://arxiv.org/abs/2005.02430",
+      "path": "tdi/instrument.html"
+    },
+    {
+      "id": "FEW-EMRI",
+      "kind": "Schwarzschild flux table, FEW data v2, and local quadrupole snapshots",
+      "url": "https://doi.org/10.5281/zenodo.15624459",
+      "method": "https://arxiv.org/abs/2104.04582",
+      "path": "emri/FluxNewMinusPNScaled_fixed_y_order.dat",
+      "license": "MIT",
+      "notice": "emri/FEW-LICENSE.txt",
+      "sha256": "c551ace42fbc79febbda132a78868e20900a0a97a06fa4f4d4bf23b12cc1517c"
+    },
+    {
       "id": "gallery",
-      "kind": "Six captures of running GWLab scenes",
+      "kind": "Nine captures of running GWLab scenes",
       "path": "gallery/"
     }
   ]

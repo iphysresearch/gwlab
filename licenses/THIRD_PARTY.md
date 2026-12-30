@@ -79,3 +79,7 @@ GWLab evolved its own binary initial data with [AthenaK](https://github.com/IAS-
 ## AthenaK CCE waveforms
 
 Radice, Gamba, Zhu & Rashti, [CQG 42, 185003](https://doi.org/10.1088/1361-6382/adfffa). N128 and N192 resampled strain, [CC0](AthenaK-CCE-CC0.txt). [SpECTRE](https://doi.org/10.5281/zenodo.16906840) and [scri](https://doi.org/10.5281/zenodo.4041972).
+
+## FEW and SXS data
+
+[FEW V2](https://doi.org/10.5281/zenodo.15624459) flux table, [MIT](../emri/FEW-LICENSE.txt). [SXS:BBH:0305 v1](https://doi.org/10.5281/zenodo.1215528), Kidder et al., [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). GWLab resampled horizons at seven levels and computed coordinate phase and area differences. [Provenance](../sources/).

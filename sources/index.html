@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>数据、文献与许可 · GWLab</title>
+<link rel="icon" href="../gw.svg">
+<style>
+:root{color-scheme:dark;--text:#e6f2ff;--dim:#a9c2d7;--cyan:#7de4f6;--rule:#233c50;--gold:#ffc37b}
+*{box-sizing:border-box}
+body{margin:0;background:#06121e;color:var(--text);font:16px/1.8 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+header,main,footer{max-width:1160px;margin:auto;padding-inline:clamp(16px,4vw,50px)}
+header,footer,.head,.links{display:flex;align-items:center;justify-content:space-between;gap:8px 18px;flex-wrap:wrap}
+header{padding-block:18px;border-bottom:1px solid var(--rule);font-size:14px}
+.brand{display:flex;gap:10px;align-items:center;color:white;font:bold 21px system-ui;text-decoration:none}
+a{color:var(--cyan);text-underline-offset:4px;text-decoration-thickness:1px;text-decoration-color:#377d92}
+a:hover,a:focus-visible{color:white;text-decoration-color:currentColor}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+h1{font-size:clamp(27px,4vw,44px);line-height:1.3;margin:36px 0 8px}
+p{margin:8px 0;color:var(--dim)}
+.grid{display:grid;grid-template-columns:190px minmax(0,1fr);gap:clamp(20px,4vw,56px);margin:34px 0 54px}
+nav{display:grid;align-self:start;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}
+nav a{padding:8px 6px;text-decoration:none;color:var(--dim);font-size:15px}
+nav a:hover,nav a[aria-current]{color:var(--cyan);background:#10283a}
+nav a:focus-visible{outline-offset:-2px}
+i{font:14px ui-monospace,monospace;color:var(--cyan);margin-right:12px}
+section{padding:22px 22px 24px;border-top:1px solid var(--rule);scroll-margin-top:16px}
+section:target{background:#0b2133;border-top-color:var(--cyan)}
+h2{margin:0;font-size:20px;line-height:1.5}
+.head>a,.links,footer{font-size:14px}
+.links{justify-content:flex-start;line-height:1.5;margin-top:14px}
+strong{color:var(--gold);font-weight:500}
+footer{border-top:1px solid var(--rule);padding-block:24px}
+@media(max-width:790px){
+.grid{grid-template-columns:minmax(0,1fr);margin-top:22px}
+nav{position:static;grid-template-columns:repeat(auto-fit,minmax(136px,1fr));max-height:none}
+nav a{font-size:14px;padding:9px 3px}
+section{padding:20px 6px}
+h2{font-size:18px}
+body{font-size:15px}
+i{margin-right:8px}
+}
+</style>
+</head>
+<body id="top">
+<header><a class="brand" href="../"><img src="../gw.svg" width="34" height="34" alt="">GWLab</a><a href="./SOURCES.json">来源清单 JSON ↗</a></header>
+<main>
+<h1>数据、文献与许可</h1>
+<p>沿着实验查找原始数据、计算方法和适用范围。引用实验结果时，请同时注明原始作者、数据版本和所做的处理。</p>
+<div class="grid">
+<nav aria-label="按实验查找">
+<a href="#solar"><i>01</i>太阳系</a>
+<a href="#taiji"><i>02</i>太极与 MOSA</a>
+<a href="#tdi"><i>03</i>延时干涉</a>
+<a href="#emri"><i>04</i>极端质量比旋近</a>
+<a href="#gw150914"><i>05</i>GW150914</a>
+<a href="#nr"><i>06</i>数值相对论</a>
+<a href="#amr"><i>07</i>网格与视界</a>
+<a href="#ground"><i>08</i>地基探测</a>
+<a href="#inference"><i>09</i>科学推断</a>
+<a href="#software"><i>10</i>软件与许可</a>
+</nav>
+<div>
+<section id="solar">
+<div class="head"><h2><i>01</i>太阳系与跨尺度漫游</h2><a href="../workspace.html#solar">漫游太阳系 ↗</a></div>
+<p>三维场景源自晨昏线漫游制作的《全景三维太阳系》及配套素材。天体尺寸、轨道间距与漫游速度经展示性缩放，不宜从画面反推真实距离或精密星历。</p>
+<p><strong>原作者保留版权。</strong>未经许可不得分发、转卖或商业使用原作及素材。Three.js 的 MIT 许可仅适用于该软件。</p>
+<div class="links"><a href="https://github.com/mrdoob/three.js/tree/r160">Three.js r160</a><a href="#software">软件许可</a></div>
+</section>
+<section id="taiji">
+<div class="head"><h2><i>02</i>太极星座与可移动光学组件</h2><a href="../workspace.html?view=mosa#space">进入 MOSA ↗</a></div>
+<p>三颗卫星两两收发激光，三条臂对应六条有向链路。星座示例取名义臂长 300 万千米。轨道生成依据 <a href="https://github.com/TriangleDataCenter/Triangle-Simulator/tree/e6c7d0d6caa29232139d8b8a6947c211f6a676d7">Triangle Simulator · e6c7d0d</a>，采用模拟星历。</p>
+<p>单星剖面将望远镜、光学平台与检验质量分开展示。组件关系与干涉读出参见 Olaf Hartwig 的博士论文 <a href="https://doi.org/10.15488/11372"><cite>Instrumental Modelling and Noise Reduction Algorithms for the Laser Interferometer Space Antenna</cite></a>（汉诺威大学，2021），图 3.5、3.6 和 5.1。剖面仅展示仪器原理，未按飞行硬件尺寸建模。</p>
+</section>
+<section id="tdi">
+<div class="head"><h2><i>03</i>时间延迟干涉 · TDI</h2><a href="../tdi/instrument.html">仪器级仿真 ↗</a></div>
+<p><a href="../tdi/">链路实验</a>把每颗卫星简化为一个有效激光器。波的单链路响应、相位与频移的区别和二代延迟组合分别参考下列工作。</p>
+<div class="links"><a href="https://arxiv.org/abs/gr-qc/0209011">Cornish 与 Rubbo · 响应</a><a href="https://arxiv.org/abs/2103.06976">相位与频移</a><a href="https://arxiv.org/abs/2212.05967">Tinto 等 · 二代 TDI</a></div>
+<p>仪器实验将六个激光器和 18 路干涉读出分开建模。时钟校正利用已知的模拟噪声，未从实际边带恢复时钟。非等臂或噪声不对称时，A、E、T 通道仍可能相关。消噪曲线仅适用于选定的合成输入。</p>
+<div class="links"><a href="https://arxiv.org/pdf/2211.02539#page=6">Nam 等 · 式 8–12</a><a href="https://arxiv.org/abs/2005.02430">Hartwig 与 Bayle · 时钟噪声</a><a href="https://arxiv.org/pdf/2303.15929#page=8">Hartwig 等 · A/E/T</a></div>
+</section>
+<section id="emri">
+<div class="head"><h2><i>04</i>极端质量比旋近 · EMRI</h2><a href="../emri/">探索相对论轨道 ↗</a></div>
+<p>轨道按 <a href="https://arxiv.org/pdf/1506.04742#page=3">Hopper 等（2015），式 2.3–2.7</a> 积分 Schwarzschild 束缚测地线。慢演化采用 <a href="https://doi.org/10.5281/zenodo.15624459">Chapman-Bird 等发布的 FEW 数据 V2</a> 中的通量表。快照波形使用四极矩近似，不保证相隔较远的快照间保持相位相干，也未包含中心黑洞自旋。</p>
+<div class="links"><a href="https://arxiv.org/abs/2104.04582">Katz 等 · FEW §IV A</a><a href="https://arxiv.org/abs/gr-qc/0607007">Babak 等 · 近似波形</a><a href="../emri/FEW-LICENSE.txt">FEW · MIT 许可</a></div>
+</section>
+<section id="gw150914">
+<div class="head"><h2><i>05</i>GW150914 双站实测与后验</h2><a href="../workspace.html#gw150914">对照双站应变 ↗</a></div>
+<p>实测应变取自 LIGO 与 Virgo 经 <a href="https://gwosc.org/events/GW150914/">GWOSC</a> 发布的 <a href="https://doi.org/10.7935/K5MW2F23">H1、L1 数据 LOSC_4_V2</a>，采样率为 4096 Hz。站点以事件外噪声估计 Welch 功率谱，进行白化、时频变换和双站对齐。Q 变换取 Q = 8 和 16，覆盖 35–448 Hz。残差对照不能直接解释为误警率。</p>
+<p>后验取自 <a href="https://doi.org/10.5281/zenodo.6513631">GWTC-2.1 v2 · nocosmo</a> 的 C01:IMRPhenomXPHM 样本。以随机种子 150914 从 199766 个样本中抽取 2048 个生成投影波形，可信带按各采样时刻分别取分位数，不代表整条波形同时落入的概率。</p>
+<div class="links"><a href="https://arxiv.org/pdf/1602.03837#page=2">发现论文 · 图 1</a><a href="https://creativecommons.org/licenses/by/4.0/">数据署名与改动说明 · CC BY 4.0</a></div>
+</section>
+<section id="nr">
+<div class="head"><h2><i>06</i>数值相对论与强场成像</h2><a href="../workspace.html?view=merger&amp;field=dynamic&amp;frame=773#gw150914">查看动态度规 ↗</a></div>
+<p>三组 SpEC 模拟由 SXS 合作组发布，按 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> 使用。站点对视界和辐射等序列进行重采样、缩放和时轴映射。模拟视图展示坐标相关的几何和光线传播，双站探测器未直接拍摄黑洞图像。</p>
+<div class="links"><a href="https://doi.org/10.5281/zenodo.1215528">Kidder 等 · 0305 v1 Lev6</a><a href="https://doi.org/10.5281/zenodo.1214859">Blackman 等 · 0180 v1 Lev4</a><a href="https://doi.org/10.5281/zenodo.1214432">Kidder 等 · 0306 v1 Lev4</a></div>
+<p>体积度规来自独立的 <a href="https://github.com/iphysresearch/gwlab/blob/main/nr/STUDY.md">AthenaK 短程 Z4c 演化</a>。作为对照，<a href="https://doi.org/10.1088/1361-6382/adfffa">Radice 等的 GW150914 教程</a>提供 <a href="https://github.com/dradice/athenak-tutorial-gw150914/tree/1a343eac9ec82aa1e7bad26f80799b7ae32cc38b/data">N128、N192 的 CCE 波形（CC0）</a>。这些远区应变模式不能补全长时程近区度规。</p>
+</section>
+<section id="amr">
+<div class="head"><h2><i>07</i>移动网格加密与共同视界</h2><a href="../workspace.html?view=merger&amp;field=mots&amp;frame=769#gw150914">查看候选面 ↗</a></div>
+<p>采用 <a href="https://github.com/IAS-Astrophysics/athenak/tree/d59a54baf7f35275998458672bd62e8eb62f19d2">AthenaK · d59a54b</a> 跟踪穿刺点。三组短程移动网格演化到 16 M，较宽间距的先导演化到 18 M。M 为几何单位下的质量时间尺度。3000 M 方案仅完成初始网格检查。</p>
+<p><strong>共同边缘外俘获面是候选面。</strong>数值残差不证明其为最外层，也未建立长旋近波形收敛性。可查阅<a href="https://github.com/iphysresearch/gwlab/tree/main/nr/amr27">网格对照与求解记录</a>和<a href="https://github.com/iphysresearch/gwlab/blob/main/nr/amr27/results.json">原始统计</a>。</p>
+<div class="links"><a href="https://arxiv.org/abs/2409.10383">AthenaK 演化</a><a href="https://arxiv.org/abs/gr-qc/0404056">TwoPunctures 初值</a><a href="https://arxiv.org/abs/gr-qc/0512169">Thornburg · 视界搜索</a><a href="https://arxiv.org/abs/2104.10265">Pook-Kolb 等 · 边缘面</a></div>
+</section>
+<section>
+<h2>长旋近与共同表观视界</h2>
+<p><a href="https://doi.org/10.5281/zenodo.1215528">Kidder 等 · SXS:BBH:0305 v1</a> 的七档 Horizons.h5 提供分立视界中心和共同视界不可约质量。GWLab 对同一坐标时间重采样并计算差值，Lev6 仅为参照。数据按 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> 署名。</p>
+<div class="links"><a href="../components/nr/evidence/long.json">七档对照</a><a href="../components/nr/evidence/amr.json">移动网格</a><a href="https://github.com/iphysresearch/gwlab/tree/main/nr/amr27">演化与求解方法</a></div>
+</section>
+<section id="ground">
+<div class="head"><h2><i>08</i>地基探测与光学读出</h2><a href="../workspace.html#ground">进入地面台站 ↗</a></div>
+<p>地球坐标参考 <a href="https://earth-info.nga.mil/?action=wgs84&amp;dir=wgs84">NGA · WGS 84</a>，H1 与 L1 的台站顶点和臂向量参考 <a href="https://lscsoft.docs.ligo.org/lalsuite/dev/lal/_l_a_l_detectors_8h.html">LALDetectors.h</a>。光学布局见 <a href="https://arxiv.org/abs/1411.4547">Aasi 等 · Advanced LIGO</a>。画面放大了形变，光学腔和控制回路采用简化模型，读出不代表台站工程遥测。</p>
+</section>
+<section id="inference">
+<div class="head"><h2><i>09</i>事件目录与科学推断</h2><a href="../workspace.html#inference">进入科学推断 ↗</a></div>
+<p><a href="https://gwosc.org/eventapi/html/GWTC-1-confident/">GWTC-1 事件目录</a>提供事件摘要，<a href="https://arxiv.org/abs/2010.14527">GWTC-2</a> 的 O3a 样本用于后验演示。GWOSC 目录按 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> 署名使用。跨事件等权混合与网格共识用于比较分布，不能作为联合似然得到的后验。<a href="../workspace.html?view=dwd#inference">双白矮星分离</a>使用 3 mHz 附近的模拟观测。</p>
+<p>本地搜索采用 <a href="https://doi.org/10.7935/GT1W-FZ16">LALSuite 7.26.1</a> 生成的 1001 条 <a href="https://arxiv.org/abs/2004.08302">IMRPhenomT 模板</a>。天区像素和概率面积采用 <a href="https://arxiv.org/abs/astro-ph/0409513">Górski 等的 HEALPix</a> 方法。导入文件的版本、权重和许可应以数据提供者的说明为准。</p>
+</section>
+<section id="software">
+<div class="head"><h2><i>10</i>软件与再使用许可</h2><a href="../licenses/THIRD_PARTY.md">第三方许可清单 ↗</a></div>
+<p>三维绘制使用 Three.js r160，数学排版使用 KaTeX 0.16.25，浏览器 HDF5 读取使用 h5wasm 0.11.1 和 jsfive 0.4.2。请按各组件随附的许可保留版权声明。文献引用只说明方法依据，各数据集、图像和软件分别适用各自的许可。</p>
+<div class="links"><a href="./SOURCES.json">数据版本与校验值</a><a href="../RELEASE.json">发布记录</a><a href="https://github.com/iphysresearch/gwlab">代码仓库</a></div>
+</section>
+</div>
+</div>
+</main>
+<footer><a href="../">← 返回 GWLab</a><a href="#top">回到目录 ↑</a></footer>
+<script>
+function markSection() {
+  for (const link of document.querySelectorAll('nav a')) {
+    if (link.hash === location.hash) link.setAttribute('aria-current','location')
+    else link.removeAttribute('aria-current')
+  }
+}
+window.addEventListener('hashchange',markSection)
+markSection()
+</script>
+</body>
+</html>

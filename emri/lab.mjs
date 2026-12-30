@@ -1,0 +1,241 @@
+import {tau,tSun,geodesic,cycles,samples,windowed,spectrum,clamp,inspiral,table,fluxFile,fluxSHA} from './model.mjs'
+import {orbitArt,axes} from './plot.mjs'
+
+const el=id=>document.getElementById(id),write=(id,value)=>{const k=el(id);if(k.textContent!==value)k.textContent=value}
+const pressed=(e,b)=>e.setAttribute('aria-pressed',String(b))
+const number=k=>+el(k).value
+const fields=['p','e','mass','mu','distance','inclination']
+const presets={flower:[10,.55,6,10,1000,42],whirl:[7.75,.61,6,10,1000,30],wide:[22,.41,6,10,1000,52]}
+const view={tilt:.86,yaw:.51,newton:false}
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+const short=x=>x>=1000?Math.round(x).toString():x>=100?x.toFixed(1):x>=10?x.toFixed(2):x.toPrecision(3)
+const clock=t=>t>=3600?short(t/3600)+' h':short(t/60)+' min'
+const fmt=(x,n=3)=>x.toFixed(n)
+let f,params,curve,geodesics,trajectory,state,art,readings,epochAt,signalAt
+let running=false,animation=0,mark=0,tick=0,mode='time',bin=0,power
+function setup(){
+ const e=number('e')
+ el('p').min=(Math.ceil((6+2*e+.45)*20-1e-7)/20).toFixed(2)
+ params={mass:10**number('mass'),mu:number('mu'),p:number('p'),e,distance:number('distance'),inclination:number('inclination')}
+ const {p,mass,mu,distance,inclination}=params
+ write('pText',fmt(p,2));write('eText',fmt(e,2))
+ write('massText',short(mass/1e4)+' 万 M☉');write('muText',mu+' M☉')
+ write('distanceText',distance+' Mpc');write('inclinationText',inclination+'°')
+ write('margin','稳定边界 pₛ = '+fmt(6+2*e,2)+'　初始余量 '+fmt(p-6-2*e,2))
+ write('ratio','质量比 μ/M = '+(mu/mass).toExponential(2).replace('-','−')+'　·　探测器系')
+ for(const b of document.querySelectorAll('[data-preset]'))pressed(b,presets[b.dataset.preset].every((x,i)=>x===number(fields[i])))
+}
+function updateTrack(){
+ trajectory=inspiral(f,params.p,params.e)
+ el('epoch').value=0
+}
+function epoch(){
+ const q=params.mu/params.mass,scale=params.mass*tSun/q
+ const maxTime=trajectory.at(-1).time,frac=number('epoch')/1000,t=frac*maxTime
+ const k=Math.max(1,trajectory.findIndex(s=>s.time>=t)),a=trajectory[k-1],b=trajectory[k],d=(t-a.time)/(b.time-a.time)
+ const p=a.p+d*(b.p-a.p),e=a.e+d*(b.e-a.e),maxDays=maxTime*scale/86400
+ state={p,e,seconds:t*scale,scale}
+ geodesics=geodesic(p,e)
+ write('pNow','p = '+fmt(p,3));write('eNow','e = '+fmt(e,3))
+ write('epochText','第 '+short(t*scale/86400)+' 天')
+ write('stopTime',short(maxDays)+' 天 · 模型截止')
+ el('epoch').setAttribute('aria-valuetext',el('epochText').textContent)
+ write('localInfo','近心 '+fmt(geodesics.rp,2)+'　远心 '+fmt(geodesics.ra,2)+' rg')
+ const unit=maxDays>1000?365.25:maxDays<1?1/24:1
+ const time=maxDays/unit
+ const range=field=>{
+  const z=trajectory.map(x=>x[field]),l=Math.min(...z),r=Math.max(...z)
+  const dy=Math.max(.0005,(r-l)*.08)
+  return [l-dy,r+dy]
+ }
+ const axis=axes(el('track'),[0,time],[range('p'),range('e')],[x=>x.toFixed(time<10?2:time<100?1:0),x=>fmt(x,2),x=>fmt(x,3)])
+ const unitText=unit===1?'天':unit>1?'年':'小时'
+ el('track').setAttribute('aria-label','横轴时间（'+unitText+'），左轴半通径，右轴偏心率')
+ write('stopTime',short(maxDays)+' 天 · 模型截止')
+ write('trackUnit','横轴 / '+unitText)
+ axis.draw(trajectory.map(s=>[s.time/maxTime*time,s.p]))
+ axis.draw(trajectory.map(s=>[s.time/maxTime*time,s.e]),1,1)
+ axis.cursor(frac*time,[p,e]);epochAt=axis.position
+}
+function orbit(){
+ const o=geodesics
+ art=orbitArt(el('orbitView'),o,view)
+ write('period',clock(o.period*tSun*params.mass))
+ write('shift',fmt((o.advance/tau-1)*360,1)+'°')
+ write('turns',fmt(o.advance/tau,3)+' 圈')
+ write('view',view.tilt===0?'斜视':'俯视')
+ el('orbitView').dataset.turns=String(o.advance/tau)
+}
+function wave(){
+ const {seconds,data,fr,fp}=readings
+ write('fr',short(1000*fr)+' mHz')
+ write('fp',short(1000*fp)+' mHz')
+ const amp=Math.max(...data.map(s=>Math.max(Math.abs(s.plus),Math.abs(s.cross))))
+ const exp=Math.floor(Math.log10(amp)),scale=10**exp
+ const div=seconds>=7200?3600:60,dur=seconds/div,units=div===3600?'h':'min'
+ const step=mode==='time'?1:0
+ if(step){
+  const max=amp/scale*1.08
+  const axis=axes(el('strain'),[0,dur],[[-max,max]],[x=>x.toFixed(dur<10?2:1),x=>x.toFixed(1)])
+  axis.draw(data.map(s=>[s.t/div,s.plus/scale]))
+  axis.draw(data.map(s=>[s.t/div,s.cross/scale]),1)
+  write('unit','t / '+units+' · 应变 × 10'+sup(exp))
+  write('waveNote','点按波形跳转轨道。金色近心点前后通常伴随密集振荡。倾角改变两种偏振的投影，距离只缩放振幅。')
+  signalAt=axis.position
+ }else{
+  const a=spectrum(data,'plus'),b=spectrum(data,'cross')
+  const peak=Math.max(...a.slice(1).map((v,i)=>Math.hypot(v,b[i+1])))
+  let j=0
+  while(Math.hypot(a[j+1],b[j+1])!==peak)j++
+  bin=j+1
+  const n=Math.min(samples/2,Math.max(40,Math.ceil(bin*2.7),Math.ceil(fp/fr*cycles*6)))
+  const max=peak*1.09,inc=1000/seconds
+  const e=Math.floor(Math.log10(max)),u=10**e
+  const axis=axes(el('strain'),[0,n*inc],[[0,max/u]],[x=>x.toFixed(n*inc<1?3:1),x=>x.toFixed(1)])
+  axis.draw(a.slice(0,n+1).map((v,i)=>[i*inc,v/u]))
+  axis.draw(b.slice(0,n+1).map((v,i)=>[i*inc,v/u]),1)
+  write('unit','mHz · 振幅 × 10'+sup(e))
+  write('waveNote','周期 Hann 窗 · Δf = '+short(inc)+' mHz。图示低频区，初始读数取双偏振合振幅最大的非零频点。可点按读谱，2fφ 附近可见径向边带。')
+  signalAt=axis.position
+  power={a,b,inc,n,u}
+ }
+ curve={scale,background:copy(el('strain')),div}
+}
+function sup(e){return String(e).split('').map(x=>x==='-'?'⁻':'⁰¹²³⁴⁵⁶⁷⁸⁹'[x]).join('')}
+function copy(source){
+ const b=document.createElement('canvas')
+ b.width=source.width;b.height=source.height;b.getContext('2d').drawImage(source,0,0);return b
+}
+function signal(){
+ const freq=mode==='fft',v=readings.data[Math.round(tick)]
+ const a=freq?power.a[bin]/power.u:v.plus/curve.scale,b=freq?power.b[bin]/power.u:v.cross/curve.scale
+ write('plus',(freq?'|h₊| ':'h₊ ')+fmt(a,2))
+ write('cross',(freq?'|h×| ':'h× ')+fmt(b,2))
+ const canvas=el('strain'),w=canvas.clientWidth,h=canvas.clientHeight,c=canvas.getContext('2d')
+ c.drawImage(curve.background,0,0,w,h)
+ const x=45+(w-63)*(freq?bin/power.n:tick/samples)
+ c.beginPath();c.moveTo(x,13);c.lineTo(x,h-28);c.strokeStyle='#e2f4ff';c.lineWidth=1;c.stroke()
+ if(freq){
+  const n=short(bin*power.inc)+' mHz'
+  c.fillStyle='#071423e0';c.fillRect(clamp(x-42,42,w-86),6,84,20)
+  c.fillStyle='white';c.font='11px system-ui';c.textAlign='center';c.fillText(n,clamp(x,84,w-44),20)
+ }
+}
+function paint(){
+ art(tick)
+ write('radius',fmt(geodesics.at(tick*cycles*geodesics.period/samples).r,2)+' rg')
+ write('stamp',clock(tick*readings.seconds/samples))
+ el('cursor').value=Math.round(tick)
+ el('cursor').setAttribute('aria-valuetext',el('stamp').textContent)
+ if(mode==='time')signal()
+}
+function render(){
+ epoch();orbit()
+ readings=windowed(geodesics,params)
+ wave();signal();paint()
+}
+function playing(on){
+ running=on
+ cancelAnimationFrame(animation);write('play',on?'暂停':'播放')
+ if(on){
+  if(tick>=samples)tick=0
+  mark=performance.now();animation=requestAnimationFrame(advance)
+ }
+}
+function advance(now){
+ if(!running)return
+ tick=Math.min(samples,tick+Math.max(0,now-mark)*samples/(cycles*1000*number('speed')))
+ paint();mark=now
+ if(tick>=samples)playing(false)
+ else animation=requestAnimationFrame(advance)
+}
+function seek(x){
+ playing(false);tick=clamp(x,0,samples);paint()
+}
+function setView(){
+ view.tilt=.86;view.yaw=.51
+}
+function setPreset(name,lesson=false){
+ playing(false)
+ presets[name].forEach((x,i)=>{if(i===0)el('p').min='6';el(fields[i]).value=x})
+ tick=name==='flower'&&!lesson?samples*.629:0
+ setView();view.newton=lesson&&name==='flower';pressed(el('kepler'),view.newton);el('keyOrbit').hidden=!view.newton
+ mode=name==='wide'&&lesson?'fft':'time';pressed(el('time'),mode==='time');pressed(el('fft'),mode==='fft')
+ setup();updateTrack();render()
+ write('lessonText',lesson?{flower:'实验 01 · 已叠加同参数的牛顿椭圆。',whirl:'实验 02 · 已切到近心绕转轨道。',wide:'实验 03 · 已显示频谱。'}[name]:'')
+ if(lesson)el('lab').scrollIntoView({block:'start',behavior:reduced?'instant':'smooth'})
+}
+function download(name,rows){
+ const url=URL.createObjectURL(new Blob([rows.map(r=>r.join(',')).join('\n')+'\n'],{type:'text/csv;charset=utf-8'}))
+ const a=document.createElement('a');a.href=url;a.download='GWLab-EMRI-'+name+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000)
+}
+const cols=['M_detector_Msun','mu_detector_Msun','D_L_Mpc','inclination_deg','initial_p','initial_e']
+const attrs=()=>[params.mass,params.mu,params.distance,params.inclination,params.p,params.e]
+function bind(){
+ fields.forEach(k=>el(k).oninput=()=>{
+  playing(false);setup()
+  if(k==='p'||k==='e')updateTrack()
+  render()
+ })
+ document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>setPreset(b.dataset.preset))
+ document.querySelectorAll('[data-lesson]').forEach(b=>b.onclick=()=>setPreset(b.dataset.lesson,true))
+ el('reset').onclick=()=>setPreset('flower')
+ el('epoch').oninput=()=>{playing(false);tick=0;render()}
+ el('track').onclick=e=>{el('epoch').value=Math.round(epochAt(e.offsetX)*1000);el('epoch').oninput()}
+ el('strain').onclick=e=>{
+  const x=signalAt(e.offsetX)
+  if(mode==='time')seek(x*samples)
+  else{bin=Math.round(x*power.n);signal()}
+ }
+ for(const key of ['time','fft'])el(key).onclick=()=>{
+  mode=key
+  for(const k of ['time','fft'])pressed(el(k),k===key)
+  wave();signal()
+ }
+ el('cursor').oninput=()=>seek(number('cursor'))
+ el('next').onclick=()=>seek((Math.floor(tick/samples*cycles+1e-8)+1)*samples/cycles)
+ el('back').onclick=()=>seek((Math.ceil(tick/samples*cycles-1e-8)-1)*samples/cycles)
+ el('play').onclick=()=>playing(!running)
+ el('kepler').onclick=()=>{
+  view.newton=!view.newton;pressed(el('kepler'),view.newton);el('keyOrbit').hidden=!view.newton;orbit();paint()
+ }
+ el('view').onclick=()=>{view.tilt=view.tilt===0?.86:0;orbit();paint()}
+ const c=el('orbitView')
+ let drag
+ c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,tilt:view.tilt,yaw:view.yaw}}
+ c.onpointermove=e=>{
+  if(!drag)return
+  view.yaw=drag.yaw+(e.clientX-drag.x)/125;view.tilt=clamp(drag.tilt+(e.clientY-drag.y)/140,0,.98)
+  orbit();paint()
+ }
+ c.onlostpointercapture=()=>{drag=null}
+ c.ondblclick=()=>{setView();orbit();paint()}
+ c.onkeydown=e=>{
+  if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Home'].includes(e.key))return
+  e.preventDefault()
+  if(e.key==='Home')setView()
+  else if(e.key==='ArrowLeft'||e.key==='ArrowRight')view.yaw+=e.key==='ArrowLeft'?.1:-.1
+  else view.tilt=clamp(view.tilt+(e.key==='ArrowUp'?-.1:.1),0,.98)
+  orbit();paint()
+ }
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)playing(false)})
+ el('save').onclick=()=>download('quadrupole',[[...cols,'epoch_s','p','e','window_t_s','r_over_rg','chi_rad','phi_rad','strain_plus_kludge','strain_cross_kludge'],...readings.data.map(s=>[...attrs(),state.seconds,state.p,state.e,s.t,s.r,s.chi,s.phi,s.plus,s.cross])])
+ el('history').onclick=()=>download('adiabatic',[[...cols,'epoch_s','p','e','margin','rp_over_rg','ra_over_rg'],...trajectory.map(s=>[...attrs(),s.time*state.scale,s.p,s.e,s.p-6-2*s.e,s.p/(1+s.e),s.p/(1-s.e)])])
+ let resize
+ new ResizeObserver(()=>{cancelAnimationFrame(resize);resize=requestAnimationFrame(render)}).observe(el('lab'))
+}
+async function start(){
+ const response=await fetch('./'+fluxFile)
+ if(!response.ok)throw Error('HTTP '+response.status)
+ const bytes=await response.arrayBuffer()
+ if(!crypto.subtle)throw Error('请使用 HTTPS 或 localhost 访问')
+ const sha=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('')
+ if(sha!==fluxSHA)throw Error('通量表校验失败')
+ f=table(new TextDecoder().decode(bytes))
+ el('lab').hidden=false
+ setPreset('flower');bind();el('save').disabled=false;el('status').hidden=true
+ if(!reduced)playing(true)
+}
+start().catch(err=>{
+ el('status').hidden=false;el('lab').hidden=true;write('status','无法开始实验 · '+err.message+'。请重新加载页面。')
+})
