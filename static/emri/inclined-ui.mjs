@@ -1,3 +1,5 @@
+import {readouts} from './response.mjs'
+import {angle,comparison,csvPhases} from './phase31.mjs'
 import {prepare,position,presets,defaults,span,step} from './inclined.mjs'
 import {D,orbitSHA} from '../tdi/model.mjs'
 import {tSun,tau} from './model.mjs'
@@ -98,7 +100,7 @@ function draw(){
  s.params(t).forEach((v,j)=>write(['p','e','x'][j],v.toFixed(6)))
  s.phases(t).forEach((v,j)=>write(['qr','qz','qf'][j],(v/tau).toFixed(3)))
  s.frequencies(t).forEach((v,j)=>write(['fr','fz','ff'][j],(v*1e3/(tau*s.mass*tSun)).toFixed(3)+' mHz'))
- drawLong()
+ drawLong();drawBanks();drawComparison()
 }
 function drawLong(){
  if(!s)return
@@ -145,6 +147,8 @@ function seek(t,j=0,debounce=false){
  $('wave').getContext('2d').clearRect(0,0,$('wave').width,$('wave').height)
  $('inclinedLab').dataset.ready='false'
  controls(true)
+ $('banks').hidden=true
+ $('bankCSV').disabled=true;write('bankEpoch','…')
  const request=()=>worker?.postMessage({type:'window',time:start})
  if(debounce)pending=setTimeout(request,80)
  else request()
@@ -168,13 +172,15 @@ function launch(){
   if(worker!==instance)return
   if(data.type==='error'){error();return}
   if(data.type==='rms'){
-   overview.push([data.epoch,data.rms]);drawLong();return
+   if(data.channel===settings.channel){overview.push([data.epoch,data.rms]);drawLong()}return
   }
   if(data.type!=='window'||data.result.t0!==start)return
   bundle=data.result
+  bundle.phase=bundle.bank[settings.channel]
+  buildBanks()
   orbitPath();controls(false);draw()
   Object.assign($('inclinedLab').dataset,{ready:'true',source:key,epoch:start,channel:settings.channel})
-  if(!begun){worker.postMessage({type:'overview'});begun=true}
+  if(!begun){worker.postMessage({type:'overview',channel:settings.channel});begun=true}
  }
  worker.postMessage({type:'init',track:raw,orbit:trackBytes,settings})
  seek(start,index)
@@ -201,7 +207,7 @@ async function openTrack(which,file){
   for(const button of document.querySelectorAll('[data-case]'))button.setAttribute('aria-pressed',button.dataset.case===key)
   $('window').max=Math.floor(s.duration/span)-1
   $('inclinedLab').hidden=false
-  toast();launch()
+  toast();launch();openReference()
  }catch(e){
   if(id===epoch)toast(file?'轨道文件未通过检查。':'文件读取或校验失败，请重选预设。',file?'Track file rejected.':'Could not verify the files. Reselect a preset to retry.')
  }
@@ -220,7 +226,14 @@ function animate(t){
 }
 $('play').onclick=()=>{if(playing){pause();return}playing=true;labels();requestAnimationFrame(animate)}
 for(const button of document.querySelectorAll('[data-case]'))button.onclick=()=>openTrack(button.dataset.case)
-$('inclinedChannel').onchange=()=>{settings.channel=$('inclinedChannel').value;launch()}
+$('inclinedChannel').onchange=()=>{
+ settings.channel=$('inclinedChannel').value
+ if(!bundle){launch();return}
+ bundle.phase=bundle.bank[settings.channel]
+ $('inclinedLab').dataset.channel=settings.channel
+ overview=[];labels();draw()
+ worker.postMessage({type:'overview',channel:settings.channel})
+}
 $('applySky').onclick=()=>{
  for(const id of channels)if(!$(id).value||!$(id).reportValidity())return
  for(const id of channels)settings[id]=Number($(id).value)
@@ -261,6 +274,150 @@ $('path').onkeydown=e=>{
  beta+=e.key==='ArrowUp'?.1:e.key==='ArrowDown'?-.1:0
  draw()
 }
-addEventListener('gw-language',()=>{labels();draw()})
+addEventListener('gw-language',()=>{labels();networkText();draw()})
 new ResizeObserver(draw).observe($('inclinedLab'))
+
+function saveCSV(name,csv){
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}))
+ a.download=name
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+}
+function networkText(){
+ write('bankTitle',tr('六条激光链路与时延干涉','Six directed links and TDI'))
+ write('bankNote',tr('单击通道即可切换上方波形。各图为同一接收时刻对齐的 4 小时读出，纵轴分别归一化。数值为光学相位和单向光行时。','Select a channel for the main plot. Each trace spans the same four hours of reception time on its own scale. Numbers show optical phase and one-way light travel time.'))
+ write('bankCSV',tr('导出全部通道 ↓','Export all channels ↓'))
+ write('tdiLink',tr('打开 TDI 延时实验 ↗','Explore TDI delays ↗'))
+ write('phaseTitle',tr('90 天累计相位核验','Accumulated phase over 90 days'))
+ write('refSource',tr('独立复算数据 ↗','Independent run data ↗'))
+ write('phaseNotice',refError?tr('未能载入复算记录，当前波形可继续使用。','Could not load the reference. The waveform is still available.'):
+  key==='local'?tr('独立复算只适用于顺行、逆行两条预设轨道。','The two preset orbits have independent references. This imported trajectory has no reference.'):
+  tr('比较源的累计轨道相位，取网页值减独立 RK4 复算值。三相位从零积起，不折叠到单圈，也不拟合对齐。','The trace shows source phase in the browser minus the independent RK4 calculation. All three phases start at zero, with no wrapping or alignment fit.'))
+ write('wide31',tr('提高截断','Higher cutoff'))
+ write('same31',tr('相同截断','Matched cutoff'))
+ write('phaseMethod31',tr('复算脚本 ↗','Reference code ↗'))
+ write('phaseCSV',tr('导出累计相位 ↓','Export phase history ↓'))
+ $('axis31').setAttribute('aria-label',tr('选择相位分量','Choose phase component'))
+ $('residual31').setAttribute('aria-label',tr('累计相位差，点击数据点同步到该时刻','Accumulated phase difference. Select a point to seek.'))
+ write('truncation31',tr('9 个时刻相隔 11.25 天。独立计算直接推进 E、Lz 和 Q，用 KerrGeoPy 反解轨道并求基本频率。两种方法共用 pybhpt 通量。截断 (ℓ, |k|, |n|) 上限从 (7, 11, 16) 提到 (8, 13, 19)。差值衡量数值与截断敏感性，未涵盖绝热模型本身的误差。','Nine epochs are spaced 11.25 days apart. RK4 advances E, Lz and Q directly. KerrGeoPy recovers the orbit and its fundamental frequencies. Both runs use pybhpt fluxes. Raising the (ℓ, |k|, |n|) limits from (7, 11, 16) to (8, 13, 19) probes numerical sensitivity. Errors of the adiabatic approximation are outside this check.'))
+}
+let rendered=[]
+function buildBanks(){
+ const bank=bundle.bank
+ $('banks').hidden=false;$('bankCSV').disabled=false
+ rendered=readouts.map((name,id)=>{
+  const el=document.createElement('button')
+  el.dataset.channel=name
+  const label=$('inclinedChannel').querySelector('[value="'+name+'"]')?.textContent||name
+  el.innerHTML='<strong></strong><span class="channelPhase"></span><svg aria-hidden="true" viewBox="0 0 300 42" preserveAspectRatio="none"><path d="M0 21H300" stroke="#385570"/><path fill="none" stroke-width="1.6"/><line y1="0" y2="42" stroke="#ffce8f" stroke-width="2"/></svg><span class="delay31"></span>'
+  const [strong,ph,svg,delay]=el.children
+  strong.textContent=label
+  const a=bank[name],scale=a.reduce((m,x)=>Math.max(m,Math.abs(x)),Number.MIN_VALUE)
+  const curve=svg.children[1]
+  curve.setAttribute('stroke',id<6?ia:id<9?ib:'#85dfb5')
+  // Keep the original samples. SVG clips the stroke to the plot bounds.
+  let d=''
+  for(let i=0;i<a.length;i++)d+=(i?'L':'M')+(i/12).toFixed(2)+' '+(21-a[i]*20/scale).toFixed(1)
+  curve.setAttribute('d',d)
+  el.onclick=()=>{
+   $('inclinedChannel').value=name
+   $('inclinedChannel').dispatchEvent(new Event('change'))
+  }
+  return {el,ph,delay,name,line:svg.children[2],scale}
+ })
+ $('banks').replaceChildren(...rendered.map(r=>r.el))
+}
+function drawBanks(){
+ write('bankEpoch',format((start+index*step)/D))
+ for(const {el,name,ph,delay,line,scale} of rendered){
+  el.setAttribute('aria-pressed',String(name===settings.channel))
+  ph.textContent=bundle.bank[name][index].toExponential(2)+' rad'
+  const delayData=bundle.bank['tau'+name]
+  delay.textContent=delayData?'τ '+delayData[index].toFixed(6)+' s':'±'+scale.toExponential(2)+' rad'
+  line.setAttribute('x1',index/12);line.setAttribute('x2',index/12)
+ }
+}
+$('bankCSV').onclick=()=>{
+ if(!bundle)return
+ const columns=[...readouts,...readouts.slice(0,6).map(k=>'tau'+k)]
+ const hdr=['time_s',...columns.map(k=>k.startsWith('tau')?k+'_s':'phase_'+k+'_rad')]
+ const lines=[hdr.join(',')]
+ for(let i=0;i<bundle.phase.length;i++)lines.push([start+i*step,...columns.map(k=>bundle.bank[k][i])].join(','))
+ saveCSV('Taiji-'+key+'-'+start+'.csv',lines.join('\n')+'\n')
+}
+let reference,checks,refError=false,choice='wide',angleId=2
+async function openReference(){
+ const id=epoch
+ checks=null;refError=false
+ $('comparison31').hidden=true
+ $('refSource').hidden=key==='local'
+ networkText()
+ if(key==='local')return
+ try{
+  if(!reference){
+   const res=await fetch('./phase31.json')
+   if(!res.ok)throw Error('Reference unavailable')
+   const obj=await res.json()
+   if(id!==epoch)return
+   reference=obj
+  }
+  checks=comparison(reference,key,s)
+  $('comparison31').hidden=false
+  drawComparison()
+ }catch{
+  if(id===epoch){reference=null;refError=true;networkText()}
+ }
+}
+const phaseText=x=>Math.abs(x)<1e-12?'0':x.toExponential(3).replace('e-','e−')
+function drawComparison(){
+ if(!checks||!s)return
+ const [c,w,h]=init('residual31')
+ const points=checks[choice]
+ const z=points.map(d=>angle(d.delta,angleId))
+ const extent=Math.max(1e-12,...z.map(Math.abs))
+ const cap=Math.max(0,...z)+.12*extent,min=Math.min(0,...z)-.12*extent
+ const y=v=>12+(h-36)*(cap-v)/(cap-min)
+ const x=axis(c,w,h,s.days,' d')
+ const ink=choice==='wide'?ic:ia
+ for(const a of [Math.min(0,...z),Math.max(0,...z)].filter((a,i,b)=>i===0||Math.abs(a-b[0])>.16*extent)){
+  path(c,[[x(0),y(a)],[x(1),y(a)]],a===0?'#456881':'#284156')
+  c.fillStyle='#adcadb';c.fillText(phaseText(a),2,y(a)+4)
+ }
+ const t=(start+index*step)/s.duration
+ path(c,[[x(t),10],[x(t),h-24]],'#cedff188')
+ const px=z.map((v,i)=>[x(i/8),y(v)])
+ path(c,px,ink,1.6)
+ const i=Math.round(t*8)
+ px.forEach(([u,v],j)=>dot(c,u,v,i===j?5:3,i===j?'white':ink))
+ for(const name of ['wide','same'])$(name+'31').setAttribute('aria-pressed',String(choice===name))
+ write('jump31',tr('转到第 '+points[i].day+' 天','Go to day '+points[i].day))
+ write('res31','Δ'+$('axis31').selectedOptions[0].textContent+'  '+phaseText(z[i])+' rad')
+ const check=Math.max(...checks.rk.map(v=>Math.abs(angle(v,angleId))))
+ write('stepCheck31',tr('最近核验点以白点标出，点击图中任一点同步轨道与读出。所选分量的相同截断 RK4 用 4 步和 8 步复算，共同时刻最大差为 ','The nearest check is marked in white. Select a point to update the orbit and readouts. At matched cutoff, the largest difference between four and eight RK4 steps for this component at shared epochs is ')+phaseText(check)+' rad.')
+ const fraction=reference.lowFrequency.maxDifference.toExponential(2)
+ write('low31',tr('近零频径向边界出现诊断警告。用 AUTO 和 MST 复核 |Mω| < 4 × 10⁻⁶ 的各项通量，相对于对应阶段总通量分量的最大差为 ','The radial solver reported boundary warnings near zero frequency. For terms with |Mω| < 4 × 10⁻⁶, the largest AUTO–MST flux difference relative to the corresponding total stage component was ')+fraction+'.')
+ $('residual31').setAttribute('aria-valuenow',points[i].day)
+ $('residual31').setAttribute('aria-valuetext',points[i].day+' d · '+$('res31').textContent)
+ $('comparison31').dataset.kind=choice
+ $('comparison31').dataset.day=points[i].day
+}
+function dayPoint(i){
+ if(!checks)return
+ pause()
+ const t=checks[choice][i].day*D
+ const t0=Math.min(s.duration-span,Math.floor(t/span)*span)
+ seek(t0,Math.round((t-t0)/step))
+}
+$('jump31').onclick=()=>dayPoint(Math.round((start+index*step)*8/s.duration))
+$('residual31').onclick=e=>dayPoint(Math.round(8*frac(e)))
+$('residual31').onkeydown=e=>{
+ const now=Math.round((start+index*step)*8/s.duration)
+ const next={ArrowLeft:now-1,ArrowRight:now+1,ArrowDown:now-1,ArrowUp:now+1,Home:0,End:8}[e.key]
+ if(next===undefined)return
+ e.preventDefault();dayPoint(Math.max(0,Math.min(next,8)))
+}
+$('same31').onclick=()=>{choice='same';drawComparison()}
+$('wide31').onclick=()=>{choice='wide';drawComparison()}
+$('axis31').onchange=()=>{angleId=+$('axis31').value;drawComparison()}
+$('phaseCSV').onclick=()=>{if(checks)saveCSV('EMRI-'+key+'-phase.csv',csvPhases(checks))}
 openTrack('pro')

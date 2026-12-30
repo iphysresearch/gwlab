@@ -83,6 +83,8 @@ const report={site:root.href,errors:[],pages:[],passed:false}
   await p.goBack()
   await scene.locator('#gw-nav [data-go=field].on').waitFor({state:'attached'})
   await link('sources').click()
+  await p.waitForURL(url=>url.pathname.includes('/sources/'))
+  await p.locator('html[lang=en] #sitebar [aria-current=page]').waitFor({state:'attached'})
   await get('ref-query').fill('Drasco')
   await p.locator('#emri:visible').waitFor()
   await layout('sources-en')

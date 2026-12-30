@@ -1,4 +1,4 @@
-"""NR29 assembly. Data are built separately. CI only needs Python."""
+"""NR31 assembly. Data are built separately. CI only needs Python."""
 import re,base64,hashlib,json,shutil,sys,subprocess
 from pathlib import Path
 from nr.assemble import install
@@ -56,6 +56,34 @@ def localize(out):
             text=text.replace('<html lang=',f'<html data-gw-page="{page}" lang=',1)
             markup+=f'<link rel="stylesheet" href="{prefix}components/sitebar.css"><link rel="stylesheet" href="{prefix}components/lab30.css"><script defer src="{prefix}components/catalog30.js"></script><script defer src="{prefix}components/sitebar.js"></script>'
 
+            markup+=f'<link rel="stylesheet" href="{prefix}components/studio31.css">'
+            if section in ('emri','tdi'):
+                # The same path between geometry, phase metrology and source
+                # response on all four pages. Preserve the live journey links.
+                current=('instrument' if path.name=='instrument.html' else
+                         'inclined' if path.name=='inclined.html' else section)
+                items=[('space','workspace.html#space','星座','Constellation'),
+                       ('mosa','workspace.html?view=mosa#space','MOSA','MOSA'),
+                       ('tdi','tdi/','时延组合','Delay paths'),
+                       ('instrument','tdi/instrument.html','仪器读出','Readouts'),
+                       ('emri','emri/?preset=kerr','赤道轨道','Equatorial'),
+                       ('inclined','emri/inclined.html','倾斜轨道','Inclined')]
+                links=[]
+                for key,href,zh,en in items:
+                    attrs=' aria-current="page"' if key==current else ''
+                    if section=='tdi' and key in ('tdi','mosa','instrument') and key!=current:
+                        attrs+=f' data-target="{key}"'
+                    links.append(f'<a href="../{href}" data-path31="{key}" data-en="{en}"{attrs}>{zh}</a>')
+                rail='<nav class="path31" translate="no" aria-label="Taiji">'+''.join(links)+'</nav>'
+                # Replace old one-off cross-links. Keep methods, export and
+                # feedback bindings in place and avoid a second row of menus.
+                def header(m):
+                    original=m[0]
+                    tools=original[original.index('<nav>'):]
+                    tools=re.sub(r'<a [^>]*href="(?!#)[^"]*"[^>]*>.*?</a>','',tools)
+                    return '<header><div class="wrap nav strip31">'+rail+tools
+                text,count=re.subn(r'<header>.*?</header>',header,text,count=1,flags=re.S)
+                if count!=1:raise ValueError('Missing instrument header')
         if section=='legacy':markup+=f'<link rel="stylesheet" href="{prefix}components/work30.css">'
         assert '</head>' in text,path
         path.write_text(text.replace('</head>',markup+'</head>',1))
@@ -64,12 +92,24 @@ def finalize(out):
     import split29
     split29.apply(out)
     localize(out)
+    # Preserve detector timestamps, signs, normalization and all 4096-Hz samples.
+    from decimal import Decimal
+    gw=json.loads((base/'src/data/gw150914.json').read_bytes())
+    meta=gw['meta']
+    series={d:gw['sites'][d]['welch']['data'] for d in ('H1','L1')}
+    if not all(len(a)==meta['n']==1126 for a in series.values()):raise ValueError('GW150914 sample grid')
+    zero=float(Decimal(str(meta['gps']))-Decimal(str(meta['segmentGps'])))
+    dump(out/'lab/strain.json',dict(**series,epoch=meta['gps'],fs=meta['sampleHz'],start=meta['first'],zero=zero))
     shutil.copytree(base/'notices',out/'licenses',dirs_exist_ok=True)
     p=out/'licenses/THIRD_PARTY.md'
     p.write_text(p.read_text().replace('Apache-2.0 notice is retained in the project vendor directory','[NIST license statement and bundled HDF5 notices](h5wasm-0.11.1.txt)')+
         '\n## Independent Z4c run\n\nGWLab evolved its own binary initial data with [AthenaK](https://github.com/IAS-Astrophysics/athenak/tree/d59a54baf7f35275998458672bd62e8eb62f19d2). Data shown are a reduced short-window experiment. No SXS metric or private attachments are included. Original rights and distribution restrictions for the supplied solar-system component remain in force.\n')
     s=out/'sources/SOURCES.json'
     doc=json.loads(s.read_bytes())
+    for key,asset,url,method in [
+            ('Preview-H1-L1','lab/strain.json','https://gwosc.org/eventapi/html/GWTC-1-confident/GW150914/v3/','Unshifted Welch-whitened samples from the two detector timelines, matching the GW150914 viewer'),
+            ('Preview-Taiji','tdi/orbit.bin','https://github.com/TriangleDataCenter/Triangle-Simulator/tree/e6c7d0d6caa29232139d8b8a6947c211f6a676d7','Daily directed one-way light times at t = day * 86400 s + 1536 s computed from the same moving-arm ephemeris as the TDI viewer')]:
+        doc['sources'].append(dict(id=key,path=asset,url=url,kind=method,sha256=hashlib.sha256((out/asset).read_bytes()).hexdigest()))
     for dep in doc['sources']:
         if dep['id']=='h5wasm':
             dep.update(license='NIST license statement and bundled HDF5 notices',notice='licenses/h5wasm-0.11.1.txt')
@@ -169,9 +209,41 @@ def finalize(out):
 [Inclined Kerr inspirals](../emri/inclined.html) use local [pybhpt](https://doi.org/10.5281/zenodo.18317623) calculations.
 See [Drasco and Hughes](https://arxiv.org/abs/gr-qc/0509101) for the generic-orbit frequency-domain formalism and [validation](../emri/inclined-validation.json) for the tested domain.
 """)
+    # New checks are published with their exact input provenance. A source
+    # checkout contains the derived data, so Pages needs no physics packages.
+    study=base/'nr/run31/results.json'
+    if hashlib.sha256(study.read_bytes()).hexdigest()!='772d0e5522bc2ee442135db75650032ad9c831742828cbc651628488d6c8f187':
+        raise ValueError('NR31 study data checksum mismatch')
+    proof=json.loads(study.read_bytes())
+    if proof['schema']!='gwlab-nr31/1' or proof['preview'] or not proof['local']['rows']:
+        raise ValueError('Invalid NR31 study')
+    shutil.copyfile(study,out/'nr/results31.json')
+    for name,url,license in [
+            ('CCE',proof['cce']['source'],'CC0-1.0'),
+            ('SXS','https://doi.org/'+proof['sxs']['doi'],'CC-BY-4.0'),
+            ('local','https://github.com/iphysresearch/gwlab/tree/nr31/nr/run31','GWLab numerical experiment')]:
+        doc['sources'].append(dict(id='NR31-'+name,path='nr/results31.json',
+            sha256=hashlib.sha256(study.read_bytes()).hexdigest(),url=url,license=license,
+            credit='Kidder et al., SXS:BBH:0305 v1' if name=='SXS' else 'AthenaK Z4c',
+            method='https://github.com/iphysresearch/gwlab/tree/nr31/nr/run31'))
+    phase=out/'emri/phase31.json'
+    if hashlib.sha256(phase.read_bytes()).hexdigest()!='2faee31cfb4fd620e175a6f69cb26797498abaad567197908cde6fd1202ce6b0':
+        raise ValueError('NR31 phase data checksum mismatch')
+    doc['sources'].append(dict(id='EMRI-phase31',kind='Independent orbital evolution and phase tests with a shared modal solver',
+        path='emri/phase31.json',sha256=hashlib.sha256(phase.read_bytes()).hexdigest(),
+        url='https://github.com/BlackHolePerturbationToolkit/KerrGeoPy',solver='https://doi.org/10.5281/zenodo.18317623',
+        script='https://github.com/iphysresearch/gwlab/blob/nr31/tests/emri-phase31.py'))
+    with p.open('a',encoding='utf-8') as fp:
+        fp.write("""
+## NR31
+
+[Convergence archive](../nr/results31.json). The waveform comparison uses public [AthenaK CCE data](https://github.com/dradice/athenak-tutorial-gw150914/tree/1a343eac9ec82aa1e7bad26f80799b7ae32cc38b/data), CC0. The remnant comparison gives common-interval time averages and adjacent-level differences derived from [Kidder et al., SXS:BBH:0305 v1](https://doi.org/10.5281/zenodo.1215528) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The three local Z4c runs used separate initial data.
+
+[Phase checks](../emri/phase31.json) used [KerrGeoPy](https://github.com/BlackHolePerturbationToolkit/KerrGeoPy) and pybhpt offline. The [workspace](../lab/) uses the same released GWOSC data and Triangle Simulator ephemeris as the detector experiments. Details and provenance are on the [sources page](../sources/).
+""")
     dump(s,doc)
     subprocess.run([sys.executable,str(base/'manifest20.py'),str(out)],check=True)
     release=json.loads((out/'RELEASE.json').read_bytes())
-    dump(out/'ROLLBACK.json',dict(schema='gwlab.rollback.v2',current=dict(version='NR30',manifest_sha256=release['manifest']['sha256']),
-        previous=dict(commit='b7312793e35926c1a721d62850afc7a1e3c6b770',path='https://github.com/iphysresearch/gwlab/tree/nr29'),
+    dump(out/'ROLLBACK.json',dict(schema='gwlab.rollback.v2',current=dict(version='NR31',manifest_sha256=release['manifest']['sha256']),
+        previous=dict(commit='81bf29fd7eebe9f31b319e4953e2f50e1a0d2e03',path='https://github.com/iphysresearch/gwlab/tree/nr30'),
         original='https://github.com/iphysresearch/iphysresearch.github.io/tree/eaa39b12d5cf9650435b33c86258e01072b11881/gwlab'))

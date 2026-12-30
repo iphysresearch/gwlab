@@ -1,0 +1,86 @@
+'use strict'
+const {chromium,firefox}=require('playwright')
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path')
+const url=new URL('emri/inclined.html',process.argv[2]),out=process.argv[3],ff=process.env.BROWSER==='firefox'
+const report={url:url.href,errors:[],states:[],passed:false}
+;(async()=>{
+ const b=await(ff?firefox:chromium).launch(ff?{headless:true}:{channel:process.env.CHROME_CHANNEL})
+ try{
+  if(out)fs.mkdirSync(out,{recursive:true})
+  report.browser=b.version()
+  const p=await b.newPage({locale:'en-US',viewport:{width:1370,height:1010}})
+  const get=id=>p.locator('#'+id)
+  const ch=k=>p.locator('#banks [data-channel="'+k+'"]')
+  const shot=async name=>{if(out)await p.screenshot({path:path.join(out,name+'.png')})}
+  const ready=async(key,epoch,channel)=>{
+   await p.locator('#inclinedLab[data-source="'+key+'"][data-channel="'+channel+'"][data-epoch="'+epoch+'"][data-ready=true]').waitFor()
+   report.states.push([key,epoch,channel,await get('res31').textContent()])
+  }
+  const csv=async id=>{
+   const d=p.waitForEvent('download')
+   await get(id).click()
+   const stream=await(await d).createReadStream(),parts=[]
+   for await(const bytes of stream)parts.push(bytes)
+   return Buffer.concat(parts).toString().trim().split('\n')
+  }
+  p.setDefaultTimeout(95000)
+  p.on('pageerror',e=>report.errors.push(e.message))
+  await p.goto(url.href,{waitUntil:'domcontentloaded'})
+  await ready('pro',0,'12')
+  await get('comparison31').waitFor()
+  assert(!/[一-鿿]/.test(await p.locator('main').innerText()))
+  assert.equal(await p.locator('#banks button').count(),12)
+  const raw=await csv('bankCSV')
+  assert.equal(raw.length,3602)
+  assert.equal(raw[1].split(',').length,19)
+  await ch('T').click()
+  await ready('pro',0,'T')
+  const row=(await csv('exportInclined'))[1].split(',')
+  assert.equal(row[3],raw[1].split(',')[12])
+  const phase=await csv('phaseCSV')
+  assert.equal(phase.length,10)
+  await get('residual31').click({position:{x:(await get('residual31').boundingBox()).width-12,y:55}})
+  await ready('pro',7761600,'T')
+  assert.equal(await get('cursor').inputValue(),'3600')
+  assert.equal(await get('comparison31').getAttribute('data-day'),'90')
+  assert.match(await get('time').innerText(),/90\.00000/)
+  assert.deepEqual((await csv('exportInclined')).at(-1).split(',').slice(4),phase.at(-1).split(',').slice(1,4))
+  const wide=await get('res31').innerText()
+  await get('same31').click()
+  assert.notEqual(await get('res31').innerText(),wide)
+  await get('axis31').selectOption('0')
+  await get('network31').evaluate(el=>el.scrollIntoView())
+  await shot('channels-en')
+  await get('gw-language').click()
+  assert.match(await get('phaseTitle').innerText(),/累计/)
+  await get('wide31').click()
+  await get('phase31').evaluate(el=>el.scrollIntoView({block:'center'}))
+  await shot('phase-zh')
+  await ch('21').click()
+  await ready('pro',7761600,'21')
+  await p.locator('[data-case=retro]').click()
+  await ready('retro',0,'21')
+  const before=(await csv('bankCSV'))[2].split(',').map(Number)
+  await get('distance').fill('2000')
+  await get('applySky').click()
+  await ready('retro',0,'21')
+  const after=(await csv('bankCSV'))[2].split(',').map(Number)
+  for(let i=1;i<=12;i++)assert.equal(before[i],after[i]*2)
+  assert.deepEqual(before.slice(13),after.slice(13))
+  for(const width of [1241,780,390,320]){
+   await p.setViewportSize({width,height:864})
+   await get('network31').evaluate(el=>el.scrollIntoView())
+   await p.waitForTimeout(80)
+   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),String(width))
+   if(width===390)await shot('channels-mobile')
+  }
+  await get('trackFile').setInputFiles('static/emri/inclined-pro.json')
+  await ready('local',0,'21')
+  assert(await get('comparison31').isHidden())
+  assert.deepEqual(report.errors,[])
+  report.passed=true
+ }finally{
+  console.log(JSON.stringify(report))
+  await b.close()
+ }
+})().catch(e=>{console.error(e);process.exitCode=1})

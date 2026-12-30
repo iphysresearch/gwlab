@@ -3,9 +3,9 @@
  'use strict'
  const groups=[
   ['detectors','探测器与漫游','Detectors & tours','solar','从太阳系到检验质量','From solar orbits to test masses'],
-  ['event','观测与推断','Data & inference','dwd','用双站数据检验波形','Test a waveform against two detectors'],
+  ['event','地面观测与推断','Ground data & inference','chirp31','用双站数据检验波形','Test a waveform against two detectors'],
   ['gravity','强场引力','Strong gravity','mots','追踪双黑洞并合','Follow a black hole merger'],
-  ['space','空间引力波','Space signals','emri','从轨道演化到相位读出','From orbital dynamics to phase readout'],
+  ['space','空间引力波','Space interferometry','tdi','从轨道演化到相位读出','From orbital dynamics to phase readout'],
   ['research','后验与数据','Posteriors & data','ray','复核参数与原始数据','Inspect parameters and source data']
  ]
  const routes=[
@@ -26,7 +26,7 @@
  ['rays',2,'workspace.html?view=merger&field=dynamic&frame=773#gw150914','广义相对论光线追迹','Relativistic ray tracing','在时变度规中改变观测方向','Change viewing direction in a time-dependent metric','NR GW150914 lens'],
  ['curve',2,'workspace.html?view=merger&field=curved&frame=754#gw150914','近区曲率体绘制','Curvature volume','切开强场区域，查看曲率随时间演化','Slice the near zone and follow its evolution','NR Z4c GW150914'],
  ['amr',2,'workspace.html?view=merger&field=mots&frame=769&study=amr#gw150914','移动网格与共同视界','Mesh refinement and MOTS','比较不同网格上的候选边缘外俘获面','Compare candidate surfaces at different resolutions','AMR 收敛'],
- ['nr',2,'nr/','数值相对论与重启','Numerical relativity','检查 MPI 重分区前后的数值解','Compare field values across MPI decompositions','NR30 AthenaK Z4c HPC 网格'],
+ ['nr',2,'nr/','数值相对论归档','Numerical relativity archive','复核多分辨率演化和 MPI 重分区','Review resolution and MPI restart tests','NR31 convergence 收敛 NR30 AthenaK Z4c HPC 网格'],
  ['inclined',3,'emri/inclined.html','倾斜 Kerr 轨道','Inclined Kerr orbits','追踪连续相位与太极长期响应','Follow the accumulated phase and long-term Taiji response','EMRI Teukolsky 三频'],
  ['kerr',3,'emri/?preset=kerr','赤道 EMRI 波形','Equatorial EMRIs','改变自旋与偏心率，计算太极响应','Vary spin and eccentricity and inspect the Taiji response','Kerr Teukolsky 旋近'],
  ['tdi',3,'tdi/','时延干涉','Time-delay interferometry','拼接虚拟光路，比较激光噪声抵消效果','Build delayed paths and compare laser noise cancellation','TDI X2'],
@@ -71,6 +71,9 @@
  function refresh(){
   if(!indexQuery)return
   const root=document.querySelector('#library')
+  const preview=root.querySelector('#previews31')
+  if(preview)preview.hidden=!!indexQuery.value.trim()||filter!=='all'||!preview.childElementCount
+  root.classList.toggle('is-filtered',filter!=='all'||!!indexQuery.value.trim())
   const label=say('实验工作区','Workspace')
   root.querySelector('h1').textContent=label
   document.title=label+' · GWLab'
@@ -79,7 +82,7 @@
   const menu=root.querySelector('#lib-groups')
   menu.setAttribute('aria-label',say('实验分类','Categories'))
   menu.replaceChildren()
-  for(const [id,zh,en] of [['all','全部实验','All experiments'],['stars','我的收藏','Favorites'],...groups]){
+  for(const [id,zh,en] of [['all','全部实验','All experiments'],['stars','我的收藏','Favorites'],...([3,1,0,4,2].map(i=>groups[i]))]){
    const b=node('button','',say(zh,en))
    b.dataset.filter=id;b.setAttribute('aria-pressed',String(filter===id))
    b.append(node('span','',String(id==='stars'?stars.length:id==='all'?routes.length:routes.filter(r=>groups[r[1]][0]===id).length)))
@@ -93,13 +96,14 @@
   recentLinks.replaceChildren(...last.map(k=>{const a=link(lookup.get(k));a.textContent=lookup.get(k)[3+lang()];return a}))
   const host=root.querySelector('#lib-results')
   host.replaceChildren()
-  groups.forEach((g,i)=>{
-   if(filter!=='all'&&filter!=='stars'&&filter!==g[0])return
+  for(const i of [3,1,0,4,2]){
+   const g=groups[i]
+   if(filter!=='all'&&filter!=='stars'&&filter!==g[0])continue
    const list=routes.filter(r=>r[1]===i&&matches(r,indexQuery.value)&&(filter!=='stars'||stars.includes(r[0])))
-   if(!list.length)return
+   if(!list.length)continue
    const section=node('section','lib-section')
    const header=node('div','lib-lead'),img=node('img')
-   img.src='../gallery/'+g[3]+'.webp';img.alt='';img.loading=i?'lazy':'eager'
+   img.src='../gallery/'+(g[3]==='chirp31'?'chirp.svg':g[3]+'.webp');img.alt='';img.loading=i?'lazy':'eager'
    header.append(img,node('h2','',g[1+lang()]),node('p','',g[4+lang()]))
    section.append(header)
    for(const r of list){
@@ -118,7 +122,7 @@
     row.append(a,button);section.append(row)
    }
    host.append(section)
-  })
+  }
   if(!host.childElementCount){
    const empty=node('div','lib-empty')
    empty.append(node('h2','',filter==='stars'&&!stars.length?say('点击星标收藏实验','Use the star to save an experiment'):say('没有匹配的实验','No matching experiments')))

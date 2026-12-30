@@ -115,6 +115,11 @@ jobs:
                     python3 -B nr/run30/verify.py
                     node tests/emri-inclined-model.cjs
                     tests+=(workspace30 emri-inclined gpu30)
+                    if [[ -f tests/observatory31.cjs ]]; then
+                      python3 -B nr/run31/verify.py
+                      node tests/emri-phase31-model.cjs
+                      tests+=(observatory31 panels31 emri-phase31)
+                    fi
                   fi
                 fi
               fi

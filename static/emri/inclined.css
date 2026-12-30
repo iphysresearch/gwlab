@@ -40,3 +40,27 @@
  .inclined .metrics output{font-size:11px}
  .inclined .knobs{grid-template-columns:1fr 1fr}
 }
+.inclined :is(#network31,#phase31){grid-column:1/-1}
+.inclined #banks{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:16px 0 12px}
+.inclined #banks button{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:5px;text-align:left;line-height:1.5;min-width:0;border-color:#284356;background:#071927;padding:9px 12px}
+.inclined #banks button:hover{background:#143149}
+.inclined #banks button[aria-pressed=true]{border-color:var(--aqua);background:#123347}
+.inclined #banks .channelPhase{text-align:right;color:var(--gold);font:12px ui-monospace,monospace}
+.inclined #banks .delay31{grid-column:1/-1;font:12px ui-monospace,monospace;color:#a5bed5}
+.inclined .bankFoot{margin:16px 0 0;padding-top:14px;border-top:1px solid var(--border)}
+.inclined .phaseTools{margin-top:12px}
+.inclined .phaseTools .tabs{flex-wrap:wrap;width:fit-content;flex:initial}
+.inclined #banks svg{grid-column:1/-1;width:100%;height:34px;display:block}
+.inclined #residual31{height:197px;cursor:crosshair}
+.inclined #res31{color:var(--gold)}
+@media (max-width:1240px){.inclined #banks{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:730px){
+ .inclined #banks{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .inclined #banks button{padding:8px 6px;gap:4px}
+ .inclined #banks .channelPhase,.inclined #banks .delay31{font-size:10px}
+ .inclined .phaseTools .tabs{display:flex;width:100%}
+}
+@media (max-width:395px){
+ .inclined #banks button{grid-template-columns:auto;gap:3px}
+ .inclined #banks .channelPhase{text-align:left}
+}

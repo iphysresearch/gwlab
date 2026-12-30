@@ -1,6 +1,6 @@
 # 工作区构建
 
-在项目根目录运行以下命令。Python 3.9 及以上版本可直接完成 NR30 构建，全程读取仓库内的公开文件。
+在项目根目录运行以下命令。Python 3.9 及以上版本可直接完成 NR31 构建，全程读取仓库内的公开文件。
 
 ```sh
 python3 build.py --out dist
@@ -98,3 +98,19 @@ node tests/sources.cjs dist
 在 HTTPS 或 localhost 下运行。构建会用 [split29.py](split29.py) 将旧工作区拆为入口与带内容哈希的脚本、图像、计算模块及数据。保留相对路径，整套发布。不要把单个 HTML 当作离线副本。可从 [NR29 对照](nr/run29/) 和 [Kerr 误差对照](tests/emri-grid-report.py) 复算。常规静态构建读取已经生成的数据，毋须启动 MPI 或安装 pybhpt。
 
 Serve the complete output on HTTPS or localhost. The module loader uses Web Crypto and the content-addressed resources listed in `legacy/chunks.json`. The browser checks exercise retries after corrupted responses, rapid navigation, both languages, restart comparisons, interpolated waveforms, and local mode import. Native MPI and pybhpt calculations run separately from the static build. Keep earlier releases intact for rollback.
+
+## NR31 数值存档与联动检查 / Numerical archive and linked views
+
+构建会核对两份公开数据的 SHA-256。科学复算的环境、参数与未决问题见 [NR](nr/run31/) 和 [EMRI](tests/emri-phase31.py)。后续工作集中在空间响应和地面实测。保留 NR 数据及其版本化的复核入口。
+
+Both datasets are pinned during the build. Run the following checks in addition to the NR30 suite, using the local URL of the served build. Python and Node verification use archived data. They do not launch the native evolutions.
+
+```sh
+python3 -B nr/run31/verify.py
+node tests/emri-phase31-model.cjs
+for browser in chromium firefox; do
+  for spec in panels31 emri-phase31 observatory31; do
+    BROWSER="$browser" node "tests/$spec.cjs" http://127.0.0.1:8000/ "screens/$browser-$spec"
+  done
+done
+```

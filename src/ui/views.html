@@ -8,8 +8,30 @@
     <button data-go="solar">太阳系</button><button data-go="earth">地球台网</button><button data-go="ground">地面台站</button>
     <button data-go="space">太极编队</button><button data-go="field">时空响应</button><button data-go="source">波源近景</button>
   </nav>
+  <nav id="gw-quick31" aria-label="常用实验">
+    <div data-group31="scene">
+      <button data-jump31="ground">地面漫游</button>
+      <button data-jump31="space">太极漫游</button>
+    </div>
+    <div data-group31="tour">
+      <button data-jump31="solar"><span>太阳系</span><span>太阳系</span></button>
+      <button data-jump31="ground" title="地面漫游"><span>地面</span><span>地面</span></button>
+      <button data-jump31="space" title="太极漫游"><span>太极</span><span>太极</span></button>
+      <button data-jump31="mosa" title="可移动光学组件"><span>MOSA</span><span>MOSA</span></button>
+      <button data-jump31="chain" title="测量链"><span>测量链</span><span>测量</span></button>
+      <button data-jump31="joint" title="地空联测"><span>地空联测</span><span>联测</span></button>
+    </div>
+    <div data-group31="analysis">
+      <button data-jump31="gw150914" title="GW150914 双站实测"><span>GW150914</span><span>双站</span></button>
+      <button data-jump31="discovery" title="信号发现"><span>信号发现</span><span>发现</span></button>
+      <button data-jump31="inference" title="科学推断"><span>科学推断</span><span>推断</span></button>
+      <button data-jump31="teach" title="事件研究"><span>事件研究</span><span>事件</span></button>
+      <button data-jump31="chain" title="测量链"><span>测量链</span><span>测量</span></button>
+      <button data-jump31="joint" title="地空联测"><span>地空联测</span><span>联测</span></button>
+    </div>
+  </nav>
   <details class="r-scene-menu" name="gw-nav-group">
-    <summary>三维场景</summary>
+    <summary title="切换三维场景" aria-label="切换三维场景"><svg class="icon31" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.7 18 6v8l-8 4.3L2 14V6zM2 6l8 4.3L18 6M10 10.3v8"/></svg><span>三维场景</span></summary>
     <nav class="r-menu-panel" aria-label="切换三维场景">
       <button data-scene22="source">波源近景</button>
       <button data-scene22="field">时空响应</button>
@@ -20,7 +42,7 @@
     </nav>
   </details>
   <details class="r-workspace-menu" name="gw-nav-group">
-    <summary title="切换实验"><span id="gw-current" aria-live="polite">三维场景</span></summary>
+    <summary title="切换实验" aria-label="切换实验"><svg class="icon31" width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2h6v6H2zM12 2h6v6h-6zM2 12h6v6H2zM12 12h6v6h-6z"/></svg><span class="switch31">切换实验</span><span id="gw-current" aria-live="polite">三维场景</span></summary>
     <nav class="r-menu-panel" aria-label="切换实验">
       <div class="r-menu-label">测量与分析</div>
       <a class="tdi26link" href="../lab/" target="_top">全部实验 ↗</a>
@@ -37,7 +59,7 @@
     </nav>
   </details>
   <details class="r-tool-menu" name="gw-nav-group">
-    <summary>工具</summary>
+    <summary title="工作区工具" aria-label="工作区工具"><svg class="icon31" width="18" height="18" aria-hidden="true" viewBox="0 0 20 20"><path d="M2 6h3m4 0h9M2 14h9m4 0h3"/><circle cx="7" cy="6" r="2"/><circle cx="13" cy="14" r="2"/></svg><span>工具</span></summary>
     <div class="r-menu-panel">
       <button id="gw-r-file">场景文件</button>
       <button id="gw-r-exit">返回三维场景</button>

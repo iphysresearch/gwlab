@@ -73,6 +73,31 @@
     <button id="applySky">更新响应</button>
    </div>
   </section>
+  <section id="network31" class="panel" translate="no">
+   <div class="row"><h2 id="bankTitle"></h2><output id="bankEpoch"></output></div>
+   <div id="banks"></div>
+   <p id="bankNote"></p>
+   <div class="row bankFoot"><a href="../tdi/" id="tdiLink"></a><button id="bankCSV"></button></div>
+  </section>
+  <section id="phase31" class="panel" translate="no">
+   <div class="row"><h2 id="phaseTitle"></h2><a id="refSource" href="phase31.json"></a></div>
+   <p id="phaseNotice" role="status"></p>
+   <div id="comparison31" hidden>
+    <div class="row phaseTools">
+     <div class="tabs"><button id="wide31"></button><button id="same31"></button></div>
+     <label><select id="axis31"><option value="0">Φᵣ</option><option value="1">Φθ</option><option selected value="2">Φφ</option><option value="3">2Φφ</option></select></label>
+    </div>
+    <canvas id="residual31" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="90" aria-valuenow="0"></canvas>
+    <div class="row"><button id="jump31"></button><output id="res31"></output></div>
+    <p id="stepCheck31"></p><p id="truncation31"></p>
+    <p id="low31"></p>
+    <div class="row bankFoot">
+     <a href="https://kerrgeopy.readthedocs.io/en/latest/_autosummary/kerrgeopy.constants.apex_from_constants.html">KerrGeoPy 0.9.3 ↗</a>
+     <a id="phaseMethod31" href="https://github.com/iphysresearch/gwlab/blob/main/tests/emri-phase31.py"></a>
+     <button id="phaseCSV"></button>
+    </div>
+   </div>
+  </section>
  </div>
  <section id="methods">
   <h2>计算方法与适用范围</h2>

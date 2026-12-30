@@ -3,22 +3,47 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>分布式数值相对论 · GWLab</title>
+<title>数值相对论归档 · GWLab</title>
 <link rel="icon" href="../gw.svg">
 <link rel="stylesheet" href="style.css">
+<script type="module" src="study31.mjs"></script>
 <script type="module" src="nr.mjs"></script>
 </head>
 <body>
 <main>
  <div class="headline">
-  <div><small>ATHENAK &nbsp; / &nbsp; Z4c &nbsp; · &nbsp; MPI</small>
-   <h1>分布式数值相对论</h1>
-   <p>在同一台机器上分区推进双黑洞初值，检查重启后数值解能否复现。</p>
+  <div><small>NR31 &nbsp; / &nbsp; AthenaK &nbsp; + &nbsp; SpEC</small>
+   <h1>数值相对论归档</h1>
+   <p>比较波形、余留黑洞与约束残差随分辨率的变化。</p>
   </div>
   <a class="action" href="../workspace.html?view=merger&amp;field=enn&amp;frame=752#gw150914">查看 SXS 双黑洞视界 ↗</a>
  </div>
+ <div id="plate31" translate="no">
+  <div class="study-tabs" role="group" aria-label="NR31">
+   <button data-study31="cce" aria-pressed="true">CCE</button>
+   <button data-study31="sxs" aria-pressed="false">SXS</button>
+   <button data-study31="local" aria-pressed="false">Z4c</button>
+   <a href="#body">MPI ↓</a>
+  </div>
+  <p id="loading31" role="status">NR31…</p>
+  <div id="analysis31" hidden>
+   <div class="measurement">
+    <div class="variables"><h2 id="what31"></h2><div id="modes31"></div></div>
+    <p id="axes31"></p>
+    <canvas id="figure31"></canvas>
+    <div class="pick31"><label for="slice31" id="where31"></label><input type="range" id="slice31" min="0" step="1"><output for="slice31" id="time31"></output></div>
+    <div id="values31"></div>
+    <p id="convention31"></p>
+   </div>
+   <aside><h2 id="finding31"></h2><dl id="metrics31"></dl>
+    <p id="interpret31"></p><p id="caveat31"></p>
+    <div class="sources31"><a id="paper31"></a><a href="results31.json">JSON</a><a id="csv31" download></a></div>
+   </aside>
+  </div>
+ </div>
  <p id="error" role="status">正在读取核验记录…</p>
  <div id="body" hidden>
+ <h2>MPI · 重启与重分区</h2>
  <div class="versions" translate="no">
   <button id="current30" aria-pressed="true"></button>
   <button id="baseline29" aria-pressed="false"></button>
@@ -102,6 +127,7 @@
  </section>
  </div>
  <footer>
+  <a href="https://github.com/iphysresearch/gwlab/tree/nr31/nr/run31">NR31 · AthenaK / SXS ↗</a>
   <a href="mpi30.json">NR30 · JSON</a>
   <a href="https://github.com/iphysresearch/gwlab/tree/main/nr/run30">NR30 · MPI &amp; Slurm ↗</a>
   <a href="results.json">NR29 · 核验记录 · JSON</a>

@@ -85,7 +85,10 @@ export function link(at,{k,p,q},project,i,j,t){
  const avg=.32607257743127305*(project(u-s,A,B)+project(u+s,A,B))+.17392742256872695*(project(u-h,A,B)+project(u+h,A,B))
  return {tau,phase:-Math.PI*C/lambda*tau*avg,arrival:right}
 }
-export function response(wave,position,settings){
+// Optional simultaneous readout at a common reception epoch. Keep the
+// one-link propagation times separate from the delayed Michelson terms.
+export const readouts=[...links,'X','Y','Z','A','E','T']
+export function response(wave,position,settings,bank){
  const {day,channel}=settings,at=positionAt(position,day,wave.seconds),basis=sky(settings)
  const single=links.includes(channel)
  const pathsByVertex=[1,2,3].map(i=>paths(i,2))
@@ -103,7 +106,24 @@ export function response(wave,position,settings){
  }
  const idx='XYZ'.indexOf(channel)
  if(!single&&idx<0&&!['A','E','T'].includes(channel))throw Error('Unknown channel')
- return wave.data.map(({t})=>{
+ if(bank)for(const name of readouts){
+  bank[name]=new Float64Array(wave.data.length)
+  if(links.includes(name))bank['tau'+name]=new Float64Array(wave.data.length)
+ }
+ return wave.data.map(({t},index)=>{
+  if(bank){
+   for(const name of links){
+    const v=link(at,basis,wave.project,+name[0],+name[1],t)
+    bank[name][index]=v.phase;bank['tau'+name][index]=v.tau
+   }
+   const x=bank.X[index]=michelson(0,t)
+   const y=bank.Y[index]=michelson(1,t)
+   const z=bank.Z[index]=michelson(2,t)
+   bank.A[index]=(z-x)/Math.SQRT2
+   bank.E[index]=(x-2*y+z)/Math.sqrt(6)
+   bank.T[index]=(x+y+z)/Math.sqrt(3)
+   return {phase:bank[channel][index]}
+  }
   if(single)return link(at,basis,wave.project,+channel[0],+channel[1],t)
   if(idx>=0)return {phase:michelson(idx,t)}
   const x=michelson(0,t),y=michelson(1,t),z=michelson(2,t)

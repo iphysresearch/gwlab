@@ -50,3 +50,40 @@ td{border-top:1px solid var(--line)}
 #change30{color:var(--ink)}
 #comparison29[hidden],#comparison30[hidden]{display:none}
 @media(max-width:490px){.versions button{flex:1;font-size:12px;padding:9px 2px}}
+#plate31{margin:26px 0 44px}
+#plate31 :is(.study-tabs,.variables,#modes31,#values31,.sources31){display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#plate31 .study-tabs{border-bottom:1px solid var(--line);margin-bottom:23px;gap:6px 18px}
+#plate31 .study-tabs a{margin-left:auto;padding:6px 0}
+#plate31 button{cursor:pointer;color:#b0c4d3;background:none;border:0;padding:7px 11px;font:550 14px/1.36 var(--type31)}
+#plate31 .study-tabs button{padding:12px 2px;border-bottom:2px solid transparent;border-radius:0}
+#plate31 button:hover{color:white}
+#plate31 .study-tabs button[aria-pressed=true]{border-color:var(--a);color:var(--a)}
+#plate31 #modes31 button[aria-pressed=true]{background:#164459;color:#a0f1ff}
+#analysis31:not([hidden]){display:grid;grid-template-columns:minmax(0,1.8fr) minmax(300px,1fr);background:#091d2e;border-block:1px solid var(--line)}
+#analysis31 :is(.measurement,aside){padding:clamp(16px,2vw,30px);min-width:0}
+#analysis31 aside{border-left:1px solid var(--line);background:#071725}
+#analysis31 h2{margin:0;font-size:clamp(19px,1.6vw,24px)}
+#plate31 .variables{justify-content:space-between;gap:12px}
+#plate31 #modes31{background:#071624;border-radius:7px;padding:4px;gap:2px}
+#plate31 #modes31 button{font-size:13px}
+#axes31{font-size:14px;margin:15px 0 0}
+#plate31 :is(#convention31,#caveat31,#interpret31){font-size:14px;color:#aac1d3;line-height:1.7;margin:15px 0 0}
+#plate31 #caveat31{color:#f5c38b;border-left:2px solid #b48b58;padding-left:12px}
+#plate31 .sources31{margin-top:20px;gap:6px 19px;font-size:14px}
+#figure31{height:clamp(220px,20vw,315px);touch-action:pan-y;cursor:crosshair}
+.pick31{display:flex;gap:16px;align-items:center;white-space:nowrap}
+#slice31{min-width:0}
+#plate31 #values31{font-variant-numeric:tabular-nums;gap:6px 19px;margin-top:10px}
+#body{border-top:1px solid var(--line);padding-top:28px}
+#body .columns{margin-top:18px}
+@media(max-width:950px){
+ #analysis31:not([hidden]){grid-template-columns:1fr}
+ #analysis31 aside{border:0;border-top:1px solid var(--line)}
+}
+@media(max-width:535px){
+ #plate31 .study-tabs{gap:0 12px}
+ #plate31 .study-tabs button,#plate31 .study-tabs a{font-size:12px}
+ #plate31 #modes31 button{padding:6px;font-size:12px}
+ #plate31 #values31{font-size:13px}
+ #plate31 dd,#plate31 dt{font-size:13px}
+}

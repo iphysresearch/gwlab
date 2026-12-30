@@ -63,3 +63,217 @@ html[data-embedded] #gw .r-workspace-menu .tdi26link{grid-column:1/-1}
  html[lang=en] #gw.roaming #gw-r-marks button{width:23%;white-space:normal;line-height:1.04;font-size:10px;padding:1px 0}
  html[lang=en] #gw.roaming .r-track{margin-inline:26px}
 }
+
+/* The workspace strip stays in the iframe. Use one row of live actions, the
+   same spacing and tab indicator in the signal, inference and event panels. */
+#gw-quick31,.icon31,.switch31{display:none}
+html[data-embedded] #gw {
+ --bar31:#091b29;
+ --line31:#284459;
+ --active31:#91ecfb;
+ --quiet31:#afc9db;
+ --h1:#72e4ff;
+ --l1:#ffc27e;
+ --pad31:clamp(14px,2.6vw,46px)
+}
+html[data-embedded] #gw #gw-header{background:var(--bar31);gap:clamp(8px,1vw,16px);padding-inline:var(--pad31)}
+html[data-embedded] #gw #gw-header .icon31{
+ display:block;flex:none;stroke:currentColor;stroke-width:1.45;
+ stroke-linecap:round;stroke-linejoin:round;fill:none
+}
+html[data-embedded] #gw #gw-header summary{padding:8px;gap:7px}
+html[data-embedded] #gw #gw-header .r-workspace-menu summary{background:transparent;border:0;color:var(--quiet31)}
+html[data-embedded] #gw #gw-header details:is([open],:hover) summary{color:var(--active31);background:#143449}
+html[data-embedded] #gw.roaming #gw-header #gw-current{display:none}
+html[data-embedded] #gw.roaming #gw-header .switch31{display:block}
+html[data-embedded] #gw #gw-quick31{
+ display:flex;align-items:center;align-self:stretch;min-width:0;justify-content:center;
+ flex:0 0 auto;gap:3px;position:relative
+}
+html[data-embedded] #gw.roaming #gw-quick31{flex:1}
+#gw-quick31>div{display:none}
+#gw-header[data-group31=scene] #gw-quick31 [data-group31=scene],
+#gw-header[data-group31=tour] #gw-quick31 [data-group31=tour],
+#gw-header[data-group31=analysis] #gw-quick31 [data-group31=analysis]{
+ display:flex;align-items:stretch;gap:clamp(1px,1vw,16px);min-width:0
+}
+html[data-embedded] #gw #gw-quick31 button{
+ display:flex;justify-content:center;align-items:center;min-height:36px;
+ line-height:1.22;font-size:14px;background:none;border:0;
+ color:var(--quiet31);padding:6px clamp(6px,.7vw,13px);border-radius:7px;
+ white-space:nowrap;box-shadow:none;min-width:0
+}
+html[data-embedded] #gw #gw-quick31 button:hover{background:#112c3f;color:#edfaff}
+html[data-embedded] #gw #gw-quick31 button[aria-current]{background:#13384c;color:var(--active31)}
+html[data-embedded] #gw #gw-quick31 [data-group31=scene]{gap:4px}
+html[data-embedded] #gw #gw-quick31 [data-group31=scene] button{color:var(--active31);font-size:13px}
+html[data-embedded] #gw:not(.roaming) #gw-header:not([data-group31=scene]) #gw-quick31{display:none}
+html[data-embedded] #gw #gw-header:not([data-group31=scene]) #gw-quick31 span:last-child{display:none}
+/* Use the detector colors only for H1 and L1. Selections use the same
+   typographic weight and underline in every workflow. */
+html[data-embedded] #gw :is(#gw-d .d-wrap,#gw-i .i-wrap,#gw-u .u-wrap){
+ padding-inline:var(--pad31);max-width:1680px;margin-inline:auto
+}
+html[data-embedded] #gw :is(#gw-u,#gw-j,#gw-i,#gw-d,#gw-c){background-color:#071522;font-size:14px}
+html[data-embedded] #gw :is(#gw-d .d-top,#gw-i .i-head,#gw-u .u-nav){
+ height:auto;
+ min-height:58px;padding-block:9px;border-bottom:1px solid var(--line31);row-gap:7px
+}
+html[data-embedded] #gw :is(#gw-d .d-seg,#gw-i .i-mode){
+ display:flex;gap:2px;padding:2px;background:#061320;border:1px solid #264155;border-radius:8px
+}
+html[data-embedded] #gw :is(#gw-i .i-mode,#gw-d .d-seg) button{
+ border-radius:6px;line-height:1.35;padding:7px 12px;font-size:14px;
+ color:var(--quiet31);font-weight:520;min-height:34px
+}
+html[data-embedded] #gw :is(#gw-i .i-mode,#gw-d .d-seg) button.on{background:#10364a;color:var(--active31)}
+html[data-embedded] #gw :is(#gw-d-steps,#gw-i-nav,#gw-u-mainnav17){column-gap:4px}
+html[data-embedded] #gw :is(#gw-d-steps button,#gw-i-nav button,#gw-u .u-tab.u-tab-main,#gw-event .sc-head button){
+ font-size:14px;font-weight:520;border-radius:4px 4px 0 0;min-height:36px;padding:7px 12px;
+ color:var(--quiet31);background:none;border:0;border-bottom:2px solid transparent;box-shadow:none
+}
+html[data-embedded] #gw :is(#gw-d-steps button,#gw-i-nav button,#gw-u .u-tab.u-tab-main,#gw-event .sc-head button):hover{
+ color:#f4fcff;background:#102b3d
+}
+html[data-embedded] #gw :is(#gw-d-steps button.on,#gw-i-nav button.on,#gw-u .u-tab.u-tab-main.on,#gw-event .sc-head button[aria-pressed=true]){
+ color:var(--active31);border-color:currentColor;background:none
+}
+html[data-embedded] #gw :is(#gw-i,#gw-d,#gw-u,#gw-j,#gw-c) h2{
+ letter-spacing:-.015em;font-weight:620;line-height:1.23;text-wrap:pretty
+}
+html[data-embedded] #gw :is(#gw-i,#gw-d,#gw-u) :is(.i-title,.d-heading,.u-title){padding-block:16px 12px}
+html[data-embedded] #gw :is(#gw-i,#gw-d,#gw-u,#gw-event) :is(output,td){font-variant-numeric:tabular-nums}
+html[data-embedded] #gw :is(#gw-i,#gw-d,#gw-u,#gw-event) select{border-radius:6px;background-color:#0b2233;color:#e5f3ff}
+html[data-embedded] #gw :is(button,a,select,input,summary):focus-visible{outline:2px solid #a4f1ff;outline-offset:2px}
+html[data-embedded] #gw #gw-c .c-check{flex-wrap:wrap;row-gap:5px}
+html[data-embedded] #gw #gw-c .c-check button{margin-inline-start:auto}
+html[data-embedded] #gw #gw-evctrl .ev-actions:has(#gw-best){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+html[data-embedded] #gw #gw-evctrl .ev-actions button{min-width:0;white-space:normal;line-height:1.2;padding-inline:3px}
+html[data-embedded] #gw #gw-event{
+ width:100%;height:100%;max-width:100%;max-height:100%;margin:0;border:0;
+ border-radius:0;box-shadow:none;background:#071522;overscroll-behavior:contain;
+ padding:0 max(var(--pad31),calc((100% - 1480px)/2)) 35px;scrollbar-width:thin
+}
+html[data-embedded] #gw #gw-event::backdrop{background:#071522}
+html[data-embedded] #gw #gw-event .gw-evtop{
+ position:sticky;top:0;z-index:5;min-height:48px;padding:6px 0;
+ display:flex;justify-content:space-between;align-items:center;gap:12px;
+ background:#071522;border-bottom:1px solid var(--line31);flex-wrap:nowrap
+}
+html[data-embedded] #gw #gw-event .gw-evtop>div:first-child{display:flex;align-items:center;gap:14px;flex-direction:row-reverse}
+html[data-embedded] #gw #gw-event .gw-evtop small{font-size:12px;color:var(--quiet31);letter-spacing:0}
+html[data-embedded] #gw #gw-event .gw-evtop .gw-evstamp{margin:0 auto 0 0;border:0;padding:0;line-height:1.2;font-size:12px;color:#93afc5}
+html[data-embedded] #gw #gw-event .gw-evtop h2{font-size:20px;font-weight:620;letter-spacing:0;margin:0}
+html[data-embedded] #gw #gw-event .gw-evtop button{font-weight:520;min-height:34px;font-size:13px;padding:6px 11px;background:transparent}
+html[data-embedded] #gw #gw-event .gw-evtop button:hover{background:#10364a}
+html[data-embedded] #gw #gw-event .sc-head{
+ display:flex;margin:0 0 13px;padding:5px 0;align-items:center;gap:7px 12px;
+ border-bottom:1px solid var(--line31);justify-content:space-between
+}
+html[data-embedded] #gw #gw-event .sc-head .ev-actions{gap:4px}
+#gw #gw-eventHint31{margin:0;line-height:1.4;color:var(--quiet31);font-size:13px}
+#gw #gw-eventHint31[data-station=H1]{color:var(--h1)}
+#gw #gw-eventHint31[data-station=L1]{color:var(--l1)}
+html[data-embedded] #gw #gw-event .sc-bar{gap:8px 16px;margin:0 0 17px}
+html[data-embedded] #gw #gw-event .sc-bar label{font-size:13px;color:#b6cfe2}
+html[data-embedded] #gw #gw-event .sc-bar :is(select,button){min-height:34px;font-size:13px}
+html[data-embedded] #gw #gw-event .sc-bar [data-det]{padding-inline:13px;font-weight:580}
+html[data-embedded] #gw #gw-event #gw-science :is(.sc-side,.sc-key,.sc-title){border-color:var(--line31)}
+html[data-embedded] #gw #gw-event .sc-side p{font-size:13px}
+@media(max-width:1199px){
+ html[data-embedded] #gw #gw-header{gap:6px}
+ html[data-embedded] #gw #gw-header .switch31{font-size:13px}
+ html[data-embedded] #gw #gw-quick31 button{font-size:13px;padding-inline:7px}
+ html[data-embedded] #gw #gw-quick31 div{gap:3px}
+ html[data-embedded] #gw:not(.roaming) #gw-header #gw-quick31{display:none}
+ html[data-embedded] #gw :is(#gw-d-steps button,#gw-i-nav button,#gw-u .u-tab.u-tab-main,#gw-event .sc-head button){padding-inline:9px;font-size:13px}
+ html[data-embedded] #gw :is(#gw-i .i-mode,#gw-d .d-seg) button{font-size:13px;padding-inline:9px}
+ html[data-embedded] #gw #gw-event .sc-bar{gap:8px 12px}
+}
+@media(max-width:1120px){
+ html[data-embedded] #gw.roaming #gw-header details summary .switch31,
+ html[data-embedded] #gw.roaming #gw-header details summary span,
+ html[data-embedded] #gw.roaming #gw-header details summary::after{display:none}
+ html[data-embedded] #gw.roaming #gw-header details summary{
+  width:34px;height:36px;justify-content:center;padding:0;background:none
+ }
+ html[data-embedded] #gw.roaming #gw-header details[open] summary{background:#143449}
+ html[data-embedded] #gw #gw-event .gw-evtop .gw-evstamp{display:none}
+ html[data-embedded] #gw :is(#gw-i .i-head,#gw-d .d-top){flex-wrap:wrap}
+ html[data-embedded] #gw #gw-eventHint31{font-size:12px}
+ html[data-embedded] #gw #gw-event .sc-bar{margin-bottom:12px}
+}
+@media(max-width:860px){
+ html[data-embedded] #gw #gw-header #gw-quick31 button{padding-inline:5px;white-space:normal;min-height:37px}
+ html[data-embedded] #gw #gw-header:not([data-group31=scene]) #gw-quick31 span:first-child{display:none}
+ html[data-embedded] #gw #gw-header:not([data-group31=scene]) #gw-quick31 span:last-child{display:inline}
+ html[data-embedded] #gw #gw-header{padding-inline:10px}
+ html[data-embedded] #gw #gw-event .sc-head .ev-actions{width:100%;gap:0;justify-content:space-between}
+ html[data-embedded] #gw #gw-event .sc-head button{flex:1;padding-inline:4px;line-height:1.22;white-space:normal}
+ html[data-embedded] #gw #gw-eventHint31{padding:0 4px 2px}
+ html[data-embedded] #gw #gw-event .sc-bar label{font-size:12px}
+ html[data-embedded] #gw #gw-event .sc-bar :is(select,button){font-size:12px}
+}
+@media(max-width:680px){
+ html[data-embedded] #gw{--pad31:12px}
+ html[data-embedded] #gw #gw-header{padding-inline:5px;gap:3px}
+ html[data-embedded] #gw #gw-header #gw-quick31 button{font-size:12px;padding-inline:6px}
+ html[data-embedded] #gw #gw-quick31 div{gap:0}
+ html[data-embedded] #gw #gw-quick31 [data-jump31=joint]{display:none}
+ html[data-embedded] #gw :is(#gw-i-nav,#gw-d-steps){display:grid;grid-auto-flow:column;grid-auto-columns:1fr;width:100%;column-gap:2px}
+ html[data-embedded] #gw :is(#gw-i-nav,#gw-d-steps) button{height:100%;align-items:center;justify-content:center}
+ html[data-embedded] #gw #gw-event .gw-evtop small{display:none}
+ html[data-embedded] #gw #gw-event .gw-evtop{gap:4px}
+ html[data-embedded] #gw #gw-event .gw-evtop h2{font-size:18px}
+ html[data-embedded] #gw #gw-event .gw-evtop button{font-size:12px;padding:5px 7px}
+ html[data-embedded] #gw #gw-event .sc-head{margin-bottom:8px}
+ html[data-embedded] #gw #gw-event .sc-head button{font-size:12px}
+ html[data-embedded] #gw :is(#gw-d-steps button,#gw-i-nav button,#gw-u .u-tab.u-tab-main){padding-inline:5px;font-size:12px;line-height:1.24;white-space:normal}
+ html[data-embedded] #gw :is(#gw-i .i-mode,#gw-d .d-seg) button{font-size:12px;padding-inline:6px}
+ html[data-embedded] #gw #gw-event .sc-bar{gap:7px 8px}
+ html[data-embedded] #gw #gw-event .sc-bar [data-det]{padding:5px 8px}
+ html[data-embedded] #gw #gw-event .sc-bar label{order:1}
+ html[data-embedded] #gw #gw-event .sc-bar label select{max-width:142px;font-size:12px;padding-inline:5px}
+ html[data-embedded] #gw #gw-event .sc-side p{font-size:12px}
+ html[data-embedded] #gw :is(#gw-i,#gw-d,#gw-u) h2{font-size:21px}
+ html[data-embedded] #gw :is(#gw-i .i-title,#gw-d .d-heading,#gw-u .u-title){padding-block:12px 8px}
+}
+@media(max-width:500px){
+ html[data-embedded] #gw #gw-quick31 [data-jump31=chain]{display:none}
+ html[data-embedded] #gw #gw-header #gw-quick31 button{padding-inline:clamp(3px,1.35vw,7px)}
+ html[data-embedded] #gw #gw-header .r-menu-panel{max-width:calc(100vw - 16px)}
+ html[data-embedded] #gw #gw-event .sc-head .ev-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+ html[data-embedded] #gw #gw-event .sc-head button{font-size:12px;padding:4px}
+}
+@media(max-width:374px){
+ html[data-embedded] #gw #gw-header .r-tool-menu summary,
+ html[data-embedded] #gw #gw-header .r-scene-menu summary,
+ html[data-embedded] #gw #gw-header .r-workspace-menu summary{padding-inline:4px}
+ html[data-embedded] #gw #gw-header #gw-quick31 button{font-size:11.5px;padding-inline:3px}
+ html[data-embedded] #gw #gw-event .sc-head button{font-size:11.5px;padding-inline:2px}
+ html[data-embedded] #gw #gw-event .sc-bar [data-det]{padding-inline:4px}
+ html[data-embedded] #gw :is(#gw-i .i-mode,#gw-d .d-seg) button{font-size:11.5px;padding-inline:3px}
+}
+@media(min-width:681px) and (max-width:840px){
+ html[data-embedded] #gw #gw-u .u-tab.u-tab-main{padding-inline:2px;line-height:1.2;white-space:normal}
+ html[lang=en][data-embedded] #gw #gw-u .u-tab.u-tab-main span:last-child{font-size:11.5px}
+}
+@media(max-width:900px){
+ html[data-embedded] #gw #gw-u #gw-u-mainnav17{flex-basis:100%}
+ html[data-embedded] #gw #gw-u #gw-u-control{flex:1 1 100%}
+}
+html[data-embedded] #gw #gw-j .j-quick button{min-width:0;white-space:normal;line-height:1.2;min-height:38px}
+@media(max-width:660px){
+ html[data-embedded] #gw #gw-j .j-summary{display:grid;grid-template-columns:1fr auto;gap:0 5px}
+ html[data-embedded] #gw #gw-j-explain{grid-area:2/1/3/3;font-size:11.5px}
+ html[data-embedded] #gw #gw-j .j-flight{grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:32px auto auto}
+ html[data-embedded] #gw #gw-j .j-switch{margin-left:0}
+ html[data-embedded] #gw #gw-j .j-flight button{padding:6px 4px;white-space:normal}
+ html[data-embedded] #gw #gw-j-signals{grid-template-columns:69px minmax(0,1fr) 86px;min-height:180px}
+ html[data-embedded] #gw #gw-j #gw-j-channel{width:66px}
+}
+@media(max-width:400px){
+ html[data-embedded] #gw #gw-j #gw-j-sweep{grid-area:2/1/3/4;justify-self:stretch;width:auto;margin:0}
+ html[data-embedded] #gw #gw-j .j-switch{grid-area:3/1/4/4;justify-self:stretch}
+ html[data-embedded] #gw #gw-j .j-switch button{flex:1}
+}

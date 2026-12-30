@@ -27,3 +27,10 @@ window.GWEnglish.add({
  "幽灵区为相邻块交换边界数据所用的网格层。表中只计数值差异，未确定误差来源。":"Ghost layers hold boundary data shared between mesh blocks. The counts alone do not establish the cause of the differences.",
  "每进程网格块":"Blocks per rank"
 })
+
+window.GWEnglish.add({
+ '数值相对论归档 · GWLab':'Numerical relativity archive · GWLab',
+ '数值相对论归档':'Numerical relativity archive',
+ '比较波形、余留黑洞与约束残差随分辨率的变化。':'Explore how resolution affects the waveform, remnant and constraint residuals.',
+ 'MPI · 重启与重分区':'MPI · Restarts and repartitioning'
+})

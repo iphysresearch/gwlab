@@ -66,8 +66,24 @@ async function main(){
        }).map(p=>p.mesh.uuid).sort()
    })
    const solar=await sample('solar','solar')
-   const mappedBefore=await mapped()
-   assert(mappedBefore.length>=3)
+   // Planets can leave the frustum between samples. Exercise all of their
+   // original materials through the normal renderer on both passes.
+   const census=async()=>{
+     const flags=await f.evaluate(()=>__solar.planets.map(({mesh})=>{
+       const value=mesh.frustumCulled
+       mesh.frustumCulled=false
+       return value
+     }))
+     try {
+       await f.evaluate(()=>new Promise(resolve=>
+         requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true))))))
+       return await mapped()
+     } finally {
+       await f.evaluate(flags=>__solar.planets.forEach(({mesh},i)=>mesh.frustumCulled=flags[i]),flags)
+     }
+   }
+   const mappedBefore=await census()
+   assert(mappedBefore.length>=8)
    assert.equal(solar.targetColorBytes,0)
    for(let i=0;i<3;i++){
       await nav('space')
@@ -105,7 +121,7 @@ async function main(){
       await nav('solar')
       const again=await sample('solarRestored','solar')
       assert(again.geometries>=solar.geometries-1)
-      const mappedAfter=await mapped()
+      const mappedAfter=await census()
       assert.deepEqual(mappedAfter,mappedBefore)
       report.planetsReuploaded=mappedAfter.length
       report.restoration='pass'
