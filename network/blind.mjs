@@ -169,7 +169,7 @@ function busy(state){
  page.setAttribute('aria-busy',state)
  $('view').inert=state
  document.querySelector('.fitted').inert=state
- for(const el of ['copy','export','csv','report'])$(el).disabled=state||el==='copy'&&!!raw
+ for(const el of ['copy','export','csv','report','mixture'])$(el).disabled=state||el==='copy'&&!!raw
 }
 function compute(k=1,id=0){
  const key=++token
@@ -277,3 +277,11 @@ window.addEventListener('pagehide',()=>worker?.terminate())
 window.addEventListener('pageshow',e=>{if(e.persisted&&!run)compute(step,selected)})
 new ResizeObserver(paint).observe($('field'))
 compute(initial,index)
+
+$('mixture').onclick=()=>{
+ if(!run)return
+ try{
+  sessionStorage.setItem('gwlab.ae36',JSON.stringify(challenge(run)))
+  location.assign('./inference.html?from=blind')
+ }catch{status(tr('浏览器无法暂存，请导出仅含观测的文件，再到联合推断中打开。','Session storage is unavailable. Export data only and open the file in Mixture inference.'))}
+}

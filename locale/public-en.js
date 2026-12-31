@@ -1,4 +1,14 @@
 window.GWEnglish.add({
+ "探测选择效应": "Selection effects",
+ "四个频带里藏着多少双星？": "How many binaries in four bands?",
+ "跟踪每次扣除后留下的谱峰，重建银河系混淆前景。": "Follow the peaks left after each subtraction and reconstruct the confusion foreground.",
+ "四个频带的初始与残差搜索谱": "Initial and residual search spectra in four bands",
+ "同一份数据，几种答案？": "One data set, multiple solutions",
+ "从混合观测联合推断源数和方向，对照两条采样链。": "Infer source counts and sky positions from a mixture. Compare two chains.",
+ "短时观测的全天区后验样本": "All-sky posterior samples from a short observation",
+ "打开空间数据挑战": "Explore space data challenges",
+ "从合成时序读出谱线，或载入本地 MLDC、LDC 和 TDCII 文件。": "Inspect synthetic spectral lines or open local MLDC, LDC and TDCII files.",
+ "合成数据的 A、E、T 时序与频谱": "A, E and T time series and spectra for a synthetic example",
  "从噪声里找出双星": "Find hidden binaries",
  "隐藏注入参数，逐轮搜索信号，再看残差里还剩什么。": "Search without the injection parameters and inspect the residuals after each fit.",
  "多源盲搜的天区与残差谱": "Blind search sky map and residual spectrum",
@@ -15,6 +25,16 @@ window.GWEnglish.add({
  "行星尺寸为示意，实测应变取自": "Planet sizes are illustrative. Strain data from "
 })
 window.GWEnglish.add({
+ "探测选择效应": "Selection effects",
+ "四个频带里藏着多少双星？": "How many binaries in four bands?",
+ "跟踪每次扣除后留下的谱峰，重建银河系混淆前景。": "Follow the peaks left after each subtraction and reconstruct the confusion foreground.",
+ "四个频带的初始与残差搜索谱": "Initial and residual search spectra in four bands",
+ "同一份数据，几种答案？": "One data set, multiple solutions",
+ "从混合观测联合推断源数和方向，对照两条采样链。": "Infer source counts and sky positions from a mixture. Compare two chains.",
+ "短时观测的全天区后验样本": "All-sky posterior samples from a short observation",
+ "打开空间数据挑战": "Explore space data challenges",
+ "从合成时序读出谱线，或载入本地 MLDC、LDC 和 TDCII 文件。": "Inspect synthetic spectral lines or open local MLDC, LDC and TDCII files.",
+ "合成数据的 A、E、T 时序与频谱": "A, E and T time series and spectra for a synthetic example",
  '逐颗分离双白矮星':'Unmix the binaries',
  '反复寻找谱峰，看看扣除最后一颗双星后还剩下什么。':'Find a peak, refit the binaries and see what remains after subtraction.',
  '混合双星信号和逐次扣除后的残差谱':'Mixed binary signals and the residual spectrum',
@@ -65,12 +85,32 @@ window.GWEnglish.add({
 })
 window.GWEnglish.add({'重新加载':'Retry','继续实验':'Resume','在工作区打开':'Open in workspace','查看数据':'View data'})
 window.GWEnglish.add({
+ "探测选择效应": "Selection effects",
+ "四个频带里藏着多少双星？": "How many binaries in four bands?",
+ "跟踪每次扣除后留下的谱峰，重建银河系混淆前景。": "Follow the peaks left after each subtraction and reconstruct the confusion foreground.",
+ "四个频带的初始与残差搜索谱": "Initial and residual search spectra in four bands",
+ "同一份数据，几种答案？": "One data set, multiple solutions",
+ "从混合观测联合推断源数和方向，对照两条采样链。": "Infer source counts and sky positions from a mixture. Compare two chains.",
+ "短时观测的全天区后验样本": "All-sky posterior samples from a short observation",
+ "打开空间数据挑战": "Explore space data challenges",
+ "从合成时序读出谱线，或载入本地 MLDC、LDC 和 TDCII 文件。": "Inspect synthetic spectral lines or open local MLDC, LDC and TDCII files.",
+ "合成数据的 A、E、T 时序与频谱": "A, E and T time series and spectra for a synthetic example",
  '浏览全部实验':'All experiments','按主题浏览':'Browse by topic','全部案例':'All','探测仪器':'Detectors','信号与波源':'Signals and sources','强场引力':'Strong gravity',
  '查找文献':'Search references','查找数据、方法、作者或 DOI':'Search data, methods, authors or DOI',
  '查找实验':'Find an experiment','实验工作区 · GWLab':'Workspace · GWLab'
 })
 
 window.GWEnglish.add({
+ "探测选择效应": "Selection effects",
+ "四个频带里藏着多少双星？": "How many binaries in four bands?",
+ "跟踪每次扣除后留下的谱峰，重建银河系混淆前景。": "Follow the peaks left after each subtraction and reconstruct the confusion foreground.",
+ "四个频带的初始与残差搜索谱": "Initial and residual search spectra in four bands",
+ "同一份数据，几种答案？": "One data set, multiple solutions",
+ "从混合观测联合推断源数和方向，对照两条采样链。": "Infer source counts and sky positions from a mixture. Compare two chains.",
+ "短时观测的全天区后验样本": "All-sky posterior samples from a short observation",
+ "打开空间数据挑战": "Explore space data challenges",
+ "从合成时序读出谱线，或载入本地 MLDC、LDC 和 TDCII 文件。": "Inspect synthetic spectral lines or open local MLDC, LDC and TDCII files.",
+ "合成数据的 A、E、T 时序与频谱": "A, E and T time series and spectra for a synthetic example",
  '让太极、LISA 和天琴追踪同一个波源，':'Track one source with Taiji, LISA and TianQin.',
  '从地面实测中辨认黑洞并合。':'Find black hole mergers in ground-based data.',
  '空间联合观测':'Space network','对比地面事件':'Compare ground events'

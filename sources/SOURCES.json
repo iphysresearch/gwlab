@@ -1,6 +1,6 @@
 {
   "schema": "gwlab.sources.v2",
-  "release": "v3.5",
+  "release": "v3.6",
   "sources": [
     {
       "id": "gwlab-v1.7",
@@ -732,11 +732,67 @@
       "method": "network/evolution34.md"
     },
     {
+      "id": "Galactic-global-36",
+      "path": "network/global-model.mjs",
+      "kind": "Four narrow windows and a shared Galactic foreground power law",
+      "url": "https://arxiv.org/abs/2301.03673",
+      "sha256": "fac79493a60cdeb9ee0e0f53440369a9e21d940213aae10474f88de076af394e",
+      "references": [
+        "https://arxiv.org/abs/2103.09391"
+      ],
+      "method": "network/global.md"
+    },
+    {
+      "id": "Mixture-36",
+      "path": "network/inference-model.mjs",
+      "kind": "All-sky trans-dimensional MCMC on six complex simulated channels",
+      "url": "https://arxiv.org/abs/2004.08464",
+      "sha256": "c54cb5d73d2c3613b00d496905710d84990a68eea3fb6698100960799ad824e8",
+      "references": [
+        "https://arxiv.org/abs/cond-mat/9512035"
+      ],
+      "method": "network/inference.md"
+    },
+    {
+      "id": "Challenges-36",
+      "path": "network/challenge-model.mjs",
+      "kind": "Synthetic example and local MLDC, LDC and TDCII time-series reader",
+      "url": "https://arxiv.org/abs/gr-qc/0609106",
+      "sha256": "87c3972be361815b4815505db681d4d603ee83ee039f67c2be5ca416c6395e16",
+      "references": [
+        "https://lisa-ldc.lal.in2p3.fr/challenge2b",
+        "https://github.com/TriangleDataCenter/Taiji-Data-Challenge-II-Docs-Links",
+        "https://zenodo.org/records/17538642"
+      ],
+      "method": "network/challenge.md"
+    },
+    {
+      "id": "LVK-injections-36",
+      "path": "events/selection36.json",
+      "kind": "Binned search-injection weights for selection effects",
+      "url": "https://doi.org/10.5281/zenodo.5636816",
+      "sha256": "f2c1cc97c6be64fe1ea79e18ccdc5b899f8266e3465aa68f04938f944c6a2c46",
+      "input_sha256": "81883c571a9fe0b30747c7bc9daca6d358fcd68ef375c7ace0b93aa9ea2e74fe",
+      "license": "CC-BY-4.0",
+      "method": "events/selection.md"
+    },
+    {
+      "id": "Selection-36",
+      "path": "events/selection-model.mjs",
+      "kind": "Mass-spectrum illustration conditioned on detection",
+      "url": "https://arxiv.org/abs/1903.08008",
+      "sha256": "2021209105131613c116af4cfff6feb932f0bd0df12548ee900f64e00dad18e1",
+      "references": [
+        "https://doi.org/10.5281/zenodo.5636816"
+      ],
+      "method": "events/selection.md"
+    },
+    {
       "id": "Galactic-blind-35",
       "path": "network/blind-model.mjs",
       "kind": "Narrow-band multi-source search with residual foreground re-estimation",
       "url": "https://arxiv.org/abs/2103.09391",
-      "sha256": "852b73d3896b8be904633497a9a50010ef1461a32dab7c0e35ab9e9a20a04fc9",
+      "sha256": "6787f7832461d75df9437bc783d976894013992ef2358c317de747013418c86b",
       "references": [
         "https://arxiv.org/abs/2004.08464"
       ],
@@ -788,9 +844,9 @@
     {
       "id": "GWTC-3",
       "path": "events/gwtc3.json",
-      "kind": "O1–O3 catalog, 89 projected posteriors and 62 strain records from 34 events",
+      "kind": "O1–O3 catalog, 89 projected posteriors and 74 strain records from 40 events",
       "url": "https://gwosc.org/GWTC-3/",
-      "sha256": "6bba4b1ce42dd50ed004fb6aa8127ce4d928a59849b433d63a738f2e728a1993",
+      "sha256": "4508b5eccf9850049b8c963a60ec8984a30eddfffb0a7fa0f7cf4139c7d7c8c1",
       "references": [
         "https://doi.org/10.7935/b024-1886",
         "https://arxiv.org/abs/2111.03606",

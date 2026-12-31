@@ -106,6 +106,12 @@ See [Drasco and Hughes](https://arxiv.org/abs/gr-qc/0509101) for the generic-orb
 
 [Phase checks](../emri/phase31.json) used [KerrGeoPy](https://github.com/BlackHolePerturbationToolkit/KerrGeoPy) and pybhpt offline. The [workspace](../lab/) uses the same released GWOSC data and Triangle Simulator ephemeris as the detector experiments. Details and provenance are on the [sources page](../sources/).
 
+## GWLab v3.6
+
+[Four-band fits](../network/global.md) and [mixture MCMC](../network/inference.md) use synthetic observations and the Galactic covariance model documented below. See [Littenberg et al.](https://arxiv.org/abs/2004.08464) and [GLASS](https://arxiv.org/abs/2301.03673). The [challenge reader](../network/challenge.md) ships a synthetic demonstration only. Users provide MLDC, LDC or TDCII files under the corresponding access terms.
+
+[Selection weights](../events/selection.md) are an adaptation of [LVK GWTC-3 population injections](https://doi.org/10.5281/zenodo.5636816), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), filtered and binned for a restricted binary black hole model. [Strain provenance](../events/GWTC3.md) lists the added GWOSC windows and data-quality limits.
+
 ## GWLab v3.5
 
 [Blind binary search](../network/blind.md) and [frequency and sky inference](../network/joint.md) use simulations. See [Galactic binary inference](https://arxiv.org/abs/2004.08464), [iterative subtraction](https://arxiv.org/abs/2103.09391), and [injection tests](https://arxiv.org/abs/1409.7215). The [GWTC-3 event explorer](../events/GWTC3.md) identifies the source, data product and processing of each included record.
