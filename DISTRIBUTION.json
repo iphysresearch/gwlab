@@ -49,7 +49,7 @@
     "network/transband.css",
     "network/transband.mjs"
   ],
-  "inputBytes": 286524,
-  "outputBytes": 235199,
+  "inputBytes": 287071,
+  "outputBytes": 235656,
   "notes": "Local computation. Browser assets are downloadable. Private build tools and study recipes are excluded."
 }
