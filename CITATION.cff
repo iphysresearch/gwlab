@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "Please cite GWLab and the original data, software and papers used in your experiment. See the README for examples."
+type: software
+version: "3.5"
+title: "Gravitational-Wave Virtual Lab"
+authors:
+  - name: GWLab
+url: https://iphysresearch.github.io/gwlab/
+repository-code: https://github.com/iphysresearch/gwlab

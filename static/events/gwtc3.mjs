@@ -68,7 +68,7 @@ async function load(name){
    const target=subset.find(e=>e.name===name)||subset.find(e=>e.name===traces[0])||subset[0]
    const [posterior,strain]=await Promise.all([
      target.pe?request('records/'+target.name+'-pe.json',signal,target.pe.sha256):null,
-     target.strain?request('records/'+target.name+'.json',signal,target.strain.sha256):null
+     target.strain?request((target.strain.legacy?'':'records/')+target.name+'.json',signal,target.strain.sha256):null
    ])
    if(id!==revision)return
    pe=target.pe?checkPE(posterior,target):null
@@ -90,7 +90,7 @@ function controls(){
  const num=list.indexOf(event)+1
  $('position').textContent=num+' / '+list.length
  $('period').setAttribute('aria-label',tr('观测轮次','Observing run'))
- options('period',[['all',tr('全部 90 项','All 90')],...periods.map(k=>[k,k+' · '+filter(table.events,k).length]),['wave',tr('含实测波形 · 14','With strain · 14')]],period)
+ options('period',[['all',tr('全部 90 项','All 90')],...periods.map(k=>[k,k+' · '+filter(table.events,k).length]),['wave',tr('含实测波形 · ','With strain · ')+filter(table.events,'wave').length]],period)
  options('which',list.map(e=>[e.name,e.name]),event.name)
  const combo=(x,y)=>parameters[x]+' × '+parameters[y]
  options('cloudPair',plots.map(({x,y},i)=>[i,combo(x,y)]),chart)
@@ -165,6 +165,7 @@ function cursor(){
 }
 function wave(){
  if(!stream)return
+ $('traceName').textContent=event.name
  const row=stream[site]
  const limit=1.08*Math.max(...row[mode].slice(lo+anchor,hi+anchor+1).map(Math.abs))
  timePlot($('wave'),{event:event.strain,series:row,ink:siteColors[site]},sampleWindow,mode,limit,language())
@@ -174,6 +175,10 @@ function wave(){
  $('product').textContent=cleaned?
   tr('LIGO 校准应变 · BayesWave 去毛刺产品，16,384 Hz 降采样至 4,096 Hz。该归档不含 GWOSC 质量标志。仅显示此产品提供的台站。','LIGO calibrated strain after BayesWave glitch subtraction, resampled from 16,384 Hz to 4,096 Hz. This archive lacks GWOSC quality flags. Only sites in this release are shown.'):
   tr('GWOSC · 4,096 Hz。32 秒全段通过 DATA、CBC_CAT1、CBC_CAT2 与无 CBC 硬件注入检查。','GWOSC · 4,096 Hz. All 32 seconds pass DATA, CBC_CAT1, CBC_CAT2 and the no-CBC-hardware-injection check.')
+ if(event.strain.legacy)$('product').textContent+=tr(' 采用 GWTC-1 应变归档，目录参数沿用 GWTC-2.1。',' Strain from the GWTC-1 archive with GWTC-2.1 catalog parameters.')
+ if(event.strain.key==='GW190521-v2')$('product').textContent+=tr(' 采用 GW190521 发现论文数据 R2，目录参数沿用 GWTC-2.1。',' GW190521 discovery release R2 with GWTC-2.1 catalog parameters.')
+ const missing=Object.keys(event.strain.unavailable||{})
+ if(missing.length)$('product').textContent+=' '+missing.join(' + ')+tr(' 的公开应变尚未收录，未做质量判定。',' data not included here. Quality unevaluated.')
  cursor()
 }
 function strainControls(){
@@ -244,6 +249,14 @@ Object.assign($('index33'),{min:lo,max:hi})
 $('wave').setAttribute('aria-valuemin',lo);$('wave').setAttribute('aria-valuemax',hi)
 $('index33').oninput=()=>seek(+$('index33').value)
 $('center').onclick=()=>seek(0)
+$('strongest').onclick=()=>{
+ if(!stream)return
+ const x=stream[site].white
+ let peak=lo
+ for(let i=lo+1;i<=hi;i++)if(Math.abs(x[i+anchor])>Math.abs(x[peak+anchor]))peak=i
+ mode='white';sample=peak
+ strainControls();wave();save()
+}
 $('wave').onclick=e=>seek(Math.round(lo+nearest($('wave'),e.clientX)*(hi-lo)))
 $('wave').onkeydown=e=>{
  if(!['ArrowLeft','ArrowRight','Home'].includes(e.key))return

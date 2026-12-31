@@ -1,9 +1,25 @@
 window.GWEnglish.add({
+ "从噪声里找出双星": "Find hidden binaries",
+ "隐藏注入参数，逐轮搜索信号，再看残差里还剩什么。": "Search without the injection parameters and inspect the residuals after each fit.",
+ "多源盲搜的天区与残差谱": "Blind search sky map and residual spectrum",
+ "频率未知，能定位多准？": "How well can we localize?",
+ "一起估计频率与方向，用重复注入检验可信区。": "Infer frequency and direction together, then test coverage with repeated injections.",
+ "三星座频率与天区联合后验": "Joint frequency and sky posterior for three constellations",
+ "在噪声中认出并合": "Spot a merger in the noise",
+ "沿 GW190521_074359 的时间轴，对照 L1 应变与时频能量。": "Compare L1 strain and time–frequency energy for GW190521_074359.",
+ "GW190521_074359 的 L1 应变与时频能量": "GW190521_074359 in L1 strain and time–frequency energy",
+ "地面实测": "Ground data",
+ "固定频率下的定位": "Known-frequency sky map",
+ "叠加全天后验与 Fisher 椭圆，对比三个星座的定位预测。": "Compare an all-sky posterior with a Fisher ellipse for three constellations.",
+ "已知方向，逐源扣除": "Known-direction subtraction",
+ "行星尺寸为示意，实测应变取自": "Planet sizes are illustrative. Strain data from "
+})
+window.GWEnglish.add({
  '逐颗分离双白矮星':'Unmix the binaries',
  '反复寻找谱峰，看看扣除最后一颗双星后还剩下什么。':'Find a peak, refit the binaries and see what remains after subtraction.',
  '混合双星信号和逐次扣除后的残差谱':'Mixed binary signals and the residual spectrum',
  '波源会藏在哪里？':'Where is the source?',
- '叠加贝叶斯天区与 Fisher 椭圆，检验三座星座能定位多准。':'Overlay the sky posterior and Fisher ellipse for three constellations.',
+ '叠加贝叶斯天区与 Fisher 椭圆，检验三个星座能定位多准。':'Overlay the sky posterior and Fisher ellipse for three constellations.',
  '双白矮星的后验概率密度与定位椭圆':'Binary sky density and Fisher ellipse',
  '并合事件的群体画像':'A census of mergers',
  '从 90 个真实事件中筛选质量、自旋和红移，追踪每一个数据点。':'Filter 90 detections by mass, spin and redshift, then inspect an event.',

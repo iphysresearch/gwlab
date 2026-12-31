@@ -67,6 +67,12 @@ footer a:hover{text-decoration:underline;color:var(--ink)}
 #new33 a:hover{color:#8bf0df;text-decoration:underline;text-underline-offset:4px}
 #new33 .arrow{width:15px;height:15px}
 @media(max-width:690px){#new33{justify-content:center;font-size:13px;gap:7px 14px}}
+#gallery .topics30{align-items:center}
+#gallery .topics30 button{display:inline-flex;align-items:baseline;gap:.55em}
+#gallery .topics30 button small{font-variant-numeric:tabular-nums;font-size:.85em;opacity:.84}
+#gallery .exhibits a[hidden]{display:none}
+#gallery .exhibits a:focus-visible{outline:2px solid var(--ice);outline-offset:6px;border-radius:8px}
+@media(max-width:620px){#gallery .topics30{gap:6px}#gallery .topics30 button{padding:7px 10px}#gallery .topics30 button small{display:none}}
 </style>
 </head>
 <body>
@@ -126,38 +132,39 @@ footer a:hover{text-decoration:underline;color:var(--ink)}
    <button type="button" data-filter="all" aria-pressed="true">全部案例</button>
    <button type="button" data-filter="detector" aria-pressed="false">探测仪器</button>
    <button type="button" data-filter="wave" aria-pressed="false">信号与波源</button>
+   <button type="button" data-filter="ground" aria-pressed="false">地面实测</button>
    <button type="button" data-filter="gravity" aria-pressed="false">强场引力</button>
   </div>
   <div class="exhibits">
-   <a data-topic="wave" href="./network/subtract.html">
-    <img src="./gallery/subtract34.webp" loading="lazy" decoding="async" width="800" height="450" alt="混合双星信号和逐次扣除后的残差谱">
-    <h3>逐颗分离双白矮星<svg class="arrow" aria-hidden="true"><use href="#go"/></svg></h3>
-    <p>反复寻找谱峰，看看扣除最后一颗双星后还剩下什么。</p>
+   <a data-topic="wave" href="./emri/?preset=kerr">
+    <img src="./gallery/emri.webp" loading="lazy" decoding="async" width="1248" height="702" alt="恒星级黑洞绕大质量黑洞进动的花瓣状轨道">
+    <h3>追踪极端质量比旋近<svg class="arrow" aria-hidden="true"><use href="#go"/></svg></h3>
+    <p>跟随恒星级黑洞，观察近心点如何进动。</p>
    </a>
-   <a data-topic="detector" href="./network/bayes.html">
-    <img src="./gallery/bayes34.webp" loading="lazy" decoding="async" width="800" height="450" alt="双白矮星的后验概率密度与定位椭圆">
-    <h3>波源会藏在哪里？<svg class="arrow" aria-hidden="true"><use href="#go"/></svg></h3>
-    <p>叠加贝叶斯天区与 Fisher 椭圆，检验三座星座能定位多准。</p>
-   </a>
-   <a data-topic="wave" href="./events/populations.html">
-    <img src="./gallery/populations34.webp" loading="lazy" decoding="async" width="800" height="450" alt="GWTC-3 并合事件的质量、自旋与红移">
-    <h3>并合事件的群体画像<svg class="arrow" aria-hidden="true"><use href="#go"/></svg></h3>
-    <p>从 90 个真实事件中筛选质量、自旋和红移，追踪每一个数据点。</p>
+   <a data-topic="ground" href="./events/?view=timing&amp;event=GW170814">
+    <img src="./gallery/timing32.webp" loading="lazy" decoding="async" width="736" height="414" alt="GW170814 在 H1、L1 和 V1 的白化应变波形">
+    <h3>三座台站，同一场并合<svg class="arrow" aria-hidden="true"><use href="#go"/></svg></h3>
+    <p>对照 LIGO 和 Virgo 的实测波形，寻找 GW170814 的相关峰。</p>
    </a>
    <a data-topic="detector" href="./network/sky.html?metric=snr">
     <img src="./gallery/atlas32.webp" loading="lazy" decoding="async" width="736" height="414" alt="三座空间探测器联合观测的全天区信噪比地图">
     <h3>天空哪里最灵敏？<svg class="arrow" aria-hidden="true"><use href="#go"/></svg></h3>
     <p>转动天球，比较太极、LISA 和天琴在不同方向的信噪比。</p>
    </a>
-   <a data-topic="wave" href="./network/sky.html?frequency=0.001&amp;fg=1#budget">
-    <img src="./gallery/noise32.webp" loading="lazy" decoding="async" width="736" height="414" alt="仪器噪声与银河系双白矮星混淆前景的频谱">
-    <h3>听见银河系的底噪<svg class="arrow" aria-hidden="true"><use href="#go"/></svg></h3>
-    <p>在 1 mHz 附近，比较仪器噪声与未分辨的双白矮星信号。</p>
+   <a data-topic="wave" href="./network/blind.html">
+    <img src="./gallery/blind35.webp" loading="lazy" decoding="async" width="800" height="450" alt="多源盲搜的天区与残差谱">
+    <h3>从噪声里找出双星<svg class="arrow" aria-hidden="true"><use href="#go"/></svg></h3>
+    <p>隐藏注入参数，逐轮搜索信号，再看残差里还剩什么。</p>
    </a>
-   <a data-topic="wave" href="./events/?view=timing&amp;event=GW170814">
-    <img src="./gallery/timing32.webp" loading="lazy" decoding="async" width="736" height="414" alt="GW170814 在 H1、L1 和 V1 的白化应变波形">
-    <h3>三座台站，同一场并合<svg class="arrow" aria-hidden="true"><use href="#go"/></svg></h3>
-    <p>对照 LIGO 和 Virgo 的实测波形，寻找 GW170814 的相关峰。</p>
+   <a data-topic="wave" href="./network/joint.html">
+    <img src="./gallery/joint35.webp" loading="lazy" decoding="async" width="800" height="450" alt="三星座频率与天区联合后验">
+    <h3>频率未知，能定位多准？<svg class="arrow" aria-hidden="true"><use href="#go"/></svg></h3>
+    <p>一起估计频率与方向，用重复注入检验可信区。</p>
+   </a>
+   <a data-topic="ground" href="./events/populations.html">
+    <img src="./gallery/populations34.webp" loading="lazy" decoding="async" width="800" height="450" alt="GWTC-3 并合事件的质量、自旋与红移">
+    <h3>并合事件的群体画像<svg class="arrow" aria-hidden="true"><use href="#go"/></svg></h3>
+    <p>从 90 个真实事件中筛选质量、自旋和红移，追踪每一个数据点。</p>
    </a>
    <a data-topic="detector" href="./workspace.html#solar">
     <img src="./gallery/solar.webp" loading="lazy" decoding="async" width="736" height="414" alt="太阳、行星与三角形的太极编队">
@@ -179,36 +186,51 @@ footer a:hover{text-decoration:underline;color:var(--ink)}
     <h3>广义相对论光线追迹<svg class="arrow" aria-hidden="true"><use href="#go"/></svg></h3>
     <p>切换视角，观察双黑洞如何扭曲星图。</p>
    </a>
+   <a data-topic="gravity" href="./workspace.html?view=merger&amp;field=enn&amp;frame=752#gw150914">
+    <img src="./gallery/mots.webp" loading="lazy" decoding="async" width="672" height="378" alt="三视界共存时的法向潮汐曲率">
+    <h3>寻找双黑洞共同视界<svg class="arrow" aria-hidden="true"><use href="#go"/></svg></h3>
+    <p>观察两个独立视界和包围它们的共同视界。</p>
+   </a>
    <a data-topic="gravity" href="./workspace.html?view=merger&amp;field=curved&amp;frame=754#gw150914">
     <img src="./gallery/curve.webp" loading="lazy" decoding="async" width="800" height="450" alt="双黑洞的两个高曲率区逐渐靠近">
     <h3>双黑洞近区的时空曲率<svg class="arrow" aria-hidden="true"><use href="#go"/></svg></h3>
     <p>拖动切片，看两个高曲率区如何靠近。</p>
    </a>
-   <a data-topic="wave" href="./workspace.html?view=dwd#inference">
-    <img src="./gallery/dwd.webp" loading="lazy" decoding="async" width="624" height="351" alt="太极模拟观测及三个拟合分量的幅度谱">
-    <h3>分离重叠的双白矮星信号<svg class="arrow" aria-hidden="true"><use href="#go"/></svg></h3>
-    <p>逐个加入拟合分量，观察残差谱的变化。</p>
+   <a data-topic="ground" href="./events/gwtc3.html?event=GW190521_074359&amp;site=L1#record">
+    <img src="./gallery/record35.webp" loading="lazy" decoding="async" width="800" height="450" alt="GW190521_074359 的 L1 应变与时频能量">
+    <h3>在噪声中认出并合<svg class="arrow" aria-hidden="true"><use href="#go"/></svg></h3>
+    <p>沿 GW190521_074359 的时间轴，对照 L1 应变与时频能量。</p>
    </a>
-   <a data-topic="wave" href="./emri/?preset=kerr">
-    <img src="./gallery/emri.webp" loading="lazy" decoding="async" width="1248" height="702" alt="恒星级黑洞绕大质量黑洞进动的花瓣状轨道">
-    <h3>追踪极端质量比旋近<svg class="arrow" aria-hidden="true"><use href="#go"/></svg></h3>
-    <p>跟随恒星级黑洞，观察近心点如何进动。</p>
+   <a data-topic="detector" href="./network/bayes.html">
+    <img src="./gallery/bayes34.webp" loading="lazy" decoding="async" width="800" height="450" alt="双白矮星的后验概率密度与定位椭圆">
+    <h3>固定频率下的定位<svg class="arrow" aria-hidden="true"><use href="#go"/></svg></h3>
+    <p>叠加全天后验与 Fisher 椭圆，对比三个星座的定位预测。</p>
+   </a>
+   <a data-topic="wave" href="./network/sky.html?frequency=0.001&amp;fg=1#budget">
+    <img src="./gallery/noise32.webp" loading="lazy" decoding="async" width="736" height="414" alt="仪器噪声与银河系双白矮星混淆前景的频谱">
+    <h3>听见银河系的底噪<svg class="arrow" aria-hidden="true"><use href="#go"/></svg></h3>
+    <p>在 1 mHz 附近，比较仪器噪声与未分辨的双白矮星信号。</p>
    </a>
    <a data-topic="detector" href="./tdi/instrument.html">
     <img src="./gallery/instrument.webp" loading="lazy" decoding="async" width="1152" height="648" alt="太极三星的六个激光器与双向星间链路">
     <h3>从六台激光器到 A、E、T<svg class="arrow" aria-hidden="true"><use href="#go"/></svg></h3>
     <p>拆解十八路相位读数，比较平台与时钟噪声。</p>
    </a>
-   <a data-topic="gravity" href="./workspace.html?view=merger&amp;field=enn&amp;frame=752#gw150914">
-    <img src="./gallery/mots.webp" loading="lazy" decoding="async" width="672" height="378" alt="三视界共存时的法向潮汐曲率">
-    <h3>寻找双黑洞共同视界<svg class="arrow" aria-hidden="true"><use href="#go"/></svg></h3>
-    <p>观察两个独立视界和包围它们的共同视界。</p>
+   <a data-topic="wave" href="./workspace.html?view=dwd#inference">
+    <img src="./gallery/dwd.webp" loading="lazy" decoding="async" width="624" height="351" alt="太极模拟观测及三个拟合分量的幅度谱">
+    <h3>分离重叠的双白矮星信号<svg class="arrow" aria-hidden="true"><use href="#go"/></svg></h3>
+    <p>逐个加入拟合分量，观察残差谱的变化。</p>
+   </a>
+   <a data-topic="wave" href="./network/subtract.html">
+    <img src="./gallery/subtract34.webp" loading="lazy" decoding="async" width="800" height="450" alt="混合双星信号和逐次扣除后的残差谱">
+    <h3>已知方向，逐源扣除<svg class="arrow" aria-hidden="true"><use href="#go"/></svg></h3>
+    <p>反复寻找谱峰，看看扣除最后一颗双星后还剩下什么。</p>
    </a>
   </div>
  </section>
  <footer>
   <a href="./lab/">实验工作区</a>
-  <span>行星尺寸为示意，实测应变来自 <a href="https://gwosc.org/eventapi/html/" target="_blank" rel="noopener" aria-label="查阅 GWOSC 开放数据">GWOSC</a></span>
+  <span>行星尺寸为示意，实测应变取自 <a href="https://gwosc.org/eventapi/html/" target="_blank" rel="noopener" aria-label="查阅 GWOSC 开放数据">GWOSC</a> / <a href="./events/GWTC3.md">LVK</a></span>
   <span><a href="./sources/">数据与文献</a>　<a href="./sources/SOURCES.json">来源清单 JSON</a></span>
  </footer>
 </main>

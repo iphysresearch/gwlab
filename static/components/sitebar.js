@@ -117,10 +117,17 @@
   }
   if(page==='home'){
    const buttons=bar.ownerDocument.querySelectorAll('.topics30 button')
+   const items=[...document.querySelectorAll('#gallery [data-topic]')]
+   for(const button of buttons){
+    const count=document.createElement('small')
+    count.setAttribute('aria-hidden','true')
+    count.textContent=items.filter(item=>button.dataset.filter==='all'||item.dataset.topic===button.dataset.filter).length
+    button.append(count)
+   }
    for(const button of buttons)button.addEventListener('click',()=>{
     const k=button.dataset.filter
     for(const b of buttons)b.setAttribute('aria-pressed',String(b===button))
-    for(const item of document.querySelectorAll('#gallery [data-topic]'))item.hidden=k!=='all'&&k!==item.dataset.topic
+    for(const item of items)item.hidden=k!=='all'&&k!==item.dataset.topic
    })
   }
   if(page==='sources'){

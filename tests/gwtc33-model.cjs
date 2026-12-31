@@ -14,7 +14,9 @@ const read=(file,sha)=>{
  assert.deepEqual(runs,{O1:3,O2:8,O3a:44,O3b:35})
  assert.equal(csvEvents(c.events).trim().split('\n').length,91)
  let files=0,draws=0,grids=0,levels=0,streams=0
- const rejected=[]
+ const rejected=[],inputs=read('../../tests/gwtc35-inputs.json')
+ const detectors={H1:0,L1:0,V1:0}
+ let reused=0,added=0
  for(const e of c.events){
    if(e.pe){
      const p=checkPE(read('records/'+e.name+'-pe.json',e.pe.sha256),e)
@@ -45,10 +47,28 @@ const read=(file,sha)=>{
    }else assert.equal(e.name,'GW170817')
    if(!e.strain)continue
    const s=e.strain
-   const row=check(read('records/'+e.name+'.json',s.sha256),s)
+   const row=check(read((s.legacy?'':'records/')+e.name+'.json',s.sha256),s)
+   assert.deepEqual(Object.keys(row.streams),Object.keys(s.files))
+   assert.equal(s.gps,e.gps)
+   assert(Math.abs((+s.gps-s.start)*4096-s.zero)<.501)
+   if(s.legacy){
+     assert.equal(s.key,read('catalog.json').events.find(x=>x.name===e.name).key)
+     assert.notEqual(e.key,s.key);reused++
+   }
+   if(inputs[e.name]){
+     assert.deepEqual(inputs[e.name].unavailable,s.unavailable)
+     assert.deepEqual(Object.keys(inputs[e.name].files),Object.keys(s.files))
+     assert.equal(s.key,e.name==='GW190521'?'GW190521-v2':e.key)
+   }
    for(const site of Object.keys(s.omitted))rejected.push(e.name+'-'+site)
    for(const [site,series] of Object.entries(row.streams)){
      const f=s.files[site]
+     detectors[site]++
+     if(inputs[e.name]){
+       const ref=inputs[e.name].files[site]
+       assert.equal(f.url,ref.url);assert.equal(f.sha256,ref.sha256)
+       assert(f.url.endsWith('-'+s.start+'-32.hdf5'));added++
+     }
      if(s.product==='BayesWave'){
        assert.equal(f.channel,site+':DCS-CALIB_STRAIN_CLEAN_SUB60HZ_C01_T1700406_v4')
        assert(f.rate===16384&&f.relativeSubtractionError<1e-6)
@@ -65,6 +85,12 @@ const read=(file,sha)=>{
    }
  }
  assert.equal(files,89);assert.equal(draws,1932995)
- assert.equal(streams,20);assert.deepEqual(rejected,['GW200129_065458-L1'])
- console.log(JSON.stringify({passed:true,runs,files,draws,grids,levels,streams,rejected}))
+ assert.equal(reused,5);assert.equal(added,29)
+ assert.equal(Object.keys(inputs).length,15)
+ const damaged=structuredClone(c)
+ damaged.events.find(e=>e.strain).strain.gps='1000000000'
+ assert.throws(()=>verify(damaged))
+ assert.deepEqual(detectors,{H1:21,L1:26,V1:15})
+ assert.equal(streams,62);assert.deepEqual(rejected,['GW200129_065458-L1'])
+ console.log(JSON.stringify({passed:true,runs,files,draws,grids,levels,streams,reused,added,detectors,rejected}))
 })().catch(e=>{console.error(e);process.exitCode=1})

@@ -29,7 +29,7 @@ jobs:
   verify:
     if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
     runs-on: ${{ inputs.arm64 && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
-    timeout-minutes: 18
+    timeout-minutes: 26
     strategy:
       fail-fast: false
       matrix:
@@ -150,6 +150,13 @@ jobs:
             if [[ -f tests/bayes34.cjs ]]; then
               for model in evolution34 bayes34 subtract34 populations34; do node "tests/$model-model.cjs"; done
               tests+=(bayes34 subtract34 populations34)
+            fi
+            if [[ -f tests/joint35.cjs ]]; then
+              node tests/blind35-model.cjs
+              node tests/joint35-model.cjs
+              node tests/release35.cjs dist
+              export GWLAB_ALL_STRAINS=1
+              tests+=(blind35 joint35 transfer35)
             fi
             for test in "${tests[@]}"; do
               if [[ "$BROWSER" == firefox ]]; then

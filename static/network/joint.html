@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>频率与天区联合推断 · GWLab</title>
+<link rel="icon" href="../gw.svg">
+<link rel="stylesheet" href="./joint.css">
+</head>
+<body>
+<main id="joint" translate="no" data-ready="false">
+ <header>
+  <div class="jr"><h1 data-en="Frequency and sky inference">频率与天区联合推断</h1>
+   <a id="fixed" href="./bayes.html" data-en="Fixed frequency ↗">固定频率实验 ↗</a>
+   <a href="./blind.html" data-en="Blind search ↗">多源盲搜 ↗</a>
+  </div>
+  <div class="jr"><button id="reset" data-en="Reset">重置</button><button id="share" data-en="Copy link">复制链接</button>
+  <button id="voxel" disabled data-en="3D grid NPY ↓">三维网格 NPY ↓</button>
+  <button id="save" disabled data-en="Posterior CSV ↓">后验 CSV ↓</button></div>
+ </header>
+ <p id="candidate" hidden></p>
+ <article class="jp">
+  <div class="jr jc">
+   <label><span data-en="Reference">参考双星</span><select id="source"></select></label>
+   <label><span data-en="Network">星座</span><select id="network">
+    <option value="all" data-en="Taiji + LISA + TianQin">太极 + LISA + 天琴</option>
+    <option value="solar" data-en="Taiji + LISA">太极 + LISA</option><option value="taiji" data-en="Taiji">太极</option>
+    <option value="lisa">LISA</option><option value="tianqin" data-en="TianQin">天琴</option></select></label>
+   <label><span data-en="Span (d)">时长（天）</span><select id="days"><option>90</option><option>180</option><option>365.25</option></select></label>
+   <label><span data-en="Residual (yr)">残余谱（年）</span><select id="foreground"><option value="0" data-en="Off">关闭</option><option>0.5</option><option>1</option><option>2</option><option>4</option></select></label>
+   <label><input type="checkbox" id="seasonal"><span data-en="Alternate TianQin quarters">天琴逐季开关</span></label>
+  </div>
+  <div class="jr jc">
+   <label><span data-en="Injected Δf · T">注入频偏 Δf · T</span><input id="offset" type="range" min="-.35" max=".35" step=".005"><output id="shift"></output></label>
+   <label><span data-en="Seed">随机种子</span><input type="number" id="seed" min="0" max="4294967295" step="1"></label>
+   <button id="next" data-en="New noise">更换噪声</button>
+   <label><input type="checkbox" id="noise"><span data-en="Add noise">叠加噪声</span></label>
+   <label><input type="checkbox" id="fine"><span data-en="Finer grid">加密网格</span></label>
+  </div>
+  <div class="jh jsub"><span id="context"></span><output id="progress" role="status"></output></div>
+  <div id="joint-view">
+   <section id="mapPane">
+    <div class="jh">
+     <h2 data-en="Joint posterior">联合后验</h2>
+     <div class="jr"><button id="sky" data-en="Sky">天区</button>
+      <button id="east" data-en="Longitude × Δf">黄经 × Δf</button><button id="north" data-en="Latitude × Δf">黄纬 × Δf</button></div>
+    </div>
+    <div class="jr jlegend"><span class="jdensity" data-en="Posterior density">后验密度</span>
+     <span class="jhpd">90% HPD</span><span class="jfisher" id="fkey">90% Fisher</span>
+     <span class="jtruth" data-en="Injection">注入真值</span></div>
+    <canvas id="jointPlot" tabindex="0" role="img"></canvas>
+    <p id="coordinates" class="jsub"></p>
+   </section>
+   <section id="frequencyPane">
+    <div class="jh"><h2 data-en="Frequency recovery">频率恢复</h2><span id="offsetResult"></span></div>
+    <canvas id="frequencyPlot" role="img"></canvas>
+    <div id="intervals"></div>
+    <div id="areas">
+     <div><span data-en="90% sky HPD">90% 天区 HPD</span><strong id="area"></strong></div>
+     <div><span data-en="90% Fisher sky">90% Fisher 天区</span><strong id="fisher"></strong></div>
+     <div><span data-en="Network SNR">网络信噪比</span><strong id="snr"></strong></div>
+    </div>
+   </section>
+  </div>
+ </article>
+ <p id="diagnostic" aria-live="polite"></p>
+ <article class="jp" id="calibration" data-state="idle">
+  <div class="jh jc">
+   <h2 data-en="Injection recovery and coverage">注入恢复与覆盖率</h2>
+   <div class="jr">
+    <label><span data-en="Trials">注入次数</span><select id="trials"><option>8</option><option>16</option><option>32</option><option>64</option><option>128</option></select></label>
+    <button id="run"></button>
+    <button id="records" disabled data-en="Trials CSV ↓">逐次结果 CSV ↓</button>
+   </div>
+  </div>
+  <div id="coverageBody">
+   <section>
+    <p data-en="Draw new sky coordinates, frequency, amplitudes and noise from the model for each trial. The seed sets the batch. Every injection counts, including weak signals. The single-event offset and noise toggle do not apply.">每次从模型先验重抽天区、频率、振幅，并生成新噪声。种子决定整批结果。所有注入都计入，包括弱信号。单次注入的频偏与噪声开关不影响批次。</p>
+    <p id="calStatus" aria-live="polite"></p>
+    <progress id="completion" max="1" value="0" hidden></progress>
+    <div id="counts"></div>
+   </section>
+   <section id="ppPane" hidden><canvas id="pp" role="img"></canvas></section>
+  </div>
+ </article>
+ <div id="jointNotes">
+  <section><h3 data-en="Prior and likelihood">先验与似然</h3>
+   <p id="prior"></p>
+   <a href="https://github.com/iphysresearch/gwlab/blob/v3.5/static/network/joint.md" data-en="Equations and assumptions ↗">公式与假设 ↗</a>
+  </section>
+  <section><h3 data-en="Reading the contours">怎样比较轮廓</h3>
+   <p data-en="The solid boundary encloses the highest-density cells containing at least 90% probability. Fisher uses derivatives at the injection, without prior bounds. Compare the finer grid when peaks are narrow or touch the field edge.">实线包围累计概率至少 90% 的最高密度格。Fisher 使用注入点处的局部导数，不加先验边界。遇到窄峰或图框边缘时，请切换加密网格核对。</p>
+   <a href="https://arxiv.org/abs/gr-qc/0703086" data-en="Fisher limitations ↗">Fisher 适用范围 ↗</a>
+  </section>
+  <section><h3 data-en="Model scope">模型范围</h3>
+   <p data-en="This is a simulated isolated circular binary with no chirp. The finite-arm response and correlated foreground are evaluated at the carrier. All trial frequencies enter the coherent phase. Calibration tests this same narrow-band model.">模拟单颗圆轨道双星，忽略啁啾。在载频计算有限臂长响应及相关银河前景，候选频率逐一进入相干相位。覆盖率只检验此窄带模型。</p>
+   <div class="jr"><a href="https://doi.org/10.3847/1538-4357/ad2068" data-en="Binary data ↗">双星参数 ↗</a>
+   <a href="https://arxiv.org/abs/1804.06788" data-en="Calibration ↗">校准方法 ↗</a>
+   <a href="https://github.com/iphysresearch/gwlab/blob/v3.5/static/network/evolution34.md" data-en="Foreground ↗">前景模型 ↗</a></div>
+  </section>
+ </div>
+</main>
+<script type="module" src="./joint.mjs"></script>
+</body>
+</html>

@@ -2,7 +2,7 @@
 export const fields=['mass_1_source','mass_2_source','chirp_mass_source','chi_eff','luminosity_distance','network_matched_filter_snr','redshift']
 export const pairs=[[0,1],[2,3],[4,2]]
 export const periods=['O1','O2','O3a','O3b']
-export const traces=['GW200311_115853','GW200129_065458','GW190425','GW190503_185404','GW190513_205428','GW190514_065416','GW190701_203306','GW190924_021846','GW191109_010717','GW191113_071753','GW191127_050227','GW191219_163120','GW200112_155838','GW200115_042309']
+export const traces=['GW200311_115853','GW150914','GW170104','GW170809','GW170814','GW170818','GW190408_181802','GW190412','GW190413_052954','GW190413_134308','GW190425','GW190503_185404','GW190513_205428','GW190514_065416','GW190521','GW190521_074359','GW190630_185205','GW190701_203306','GW190814','GW190915_235702','GW190924_021846','GW191109_010717','GW191113_071753','GW191127_050227','GW191204_110529','GW191215_223052','GW191216_213338','GW191219_163120','GW200112_155838','GW200115_042309','GW200129_065458','GW200202_154313','GW200208_130117','GW200224_222234']
 export const colors={O1:'#ffad75',O2:'#c5a3ff',O3a:'#65b4fd',O3b:'#61e4d3'}
 export const plots=[
  {x:0,y:1,xb:[.9,125],yb:[.9,100],xt:[1,2,5,10,20,50,100],yt:[1,2,5,10,20,50,100]},
@@ -20,7 +20,12 @@ export function verify(c){
  for(const e of c.events){
    if(!/^GW\d{6}(_\d{6})?$/.test(e.name)||!periods.includes(e.run)||!e.url.startsWith('https://gwosc.org/eventapi/json/')||
     e.fields.length!==7||!e.fields.every(a=>a.length===3&&Number.isFinite(a[0])&&a.every(x=>x===null||Number.isFinite(x))))throw Error('Invalid event row')
-   if(e.strain&&!traces.includes(e.name))throw Error('Unexpected record')
+   if(Boolean(e.strain)!==traces.includes(e.name))throw Error('Incorrect strain coverage')
+   if(e.strain){
+     const s=e.strain,sites=Object.keys(s.files)
+     if(s.name!==e.name||s.gps!==e.gps||!sites.length||sites.some(k=>!['H1','L1','V1'].includes(k)||
+        s.omitted[k]||s.unavailable?.[k]||!/^[a-f0-9]{64}$/.test(s.files[k].sha256)))throw Error('Invalid strain manifest')
+   }
    for(const model of plots)if(!point(e,model).every(v=>v>=0&&v<=1))throw Error('Invalid axis range for '+e.name)
  }
  return c

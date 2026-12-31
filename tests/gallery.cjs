@@ -4,27 +4,81 @@
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const path = require('node:path')
-const {chromium, firefox} = require('playwright')
+const {chromium, firefox, webkit} = require('playwright')
 
 const cases = [
-  ['./network/subtract.html', '#subtract[data-ready=true]'],
-  ['./network/bayes.html', '#bayes[data-ready=true]'],
-  ['./events/populations.html', '#populations[data-ready=true]'],
-  ['./network/sky.html?metric=snr', '#sky[data-ready=true]'],
-  ['./network/sky.html?frequency=0.001&fg=1#budget', '#sky[data-ready=true]'],
-  ['./events/?view=timing&event=GW170814', '#timingPane[data-event=GW170814]'],
-  ['./workspace.html#solar', '#gw.solar #gw-solar'],
-  ['./workspace.html?view=mosa#space', '#gw-r-marks button.on:has-text("MOSA")'],
-  ['./tdi/', '#lab[aria-busy=false] #constellation'],
-  ['./workspace.html?view=merger&field=dynamic&frame=773#gw150914',
-   '#gw-mcanvas[data-mode=dynamic][data-frame="773"][data-nr-status=ready]'],
-  ['./workspace.html?view=merger&field=curved&frame=754#gw150914',
-   '#gw-mcanvas[data-mode=curved][data-frame="754"][data-nr-status=ready]'],
-  ['./workspace.html?view=dwd#inference', '#gw-dwd-scale'],
-  ['./emri/?preset=kerr', '#lab:not([hidden]) #orbitView'],
-  ['./tdi/instrument.html', '#lab[aria-busy=false] #triangle'],
-  ['./workspace.html?view=merger&field=enn&frame=752#gw150914',
-   '#gw-mcanvas[data-mode=enn][data-frame="752"][data-nr-status=ready]']
+  [
+    "./emri/?preset=kerr",
+    "#lab:not([hidden]) #orbitView"
+  ],
+  [
+    "./events/?view=timing&event=GW170814",
+    "#timingPane[data-event=GW170814]"
+  ],
+  [
+    "./network/sky.html?metric=snr",
+    "#sky[data-ready=true]"
+  ],
+  [
+    "./network/blind.html",
+    "#blind[data-ready=true]"
+  ],
+  [
+    "./network/joint.html",
+    "#joint[data-ready=true]"
+  ],
+  [
+    "./events/populations.html",
+    "#populations[data-ready=true]"
+  ],
+  [
+    "./workspace.html#solar",
+    "#gw.solar #gw-solar"
+  ],
+  [
+    "./workspace.html?view=mosa#space",
+    "#gw-r-marks button.on:has-text(\"MOSA\")"
+  ],
+  [
+    "./tdi/",
+    "#lab[aria-busy=false] #constellation"
+  ],
+  [
+    "./workspace.html?view=merger&field=dynamic&frame=773#gw150914",
+    "#gw-mcanvas[data-mode=dynamic][data-frame=\"773\"][data-nr-status=ready]"
+  ],
+  [
+    "./workspace.html?view=merger&field=enn&frame=752#gw150914",
+    "#gw-mcanvas[data-mode=enn][data-frame=\"752\"][data-nr-status=ready]"
+  ],
+  [
+    "./workspace.html?view=merger&field=curved&frame=754#gw150914",
+    "#gw-mcanvas[data-mode=curved][data-frame=\"754\"][data-nr-status=ready]"
+  ],
+  [
+    "./events/gwtc3.html?event=GW190521_074359&site=L1#record",
+    "#gwtc3[data-ready=true][data-event=GW190521_074359] #record"
+  ],
+  [
+    "./network/bayes.html",
+    "#bayes[data-ready=true]"
+  ],
+  [
+    "./network/sky.html?frequency=0.001&fg=1#budget",
+    "#sky[data-ready=true]"
+  ],
+  [
+    "./tdi/instrument.html",
+    "#lab[aria-busy=false] #triangle"
+  ],
+  [
+    "./workspace.html?view=dwd#inference",
+    "#gw-dwd-scale"
+  ],
+  [
+    "./network/subtract.html",
+    "#subtract[data-ready=true]"
+  ]
 ]
 
 async function main(){
@@ -32,11 +86,11 @@ async function main(){
   assert(base.pathname.endsWith('/'), 'Use the site root with a trailing slash')
   if(out) fs.mkdirSync(out,{recursive:true})
   const engine = process.env.BROWSER || 'chromium'
-  const type = {chromium,firefox}[engine]
+  const type = {chromium,firefox,webkit}[engine]
   const browser = await type.launch({
     headless: process.env.HEADED!=='1',
     ...(type===chromium ? {channel:process.env.CHROME_CHANNEL,args:['--enable-unsafe-swiftshader']} :
-      {firefoxUserPrefs:{'webgl.force-enabled':true}})
+      type===firefox?{firefoxUserPrefs:{'webgl.force-enabled':true}}:{})
   })
   const report = {origin:base.href,engine,version:browser.version(),widths:[],links:[],failures:[]}
   try{
@@ -54,6 +108,15 @@ async function main(){
       assert.equal(await page.locator(`footer a[href="${href}"]`).count(),1)
     }
     assert.equal(await links.count(),cases.length)
+    assert.deepEqual(await links.evaluateAll(anchors=>anchors.slice(0,3).map(a=>a.getAttribute('href'))),cases.slice(0,3).map(([href])=>href))
+    for(const topic of ['gravity','ground','wave','detector','all']){
+      const button=gallery.locator('[data-filter="'+topic+'"]')
+      await button.click()
+      assert.equal(await button.getAttribute('aria-pressed'),'true')
+      const shown=await gallery.locator('a[data-topic]:visible').evaluateAll(links=>links.map(a=>a.dataset.topic))
+      assert.equal(shown.length,Number(await button.locator('small').textContent()))
+      assert(shown.length>0 && shown.every(t=>topic==='all'||t===topic))
+    }
     // Firefox defers lazy requests until the image enters the viewport.
     for(const thumb of await gallery.locator('img').all())await thumb.scrollIntoViewIfNeeded()
     await page.waitForFunction(()=>Array.from(document.querySelectorAll('#gallery img')).every(img=>img.complete))
@@ -89,12 +152,13 @@ async function main(){
     if(out)await gallery.screenshot({path:path.join(out,'gallery.png')})
     const frame=page.frameLocator('#gw20-legacy')
     for(const [index,[href,selector]] of cases.entries()){
-      const link=links.nth(index), destination=new URL(href,base)
+      const link=gallery.locator('a[href="'+href+'"]'), destination=new URL(href,base)
       assert.equal(await link.getAttribute('href'),href)
       const label=await link.locator('h3').innerText()
       if(index%2===0)await link.locator('img').click()
       else await link.press('Enter')
-      await page.waitForURL(destination.href)
+      const target=href.includes('populations.html')||href.includes('/joint.html')||href.includes('/blind.html')||href.includes('gwtc3.html')||href.includes('subtract.html')
+      await page.waitForURL(target?u=>u.origin===destination.origin&&u.pathname===destination.pathname:destination.href)
       if(!href.startsWith('./workspace.html')){
         await page.locator(selector).waitFor()
         if(href==='./tdi/')await page.locator('#paths button').first().waitFor()

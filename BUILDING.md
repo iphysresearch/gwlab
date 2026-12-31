@@ -188,3 +188,46 @@ done
 ```
 
 浏览器下载的 CSV 保留信号与噪声模型标识。The snapshot used for rollback is the v3.3 source revision documented in README. Keep the old source archive and its byte-verified Pages artifact.
+
+## v3.5 盲搜、联合推断与实测应变 / Search, inference and strain
+
+在仓库根目录构建。默认发布包只含浏览器端运行所需的公开数据。实测数据的复算需要另外准备指定的原始文件。
+
+Build from the repository root. The static site includes the public extracts for browser use. Reprocessing strain requires the pinned inputs described in [GWTC3.md](static/events/GWTC3.md).
+
+```sh
+npm ci --ignore-scripts
+npx playwright install chromium firefox webkit
+python3 build.py --out dist
+node tests/release35.cjs dist
+for model in blind35 joint35 gwtc33 populations34; do
+  node "tests/$model-model.cjs" || exit 1
+done
+python3 -m http.server 8173 --bind 127.0.0.1 --directory dist
+```
+
+在第二个终端运行交互测试。Use a second terminal for the interactive checks.
+
+```sh
+set -e
+export GWLAB_ALL_STRAINS=1
+for browser in chromium firefox; do
+  for spec in blind35 joint35 transfer35 gallery gwtc33 populations34 workspace30; do
+    BROWSER=$browser node "tests/$spec.cjs" http://127.0.0.1:8173/
+  done
+done
+for spec in blind35 joint35 transfer35 gwtc33 populations34; do
+  BROWSER=webkit node "tests/$spec.cjs" http://127.0.0.1:8173/
+done
+```
+
+[盲搜](static/network/blind.md)只从六路合成观测量搜索。转到[联合推断](static/network/joint.md)时，以候选参数为参考独立生成单源数据，避免把同一段噪声用于挑选和检验。覆盖率针对指定先验下的重复模拟。群体比较只描述目录中已探测的事件。
+
+The [blind search](static/network/blind.md) operates on six simulated streams. The [joint experiment](static/network/joint.md) uses a candidate as the reference for a fresh single-source injection. Its coverage checks concern the specified prior and simulation. Population comparisons describe detected events only.
+
+批量模拟可选。下列命令复算盲搜压力测试和覆盖率，不需要原始台站数据。Optional simulation checks regenerate the search stress test and the coverage experiment without raw strain files.
+
+```sh
+node tests/blind35-sweep.mjs > blind-sweep.json
+node tests/joint35-coverage.mjs > joint-coverage.json
+```

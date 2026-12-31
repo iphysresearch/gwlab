@@ -34,9 +34,13 @@ const report={site:root.href,errors:[],pages:[],passed:false}
   await link('labdir').click()
   await get('lab-query').waitFor()
   const rows=p.locator('#lib-results .lib-link')
-  assert.equal(await rows.count(),37)
+  assert.equal(await rows.count(),39)
   await layout('library-zh')
   await lang.click()
+  for(const [text,key] of [['blind search','blind'],['frequency and sky posterior','frequencySky']]){
+    await get('lab-query').fill(text)
+    assert.equal(await p.locator('#lib-results [data-experiment="'+key+'"].lib-link').count(),1)
+  }
   await get('lab-query').fill('inclined Kerr')
   assert.equal(await rows.count(),1)
   await p.locator('.lib-star').click()

@@ -82,3 +82,24 @@ body{margin:0;background:#06131f;color:var(--fg)}
  #populations .bins .row{gap:5px}
  #populations section{padding:10px}
 }
+#populations .comparison-body{display:grid;grid-template-columns:1.9fr 1fr;gap:22px;align-items:center;margin:18px 0 12px}
+#populations .comparison-body>div{min-width:0}
+#populations #comparison #ecdf{width:100%;height:264px;cursor:crosshair;touch-action:pan-y}
+#populations #probe{min-height:28px;gap:6px 16px}
+#populations .population-sample{display:flex;flex-wrap:wrap;justify-content:space-between;gap:5px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--edge)}
+#populations .population-sample b{font-size:17px}
+#populations #sampleA b{color:#68e1df}
+#populations #sampleB b{color:#ffbd76}
+#populations #separation{margin-top:13px;font-size:16px;color:#eff9ff}
+#populations #compareInfo{margin-top:7px}
+@media(max-width:825px){
+ #populations .comparison-body{grid-template-columns:100%;gap:8px}
+ #populations #comparison #ecdf{height:226px}
+}
+@media(max-width:550px){
+ #populations .controls label:nth-child(4),#populations #comparison label{grid-column:1/-1;width:100%;justify-content:space-between}
+ #populations #comparison #ecdf{height:200px}
+}
+#populations #comparison{scroll-margin-top:78px}
+
+#populations #comparison{scroll-margin-top:90px}
