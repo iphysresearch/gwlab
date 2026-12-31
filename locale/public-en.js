@@ -1,4 +1,14 @@
 window.GWEnglish.add({
+ "双星、前景，还是仪器噪声？": "Binaries, foreground or noise?",
+ "让源数随采样变化，看四个频带如何共同约束噪声。": "Vary the source count and see how four bands constrain the noise.",
+ "跨频带的双星候选与后验分布": "Binary candidates and posterior samples across bands",
+ "黑洞质量谱有多陡？": "How steep is the mass spectrum?",
+ "用真实事件后验和搜索注入，比较选择效应修正前后的质量谱。": "Compare mass spectra with and without selection effects using event posteriors and search injections.",
+ "双黑洞质量谱的层次后验": "Hierarchical posterior for the binary black hole mass spectrum",
+ "90% 可信区间可靠吗？": "Do 90% intervals cover 90%?",
+ "检查四组链的分歧，再用 128 次模拟检验覆盖率。": "Inspect four chains and check coverage across 128 simulations.",
+ "模拟注入的经验覆盖率与标称水平": "Observed versus nominal coverage for simulated injections",
+ "打开本地 Sangria 或 TDCII 时序，从 A、E 通道推断谱线参数。": "Open Sangria or TDCII data locally and infer a spectral line from channels A and E.",
  "探测选择效应": "Selection effects",
  "四个频带里藏着多少双星？": "How many binaries in four bands?",
  "跟踪每次扣除后留下的谱峰，重建银河系混淆前景。": "Follow the peaks left after each subtraction and reconstruct the confusion foreground.",
@@ -25,6 +35,16 @@ window.GWEnglish.add({
  "行星尺寸为示意，实测应变取自": "Planet sizes are illustrative. Strain data from "
 })
 window.GWEnglish.add({
+ "双星、前景，还是仪器噪声？": "Binaries, foreground or noise?",
+ "让源数随采样变化，看四个频带如何共同约束噪声。": "Vary the source count and see how four bands constrain the noise.",
+ "跨频带的双星候选与后验分布": "Binary candidates and posterior samples across bands",
+ "黑洞质量谱有多陡？": "How steep is the mass spectrum?",
+ "用真实事件后验和搜索注入，比较选择效应修正前后的质量谱。": "Compare mass spectra with and without selection effects using event posteriors and search injections.",
+ "双黑洞质量谱的层次后验": "Hierarchical posterior for the binary black hole mass spectrum",
+ "90% 可信区间可靠吗？": "Do 90% intervals cover 90%?",
+ "检查四组链的分歧，再用 128 次模拟检验覆盖率。": "Inspect four chains and check coverage across 128 simulations.",
+ "模拟注入的经验覆盖率与标称水平": "Observed versus nominal coverage for simulated injections",
+ "打开本地 Sangria 或 TDCII 时序，从 A、E 通道推断谱线参数。": "Open Sangria or TDCII data locally and infer a spectral line from channels A and E.",
  "探测选择效应": "Selection effects",
  "四个频带里藏着多少双星？": "How many binaries in four bands?",
  "跟踪每次扣除后留下的谱峰，重建银河系混淆前景。": "Follow the peaks left after each subtraction and reconstruct the confusion foreground.",
@@ -85,6 +105,16 @@ window.GWEnglish.add({
 })
 window.GWEnglish.add({'重新加载':'Retry','继续实验':'Resume','在工作区打开':'Open in workspace','查看数据':'View data'})
 window.GWEnglish.add({
+ "双星、前景，还是仪器噪声？": "Binaries, foreground or noise?",
+ "让源数随采样变化，看四个频带如何共同约束噪声。": "Vary the source count and see how four bands constrain the noise.",
+ "跨频带的双星候选与后验分布": "Binary candidates and posterior samples across bands",
+ "黑洞质量谱有多陡？": "How steep is the mass spectrum?",
+ "用真实事件后验和搜索注入，比较选择效应修正前后的质量谱。": "Compare mass spectra with and without selection effects using event posteriors and search injections.",
+ "双黑洞质量谱的层次后验": "Hierarchical posterior for the binary black hole mass spectrum",
+ "90% 可信区间可靠吗？": "Do 90% intervals cover 90%?",
+ "检查四组链的分歧，再用 128 次模拟检验覆盖率。": "Inspect four chains and check coverage across 128 simulations.",
+ "模拟注入的经验覆盖率与标称水平": "Observed versus nominal coverage for simulated injections",
+ "打开本地 Sangria 或 TDCII 时序，从 A、E 通道推断谱线参数。": "Open Sangria or TDCII data locally and infer a spectral line from channels A and E.",
  "探测选择效应": "Selection effects",
  "四个频带里藏着多少双星？": "How many binaries in four bands?",
  "跟踪每次扣除后留下的谱峰，重建银河系混淆前景。": "Follow the peaks left after each subtraction and reconstruct the confusion foreground.",
@@ -101,6 +131,16 @@ window.GWEnglish.add({
 })
 
 window.GWEnglish.add({
+ "双星、前景，还是仪器噪声？": "Binaries, foreground or noise?",
+ "让源数随采样变化，看四个频带如何共同约束噪声。": "Vary the source count and see how four bands constrain the noise.",
+ "跨频带的双星候选与后验分布": "Binary candidates and posterior samples across bands",
+ "黑洞质量谱有多陡？": "How steep is the mass spectrum?",
+ "用真实事件后验和搜索注入，比较选择效应修正前后的质量谱。": "Compare mass spectra with and without selection effects using event posteriors and search injections.",
+ "双黑洞质量谱的层次后验": "Hierarchical posterior for the binary black hole mass spectrum",
+ "90% 可信区间可靠吗？": "Do 90% intervals cover 90%?",
+ "检查四组链的分歧，再用 128 次模拟检验覆盖率。": "Inspect four chains and check coverage across 128 simulations.",
+ "模拟注入的经验覆盖率与标称水平": "Observed versus nominal coverage for simulated injections",
+ "打开本地 Sangria 或 TDCII 时序，从 A、E 通道推断谱线参数。": "Open Sangria or TDCII data locally and infer a spectral line from channels A and E.",
  "探测选择效应": "Selection effects",
  "四个频带里藏着多少双星？": "How many binaries in four bands?",
  "跟踪每次扣除后留下的谱峰，重建银河系混淆前景。": "Follow the peaks left after each subtraction and reconstruct the confusion foreground.",

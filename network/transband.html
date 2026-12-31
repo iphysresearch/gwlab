@@ -1,0 +1,199 @@
+<!doctype html>
+<html data-gw-page="network" lang="zh-CN">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1">
+ <meta name="theme-color" content="#061320">
+ <title>跨频带变维推断 · GWLab</title>
+ <link rel="icon" href="../gw.svg">
+ <link rel="stylesheet" href="./transband.css">
+<script src="../locale/runtime.js"></script><script src="../locale/public-en.js"></script><link rel="stylesheet" href="../locale/ui.css"><link rel="stylesheet" href="../components/sitebar.css"><link rel="stylesheet" href="../components/lab30.css"><script defer src="../components/catalog30.js"></script><script defer src="../components/sitebar.js"></script><link rel="stylesheet" href="../components/studio31.css"></head>
+<body><div id="sitebar" data-page="network" data-base="../" translate="no">
+ <div class="sb-inner">
+  <a href="../" class="sb-brand" aria-label="GWLab"><img src="../gw.svg" width="33" height="33" alt="">GWLab</a>
+  <button type="button" class="sb-mobile" aria-controls="sb-links" aria-expanded="false">
+   <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16"/></svg>
+   <span data-en="Menu">导航</span>
+  </button>
+  <div role="navigation" aria-label="GWLab" id="sb-links">
+   <a href="../lab/" data-route29="labdir" data-en="Workspace">实验工作区</a>
+   <a href="../workspace.html#solar" data-route29="solar" data-en="3D scenes">三维场景</a>
+   <a href="../network/" data-route29="network">
+    <svg viewBox="0 0 22 22" width="19" height="19" aria-hidden="true"><path d="m5 14 5-9m2 0 5 9M6 16h10"/><circle cx="11" cy="4" r="2"/><circle cx="4" cy="16" r="2"/><circle cx="18" cy="16" r="2"/></svg>
+    <span data-en="Space network">空间联合观测</span>
+   </a>
+   <a href="../events/" data-route29="events">
+    <svg viewBox="0 0 22 22" width="19" height="19" aria-hidden="true"><path d="M1 11h2.5l1-2 2 5 2-8 2.5 12 2.5-15 2.5 12 1.5-6 1 2H21"/></svg>
+    <span data-en="Ground events">地面事件</span>
+   </a>
+   <a href="../nr/" data-route29="nr" data-en="NR archive">NR 归档</a>
+   <a href="../sources/" data-route29="sources" data-en="Sources">数据与文献</a>
+   <button type="button" id="sb-tools" aria-expanded="false" aria-controls="sb-panel">
+    <span data-en="Lab tools">实验工具</span>
+    <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
+   </button>
+   <div id="sb-panel">
+    <div role="group" aria-labelledby="sb-space">
+     <strong id="sb-space" data-en="Space interferometry">空间干涉测量</strong>
+     <a href="../tdi/" data-route29="tdi" data-en="Taiji TDI">太极 TDI</a>
+     <a href="../tdi/instrument.html" data-route29="instrument" data-en="Instrument readouts">仪器读出</a>
+     <a href="../emri/?preset=kerr" data-route29="emri" data-en="Equatorial EMRIs">赤道 EMRI</a>
+     <a href="../emri/inclined.html" data-route29="inclined" data-en="Inclined EMRIs">倾斜 EMRI</a>
+    </div>
+    <div role="group" aria-labelledby="sb-data">
+     <strong id="sb-data" data-en="Data analysis">数据分析</strong>
+     <a href="../workspace.html#gw150914" data-route29="gw150914" data-en="GW150914 strain">GW150914 实测</a>
+     <a href="../workspace.html#discovery" data-route29="discovery" data-en="Signal detection">信号发现</a>
+     <a href="../workspace.html#inference" data-route29="inference" data-en="Inference">科学推断</a>
+     <a href="../workspace.html#teach" data-route29="teach" data-en="Event studies">事件研究</a>
+    </div>
+    <div role="group" aria-labelledby="sb-detectors">
+     <strong id="sb-detectors" data-en="Detectors &amp; tours">探测器与漫游</strong>
+     <a href="../workspace.html#space" data-route29="space" data-en="Taiji constellation">太极星座</a>
+     <a href="../workspace.html#ground" data-route29="ground" data-en="Ground detectors">地基探测</a>
+     <a href="../workspace.html#joint" data-route29="joint" data-en="Ground &amp; space">地空联测</a>
+     <a href="../workspace.html#chain" data-route29="chain" data-en="Measurement chain">测量链与噪声</a>
+    </div>
+   </div>
+  </div>
+  <button type="button" id="sb-search" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k" aria-label="查找实验">
+   <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><circle cx="8" cy="8" r="5.7"/><path d="m12.5 12.5 5 5"/></svg>
+  </button>
+  <span class="sb-slot"></span>
+ </div>
+</div>
+
+<main id="transband" translate="no" aria-busy="true" data-ready="false">
+ <header class="line">
+  <div class="row">
+   <h1 data-en="Trans-dimensional global fit">跨频带变维推断</h1>
+   <a href="./global.html" data-en="Four-band search ↗">四频带盲搜 ↗</a>
+   <a href="./inference.html" data-en="3 mHz sky map ↗">3 mHz 天图 ↗</a>
+  </div>
+  <div class="row">
+   <button id="open" data-en="Open A/E">导入 A/E</button>
+   <input type="file" id="file" accept=".json,application/json" hidden>
+   <button id="save" data-en="Data ↓" disabled>观测 ↓</button>
+   <button id="csv" data-en="Noise CSV ↓" disabled>噪声 CSV ↓</button>
+   <button id="audit" data-en="Chains JSON ↓" disabled>采样链 JSON ↓</button>
+  </div>
+ </header>
+ <div class="controls">
+  <label><span data-en="Observation">混合观测</span>
+   <select id="scene">
+    <option value="field" data-en="Mixed">混合双星</option>
+    <option value="crowded" data-en="Crowded">密集双星</option>
+    <option value="sparse" data-en="Sparse">稀疏双星</option>
+    <option value="empty" data-en="No binaries">无注入源</option>
+    <option value="file" id="local" disabled data-en="Imported">导入数据</option>
+   </select>
+  </label>
+  <label data-sim><span data-en="Days">观测天数</span><select id="days"><option>365.25</option><option>180</option><option>90</option></select></label>
+  <label data-sim><span data-en="Injected η">注入仪器倍率 η</span><select id="noise"><option>0.7</option><option selected>1</option><option>1.4</option></select></label>
+  <label data-sim><span data-en="Injected A">注入前景倍率 A</span><select id="background"><option>0</option><option selected>1</option><option>2</option></select></label>
+  <label><span data-en="Count prior · μ">每带源数先验 μ</span><select id="rate"><option>1</option><option selected>3</option><option>5</option></select></label>
+  <label><span data-en="Amplitude σ">振幅先验 σ</span><select id="scale"><option>0.5</option><option>1</option><option selected>2</option></select></label>
+  <label><span data-en="Steps">每链步数</span><select id="steps"><option>64</option><option selected>192</option><option>512</option><option>1024</option><option>2048</option></select></label>
+  <label><span data-en="MCMC seed">采样种子</span><select id="seed"><option>37</option><option>73</option><option>147</option><option>351</option></select></label>
+  <button class="primary" id="run" data-en="Run MCMC">运行 MCMC</button>
+  <button id="stop" data-en="Stop">停止</button>
+ </div>
+ <div id="status" class="line">
+  <div class="row">
+   <span id="origin"></span>
+   <button id="clear" hidden data-en="Clear data">清除观测</button>
+  </div>
+  <output id="progress" role="status" aria-live="polite"></output>
+ </div>
+ <div id="notice" role="alert" hidden></div>
+ <div id="pending"><progress id="meter"></progress></div>
+ <div id="result" hidden>
+  <div class="grid">
+   <section id="tracksPanel">
+    <div class="line">
+     <h2 data-en="Where do the chains find binaries?">在哪些频率找到了双星？</h2>
+     <div class="row key">
+      <span class="teal" data-en="Chain A">链 A</span><span class="gold" data-en="Chain B">链 B</span>
+      <label id="revealBox"><input type="checkbox" id="reveal"> <span data-en="Injections">注入真值</span></label>
+     </div>
+    </div>
+    <canvas id="tracks" tabindex="0" role="img"></canvas>
+    <div class="line">
+     <div class="row" id="bandButtons"></div>
+     <span id="trackInfo"></span>
+    </div>
+   </section>
+   <section id="noisePanel">
+    <div class="line">
+     <h2 data-en="Noise power by band">逐带噪声功率</h2>
+     <div class="key row"><span class="violet" data-en="Instrument">仪器</span><span class="teal" data-en="Confusion">混淆</span><span class="gold" data-en="Combined">总计</span></div>
+    </div>
+    <canvas id="power" role="img"></canvas>
+    <div class="line"><span data-en="Relative to nominal instrument PSD">相对标称仪器 PSD</span><span data-en="Median · 90% interval">中位数 · 90% 区间</span></div>
+   </section>
+  </div>
+  <div id="noiseValues" class="grid"></div>
+  <div class="grid">
+   <section id="tracePanel">
+    <div class="line">
+     <h2 data-en="Cold-chain histories">冷链演化</h2>
+     <select id="metric" aria-label="MCMC">
+      <option value="k" data-en="Total sources">源数总计</option>
+      <option value="A" data-en="Foreground A">前景倍率 A</option>
+      <option value="beta" data-en="Spectral tilt β">谱指数 β</option>
+      <option value="eta" data-en="Instrument η">仪器倍率 η</option>
+      <option value="logLike" data-en="Log likelihood">对数似然</option>
+     </select>
+    </div>
+    <canvas id="trace" role="img"></canvas>
+    <label class="line scrub"><span id="frame"></span><input id="step" type="range" min="0" value="0"><span id="readout"></span></label>
+   </section>
+   <section id="movesPanel">
+    <h2 data-en="Accepted / evaluated proposals">接受次数 / 已评估提议</h2>
+    <table>
+     <thead><tr><th data-en="Move">移动方式</th><th data-en="Cold">冷链</th><th data-en="Heated">热链</th></tr></thead>
+     <tbody id="moves"></tbody>
+    </table>
+    <p id="swaps"></p>
+    <a href="?days=90&amp;scene=sparse&amp;scale=0.5&amp;rate=5&amp;seed=37&amp;steps=512" data-en="Try transfers with a 90-day simulation ↗">用 90 天稀疏模拟观察跨带迁移 ↗</a>
+   </section>
+  </div>
+  <p id="warning"></p>
+  <section id="catalog">
+   <div class="line">
+    <h2 id="bandName"></h2>
+    <label><span data-en="Condition on count">按源数筛选</span> <select id="count"></select></label>
+   </div>
+   <p id="occupancy"></p>
+   <div id="scroll">
+    <table>
+     <thead><tr><th data-en="Rank">频序</th><th>Δf / nHz</th><th>λ / °</th><th>β<sub>sky</sub> / °</th><th>h₀ / 10⁻²²</th></tr></thead>
+     <tbody id="stars"></tbody>
+    </table>
+   </div>
+  </section>
+ </div>
+ <footer class="grid">
+  <div>
+   <h3 data-en="What is shared?">四个窗口如何关联？</h3>
+   <p data-en="Each narrow window carries 512 epochs of simulated Taiji, LISA and TianQin A/E data. The sampler can reassign candidates to another band or change the source count. The source catalog and noise model update against the same observations.">每个窄带包含太极、LISA 和天琴 A/E 六通道的 512 个历元。采样器可跨频带重新分配候选源，或增减源数。每轮针对同一份混合观测更新源表与噪声。</p>
+   <p data-en="Each dot in the left panel locates one binary in a cold draw. Use ↑ and ↓ to select a band, then drag the step slider to compare both chains.">左图每个点对应一次冷链抽样中的一颗双星。用上下方向键选择频带，拖动步数滑块，在两条链之间逐步对照。</p>
+  </div>
+  <div>
+   <h3 data-en="Noise model and priors">噪声模型与先验</h3>
+   <div class="formula"><i>C</i>(t,f) = η <i>I</i> + <i>A</i> (f / 3 mHz)<sup>β</sup> <i>H</i>(t,f)</div>
+   <p data-en="In instrument-normalized units, η scales all instrumental PSDs. H encodes orbital modulation and cross-constellation correlations. The figure shows the mean diagonal over channels and epochs. Synthetic tilt is −1 when A is positive.">η 共同缩放各星座标称仪器功率谱。H 包含轨道调制与星座间相关性。图中取归一化协方差对角元在六路和全部历元上的平均值。模拟前景非零时注入谱指数为 −1。</p>
+   <p data-en="Count prior per window is Poisson with parameter μ, truncated to 0–7. Four Gaussian amplitude coefficients per source use width σ in 10⁻²² units.">每带源数服从截断至 0–7 的泊松先验，参数为 μ。每个源的四个振幅系数采用高斯先验，宽度 σ 的单位为 10⁻²²。</p>
+  </div>
+  <div>
+   <h3 data-en="Scope and references">解释限制与来源</h3>
+   <p data-en="Two ensembles share the blind search. Each has three temperatures. Only cold samples after the first quarter enter summaries. Values are medians and 5th–95th percentiles. Short runs can miss modes, and ranks can exchange identities.">两组采样均使用盲搜结果，每组三档温度。舍弃前四分之一后，仅统计冷链样本。表中给出中位数及 5%–95% 分位数。短链会漏峰，按频率排序的源也可能交换身份。</p>
+   <p data-en="Input accepts gwlab.dwd-multiband/v1 only. The model covers four disjoint windows. It assumes continuous operation and fixed foreground geometry.">只接受 gwlab.dwd-multiband/v1 文件。模型覆盖四个离散窗口，假设连续观测和固定银河系前景角分布。</p>
+   <a href="https://github.com/iphysresearch/gwlab/blob/v3.7/static/network/transband.md" id="methods" data-en="Model and checks ↗">模型与验证 ↗</a>
+   · <a href="https://arxiv.org/abs/2301.03673">GLASS</a> · <a href="https://arxiv.org/abs/2004.08464">Littenberg et al.</a>
+  </div>
+ </footer>
+</main>
+<script type="module" src="./transband.mjs"></script>
+</body>
+</html>

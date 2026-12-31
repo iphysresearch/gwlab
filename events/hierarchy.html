@@ -1,0 +1,164 @@
+<!doctype html>
+<html data-gw-page="events" lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GWTC-3 · GWLab</title>
+<link rel="icon" href="../gw.svg">
+<link rel="stylesheet" href="./hierarchy.css">
+<script src="../locale/runtime.js"></script><script src="../locale/public-en.js"></script><link rel="stylesheet" href="../locale/ui.css"><link rel="stylesheet" href="../components/sitebar.css"><link rel="stylesheet" href="../components/lab30.css"><script defer src="../components/catalog30.js"></script><script defer src="../components/sitebar.js"></script><link rel="stylesheet" href="../components/studio31.css"></head>
+<body><div id="sitebar" data-page="events" data-base="../" translate="no">
+ <div class="sb-inner">
+  <a href="../" class="sb-brand" aria-label="GWLab"><img src="../gw.svg" width="33" height="33" alt="">GWLab</a>
+  <button type="button" class="sb-mobile" aria-controls="sb-links" aria-expanded="false">
+   <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16"/></svg>
+   <span data-en="Menu">导航</span>
+  </button>
+  <div role="navigation" aria-label="GWLab" id="sb-links">
+   <a href="../lab/" data-route29="labdir" data-en="Workspace">实验工作区</a>
+   <a href="../workspace.html#solar" data-route29="solar" data-en="3D scenes">三维场景</a>
+   <a href="../network/" data-route29="network">
+    <svg viewBox="0 0 22 22" width="19" height="19" aria-hidden="true"><path d="m5 14 5-9m2 0 5 9M6 16h10"/><circle cx="11" cy="4" r="2"/><circle cx="4" cy="16" r="2"/><circle cx="18" cy="16" r="2"/></svg>
+    <span data-en="Space network">空间联合观测</span>
+   </a>
+   <a href="../events/" data-route29="events">
+    <svg viewBox="0 0 22 22" width="19" height="19" aria-hidden="true"><path d="M1 11h2.5l1-2 2 5 2-8 2.5 12 2.5-15 2.5 12 1.5-6 1 2H21"/></svg>
+    <span data-en="Ground events">地面事件</span>
+   </a>
+   <a href="../nr/" data-route29="nr" data-en="NR archive">NR 归档</a>
+   <a href="../sources/" data-route29="sources" data-en="Sources">数据与文献</a>
+   <button type="button" id="sb-tools" aria-expanded="false" aria-controls="sb-panel">
+    <span data-en="Lab tools">实验工具</span>
+    <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
+   </button>
+   <div id="sb-panel">
+    <div role="group" aria-labelledby="sb-space">
+     <strong id="sb-space" data-en="Space interferometry">空间干涉测量</strong>
+     <a href="../tdi/" data-route29="tdi" data-en="Taiji TDI">太极 TDI</a>
+     <a href="../tdi/instrument.html" data-route29="instrument" data-en="Instrument readouts">仪器读出</a>
+     <a href="../emri/?preset=kerr" data-route29="emri" data-en="Equatorial EMRIs">赤道 EMRI</a>
+     <a href="../emri/inclined.html" data-route29="inclined" data-en="Inclined EMRIs">倾斜 EMRI</a>
+    </div>
+    <div role="group" aria-labelledby="sb-data">
+     <strong id="sb-data" data-en="Data analysis">数据分析</strong>
+     <a href="../workspace.html#gw150914" data-route29="gw150914" data-en="GW150914 strain">GW150914 实测</a>
+     <a href="../workspace.html#discovery" data-route29="discovery" data-en="Signal detection">信号发现</a>
+     <a href="../workspace.html#inference" data-route29="inference" data-en="Inference">科学推断</a>
+     <a href="../workspace.html#teach" data-route29="teach" data-en="Event studies">事件研究</a>
+    </div>
+    <div role="group" aria-labelledby="sb-detectors">
+     <strong id="sb-detectors" data-en="Detectors &amp; tours">探测器与漫游</strong>
+     <a href="../workspace.html#space" data-route29="space" data-en="Taiji constellation">太极星座</a>
+     <a href="../workspace.html#ground" data-route29="ground" data-en="Ground detectors">地基探测</a>
+     <a href="../workspace.html#joint" data-route29="joint" data-en="Ground &amp; space">地空联测</a>
+     <a href="../workspace.html#chain" data-route29="chain" data-en="Measurement chain">测量链与噪声</a>
+    </div>
+   </div>
+  </div>
+  <button type="button" id="sb-search" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k" aria-label="查找实验">
+   <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><circle cx="8" cy="8" r="5.7"/><path d="m12.5 12.5 5 5"/></svg>
+  </button>
+  <span class="sb-slot"></span>
+ </div>
+</div>
+
+<main id="hierarchy" translate="no" data-ready="false">
+ <header>
+  <h1>GWTC-3 <span data-en="Population inference">层次群体推断</span></h1>
+  <nav>
+   <a href="./gwtc3.html" data-en="Events">事件图谱</a>
+   <a href="./populations.html" data-en="Populations">群体分析</a>
+   <a href="./selection.html" data-en="Selection effects">选择效应</a>
+   <a href="./hierarchy.html" aria-current="page" data-en="Hierarchical model">层次模型</a>
+  </nav>
+  <div class="actions"><button id="reset" autocomplete="off" data-en="Reset" disabled>重置</button>
+   <button id="save" autocomplete="off" class="accent" data-en="Posterior CSV ↓" disabled>后验 CSV ↓</button></div>
+ </header>
+ <p id="issue" role="alert" hidden><span data-en="Could not verify event and injection weights.">事件或注入权重校验失败。</span> <button id="retry" data-en="Retry">重试</button></p>
+ <div id="experiment">
+  <div class="controls">
+   <label>O1 + O2 · SNR ≥ <select id="early"><option>9</option><option>10</option><option>11</option></select></label>
+   <label>O3 · FAR &lt; <select id="late"><option>0.1</option><option>1</option></select> <span data-en="yr⁻¹">每年</span></label>
+   <label><span data-en="Prior on f">峰占比先验</span> <select id="prior"><option value="flat" data-en="Uniform">均匀</option><option value="beta">Beta(1, 5)</option></select></label>
+   <output id="sample"></output>
+  </div>
+  <div class="charts">
+   <section id="jointPane">
+    <div class="row">
+     <h2 data-en="Joint posterior">群体参数联合后验</h2>
+     <label><input type="checkbox" id="wide"><span data-en="Full grid">全部网格</span></label>
+    </div>
+    <canvas id="jointMap" tabindex="0" role="img" aria-describedby="guide"></canvas>
+    <div class="row caption"><span id="bounds"></span><span id="current"></span></div>
+   </section>
+   <section id="comparePane">
+    <h2 data-en="How does selection change the slope?">选择效应怎样改变质量谱？</h2>
+    <canvas id="slopes" role="img"></canvas>
+    <div id="intervals">
+     <div><span data-en="With selection" class="blue">考虑选择效应</span><b id="adjusted"></b></div>
+     <div><span data-en="Ignoring selection" class="amber">忽略选择效应</span><b id="naive"></b></div>
+     <div><span data-en="Peak fraction" class="blue">高斯峰占比</span><b id="peak"></b></div>
+    </div>
+    <p class="caption" data-en="Marginal medians and 90% equal-tailed intervals. Peak fraction includes selection.">边缘中位数与 90% 等尾区间。峰占比已考虑选择效应。</p>
+   </section>
+  </div>
+  <div class="charts diagnosis">
+   <section>
+    <div class="row">
+     <h2 data-en="Does one event drive the fit?">单个事件的影响有多大？</h2>
+     <a id="record" href="./gwtc3.html" data-en="Event posterior ↗">事件后验 ↗</a>
+    </div>
+    <div class="inspect">
+     <select id="event"></select>
+     <label><input type="checkbox" id="omit"><span data-en="Leave this event out">去掉此事件</span></label>
+    </div>
+    <div class="stats">
+     <div><span data-en="Draws in domain">域内样本</span><b id="fraction"></b></div>
+     <div><span data-en="Event ESS at cursor">游标处事件 ESS</span><b id="effective"></b></div>
+     <div><span data-en="Leave-one-out Δα">去除此事件后 Δα</span><b id="delta"></b></div>
+    </div>
+    <p class="caption" id="influence"></p>
+   </section>
+   <section>
+    <div class="row">
+     <h2 data-en="Sampling checks at cursor">游标处采样诊断</h2>
+     <button id="map" data-en="Return to peak">回到后验峰值</button>
+    </div>
+    <div class="stats">
+     <div><span data-en="Efficiency ξ">探测效率 ξ</span><b id="efficiency"></b></div>
+     <div><span data-en="Injection ESS">注入 ESS</span><b id="neff"></b></div>
+     <div><span data-en="Min. event ESS">事件 ESS 最小值</span><b id="minimum"></b></div>
+    </div>
+    <p class="caption" id="noise"></p>
+    <p class="caption" id="risk"></p>
+   </section>
+  </div>
+ </div>
+ <div class="notes">
+  <section>
+   <h3 data-en="Read the plots">图中读什么？</h3>
+   <p id="guide" data-en="Click the map or use arrow keys. A larger α gives more low-mass primaries. The fraction f is in a fixed Gaussian peak at 35 M☉ with width 4 M☉. Contours enclose the highest-density 50% and 90% of the full posterior.">点选天蓝色热图或按方向键。α 越大，低质量主星越多。f 表示中心为 35 M☉、标准差为 4 M☉ 的固定高斯峰占比。轮廓按完整后验密度从高到低圈出 50% 与 90% 的概率。</p>
+  </section>
+  <section>
+   <h3 data-en="Why reweight?">为什么重加权？</h3>
+   <p data-en="Each event contributes the mean population-to-PE prior ratio over its joint samples. Divide the product by ξ raised to the event count. The orange curve omits this term. ESS measures importance-weight variation. It does not measure chain autocorrelation.">对每个事件的联合样本，先计算群体密度与参数估计先验的比值，再取均值。将各事件均值的乘积除以探测效率 ξ 的事件数次方。橙线省略了这项修正。ESS 衡量权重不均匀程度，未考虑链自相关。</p>
+  </section>
+  <section>
+   <h3 data-en="Scope">模型边界</h3>
+   <p data-en="The wider mass range and a variable mass-ratio floor admit 68 events at the default cuts, compared with 59 in Selection effects.">相比选择效应页，这里拓宽了质量范围并放宽质量比下限，默认门槛下纳入 68 个事件，原页面为 59 个。</p>
+   <p data-en="A restricted BBH model for 5–100 M☉ primaries at z &lt; 1.5. O1/O2 use approximate SNR thresholds. Event classes, spins, mass ratios and the redshift distribution are fixed. Intervals condition on the injection estimate and a finite grid. No merger rate is inferred.">简化双黑洞模型采用 5–100 M☉ 的主星质量和 z &lt; 1.5 的红移。O1、O2 使用近似信噪比门槛。固定事件分类、自旋、质量比和红移分布。区间以当前注入估计和有限网格为条件，未估计并合率。</p>
+  </section>
+ </div>
+ <footer>
+  <span data-en="LVK posterior draws">LVK 后验样本</span>
+  <a href="https://doi.org/10.5281/zenodo.6513631">GWTC-2.1</a>
+  <a href="https://doi.org/10.5281/zenodo.5546663">GWTC-3</a>
+  <a href="https://doi.org/10.5281/zenodo.5636816" data-en="O1–O3 injections">O1–O3 注入</a>
+  <a href="https://arxiv.org/abs/2111.03634" data-en="LVK populations">LVK 群体研究</a>
+  <a href="https://arxiv.org/abs/1809.02063" data-en="Selection effects">选择效应方法</a>
+  <a href="https://arxiv.org/abs/1809.02293" data-en="Hierarchical inference">层次贝叶斯推断</a>
+  <a href="https://github.com/iphysresearch/gwlab/blob/v3.7/static/events/hierarchy.md" data-en="Methods and tests ↗">方法与验证 ↗</a>
+ </footer>
+</main>
+<script type="module" src="./hierarchy.mjs"></script>
+</body></html>

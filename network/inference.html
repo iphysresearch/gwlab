@@ -66,6 +66,8 @@
  <header class="line">
   <div class="row"><h1 data-en="Mixture inference">混合观测联合推断</h1>
    <a href="./blind.html" data-en="Blind search ↗">多源盲搜 ↗</a>
+   <a href="./transband.html" data-en="Joint fit ↗">跨频带采样 ↗</a>
+   <a href="#coverage37" data-en="Coverage ↓">覆盖率 ↓</a>
    <a href="./global.html" data-en="Four bands ↗">四频带拟合 ↗</a>
    <a href="./challenge.html" data-en="Challenge files ↗">挑战数据 ↗</a>
   </div>
@@ -86,6 +88,10 @@
    <option value="file" id="opened" disabled data-en="Local observation">本地观测</option>
   </select></label>
   <label><span data-en="Steps per replica">每条链步数</span><select id="steps"><option>160</option><option selected>512</option><option>2048</option><option>8000</option></select></label>
+  <label><span data-en="Initial states">初始状态</span><select id="ladders">
+   <option value="2" data-en="2 · Search starts">2 组 · 盲搜</option>
+   <option value="4" data-en="4 · Dispersed">4 组 · 分散起点</option>
+  </select></label>
   <label><span data-en="Poisson mean">源数先验均值</span><select id="rate"><option>1</option><option selected>3</option><option>5</option></select></label>
   <label><span data-en="Amplitude σ (10⁻²²)">振幅 σ（10⁻²²）</span><select id="scale"><option>0.5</option><option selected>1</option><option>2</option></select></label>
   <label><span data-en="Foreground α">前景倍率 α</span><select id="noise"><option value="sample" data-en="Joint fit">联合采样</option><option value="fixed" data-en="Fix at 1">固定为 1</option></select></label>
@@ -106,7 +112,7 @@
    <section id="jointPane">
     <div class="line"><h2 id="focus"></h2><select id="coord" aria-label="λ / β"><option value="lat" data-en="Latitude × Δf">黄纬 × Δf</option><option value="lon" data-en="Longitude × Δf">黄经 × Δf</option><option value="h0" data-en="Amplitude × Δf">振幅 × Δf</option></select></div>
     <canvas id="cloud" role="img"></canvas>
-    <div class="line caption"><span class="cyan" data-en="● Chain A">● 链 A</span><span class="gold" data-en="● Chain B">● 链 B</span><span id="ess"></span></div>
+    <div class="line caption"><span class="cyan" data-en="● Chain A">● 链 A</span><span class="gold" data-en="● Chain B">● 链 B</span><span id="extra37" hidden><span style="color:#bda5ff">● C</span>　<span style="color:#f888a6">● D</span></span><span id="ess"></span></div>
    </section>
   </div>
   <div class="line switch"><label><span data-en="Condition on source count">按源数筛选</span> <select id="count"></select></label>
@@ -128,15 +134,41 @@
     <div class="caption" id="counts"></div>
    </section>
   </div>
+  <section id="mixAudit" class="audit37">
+   <div class="line"><h2 data-en="Do the chains visit the same modes?">各条链访问了相同的峰吗？</h2><span class="cyan" id="distance37"></span></div>
+   <div class="compare37"><div><div id="visits37"></div><div class="caption" id="legend37"></div></div>
+    <div class="overflow"><table><thead><tr><th data-en="Full trace">完整轨迹</th><th data-en="Rank R̂">秩 R̂</th><th data-en="Folded R̂">折叠 R̂</th><th>Bulk ESS</th></tr></thead><tbody id="rank37"></tbody></table></div>
+   </div>
+   <p class="caption" id="message37"></p>
+  </section>
   <p id="warning"></p>
  </div>
+ <section id="coverage37" class="audit37">
+  <div class="line"><h2 data-en="Do credible intervals cover the injected values?">可信区间能覆盖注入值吗？</h2>
+   <div class="row">
+    <select id="metric37" aria-label="Parameter / 参数"><option value="0" data-en="Source count">源数 K</option><option value="1" data-en="Foreground power">前景倍率 α</option><option selected value="2" data-en="Total coefficient power">总偏振系数平方和</option><option value="3" data-en="Frequency at max power">最强分量频偏</option><option value="4" data-en="Latitude at max power">最强分量黄纬</option></select>
+    <select id="duration37" aria-label="Duration / 观测时长"><option value="0" data-en="Both durations">全部时长</option><option value="90">90 d</option><option value="365.25">365.25 d</option></select>
+    <a href="./calibration37.json" download data-en="Trial data ↓">逐次结果 ↓</a>
+   </div>
+  </div>
+  <div class="compare37">
+   <div><canvas id="cal37" role="img"></canvas></div>
+   <div>
+    <p class="cyan" id="n37"></p>
+    <div class="overflow"><table><thead><tr><th data-en="Nominal">标称</th><th data-en="Hits">命中</th><th data-en="Observed">实测</th><th data-en="95% Wilson">95% 区间</th></tr></thead><tbody id="levels37"></tbody></table></div>
+    <p id="verdict37"></p>
+    <p class="caption" data-en="Separate offline study of the 3 mHz simulator. Four ladders, 512 steps each. Randomized ranks handle ties. The bars show pointwise Wilson intervals. Short, correlated chains can distort coverage.">独立离线验证 3 mHz 模拟器，每例四组、每组 512 步。用随机秩处理并列，误差棒为逐点 Wilson 区间。短链和自相关可能影响覆盖率。</p>
+   </div>
+  </div>
+  <a href="https://github.com/iphysresearch/gwlab/blob/v3.7/static/network/calibration37.md" data-en="Read the calibration protocol ↗">查看校准方案 ↗</a>
+ </section>
  <div class="notes">
   <section><h3 data-en="Same observations">同一份观测</h3>
   <p data-en="The search and likelihood use all 512 epochs of the same six simulated A/E streams near 3 mHz. Each link carries data only. No injection labels, selected source or residuals enter the sampler.">盲搜与似然使用同一份 3 mHz 附近的六路 A/E 模拟数据，共 512 个时刻。跨页只传观测，采样器不读注入标签、单源候选或扣除后的残差。</p>
   <p data-en="Open a GWLab dwd-ae/v1 JSON file. Data stay in this tab.">支持打开 GWLab dwd-ae/v1 JSON 文件。观测只在当前标签页处理。</p>
   <button id="clear" data-en="Clear local observation">清除本地观测</button></section>
   <section><h3 data-en="Reading the chains">怎样读图</h3>
-  <p data-en="Two tempered ensembles sample 0–7 sources. Four real amplitudes per binary are integrated out and drawn conditionally. Foreground power follows a discrete grid. Only cold samples after the first quarter are shown.">两组并行回火链探索 0–7 个源。每对双星的四个实振幅经边缘化后再按条件分布抽样。前景功率在离散网格上变化。只展示舍去前四分之一后的冷链。</p>
+  <p data-en="Two or four tempered ensembles sample 0–7 sources. Four real amplitudes per binary are integrated out and drawn conditionally. Foreground power follows a discrete grid. Only cold samples after the first quarter are shown.">两组或四组并行回火链探索 0–7 个源。每对双星的四个实振幅经边缘化后再按条件分布抽样。前景功率在离散网格上变化。只展示舍去前四分之一后的冷链。</p>
   <p data-en="Use the short examples to look for separate clusters. Ranks can exchange identities. A long interval may bridge a gap between modes.">可用短观测样例查看相隔较远的样本簇。频序可能交换身份，较长的区间可能跨越两个峰之间的空隙。</p></section>
   <section><h3 data-en="Scope and references">方法与出处</h3>
   <p data-en="Finite-arm response at the carrier, continuous operation and a fixed foreground shape. Short runs can miss modes and counts. Inspect the traces before interpreting any interval.">采用载频处有限臂响应、连续观测与固定的前景谱形。短链可能漏掉峰或源数，解读区间前请先核对轨迹。</p>

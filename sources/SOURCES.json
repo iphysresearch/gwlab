@@ -1,6 +1,6 @@
 {
   "schema": "gwlab.sources.v2",
-  "release": "v3.6",
+  "release": "v3.7",
   "sources": [
     {
       "id": "gwlab-v1.7",
@@ -732,11 +732,73 @@
       "method": "network/evolution34.md"
     },
     {
+      "id": "Global-fit-37",
+      "path": "network/transband-model.mjs",
+      "kind": "Joint trans-dimensional fit to four simulated bands",
+      "url": "https://arxiv.org/abs/2301.03673",
+      "sha256": "b84422dabd47268de1c2fc76a9eaf1d97142585ea04d108d579d222676e89b20",
+      "method": "network/transband.md"
+    },
+    {
+      "id": "Line-37",
+      "path": "network/challenge37-model.mjs",
+      "kind": "Local detector-frame line model for A and E time series",
+      "url": "https://lisa-ldc.lal.in2p3.fr/challenge2a",
+      "sha256": "814edc2e15a9f9d53bd0d0757cac58cadd90559ceb521765278607c2cf730df0",
+      "references": [
+        "https://statproofbook.github.io/P/mblr-post.html",
+        "https://github.com/TriangleDataCenter/Taiji-Data-Challenge-II-Docs-Links"
+      ],
+      "method": "network/challenge37.md"
+    },
+    {
+      "id": "Mixing-37",
+      "path": "network/mixing37-model.mjs",
+      "kind": "Rank and folded split diagnostics",
+      "url": "https://arxiv.org/abs/1903.08008",
+      "sha256": "f32a72c96852b9fa71cd843c44ea1c35c87c032565bc0cb3898c8c802209f00d",
+      "method": "network/calibration37.md"
+    },
+    {
+      "id": "Coverage-37",
+      "path": "network/calibration37.json",
+      "kind": "128 prior-predictive simulations for the synthetic sky mixture sampler",
+      "url": "https://arxiv.org/abs/1804.06788",
+      "sha256": "f048402142fce88cb0f2633b51dc9f173a9a360923feca53ee1b647699401325",
+      "method": "network/calibration37.md"
+    },
+    {
+      "id": "Hierarchy-Method-37",
+      "path": "events/hierarchy-model.mjs",
+      "kind": "Selection-aware hierarchical black hole mass model and reduced event weights",
+      "url": "https://arxiv.org/abs/1809.02063",
+      "sha256": "1b0734a9c4a856f4f8ed8f1bac08bc3198f0b6ee24f27c2c9ae7d7179b76e1a4",
+      "references": [
+        "https://doi.org/10.5281/zenodo.6513631",
+        "https://doi.org/10.5281/zenodo.5546663",
+        "https://doi.org/10.5281/zenodo.5636816"
+      ],
+      "method": "events/hierarchy.md"
+    },
+    {
+      "id": "Hierarchy-LVK-37",
+      "path": "events/hierarchy37.json",
+      "kind": "Selection-aware hierarchical black hole mass model and reduced event weights",
+      "url": "https://arxiv.org/abs/1809.02063",
+      "sha256": "52b73a0c5e1835116ba14c055c1c55e8fab84778dd210662b040bd566cf0e046",
+      "references": [
+        "https://doi.org/10.5281/zenodo.6513631",
+        "https://doi.org/10.5281/zenodo.5546663",
+        "https://doi.org/10.5281/zenodo.5636816"
+      ],
+      "method": "events/hierarchy.md"
+    },
+    {
       "id": "Galactic-global-36",
       "path": "network/global-model.mjs",
       "kind": "Four narrow windows and a shared Galactic foreground power law",
       "url": "https://arxiv.org/abs/2301.03673",
-      "sha256": "fac79493a60cdeb9ee0e0f53440369a9e21d940213aae10474f88de076af394e",
+      "sha256": "102dfa8fc0de5a6a655e5147c86c41ec561928553aaf71147c335a4f07dbbb75",
       "references": [
         "https://arxiv.org/abs/2103.09391"
       ],
@@ -747,7 +809,7 @@
       "path": "network/inference-model.mjs",
       "kind": "All-sky trans-dimensional MCMC on six complex simulated channels",
       "url": "https://arxiv.org/abs/2004.08464",
-      "sha256": "c54cb5d73d2c3613b00d496905710d84990a68eea3fb6698100960799ad824e8",
+      "sha256": "db808f0487acb22ad656fc83b8efb80a36fbaf03b6a47b9fa733bffe65d9de9c",
       "references": [
         "https://arxiv.org/abs/cond-mat/9512035"
       ],
@@ -758,7 +820,7 @@
       "path": "network/challenge-model.mjs",
       "kind": "Synthetic example and local MLDC, LDC and TDCII time-series reader",
       "url": "https://arxiv.org/abs/gr-qc/0609106",
-      "sha256": "87c3972be361815b4815505db681d4d603ee83ee039f67c2be5ca416c6395e16",
+      "sha256": "fb0aa150bd4963294c2b0af186af551d972cce6d860dcea13e9dfa562b6b1d27",
       "references": [
         "https://lisa-ldc.lal.in2p3.fr/challenge2b",
         "https://github.com/TriangleDataCenter/Taiji-Data-Challenge-II-Docs-Links",
@@ -780,7 +842,7 @@
       "id": "Selection-36",
       "path": "events/selection-model.mjs",
       "kind": "Mass-spectrum illustration conditioned on detection",
-      "url": "https://arxiv.org/abs/1903.08008",
+      "url": "https://arxiv.org/abs/1809.02063",
       "sha256": "2021209105131613c116af4cfff6feb932f0bd0df12548ee900f64e00dad18e1",
       "references": [
         "https://doi.org/10.5281/zenodo.5636816"

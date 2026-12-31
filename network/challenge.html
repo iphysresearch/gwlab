@@ -67,6 +67,7 @@
  <header class="row">
   <div class="row">
    <h1 data-en="Space data challenges">空间数据挑战</h1>
+   <a href="#bayes37" data-en="Bayesian line fit ↓">贝叶斯谱线推断 ↓</a>
    <a href="../tdi/" data-en="How TDI works ↗">TDI 原理 ↗</a>
   </div>
   <div class="row">
@@ -133,6 +134,7 @@
    <div id="channels"></div>
    <p id="coherence"></p>
    <p data-en="Move over the spectrum or use the arrow keys.">移动光标或使用左右方向键读谱。</p>
+   <button id="fitCursor" data-en="Fit this frequency band ↓">在此频带推断 ↓</button>
    <h2 data-en="Window quality">窗口质量</h2>
    <dl>
     <dt data-en="Cadence">采样间隔</dt><dd id="cadence"></dd>
@@ -144,6 +146,48 @@
    <p id="note"></p>
   </aside>
  </div>
+ <section id="bayes37" data-state="idle" aria-labelledby="lineTitle">
+  <div class="row">
+   <h2 id="lineTitle" data-en="Bayesian line fit · A and E">贝叶斯谱线推断 · A 与 E</h2>
+   <a href="https://github.com/iphysresearch/gwlab/blob/v3.7/static/network/challenge37.md" data-en="Model, assumptions and validation ↗">模型、假设与核验 ↗</a>
+  </div>
+  <p data-en="Fit one stationary detector-frame frequency to the original time samples. The two channels have separate amplitudes and phases, with a shared local noise covariance.">在原始时序中拟合一条探测器系定频谱线。A、E 共享频率与局部噪声协方差，各自估计振幅和相位。</p>
+  <form class="row" id="lineForm">
+   <label><span data-en="Center / mHz">中心 / mHz</span><input id="lineCenter" value="3" type="number" step="any" min="0" required></label>
+   <label><span data-en="Prior half-width">先验半宽</span><select id="lineWidth">
+    <option value="2">2 / T</option><option value="4" selected>4 / T</option><option value="8">8 / T</option><option value="16">16 / T</option>
+   </select></label>
+   <label><span data-en="Quadrature prior · σ">正交系数先验 · σ</span><select id="lineScale"><option>1</option><option>5</option><option selected>20</option><option>100</option></select></label>
+   <button class="primary" id="lineRun" disabled data-en="Fit original window">推断原始窗口</button>
+   <button type="button" id="lineStop" hidden data-en="Stop">停止</button>
+   <button type="button" id="lineSave" disabled data-en="Posterior JSON ↓">后验 JSON ↓</button>
+  </form>
+  <p id="lineState" role="status"></p>
+  <div id="lineResult" hidden>
+   <div id="lineGrid">
+    <div>
+     <div class="row"><h2 data-en="Frequency posterior">频率后验</h2><label><input type="checkbox" id="lineZoom"><span data-en="Zoom to 90% region">聚焦 90% 区域</span></label></div>
+     <canvas id="linePlot" role="img"></canvas>
+     <p id="lineHPD"></p>
+    </div>
+    <div>
+     <h2 data-en="Posterior median">后验中位数</h2>
+     <strong id="lineMedian"></strong>
+     <dl>
+      <dt data-en="Local log Bayes factor">局部对数贝叶斯因子</dt><dd id="lineOdds"></dd>
+      <dt data-en="Predictive tail area">预测尾概率</dt><dd id="linePPC"></dd>
+      <dt data-en="A–E noise correlation">A–E 噪声相关系数</dt><dd id="lineCorr"></dd>
+      <dt data-en="Resolution · 1/T">分辨率 · 1/T</dt><dd id="lineDf"></dd>
+     </dl>
+     <p id="lineDiagnosis"></p>
+    </div>
+   </div>
+   <div id="lineValues"></div>
+   <p id="lineTiming"></p>
+  </div>
+  <p data-en="The longest continuous segment sets T. The fit uses a separate Hann projection with correlated bins. σ sets the prior width in units of local Fourier noise. The log factor compares one line with local noise for this band only. Picking a visible peak introduces selection bias.">取最长连续片段定义 T，另做 Hann 投影并保留相邻频点相关性。σ 以局部傅里叶噪声为单位设定系数先验宽度。对数因子仅比较当前频带的一条谱线与局部噪声。看谱后再选峰会引入选择偏差。</p>
+  <p data-en="The model omits orbital modulation, TDI calibration, chirps and neighboring sources. It cannot establish a detection, sky location or intrinsic strain. Keep the band fixed when testing prior sensitivity.">模型未纳入轨道调制、TDI 响应标定、频率漂移及其他近邻源。结果不能确认探测、天区位置或源应变。比较先验时请固定频带。</p>
+ </section>
  <div id="formats">
   <section>
    <h2 data-en="Supported inputs">文件约定</h2>

@@ -106,6 +106,10 @@ See [Drasco and Hughes](https://arxiv.org/abs/gr-qc/0509101) for the generic-orb
 
 [Phase checks](../emri/phase31.json) used [KerrGeoPy](https://github.com/BlackHolePerturbationToolkit/KerrGeoPy) and pybhpt offline. The [workspace](../lab/) uses the same released GWOSC data and Triangle Simulator ephemeris as the detector experiments. Details and provenance are on the [sources page](../sources/).
 
+## GWLab v3.7
+
+[Local challenges](../network/challenge37.md) process user-supplied Sangria and TDCII files in the browser. [Multi-band fitting](../network/transband.md) and [simulation calibration](../network/calibration37.md) use different synthetic experiments. [Population inference](../events/hierarchy.md) includes reduced weights based on LVK public event posteriors and search injections. Follow the links for attribution and scope.
+
 ## GWLab v3.6
 
 [Four-band fits](../network/global.md) and [mixture MCMC](../network/inference.md) use synthetic observations and the Galactic covariance model documented below. See [Littenberg et al.](https://arxiv.org/abs/2004.08464) and [GLASS](https://arxiv.org/abs/2301.03673). The [challenge reader](../network/challenge.md) ships a synthetic demonstration only. Users provide MLDC, LDC or TDCII files under the corresponding access terms.

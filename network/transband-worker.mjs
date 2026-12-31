@@ -1,0 +1,1 @@
+import{solve as o}from"./transband-model.mjs";self.onmessage=({data:{input:s,file:e}})=>{try{const t=o(s,e,a=>self.postMessage({progress:a}));self.postMessage({result:t})}catch{self.postMessage({failed:true})}};

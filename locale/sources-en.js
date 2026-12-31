@@ -1,4 +1,12 @@
 window.GWEnglish.add({
+ "从时序推断谱线": "Infer a line from time series",
+ "本地打开 Sangria 或 TDCII 数据。推断目标是探测器参考系内的谱线。": "Local Sangria or TDCII input. Infer one line in the detector frame.",
+ "跨频带变维拟合": "Trans-dimensional global fit",
+ "在四个模拟频带联合采样双星源表、前景和仪器噪声。": "Jointly sample binaries, foreground and instrumental noise in four simulated bands.",
+ "混合与覆盖率": "Mixing and coverage",
+ "比较四组链在不同峰的占比，用模拟检验可信区间。": "Compare mode occupancy across four chains and test interval coverage with simulations.",
+ "双黑洞层次推断": "Hierarchical inference",
+ "用事件后验与搜索注入估计质量谱斜率和质量峰占比。": "Estimate the mass slope and peak fraction from event posteriors and search injections.",
  "多频带全局拟合": "Multi-band global fit",
  "四个窄频带共享前景谱参数。每轮从原始模拟数据扣除当前源表，重新估计剩余功率。": "Four windows share a foreground spectrum. Each iteration subtracts the current catalog from the original simulations and refits the residual power.",
  "混合观测联合推断": "Bayesian mixture inference",
@@ -16,6 +24,14 @@ window.GWEnglish.add({
  "对给定频带和局部天区做联合推断。重复注入检验可信区包含真值的比例。": "Infer frequency and direction in a specified band and sky patch. Repeated injections measure how often credible regions contain the true parameters."
 })
 window.GWEnglish.add({
+ "从时序推断谱线": "Infer a line from time series",
+ "本地打开 Sangria 或 TDCII 数据。推断目标是探测器参考系内的谱线。": "Local Sangria or TDCII input. Infer one line in the detector frame.",
+ "跨频带变维拟合": "Trans-dimensional global fit",
+ "在四个模拟频带联合采样双星源表、前景和仪器噪声。": "Jointly sample binaries, foreground and instrumental noise in four simulated bands.",
+ "混合与覆盖率": "Mixing and coverage",
+ "比较四组链在不同峰的占比，用模拟检验可信区间。": "Compare mode occupancy across four chains and test interval coverage with simulations.",
+ "双黑洞层次推断": "Hierarchical inference",
+ "用事件后验与搜索注入估计质量谱斜率和质量峰占比。": "Estimate the mass slope and peak fraction from event posteriors and search injections.",
  "多频带全局拟合": "Multi-band global fit",
  "四个窄频带共享前景谱参数。每轮从原始模拟数据扣除当前源表，重新估计剩余功率。": "Four windows share a foreground spectrum. Each iteration subtracts the current catalog from the original simulations and refits the residual power.",
  "混合观测联合推断": "Bayesian mixture inference",
@@ -174,6 +190,14 @@ window.GWEnglish.add({
  "回到目录 ↑": "Back to contents ↑"
 })
 window.GWEnglish.add({
+ "从时序推断谱线": "Infer a line from time series",
+ "本地打开 Sangria 或 TDCII 数据。推断目标是探测器参考系内的谱线。": "Local Sangria or TDCII input. Infer one line in the detector frame.",
+ "跨频带变维拟合": "Trans-dimensional global fit",
+ "在四个模拟频带联合采样双星源表、前景和仪器噪声。": "Jointly sample binaries, foreground and instrumental noise in four simulated bands.",
+ "混合与覆盖率": "Mixing and coverage",
+ "比较四组链在不同峰的占比，用模拟检验可信区间。": "Compare mode occupancy across four chains and test interval coverage with simulations.",
+ "双黑洞层次推断": "Hierarchical inference",
+ "用事件后验与搜索注入估计质量谱斜率和质量峰占比。": "Estimate the mass slope and peak fraction from event posteriors and search injections.",
  "多频带全局拟合": "Multi-band global fit",
  "四个窄频带共享前景谱参数。每轮从原始模拟数据扣除当前源表，重新估计剩余功率。": "Four windows share a foreground spectrum. Each iteration subtracts the current catalog from the original simulations and refits the residual power.",
  "混合观测联合推断": "Bayesian mixture inference",
@@ -193,6 +217,14 @@ window.GWEnglish.add({
 })
 
 window.GWEnglish.add({
+ "从时序推断谱线": "Infer a line from time series",
+ "本地打开 Sangria 或 TDCII 数据。推断目标是探测器参考系内的谱线。": "Local Sangria or TDCII input. Infer one line in the detector frame.",
+ "跨频带变维拟合": "Trans-dimensional global fit",
+ "在四个模拟频带联合采样双星源表、前景和仪器噪声。": "Jointly sample binaries, foreground and instrumental noise in four simulated bands.",
+ "混合与覆盖率": "Mixing and coverage",
+ "比较四组链在不同峰的占比，用模拟检验可信区间。": "Compare mode occupancy across four chains and test interval coverage with simulations.",
+ "双黑洞层次推断": "Hierarchical inference",
+ "用事件后验与搜索注入估计质量谱斜率和质量峰占比。": "Estimate the mass slope and peak fraction from event posteriors and search injections.",
  "多频带全局拟合": "Multi-band global fit",
  "四个窄频带共享前景谱参数。每轮从原始模拟数据扣除当前源表，重新估计剩余功率。": "Four windows share a foreground spectrum. Each iteration subtracts the current catalog from the original simulations and refits the residual power.",
  "混合观测联合推断": "Bayesian mixture inference",
@@ -211,6 +243,14 @@ window.GWEnglish.add({
 })
 
 window.GWEnglish.add({
+ "从时序推断谱线": "Infer a line from time series",
+ "本地打开 Sangria 或 TDCII 数据。推断目标是探测器参考系内的谱线。": "Local Sangria or TDCII input. Infer one line in the detector frame.",
+ "跨频带变维拟合": "Trans-dimensional global fit",
+ "在四个模拟频带联合采样双星源表、前景和仪器噪声。": "Jointly sample binaries, foreground and instrumental noise in four simulated bands.",
+ "混合与覆盖率": "Mixing and coverage",
+ "比较四组链在不同峰的占比，用模拟检验可信区间。": "Compare mode occupancy across four chains and test interval coverage with simulations.",
+ "双黑洞层次推断": "Hierarchical inference",
+ "用事件后验与搜索注入估计质量谱斜率和质量峰占比。": "Estimate the mass slope and peak fraction from event posteriors and search injections.",
  "多频带全局拟合": "Multi-band global fit",
  "四个窄频带共享前景谱参数。每轮从原始模拟数据扣除当前源表，重新估计剩余功率。": "Four windows share a foreground spectrum. Each iteration subtracts the current catalog from the original simulations and refits the residual power.",
  "混合观测联合推断": "Bayesian mixture inference",
@@ -225,6 +265,14 @@ window.GWEnglish.add({
 })
 
 window.GWEnglish.add({
+ "从时序推断谱线": "Infer a line from time series",
+ "本地打开 Sangria 或 TDCII 数据。推断目标是探测器参考系内的谱线。": "Local Sangria or TDCII input. Infer one line in the detector frame.",
+ "跨频带变维拟合": "Trans-dimensional global fit",
+ "在四个模拟频带联合采样双星源表、前景和仪器噪声。": "Jointly sample binaries, foreground and instrumental noise in four simulated bands.",
+ "混合与覆盖率": "Mixing and coverage",
+ "比较四组链在不同峰的占比，用模拟检验可信区间。": "Compare mode occupancy across four chains and test interval coverage with simulations.",
+ "双黑洞层次推断": "Hierarchical inference",
+ "用事件后验与搜索注入估计质量谱斜率和质量峰占比。": "Estimate the mass slope and peak fraction from event posteriors and search injections.",
  "多频带全局拟合": "Multi-band global fit",
  "四个窄频带共享前景谱参数。每轮从原始模拟数据扣除当前源表，重新估计剩余功率。": "Four windows share a foreground spectrum. Each iteration subtracts the current catalog from the original simulations and refits the residual power.",
  "混合观测联合推断": "Bayesian mixture inference",
@@ -241,6 +289,14 @@ window.GWEnglish.add({
 })
 
 window.GWEnglish.add({
+ "从时序推断谱线": "Infer a line from time series",
+ "本地打开 Sangria 或 TDCII 数据。推断目标是探测器参考系内的谱线。": "Local Sangria or TDCII input. Infer one line in the detector frame.",
+ "跨频带变维拟合": "Trans-dimensional global fit",
+ "在四个模拟频带联合采样双星源表、前景和仪器噪声。": "Jointly sample binaries, foreground and instrumental noise in four simulated bands.",
+ "混合与覆盖率": "Mixing and coverage",
+ "比较四组链在不同峰的占比，用模拟检验可信区间。": "Compare mode occupancy across four chains and test interval coverage with simulations.",
+ "双黑洞层次推断": "Hierarchical inference",
+ "用事件后验与搜索注入估计质量谱斜率和质量峰占比。": "Estimate the mass slope and peak fraction from event posteriors and search injections.",
  "多频带全局拟合": "Multi-band global fit",
  "四个窄频带共享前景谱参数。每轮从原始模拟数据扣除当前源表，重新估计剩余功率。": "Four windows share a foreground spectrum. Each iteration subtracts the current catalog from the original simulations and refits the residual power.",
  "混合观测联合推断": "Bayesian mixture inference",

@@ -43,9 +43,9 @@ $$
 
 Here $c_k=1$ at DC and Nyquist and 2 at interior bins. The chart toggles between $P_{xx}$ and $\sqrt{P_{xx}}$. CSV exports one-sided PSD. Magnitude-squared coherence is $|P_{xy}|^2/(P_{xx}P_{yy})$ for XY or AE, omitted when either power vanishes or fewer than two segments survive. Overlap correlates segments. Coherence is a descriptive statistic. A peak alone carries no detection significance.
 
-本页只分析给定的三个通道，训练分量扣除直接使用真值。若要把这些产品用于多源 Bayesian 推断，需另行匹配星历、时延组合、响应、噪声协方差及缺测模型。**本页没有将挑战文件传入 GWLab 六通道模拟似然。**
+原始观测可直接送入[双通道贝叶斯谱线推断](challenge37.md)。该模型拟合探测器系定频信号。Welch 谱仅用于选频。训练分量扣除调用已知分量，启用时锁定推断。更一般的多源物理推断仍需按产品匹配星历、时延组合、响应、协方差与缺测模型。
 
-The training subtraction uses known components. GWLab does not feed these products into its simulated six-channel Bayesian likelihood. Such inference needs product-specific orbits, delays, detector response, covariance and gap treatment.
+The [two-channel Bayesian line fit](challenge37.md) takes the original time samples, independently of the Welch spectra. Subtracting a supplied training component disables this fit. Applying a physical multi-source likelihood to these files would require product-specific orbits, delays, detector response, covariance and gap treatment. These files stay separate from the six-channel simulation.
 
 ## 核验 · Validation
 

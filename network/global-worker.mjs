@@ -1,7 +1,1 @@
-import {solve} from './global-model.mjs'
-self.onmessage=({data})=>{
- try{
-  const result=solve(data.input,data.file,progress=>self.postMessage({progress}))
-  self.postMessage({result})
- }catch{self.postMessage({failed:true})}
-}
+import{solve as l}from"./global-model.mjs";self.onmessage=({data:s})=>{try{const e=l(s.input,s.file,t=>self.postMessage({progress:t}));self.postMessage({result:e})}catch{self.postMessage({failed:true})}};

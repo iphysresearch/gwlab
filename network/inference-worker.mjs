@@ -1,9 +1,1 @@
-import {sampleMixture} from './inference-model.mjs'
-self.onmessage=({data:{file,config}})=>{
- try{
-  const it=sampleMixture(file,config)
-  let x
-  while(!(x=it.next()).done)postMessage({progress:x.value})
-  postMessage({result:x.value})
- }catch{postMessage({failed:true})}
-}
+import{sampleMixture as o}from"./inference-model.mjs";self.onmessage=({data:{file:s,config:t}})=>{try{const a=o(s,t);let e;while(!(e=a.next()).done)postMessage({progress:e.value});postMessage({result:e.value})}catch{postMessage({failed:true})}};
