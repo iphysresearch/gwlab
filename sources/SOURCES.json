@@ -1,12 +1,12 @@
 {
   "schema": "gwlab.sources.v2",
-  "release": "v3.7",
+  "release": "v3.8",
   "sources": [
     {
       "id": "gwlab-v1.7",
       "kind": "local-legacy-bundle",
       "path": "legacy/gwlab-v1.7.html",
-      "sha256": "f8a9663fcd6eed4020da7144e29e7f8377f51e8574997420bdb1203271effac4"
+      "sha256": "e0579747d8f58991eaff0ebb1d2ccfdeb7b0c835a8f8a9bfc6bc35b68a58f525"
     },
     {
       "id": "gwosc-catalog",
@@ -732,6 +732,107 @@
       "method": "network/evolution34.md"
     },
     {
+      "id": "TDI-38",
+      "path": "network/raw38-orbit.mjs",
+      "kind": "Analytic LISA and triangle-ephemeris Taiji responses",
+      "url": "https://github.com/TriangleDataCenter/Triangle-Simulator/tree/e6c7d0d6caa29232139d8b8a6947c211f6a676d7",
+      "sha256": "5be4b472195828bc127a3c0bd0534e6f1656312caaed7a45f05b02616663cd35",
+      "references": [
+        "https://lisa-ldc.lal.in2p3.fr/challenge2a",
+        "https://github.com/TriangleDataCenter/Triangle-Simulator/tree/e6c7d0d6caa29232139d8b8a6947c211f6a676d7",
+        "https://zenodo.org/records/17538642"
+      ],
+      "method": "network/raw38.md"
+    },
+    {
+      "id": "Local-38",
+      "path": "network/raw38-model.mjs",
+      "kind": "Joint raw TDI user-file processing",
+      "url": "https://lisa-ldc.lal.in2p3.fr/challenge2a",
+      "sha256": "da860d385a77e4e35434e8e92595ba33ff84b6b84d48aa0f7b25396560a453de",
+      "references": [
+        "https://lisa-ldc.lal.in2p3.fr/challenge2a",
+        "https://github.com/TriangleDataCenter/Triangle-Simulator/tree/e6c7d0d6caa29232139d8b8a6947c211f6a676d7",
+        "https://zenodo.org/records/17538642"
+      ],
+      "method": "network/raw38.md"
+    },
+    {
+      "id": "Bands-38",
+      "path": "network/fit38-model.mjs",
+      "kind": "Finite model for multi-band source inference",
+      "url": "https://arxiv.org/abs/2301.03673",
+      "sha256": "c7dfc38efcbaa82186c5abbf57196522f94eebf320209a5388d26c6c16080e2e",
+      "references": [
+        "https://lisa-ldc.lal.in2p3.fr/challenge2a",
+        "https://github.com/TriangleDataCenter/Triangle-Simulator/tree/e6c7d0d6caa29232139d8b8a6947c211f6a676d7",
+        "https://zenodo.org/records/17538642"
+      ],
+      "method": "network/fit38.md"
+    },
+    {
+      "id": "Calibration-38",
+      "path": "network/calibration38.json",
+      "kind": "Joint catalogue jumps, simulation diagnostics and count prediction sets",
+      "url": "https://arxiv.org/abs/2107.07511",
+      "sha256": "fd8242bfb240916476841c77571f36c831352f8bf7419dc141c01484300aa1ad",
+      "references": [
+        "https://arxiv.org/abs/1804.06788",
+        "https://arxiv.org/abs/1903.08008"
+      ],
+      "method": "network/calibration38.md"
+    },
+    {
+      "id": "Set-38",
+      "path": "network/calibration38-model.mjs",
+      "kind": "Joint catalogue jumps, simulation diagnostics and count prediction sets",
+      "url": "https://arxiv.org/abs/2107.07511",
+      "sha256": "a0753b19e9f73f3c559e5d62939d1037a4f09e0fc94f1a0a95ad4ca88ab15929",
+      "references": [
+        "https://arxiv.org/abs/1804.06788",
+        "https://arxiv.org/abs/1903.08008"
+      ],
+      "method": "network/calibration38.md"
+    },
+    {
+      "id": "Refresh-38",
+      "path": "network/refresh38-model.mjs",
+      "kind": "Joint catalogue jumps, simulation diagnostics and count prediction sets",
+      "url": "https://arxiv.org/abs/2107.07511",
+      "sha256": "34204ff26dab45b8e58f5eb34e5f570e5086ca29d15e93a83c3c61924cbb57f2",
+      "references": [
+        "https://arxiv.org/abs/1804.06788",
+        "https://arxiv.org/abs/1903.08008"
+      ],
+      "method": "network/calibration38.md"
+    },
+    {
+      "id": "Method-population-38",
+      "path": "events/evolution38-model.mjs",
+      "kind": "LVK mass, spin and merger rate evolution with selection effects",
+      "url": "https://arxiv.org/abs/1809.02063",
+      "sha256": "30697b29d3200d952b134757b2789a02d5dc6fdb73e5d7d4c6c8f0339f6218f5",
+      "references": [
+        "https://doi.org/10.5281/zenodo.6513631",
+        "https://doi.org/10.5281/zenodo.5546663",
+        "https://doi.org/10.5281/zenodo.5636816"
+      ],
+      "method": "events/evolution38.md"
+    },
+    {
+      "id": "Grid-population-38",
+      "path": "events/evolution38.json",
+      "kind": "LVK mass, spin and merger rate evolution with selection effects",
+      "url": "https://arxiv.org/abs/1809.02063",
+      "sha256": "891f1f2734d0a60cf15c07e7facaa5ce993133805030aa7a8cec423e6d909691",
+      "references": [
+        "https://doi.org/10.5281/zenodo.6513631",
+        "https://doi.org/10.5281/zenodo.5546663",
+        "https://doi.org/10.5281/zenodo.5636816"
+      ],
+      "method": "events/evolution38.md"
+    },
+    {
       "id": "Global-fit-37",
       "path": "network/transband-model.mjs",
       "kind": "Joint trans-dimensional fit to four simulated bands",
@@ -809,7 +910,7 @@
       "path": "network/inference-model.mjs",
       "kind": "All-sky trans-dimensional MCMC on six complex simulated channels",
       "url": "https://arxiv.org/abs/2004.08464",
-      "sha256": "db808f0487acb22ad656fc83b8efb80a36fbaf03b6a47b9fa733bffe65d9de9c",
+      "sha256": "c4381feaba5ade86dd0b18751b94c152b9cfac475dcab1508094ba14cef63759",
       "references": [
         "https://arxiv.org/abs/cond-mat/9512035"
       ],

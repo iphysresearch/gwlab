@@ -7,10 +7,11 @@
 <title>空间数据挑战 · GWLab</title>
 <link rel="icon" href="../gw.svg">
 <link rel="stylesheet" href="./challenge.css">
-<script src="../locale/runtime.js"></script><script src="../locale/public-en.js"></script><link rel="stylesheet" href="../locale/ui.css"><link rel="stylesheet" href="../components/sitebar.css"><link rel="stylesheet" href="../components/lab30.css"><script defer src="../components/catalog30.js"></script><script defer src="../components/sitebar.js"></script><link rel="stylesheet" href="../components/studio31.css"></head>
+<link rel="stylesheet" href="./fit38.css">
+<script src="../locale/runtime.js"></script><script src="../locale/public-en.js"></script><link rel="stylesheet" href="../locale/ui.css"><link rel="stylesheet" href="../components/sitebar.css"><link rel="stylesheet" href="../components/lab30.css"><script defer src="../components/catalog30.js"></script><script defer src="../components/sitebar.js"></script><link rel="stylesheet" href="../components/studio31.css"><link rel="stylesheet" href="../components/footer38.css"><script type="module" src="../components/footer38.mjs"></script></head>
 <body><div id="sitebar" data-page="network" data-base="../" translate="no">
  <div class="sb-inner">
-  <a href="../" class="sb-brand" aria-label="GWLab"><img src="../gw.svg" width="33" height="33" alt="">GWLab</a>
+  <a href="../" class="sb-brand" aria-label="GWLab"><img src="../gw.svg" width="33" height="33" alt="">GWLab<span class="version38">v3.8</span></a>
   <button type="button" class="sb-mobile" aria-controls="sb-links" aria-expanded="false">
    <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16"/></svg>
    <span data-en="Menu">导航</span>
@@ -67,6 +68,7 @@
  <header class="row">
   <div class="row">
    <h1 data-en="Space data challenges">空间数据挑战</h1>
+   <a href="#fit38" data-en="Multi-band fit ↓">多频带联合拟合 ↓</a>
    <a href="#bayes37" data-en="Bayesian line fit ↓">贝叶斯谱线推断 ↓</a>
    <a href="../tdi/" data-en="How TDI works ↗">TDI 原理 ↗</a>
   </div>
@@ -146,6 +148,21 @@
    <p id="note"></p>
   </aside>
  </div>
+ <section id="raw38Response" aria-labelledby="raw38Title">
+  <div class="row">
+   <h2 id="raw38Title" data-en="Orbit and TDI response">轨道与 TDI 响应</h2>
+   <label id="raw38Choose" hidden>
+    <span data-en="Taiji ephemeris">太极星历</span>
+    <select id="raw38Orbit">
+     <option value="triangle" data-en="Triangle · numerical">Triangle · 数值轨道</option>
+     <option value="fitted" data-en="Fitted equal arms">拟合等臂轨道</option>
+    </select>
+   </label>
+   <a href="https://github.com/iphysresearch/gwlab/blob/v3.8/static/network/raw38.md" data-en="Response and validation ↗">响应模型与复核 ↗</a>
+  </div>
+  <p id="raw38Status" role="status"></p>
+ </section>
+ <section id="fit38"></section>
  <section id="bayes37" data-state="idle" aria-labelledby="lineTitle">
   <div class="row">
    <h2 id="lineTitle" data-en="Bayesian line fit · A and E">贝叶斯谱线推断 · A 与 E</h2>
@@ -207,10 +224,21 @@
    <p data-en="One-sided Welch estimate with 50% overlap, segment demeaning and a periodic Hann taper. Segments with gaps are skipped in all channels. No white-noise floor is added.">单边 Welch 估计，分段去均值，使用周期 Hann 窗和 50% 重叠。任一通道缺测时整段跳过，不填入白噪声。</p>
    <p data-en="This is the spectrum of the recorded output, with no response correction. A spectral peak alone cannot identify a source. The six-channel simulated likelihood is not applied.">频谱描述原通道输出，未校正响应。单个谱峰不能确定波源。此处不套用六通道模拟似然。</p>
    <a href="https://doi.org/10.1109/TAU.1967.1161901">Welch (1967)</a> ·
-   <a href="https://github.com/iphysresearch/gwlab/blob/v3.6/static/network/challenge.md" data-en="Conventions and tests ↗">数据约定与核验 ↗</a>
+   <a href="https://github.com/iphysresearch/gwlab/blob/v3.8/static/network/challenge.md" data-en="Conventions and tests ↗">数据约定与核验 ↗</a>
   </section>
  </div>
 </main>
 <script type="module" src="./challenge.mjs"></script>
+<div id="foot38" role="contentinfo" translate="no" data-state="idle">
+ <div class="f38-inner">
+  <div class="f38-caption">
+   <div class="f38-title"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 6.5q7 2.5 14 0M5 17.5q7-2.5 14 0"/></svg><span data-en="Visitors around the world">全球访客</span></div>
+   <div class="f38-by">MapMyVisitors <span>·</span> IPhysResearch</div>
+   <p data-en="The map shares the blog’s visitor counter. Analysis files stay in your browser.">与博客共用访客统计，分析文件仅在浏览器内处理。</p>
+   <button type="button" id="f38-switch" aria-controls="f38-map"></button>
+  </div>
+  <div id="f38-map" aria-live="polite"></div>
+ </div>
+</div>
 </body>
 </html>

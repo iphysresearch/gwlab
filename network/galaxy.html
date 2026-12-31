@@ -7,10 +7,10 @@
 <title>银河系双星定位 · GWLab</title>
 <link rel="icon" href="../gw.svg">
 <link rel="stylesheet" href="./galaxy.css">
-<script src="../locale/runtime.js"></script><script src="../locale/public-en.js"></script><link rel="stylesheet" href="../locale/ui.css"><link rel="stylesheet" href="../components/sitebar.css"><link rel="stylesheet" href="../components/lab30.css"><script defer src="../components/catalog30.js"></script><script defer src="../components/sitebar.js"></script><link rel="stylesheet" href="../components/studio31.css"></head>
+<script src="../locale/runtime.js"></script><script src="../locale/public-en.js"></script><link rel="stylesheet" href="../locale/ui.css"><link rel="stylesheet" href="../components/sitebar.css"><link rel="stylesheet" href="../components/lab30.css"><script defer src="../components/catalog30.js"></script><script defer src="../components/sitebar.js"></script><link rel="stylesheet" href="../components/studio31.css"><link rel="stylesheet" href="../components/footer38.css"><script type="module" src="../components/footer38.mjs"></script></head>
 <body><div id="sitebar" data-page="network" data-base="../" translate="no">
  <div class="sb-inner">
-  <a href="../" class="sb-brand" aria-label="GWLab"><img src="../gw.svg" width="33" height="33" alt="">GWLab</a>
+  <a href="../" class="sb-brand" aria-label="GWLab"><img src="../gw.svg" width="33" height="33" alt="">GWLab<span class="version38">v3.8</span></a>
   <button type="button" class="sb-mobile" aria-controls="sb-links" aria-expanded="false">
    <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16"/></svg>
    <span data-en="Menu">导航</span>
@@ -207,5 +207,16 @@
  </section>
 </main>
 <script type="module" src="./galaxy.mjs"></script>
+<div id="foot38" role="contentinfo" translate="no" data-state="idle">
+ <div class="f38-inner">
+  <div class="f38-caption">
+   <div class="f38-title"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 6.5q7 2.5 14 0M5 17.5q7-2.5 14 0"/></svg><span data-en="Visitors around the world">全球访客</span></div>
+   <div class="f38-by">MapMyVisitors <span>·</span> IPhysResearch</div>
+   <p data-en="The map shares the blog’s visitor counter. Analysis files stay in your browser.">与博客共用访客统计，分析文件仅在浏览器内处理。</p>
+   <button type="button" id="f38-switch" aria-controls="f38-map"></button>
+  </div>
+  <div id="f38-map" aria-live="polite"></div>
+ </div>
+</div>
 </body>
 </html>

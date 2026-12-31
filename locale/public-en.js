@@ -1,4 +1,8 @@
 window.GWEnglish.add({
+ '研究博客':'Research blog',
+ '多频带联合拟合':'Multi-band inference',
+ '源数覆盖率':'Count coverage',
+ '质量、自旋与红移':'Mass, spin and redshift',
  "双星、前景，还是仪器噪声？": "Binaries, foreground or noise?",
  "让源数随采样变化，看四个频带如何共同约束噪声。": "Vary the source count and see how four bands constrain the noise.",
  "跨频带的双星候选与后验分布": "Binary candidates and posterior samples across bands",
@@ -35,6 +39,10 @@ window.GWEnglish.add({
  "行星尺寸为示意，实测应变取自": "Planet sizes are illustrative. Strain data from "
 })
 window.GWEnglish.add({
+ '研究博客':'Research blog',
+ '多频带联合拟合':'Multi-band inference',
+ '源数覆盖率':'Count coverage',
+ '质量、自旋与红移':'Mass, spin and redshift',
  "双星、前景，还是仪器噪声？": "Binaries, foreground or noise?",
  "让源数随采样变化，看四个频带如何共同约束噪声。": "Vary the source count and see how four bands constrain the noise.",
  "跨频带的双星候选与后验分布": "Binary candidates and posterior samples across bands",
@@ -103,8 +111,16 @@ window.GWEnglish.add({
  '三视界共存时的法向潮汐曲率':'Normal tidal curvature while all three apparent horizons coexist',
  '三维场景':'3D scenes','工作区':'Workspace','引力波实验工作区':'GWLab workspace','实验室首页':'Home','三维漫游':'3D tours'
 })
-window.GWEnglish.add({'重新加载':'Retry','继续实验':'Resume','在工作区打开':'Open in workspace','查看数据':'View data'})
 window.GWEnglish.add({
+ '研究博客':'Research blog',
+ '多频带联合拟合':'Multi-band inference',
+ '源数覆盖率':'Count coverage',
+ '质量、自旋与红移':'Mass, spin and redshift','重新加载':'Retry','继续实验':'Resume','在工作区打开':'Open in workspace','查看数据':'View data'})
+window.GWEnglish.add({
+ '研究博客':'Research blog',
+ '多频带联合拟合':'Multi-band inference',
+ '源数覆盖率':'Count coverage',
+ '质量、自旋与红移':'Mass, spin and redshift',
  "双星、前景，还是仪器噪声？": "Binaries, foreground or noise?",
  "让源数随采样变化，看四个频带如何共同约束噪声。": "Vary the source count and see how four bands constrain the noise.",
  "跨频带的双星候选与后验分布": "Binary candidates and posterior samples across bands",
@@ -131,6 +147,10 @@ window.GWEnglish.add({
 })
 
 window.GWEnglish.add({
+ '研究博客':'Research blog',
+ '多频带联合拟合':'Multi-band inference',
+ '源数覆盖率':'Count coverage',
+ '质量、自旋与红移':'Mass, spin and redshift',
  "双星、前景，还是仪器噪声？": "Binaries, foreground or noise?",
  "让源数随采样变化，看四个频带如何共同约束噪声。": "Vary the source count and see how four bands constrain the noise.",
  "跨频带的双星候选与后验分布": "Binary candidates and posterior samples across bands",

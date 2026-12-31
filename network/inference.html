@@ -6,10 +6,10 @@
 <title>混合观测联合推断 · GWLab</title>
 <link rel="icon" href="../gw.svg">
 <link rel="stylesheet" href="./inference.css">
-<script src="../locale/runtime.js"></script><script src="../locale/public-en.js"></script><link rel="stylesheet" href="../locale/ui.css"><link rel="stylesheet" href="../components/sitebar.css"><link rel="stylesheet" href="../components/lab30.css"><script defer src="../components/catalog30.js"></script><script defer src="../components/sitebar.js"></script><link rel="stylesheet" href="../components/studio31.css"></head>
+<script src="../locale/runtime.js"></script><script src="../locale/public-en.js"></script><link rel="stylesheet" href="../locale/ui.css"><link rel="stylesheet" href="../components/sitebar.css"><link rel="stylesheet" href="../components/lab30.css"><script defer src="../components/catalog30.js"></script><script defer src="../components/sitebar.js"></script><link rel="stylesheet" href="../components/studio31.css"><link rel="stylesheet" href="../components/footer38.css"><script type="module" src="../components/footer38.mjs"></script></head>
 <body><div id="sitebar" data-page="network" data-base="../" translate="no">
  <div class="sb-inner">
-  <a href="../" class="sb-brand" aria-label="GWLab"><img src="../gw.svg" width="33" height="33" alt="">GWLab</a>
+  <a href="../" class="sb-brand" aria-label="GWLab"><img src="../gw.svg" width="33" height="33" alt="">GWLab<span class="version38">v3.8</span></a>
   <button type="button" class="sb-mobile" aria-controls="sb-links" aria-expanded="false">
    <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16"/></svg>
    <span data-en="Menu">导航</span>
@@ -67,7 +67,7 @@
   <div class="row"><h1 data-en="Mixture inference">混合观测联合推断</h1>
    <a href="./blind.html" data-en="Blind search ↗">多源盲搜 ↗</a>
    <a href="./transband.html" data-en="Joint fit ↗">跨频带采样 ↗</a>
-   <a href="#coverage37" data-en="Coverage ↓">覆盖率 ↓</a>
+   <a href="#calibration38" data-en="Coverage ↓">覆盖率 ↓</a>
    <a href="./global.html" data-en="Four bands ↗">四频带拟合 ↗</a>
    <a href="./challenge.html" data-en="Challenge files ↗">挑战数据 ↗</a>
   </div>
@@ -90,7 +90,7 @@
   <label><span data-en="Steps per replica">每条链步数</span><select id="steps"><option>160</option><option selected>512</option><option>2048</option><option>8000</option></select></label>
   <label><span data-en="Initial states">初始状态</span><select id="ladders">
    <option value="2" data-en="2 · Search starts">2 组 · 盲搜</option>
-   <option value="4" data-en="4 · Dispersed">4 组 · 分散起点</option>
+   <option value="4" data-en="4 · Catalog jumps">4 组 · 整表跳转</option>
   </select></label>
   <label><span data-en="Poisson mean">源数先验均值</span><select id="rate"><option>1</option><option selected>3</option><option>5</option></select></label>
   <label><span data-en="Amplitude σ (10⁻²²)">振幅 σ（10⁻²²）</span><select id="scale"><option>0.5</option><option selected>1</option><option>2</option></select></label>
@@ -143,8 +143,23 @@
   </section>
   <p id="warning"></p>
  </div>
+ <section id="calibration38" class="audit37" data-ready="false">
+  <div class="line"><h2 data-en="How many binaries? A held-out check">有多少颗双星？用独立样本复核</h2>
+   <div class="row"><label><span data-en="Target">标称水平</span> <select id="level38"><option value=".5">50%</option><option value=".8">80%</option><option selected value=".9">90%</option><option value=".95">95%</option></select></label>
+   <a href="./calibration38.json" download data-en="Trial data ↓">逐次数据 ↓</a></div></div>
+  <div class="grid38">
+   <div><span data-en="Raw randomized ranks">原始随机秩覆盖</span><strong id="kraw38">—</strong></div>
+   <div><span data-en="Conformal prediction coverage">保形预测集覆盖</span><strong id="score38">—</strong></div>
+   <div><span data-en="Mean set size">预测集平均大小</span><strong id="size38">—</strong></div>
+   <div><span data-en="Log-likelihood checks passed">对数似然诊断达标</span><strong id="ok38">—</strong></div>
+  </div>
+  <p id="current38"></p><p id="warn38" aria-live="polite"></p>
+  <p class="caption" data-en="128 simulations set the threshold and 256 separate trials test it. Four ladders use joint catalog proposals and exact foreground updates. A passing log-likelihood diagnostic requires rank and folded R-hat ≤ 1.01 and bulk ESS ≥ 100.">128 组模拟确定阈值，另用 256 组独立检验。四组温度梯加入整表提议和前景条件抽样。对数似然的秩与折叠 R̂ 均不高于 1.01，且 bulk ESS 不低于 100 时才计为达标。</p>
+  <p class="caption" data-en="Prediction sets leave the posterior unchanged. The coverage guarantee is marginal over exchangeable single-band simulations. It does not extend to a specific source, a fixed scene, or challenge files.">预测集保留原始后验。覆盖保证仅适用于可交换的单频带模拟总体，不能外推到特定波源、固定场景或挑战文件。</p>
+  <a href="https://github.com/iphysresearch/gwlab/blob/v3.8/static/network/calibration38.md" data-en="Design, assumptions and paired tests ↗">方法、假设与配对复核 ↗</a>
+ </section>
  <section id="coverage37" class="audit37">
-  <div class="line"><h2 data-en="Do credible intervals cover the injected values?">可信区间能覆盖注入值吗？</h2>
+  <div class="line"><h2 data-en="v3.7 baseline · Interval coverage">v3.7 基线 · 可信区间覆盖率</h2>
    <div class="row">
     <select id="metric37" aria-label="Parameter / 参数"><option value="0" data-en="Source count">源数 K</option><option value="1" data-en="Foreground power">前景倍率 α</option><option selected value="2" data-en="Total coefficient power">总偏振系数平方和</option><option value="3" data-en="Frequency at max power">最强分量频偏</option><option value="4" data-en="Latitude at max power">最强分量黄纬</option></select>
     <select id="duration37" aria-label="Duration / 观测时长"><option value="0" data-en="Both durations">全部时长</option><option value="90">90 d</option><option value="365.25">365.25 d</option></select>
@@ -178,4 +193,15 @@
  </div>
 </main>
 <script type="module" src="./inference.mjs"></script>
+<div id="foot38" role="contentinfo" translate="no" data-state="idle">
+ <div class="f38-inner">
+  <div class="f38-caption">
+   <div class="f38-title"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 6.5q7 2.5 14 0M5 17.5q7-2.5 14 0"/></svg><span data-en="Visitors around the world">全球访客</span></div>
+   <div class="f38-by">MapMyVisitors <span>·</span> IPhysResearch</div>
+   <p data-en="The map shares the blog’s visitor counter. Analysis files stay in your browser.">与博客共用访客统计，分析文件仅在浏览器内处理。</p>
+   <button type="button" id="f38-switch" aria-controls="f38-map"></button>
+  </div>
+  <div id="f38-map" aria-live="polite"></div>
+ </div>
+</div>
 </body></html>

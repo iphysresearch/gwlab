@@ -1,12 +1,12 @@
 {
   "schema": "gwlab.rollback.v2",
   "current": {
-    "version": "v3.7",
-    "manifest_sha256": "526fab121a7e60609c3a3cd227343688c9482211630d4df038c4f2df55943519"
+    "version": "v3.8",
+    "manifest_sha256": "68d96d4a057b01c13d183aebe36b212195e99f5e0a499a9b2d48d36f96419305"
   },
   "previous": {
-    "commit": "917ede6b965854ed4bea7d0a193b1e76cecd8728",
-    "path": "https://github.com/iphysresearch/gwlab/tree/v3.6"
+    "commit": "79d2135c6a1851e0a7b82c997124d266f645360b",
+    "path": "https://github.com/iphysresearch/gwlab/tree/v3.7"
   },
   "original": "https://github.com/iphysresearch/iphysresearch.github.io/tree/eaa39b12d5cf9650435b33c86258e01072b11881/gwlab"
 }

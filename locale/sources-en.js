@@ -1,4 +1,13 @@
 window.GWEnglish.add({
+ '时变 TDI 响应':'Time-varying TDI response',
+ '从本地 Sangria 与 TDCII 时序提取 A/E，按星历计算轨道调制与延迟。':'Extract A/E from local Sangria and TDCII data and evaluate orbital modulation and link delays.',
+ '多频带联合似然':'Multi-band likelihood',
+ '枚举有限网格上的源表与共享噪声参数。先验模拟用于验证，不含挑战观测。':'Enumerate catalogs on a finite grid with shared noise parameters. Prior simulations are separate from challenge observations.',
+ '源数预测集':'Source-count prediction sets',
+ '四组采样加入整表提议。用独立模拟检查保形预测集的边际覆盖。':'Four ladders use joint catalog proposals. Independent simulations check the marginal coverage of conformal prediction sets.',
+ '质量、自旋与红移':'Mass, spin and redshift',
+ '对真实事件后验和注入重加权，考察主星质量、自旋幅度与源系并合率。':'Reweight event posteriors and search injections to study primary masses, spin magnitudes and the source-frame merger rate.',
+
  "从时序推断谱线": "Infer a line from time series",
  "本地打开 Sangria 或 TDCII 数据。推断目标是探测器参考系内的谱线。": "Local Sangria or TDCII input. Infer one line in the detector frame.",
  "跨频带变维拟合": "Trans-dimensional global fit",
@@ -24,6 +33,15 @@ window.GWEnglish.add({
  "对给定频带和局部天区做联合推断。重复注入检验可信区包含真值的比例。": "Infer frequency and direction in a specified band and sky patch. Repeated injections measure how often credible regions contain the true parameters."
 })
 window.GWEnglish.add({
+ '时变 TDI 响应':'Time-varying TDI response',
+ '从本地 Sangria 与 TDCII 时序提取 A/E，按星历计算轨道调制与延迟。':'Extract A/E from local Sangria and TDCII data and evaluate orbital modulation and link delays.',
+ '多频带联合似然':'Multi-band likelihood',
+ '枚举有限网格上的源表与共享噪声参数。先验模拟用于验证，不含挑战观测。':'Enumerate catalogs on a finite grid with shared noise parameters. Prior simulations are separate from challenge observations.',
+ '源数预测集':'Source-count prediction sets',
+ '四组采样加入整表提议。用独立模拟检查保形预测集的边际覆盖。':'Four ladders use joint catalog proposals. Independent simulations check the marginal coverage of conformal prediction sets.',
+ '质量、自旋与红移':'Mass, spin and redshift',
+ '对真实事件后验和注入重加权，考察主星质量、自旋幅度与源系并合率。':'Reweight event posteriors and search injections to study primary masses, spin magnitudes and the source-frame merger rate.',
+
  "从时序推断谱线": "Infer a line from time series",
  "本地打开 Sangria 或 TDCII 数据。推断目标是探测器参考系内的谱线。": "Local Sangria or TDCII input. Infer one line in the detector frame.",
  "跨频带变维拟合": "Trans-dimensional global fit",
@@ -190,6 +208,15 @@ window.GWEnglish.add({
  "回到目录 ↑": "Back to contents ↑"
 })
 window.GWEnglish.add({
+ '时变 TDI 响应':'Time-varying TDI response',
+ '从本地 Sangria 与 TDCII 时序提取 A/E，按星历计算轨道调制与延迟。':'Extract A/E from local Sangria and TDCII data and evaluate orbital modulation and link delays.',
+ '多频带联合似然':'Multi-band likelihood',
+ '枚举有限网格上的源表与共享噪声参数。先验模拟用于验证，不含挑战观测。':'Enumerate catalogs on a finite grid with shared noise parameters. Prior simulations are separate from challenge observations.',
+ '源数预测集':'Source-count prediction sets',
+ '四组采样加入整表提议。用独立模拟检查保形预测集的边际覆盖。':'Four ladders use joint catalog proposals. Independent simulations check the marginal coverage of conformal prediction sets.',
+ '质量、自旋与红移':'Mass, spin and redshift',
+ '对真实事件后验和注入重加权，考察主星质量、自旋幅度与源系并合率。':'Reweight event posteriors and search injections to study primary masses, spin magnitudes and the source-frame merger rate.',
+
  "从时序推断谱线": "Infer a line from time series",
  "本地打开 Sangria 或 TDCII 数据。推断目标是探测器参考系内的谱线。": "Local Sangria or TDCII input. Infer one line in the detector frame.",
  "跨频带变维拟合": "Trans-dimensional global fit",
@@ -217,6 +244,15 @@ window.GWEnglish.add({
 })
 
 window.GWEnglish.add({
+ '时变 TDI 响应':'Time-varying TDI response',
+ '从本地 Sangria 与 TDCII 时序提取 A/E，按星历计算轨道调制与延迟。':'Extract A/E from local Sangria and TDCII data and evaluate orbital modulation and link delays.',
+ '多频带联合似然':'Multi-band likelihood',
+ '枚举有限网格上的源表与共享噪声参数。先验模拟用于验证，不含挑战观测。':'Enumerate catalogs on a finite grid with shared noise parameters. Prior simulations are separate from challenge observations.',
+ '源数预测集':'Source-count prediction sets',
+ '四组采样加入整表提议。用独立模拟检查保形预测集的边际覆盖。':'Four ladders use joint catalog proposals. Independent simulations check the marginal coverage of conformal prediction sets.',
+ '质量、自旋与红移':'Mass, spin and redshift',
+ '对真实事件后验和注入重加权，考察主星质量、自旋幅度与源系并合率。':'Reweight event posteriors and search injections to study primary masses, spin magnitudes and the source-frame merger rate.',
+
  "从时序推断谱线": "Infer a line from time series",
  "本地打开 Sangria 或 TDCII 数据。推断目标是探测器参考系内的谱线。": "Local Sangria or TDCII input. Infer one line in the detector frame.",
  "跨频带变维拟合": "Trans-dimensional global fit",
@@ -243,6 +279,15 @@ window.GWEnglish.add({
 })
 
 window.GWEnglish.add({
+ '时变 TDI 响应':'Time-varying TDI response',
+ '从本地 Sangria 与 TDCII 时序提取 A/E，按星历计算轨道调制与延迟。':'Extract A/E from local Sangria and TDCII data and evaluate orbital modulation and link delays.',
+ '多频带联合似然':'Multi-band likelihood',
+ '枚举有限网格上的源表与共享噪声参数。先验模拟用于验证，不含挑战观测。':'Enumerate catalogs on a finite grid with shared noise parameters. Prior simulations are separate from challenge observations.',
+ '源数预测集':'Source-count prediction sets',
+ '四组采样加入整表提议。用独立模拟检查保形预测集的边际覆盖。':'Four ladders use joint catalog proposals. Independent simulations check the marginal coverage of conformal prediction sets.',
+ '质量、自旋与红移':'Mass, spin and redshift',
+ '对真实事件后验和注入重加权，考察主星质量、自旋幅度与源系并合率。':'Reweight event posteriors and search injections to study primary masses, spin magnitudes and the source-frame merger rate.',
+
  "从时序推断谱线": "Infer a line from time series",
  "本地打开 Sangria 或 TDCII 数据。推断目标是探测器参考系内的谱线。": "Local Sangria or TDCII input. Infer one line in the detector frame.",
  "跨频带变维拟合": "Trans-dimensional global fit",
@@ -265,6 +310,15 @@ window.GWEnglish.add({
 })
 
 window.GWEnglish.add({
+ '时变 TDI 响应':'Time-varying TDI response',
+ '从本地 Sangria 与 TDCII 时序提取 A/E，按星历计算轨道调制与延迟。':'Extract A/E from local Sangria and TDCII data and evaluate orbital modulation and link delays.',
+ '多频带联合似然':'Multi-band likelihood',
+ '枚举有限网格上的源表与共享噪声参数。先验模拟用于验证，不含挑战观测。':'Enumerate catalogs on a finite grid with shared noise parameters. Prior simulations are separate from challenge observations.',
+ '源数预测集':'Source-count prediction sets',
+ '四组采样加入整表提议。用独立模拟检查保形预测集的边际覆盖。':'Four ladders use joint catalog proposals. Independent simulations check the marginal coverage of conformal prediction sets.',
+ '质量、自旋与红移':'Mass, spin and redshift',
+ '对真实事件后验和注入重加权，考察主星质量、自旋幅度与源系并合率。':'Reweight event posteriors and search injections to study primary masses, spin magnitudes and the source-frame merger rate.',
+
  "从时序推断谱线": "Infer a line from time series",
  "本地打开 Sangria 或 TDCII 数据。推断目标是探测器参考系内的谱线。": "Local Sangria or TDCII input. Infer one line in the detector frame.",
  "跨频带变维拟合": "Trans-dimensional global fit",
@@ -289,6 +343,15 @@ window.GWEnglish.add({
 })
 
 window.GWEnglish.add({
+ '时变 TDI 响应':'Time-varying TDI response',
+ '从本地 Sangria 与 TDCII 时序提取 A/E，按星历计算轨道调制与延迟。':'Extract A/E from local Sangria and TDCII data and evaluate orbital modulation and link delays.',
+ '多频带联合似然':'Multi-band likelihood',
+ '枚举有限网格上的源表与共享噪声参数。先验模拟用于验证，不含挑战观测。':'Enumerate catalogs on a finite grid with shared noise parameters. Prior simulations are separate from challenge observations.',
+ '源数预测集':'Source-count prediction sets',
+ '四组采样加入整表提议。用独立模拟检查保形预测集的边际覆盖。':'Four ladders use joint catalog proposals. Independent simulations check the marginal coverage of conformal prediction sets.',
+ '质量、自旋与红移':'Mass, spin and redshift',
+ '对真实事件后验和注入重加权，考察主星质量、自旋幅度与源系并合率。':'Reweight event posteriors and search injections to study primary masses, spin magnitudes and the source-frame merger rate.',
+
  "从时序推断谱线": "Infer a line from time series",
  "本地打开 Sangria 或 TDCII 数据。推断目标是探测器参考系内的谱线。": "Local Sangria or TDCII input. Infer one line in the detector frame.",
  "跨频带变维拟合": "Trans-dimensional global fit",

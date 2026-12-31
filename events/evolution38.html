@@ -1,0 +1,201 @@
+<!doctype html>
+<html data-gw-page="events" lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GWTC-3 · GWLab</title>
+<link rel="icon" href="../gw.svg">
+<link rel="stylesheet" href="./evolution38.css">
+<script src="../locale/runtime.js"></script><script src="../locale/public-en.js"></script><link rel="stylesheet" href="../locale/ui.css"><link rel="stylesheet" href="../components/sitebar.css"><link rel="stylesheet" href="../components/lab30.css"><script defer src="../components/catalog30.js"></script><script defer src="../components/sitebar.js"></script><link rel="stylesheet" href="../components/studio31.css"><link rel="stylesheet" href="../components/footer38.css"><script type="module" src="../components/footer38.mjs"></script></head>
+<body><div id="sitebar" data-page="events" data-base="../" translate="no">
+ <div class="sb-inner">
+  <a href="../" class="sb-brand" aria-label="GWLab"><img src="../gw.svg" width="33" height="33" alt="">GWLab<span class="version38">v3.8</span></a>
+  <button type="button" class="sb-mobile" aria-controls="sb-links" aria-expanded="false">
+   <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16"/></svg>
+   <span data-en="Menu">导航</span>
+  </button>
+  <div role="navigation" aria-label="GWLab" id="sb-links">
+   <a href="../lab/" data-route29="labdir" data-en="Workspace">实验工作区</a>
+   <a href="../workspace.html#solar" data-route29="solar" data-en="3D scenes">三维场景</a>
+   <a href="../network/" data-route29="network">
+    <svg viewBox="0 0 22 22" width="19" height="19" aria-hidden="true"><path d="m5 14 5-9m2 0 5 9M6 16h10"/><circle cx="11" cy="4" r="2"/><circle cx="4" cy="16" r="2"/><circle cx="18" cy="16" r="2"/></svg>
+    <span data-en="Space network">空间联合观测</span>
+   </a>
+   <a href="../events/" data-route29="events">
+    <svg viewBox="0 0 22 22" width="19" height="19" aria-hidden="true"><path d="M1 11h2.5l1-2 2 5 2-8 2.5 12 2.5-15 2.5 12 1.5-6 1 2H21"/></svg>
+    <span data-en="Ground events">地面事件</span>
+   </a>
+   <a href="../nr/" data-route29="nr" data-en="NR archive">NR 归档</a>
+   <a href="../sources/" data-route29="sources" data-en="Sources">数据与文献</a>
+   <button type="button" id="sb-tools" aria-expanded="false" aria-controls="sb-panel">
+    <span data-en="Lab tools">实验工具</span>
+    <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
+   </button>
+   <div id="sb-panel">
+    <div role="group" aria-labelledby="sb-space">
+     <strong id="sb-space" data-en="Space interferometry">空间干涉测量</strong>
+     <a href="../tdi/" data-route29="tdi" data-en="Taiji TDI">太极 TDI</a>
+     <a href="../tdi/instrument.html" data-route29="instrument" data-en="Instrument readouts">仪器读出</a>
+     <a href="../emri/?preset=kerr" data-route29="emri" data-en="Equatorial EMRIs">赤道 EMRI</a>
+     <a href="../emri/inclined.html" data-route29="inclined" data-en="Inclined EMRIs">倾斜 EMRI</a>
+    </div>
+    <div role="group" aria-labelledby="sb-data">
+     <strong id="sb-data" data-en="Data analysis">数据分析</strong>
+     <a href="../workspace.html#gw150914" data-route29="gw150914" data-en="GW150914 strain">GW150914 实测</a>
+     <a href="../workspace.html#discovery" data-route29="discovery" data-en="Signal detection">信号发现</a>
+     <a href="../workspace.html#inference" data-route29="inference" data-en="Inference">科学推断</a>
+     <a href="../workspace.html#teach" data-route29="teach" data-en="Event studies">事件研究</a>
+    </div>
+    <div role="group" aria-labelledby="sb-detectors">
+     <strong id="sb-detectors" data-en="Detectors &amp; tours">探测器与漫游</strong>
+     <a href="../workspace.html#space" data-route29="space" data-en="Taiji constellation">太极星座</a>
+     <a href="../workspace.html#ground" data-route29="ground" data-en="Ground detectors">地基探测</a>
+     <a href="../workspace.html#joint" data-route29="joint" data-en="Ground &amp; space">地空联测</a>
+     <a href="../workspace.html#chain" data-route29="chain" data-en="Measurement chain">测量链与噪声</a>
+    </div>
+   </div>
+  </div>
+  <button type="button" id="sb-search" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k" aria-label="查找实验">
+   <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><circle cx="8" cy="8" r="5.7"/><path d="m12.5 12.5 5 5"/></svg>
+  </button>
+  <span class="sb-slot"></span>
+ </div>
+</div>
+
+<main id="evolution38" translate="no" data-ready="false">
+ <header>
+  <h1>GWTC-3 <span data-en="Population evolution">群体演化</span></h1>
+  <nav>
+   <a href="./gwtc3.html" data-en="Events">事件图谱</a>
+   <a href="./populations.html" data-en="Populations">群体分析</a>
+   <a href="./selection.html" data-en="Selection effects">选择效应</a>
+   <a href="./hierarchy.html" data-en="Hierarchical model">层次模型</a>
+   <a href="./evolution38.html" aria-current="page" data-en="Evolution">群体演化</a>
+  </nav>
+  <div class="actions">
+   <button id="reset" autocomplete="off" data-en="Reset" disabled>重置</button>
+   <button id="save" autocomplete="off" data-en="Posterior CSV ↓" disabled>后验 CSV ↓</button>
+  </div>
+ </header>
+ <p id="progress" role="status" data-en="Loading the selection-corrected likelihood grid…">正在读取已修正选择效应的似然网格…</p>
+ <p id="issue" role="alert" hidden><span data-en="Could not verify the population grid.">群体网格校验失败。</span> <button id="retry" data-en="Retry">重试</button></p>
+ <div id="lab">
+  <div class="controls">
+   <label><span data-en="Prior on κ">演化指数 κ 先验</span>
+    <select id="ratePrior"><option value="flat" data-en="Uniform">均匀</option><option value="normal" data-en="Normal · mean 0, σ = 2">零均值正态 · σ = 2</option></select>
+   </label>
+   <label><span data-en="Prior on μ">平均自旋幅度 μ 先验</span>
+    <select id="spinPrior"><option value="flat" data-en="Uniform">均匀</option><option value="log" data-en="Log-uniform">对数均匀</option></select>
+   </label>
+   <output id="sample"></output>
+  </div>
+  <div class="pair">
+   <section id="joint">
+    <div class="row">
+     <div id="pairs" role="group">
+      <button data-pair="ak" data-en="Mass × rate">质量 × 演化</button>
+      <button data-pair="am" data-en="Mass × spin">质量 × 自旋</button>
+      <button data-pair="mk" data-en="Spin × rate">自旋 × 演化</button>
+     </div>
+     <label><input id="wide" type="checkbox"><span data-en="Full grid">全部网格</span></label>
+    </div>
+    <canvas id="jointMap" tabindex="0" role="img" aria-describedby="mapHelp"></canvas>
+    <div class="row">
+     <span id="correlation" class="caption"></span>
+     <button id="home" data-en="Back to 3D peak">回到三维峰值</button>
+    </div>
+    <p id="mapHelp" class="caption"></p>
+   </section>
+   <section id="marginal">
+    <div class="row">
+     <h2 data-en="Marginal posteriors">边缘后验</h2>
+     <div class="legend"><span class="teal" data-en="Free κ">自由 κ</span><span class="gold">κ = 0</span></div>
+    </div>
+    <div class="strip">
+     <div class="row"><h3 data-en="Mass slope α">主星质量斜率 α</h3><b id="stat0"></b></div>
+     <canvas id="marginal0" role="img"></canvas>
+    </div>
+    <div class="strip">
+     <div class="row"><h3 data-en="Mean spin magnitude μ">平均自旋幅度 μ</h3><b id="stat1"></b></div>
+     <canvas id="marginal1" role="img"></canvas>
+    </div>
+    <div class="strip">
+     <div class="row"><h3 data-en="Rate exponent κ">并合率演化指数 κ</h3><b id="stat2"></b></div>
+     <canvas id="marginal2" role="img"></canvas>
+    </div>
+    <p id="shift" class="caption"></p>
+   </section>
+  </div>
+  <div class="pair">
+   <section id="ratePane">
+    <div class="row">
+     <h2 data-en="Merger rate in the source frame">源系并合率演化</h2>
+     <span class="formula">R(z) / R(0) = (1 + z)<sup>κ</sup></span>
+    </div>
+    <div class="legend"><span class="teal" data-en="Median and 90% band">中位数与 90% 区间</span><span class="violet" data-en="Grid cursor">网格游标</span><span class="gold">κ = 0</span></div>
+    <canvas id="rateChart" role="img"></canvas>
+    <label><span data-en="Redshift z">红移 z</span> <input id="z" type="range" min="0" max="1.5" step="0.01" value="1"><output for="z" id="zValue"></output></label>
+    <p id="rateText" class="caption"></p>
+   </section>
+   <section id="diagnostics">
+    <div class="row"><h2 data-en="Selection at the cursor">游标处的选择效应</h2><output id="cursor"></output></div>
+    <div class="stats">
+     <div><span data-en="Mean peak fraction f">高斯峰占比均值 f</span><b id="peak"></b></div>
+     <div><span data-en="Efficiency ξ">探测效率 ξ</span><b id="efficiency"></b></div>
+     <div><span data-en="Injection ESS">注入 ESS</span><b id="ess"></b></div>
+     <div><span data-en="Min. event ESS">最小事件 ESS</span><b id="minimum"></b></div>
+    </div>
+    <p class="caption" id="noise"></p>
+    <p class="caption" id="risk"></p>
+    <div class="row">
+     <a id="event" href="./gwtc3.html"></a>
+     <a href="./hierarchy.html" data-en="Inspect individual events ↗">查看单事件影响 ↗</a>
+    </div>
+   </section>
+  </div>
+  <div class="pair">
+   <section>
+    <h2 data-en="How much does the injection sample matter?">注入样本怎样影响结果？</h2>
+    <p class="caption" data-en="Within each search era, randomly split the recovered injections into equal halves. Refit the same 68 events using each half for selection. Compare posterior medians.">在两个搜索时期内，分别将恢复的注入随机均分为两组。用两组分别估计选择项，重新拟合同一批 68 个事件，比较后验中位数。</p>
+    <table>
+     <thead><tr><th data-en="Injections">注入样本</th><th>α</th><th>μ</th><th>κ</th></tr></thead>
+     <tbody>
+      <tr><th data-en="All · 35,676">全部 · 35,676</th><td></td><td></td><td></td></tr>
+      <tr><th>A · 17,838</th><td></td><td></td><td></td></tr>
+      <tr><th>B · 17,838</th><td></td><td></td><td></td></tr>
+     </tbody>
+    </table>
+    <p class="caption" data-en="One split tests sensitivity to the injection set. The intervals above do not include its Monte Carlo uncertainty.">一次对半比较用于检查结果对注入样本的敏感性。上述区间未传播注入的蒙特卡洛误差。</p>
+   </section>
+   <section>
+    <h2 data-en="Scope of the model">模型边界</h2>
+    <p class="caption" data-en="The mass and spin distributions are independent of redshift. Only the source-frame merger rate per comoving volume evolves. Its absolute normalization cancels when we condition on 68 detections.">质量与自旋分布不随红移变化。只有单位共动体积的源系并合率随红移演化。以 68 个探测事件为条件，无法求出绝对并合率。</p>
+    <p class="caption" data-en="Both component spin magnitudes follow the same scaled Beta(1, b) law below 0.95, with isotropic directions. Their mean μ is distinct from the aligned effective spin. The 35 M☉ peak fraction f is integrated out.">两个黑洞的自旋幅度服从同一个缩放到 0.95 以下的 Beta(1, b) 分布，自旋方向各向同性。平均幅度 μ 与沿轨道方向的有效自旋不同。35 M☉ 高斯峰占比 f 已被积分消去。</p>
+    <p class="caption" data-en="We reweight joint PE draws and divide the product by ξ⁶⁸. O1/O2 SNR ≥ 10 and O3 FAR below 1 per year approximate catalog selection. Fixed classes and prior support limit interpretation.">对联合后验样本进行先验重加权，再将事件项乘积除以 ξ⁶⁸。用 O1/O2 信噪比不低于 10、O3 误警率每年低于 1 次近似目录筛选。事件分类和先验支持域均为固定假设。</p>
+   </section>
+  </div>
+ </div>
+ <footer>
+  <span data-en="LVK posterior draws">LVK 后验样本</span>
+  <a href="https://doi.org/10.5281/zenodo.6513631">GWTC-2.1</a>
+  <a href="https://doi.org/10.5281/zenodo.5546663">GWTC-3</a>
+  <a href="https://doi.org/10.5281/zenodo.5636816" data-en="O1–O3 injections">O1–O3 注入</a>
+  <a href="https://arxiv.org/abs/2111.03634" data-en="LVK populations">LVK 群体研究</a>
+  <a href="https://arxiv.org/abs/1809.02063" data-en="Selection effects">选择效应方法</a>
+  <a href="https://github.com/iphysresearch/gwlab/blob/v3.8/static/events/evolution38.md" data-en="Methods and checks ↗">方法与核验 ↗</a>
+ </footer>
+</main>
+<script type="module" src="./evolution38.mjs"></script>
+<div id="foot38" role="contentinfo" translate="no" data-state="idle">
+ <div class="f38-inner">
+  <div class="f38-caption">
+   <div class="f38-title"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 6.5q7 2.5 14 0M5 17.5q7-2.5 14 0"/></svg><span data-en="Visitors around the world">全球访客</span></div>
+   <div class="f38-by">MapMyVisitors <span>·</span> IPhysResearch</div>
+   <p data-en="The map shares the blog’s visitor counter. Analysis files stay in your browser.">与博客共用访客统计，分析文件仅在浏览器内处理。</p>
+   <button type="button" id="f38-switch" aria-controls="f38-map"></button>
+  </div>
+  <div id="f38-map" aria-live="polite"></div>
+ </div>
+</div>
+</body>
+</html>

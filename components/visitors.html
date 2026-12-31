@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="origin">
+<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests; default-src 'none'; base-uri 'none'; script-src https://mapmyvisitors.com https://code.jquery.com 'unsafe-eval' 'unsafe-inline'; img-src https://mapmyvisitors.com data:; style-src 'unsafe-inline'; connect-src https://mapmyvisitors.com; form-action 'none'">
+<title>GWLab · MapMyVisitors</title>
+<style>html,body{background:#071622;color:#b1cbdb;margin:0;padding:0;overflow:hidden}#mapmyvisitors-widget{margin:auto!important;border:0!important}body{display:grid;justify-items:center}</style>
+</head><body>
+<script>
+if (self!==top) {
+ const widget=document.createElement('script')
+ widget.id='mapmyvisitors'
+ widget.src='https://mapmyvisitors.com/map.js?cl=46718a&w=300&t=tt&d=fDGXEKwkIjpXkmbF-qWHFQos-ka-wzQ5YHEnYx0vacI&co=071622&cmo=65dec2&cmn=ffb877&ct=a7cada'
+ widget.onerror=()=>parent.postMessage('map38-error','*')
+ const observer=new MutationObserver(()=>{
+   const link=document.getElementById('mapmyvisitors-widget')
+   if(!link)return
+   if(link.href.startsWith('http:'))link.href='https:'+link.href.slice(5)
+   if(link.target!=='_blank'){link.target='_blank';link.rel='noopener noreferrer'}
+   if(link.querySelector('svg path,.jvectormap-container,canvas')||link.querySelector('.mapmyvisitors-visitors')?.textContent.trim()){
+     parent.postMessage('map38-ready','*');observer.disconnect()
+   }
+ })
+ observer.observe(document.body,{childList:true,subtree:true,characterData:true})
+ document.body.append(widget)
+}
+</script>
+</body></html>
