@@ -9,7 +9,7 @@
 <script src="../locale/runtime.js"></script><script src="../locale/public-en.js"></script><link rel="stylesheet" href="../locale/ui.css"><link rel="stylesheet" href="../components/sitebar.css"><link rel="stylesheet" href="../components/lab30.css"><script defer src="../components/catalog30.js"></script><script defer src="../components/sitebar.js"></script><link rel="stylesheet" href="../components/studio31.css"><link rel="stylesheet" href="../components/footer38.css"><script type="module" src="../components/footer38.mjs"></script></head>
 <body><div id="sitebar" data-page="events" data-base="../" translate="no">
  <div class="sb-inner">
-  <a href="../" class="sb-brand" aria-label="GWLab"><img src="../gw.svg" width="33" height="33" alt="">GWLab<span class="version38">v4.1</span></a>
+  <a href="../" class="sb-brand" aria-label="GWLab"><img src="../gw.svg" width="33" height="33" alt="">GWLab<span class="version38">v4.2</span></a>
   <button type="button" class="sb-mobile" aria-controls="sb-links" aria-expanded="false">
    <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16"/></svg>
    <span data-en="Menu">导航</span>
@@ -82,6 +82,9 @@
   <label><span data-en="Hann window">汉宁窗</span><select id="window">
    <option value="512">125 ms</option><option value="256">62.5 ms</option>
   </select></label>
+  <label><span data-en="Fit">拟合</span><select id="rank">
+   <option value="1" data-en="Fixed ellipse">固定椭圆偏振</option><option value="2" data-en="Both polarizations">双偏振</option>
+  </select></label>
   <label><span data-en="Ellipticity">椭圆率</span><select id="eps">
    <option>+1</option><option>+0.5</option><option>0</option><option>-0.5</option><option>-1</option>
   </select></label>
@@ -91,6 +94,7 @@
  <p role="status" id="loading" data-en="Checking strain and noise spectra…">正在校验实测应变和噪声谱…</p>
  <p role="alert" id="issue" hidden><span data-en="Unable to verify the data.">记录校验失败。</span> <button id="retry" data-en="Retry">重试</button></p>
  <div id="lab">
+  <p class="caption" id="rankNote"></p>
   <div class="pair">
    <section>
     <div class="row"><h2 id="heading"></h2><div class="modes">
@@ -125,7 +129,7 @@
     <div class="row"><h2 data-en="Residual check">残差检验</h2><output id="reference"></output></div>
     <div class="metrics">
      <div><span data-en="Coherent">相干功率</span><b id="power"></b></div>
-     <div><span data-en="Residual">残差功率</span><b id="residual"></b></div>
+     <div><span id="resLabel"></span><b id="residual"></b></div>
      <div><span data-en="Residual / earlier">残差比早期</span><b id="ratio"></b></div>
     </div>
     <table>
@@ -136,6 +140,29 @@
     <p class="caption" data-en="Both windows use the same response. The earlier interval may contain a signal. This ratio is a diagnostic, not a p-value.">两窗使用同一响应。早期窗也可能含信号。比值仅供比较，不能当作显著性。</p>
    </section>
   </div>
+  <section id="context">
+   <div class="row">
+    <h2 data-en="Residuals by frequency band">分频残差对照</h2>
+    <button id="bandsCSV" data-en="Bands CSV ↓" disabled>分频 CSV ↓</button>
+   </div>
+   <div class="contextGrid">
+    <div>
+     <table>
+      <thead><tr>
+       <th>Hz</th><th data-en="Early">早期</th><th data-en="Center">中心</th><th data-en="Late">晚期</th><th data-en="Ratio">比值</th>
+      </tr></thead>
+      <tbody id="bands"></tbody>
+     </table>
+     <p class="caption" data-en="Select a band to inspect its strongest central residual in the traces and time–frequency plot.">点击频段，在波形和时频图上定位中心段最强的残差单元。</p>
+    </div>
+    <div class="contextInfo">
+     <div class="row"><h3 data-en="Three equal intervals">三段等时长对照</h3><output>3 × 125 ms</output></div>
+     <p class="caption" id="intervals"></p>
+     <p class="caption" id="sensitivity"></p>
+     <p class="caption" data-en="Each entry is mean power per residual dimension. The ratio compares the center with the mean of the two controls. They may contain signal or glitches. Overlapping tiles cannot be counted as independent trials.">各列为每个残差维度的平均功率。比值取中心功率除以两侧均值。两侧也可能含信号或毛刺，重叠时频单元不能当作独立样本。</p>
+    </div>
+   </div>
+  </section>
   <div class="notes">
    <div><h3 data-en="Strain and calibration">数据与标定</h3><p class="caption" id="originNote"></p><div id="sources"></div></div>
    <div><h3 data-en="Polarization assumption">偏振假设</h3><p class="caption" id="pol"></p></div>
@@ -145,9 +172,11 @@
  <footer>
   <a href="https://gwosc.org/acknowledgement/" data-en="GWOSC data">GWOSC 数据</a>
   <a href="https://arxiv.org/abs/0802.3232" data-en="Coherent methods">相干分析</a>
+  <a href="https://arxiv.org/abs/gr-qc/0508042" data-en="Null streams">零流</a>
+  <a href="https://arxiv.org/abs/gr-qc/0702096" data-en="Response rank">响应秩</a>
   <a href="https://arxiv.org/abs/1908.11170" data-en="Detector noise">探测器噪声</a>
   <a href="https://pypi.org/project/lalsuite/7.26.4/" data-en="LALSuite geometry">LALSuite 台站几何</a>
-  <a href="https://github.com/iphysresearch/gwlab/blob/v4.1/static/events/coherent41.md" data-en="Methods and checks ↗">方法与核验 ↗</a>
+  <a href="https://github.com/iphysresearch/gwlab/blob/main/static/events/coherent41.md" data-en="Methods and checks ↗">方法与核验 ↗</a>
  </footer>
 </main>
 <script type="module" src="./coherent41.mjs"></script>

@@ -1,6 +1,6 @@
 {
   "schema": "gwlab.sources.v2",
-  "release": "v4.1",
+  "release": "v4.2",
   "sources": [
     {
       "id": "gwlab-v1.7",
@@ -732,11 +732,34 @@
       "method": "network/evolution34.md"
     },
     {
+      "id": "Kerr-42",
+      "path": "network/emri42-model.mjs",
+      "kind": "Eccentric, inclined Kerr harmonics",
+      "url": "https://arxiv.org/abs/0906.1420",
+      "sha256": "4b32ea90225a8517e93e7795317ad18464a2959be475e2d583d71d28faeaaffe",
+      "references": [
+        "https://doi.org/10.1103/PhysRev.136.B1224",
+        "https://doi.org/10.1103/PhysRev.131.435"
+      ],
+      "method": "network/emri42.md"
+    },
+    {
+      "id": "Sky-42",
+      "path": "network/sky41-model.mjs",
+      "kind": "Marginalized four-quadrature sky maps",
+      "url": "https://arxiv.org/abs/0907.2569",
+      "sha256": "6a268a9197ffe310875f8e8d38b0cce70334cccbbc9c553f92b3f358ad89cdb2",
+      "references": [
+        "https://arxiv.org/abs/2009.03476"
+      ],
+      "method": "network/sky42.md"
+    },
+    {
       "id": "Evolution-41",
       "path": "network/evolution41-model.mjs",
       "kind": "Binary evolution and moving arms",
       "url": "https://inspirehep.net/literature/1182086",
-      "sha256": "fc974cbdc83d7ec2d2a5e82e0922c779957fe17c8f19d68883414bb946a8cd00",
+      "sha256": "4b1928d2298deac4db79a14584b722fde15281f06d7019b3843804a555761379",
       "references": [
         "https://arxiv.org/abs/2109.13934",
         "https://arxiv.org/abs/0805.3337"
@@ -748,7 +771,7 @@
       "path": "network/sky41-model.mjs",
       "kind": "Conditional full-sky localization",
       "url": "https://doi.org/10.34133/2021/6014164",
-      "sha256": "acdf104e727b917a2fd11f2fa4d4f86f7b6bc05183180fc515ccf2a7a375cbd8",
+      "sha256": "6a268a9197ffe310875f8e8d38b0cce70334cccbbc9c553f92b3f358ad89cdb2",
       "references": [
         "https://arxiv.org/abs/2009.03476"
       ],
@@ -759,7 +782,7 @@
       "path": "events/coherent41-model.mjs",
       "kind": "Coherent projections of measured ground strain",
       "url": "https://arxiv.org/abs/0802.3232",
-      "sha256": "58164f4e7dd22f1f821cb385c5c2beff5952767ba948ca3687142eff876df5c0",
+      "sha256": "58beb762eef1adfc9491bb426acab3ab86853861e98bf3b544f9090ad51e94a7",
       "references": [
         "https://arxiv.org/abs/1908.11170",
         "https://gwosc.org/GWTC-3/"

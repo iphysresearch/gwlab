@@ -1,5 +1,5 @@
 {
-  "version": "v4.1",
+  "version": "v4.2",
   "visibility": "public",
   "build": "static",
   "compiler": "esbuild 0.28.2",
@@ -32,6 +32,7 @@
     "network/challenge37-model.mjs",
     "network/challenge37-panel.mjs",
     "network/challenge37-worker.mjs",
+    "network/emri42-model.mjs",
     "network/evolution41-model.mjs",
     "network/fit38-model.mjs",
     "network/fit38-panel.mjs",
@@ -87,7 +88,7 @@
     "network/voyage41.css",
     "network/voyage41.mjs"
   ],
-  "inputBytes": 587972,
-  "outputBytes": 483549,
+  "inputBytes": 630135,
+  "outputBytes": 515460,
   "notes": "Local computation. Browser assets are downloadable. Private build tools and study recipes are excluded."
 }

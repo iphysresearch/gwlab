@@ -11,7 +11,7 @@
 <script src="../locale/runtime.js"></script><script src="../locale/public-en.js"></script><link rel="stylesheet" href="../locale/ui.css"><link rel="stylesheet" href="../components/sitebar.css"><link rel="stylesheet" href="../components/lab30.css"><script defer src="../components/catalog30.js"></script><script defer src="../components/sitebar.js"></script><link rel="stylesheet" href="../components/studio31.css"><link rel="stylesheet" href="../components/footer38.css"><script type="module" src="../components/footer38.mjs"></script></head>
 <body><div id="sitebar" data-page="network" data-base="../" translate="no">
  <div class="sb-inner">
-  <a href="../" class="sb-brand" aria-label="GWLab"><img src="../gw.svg" width="33" height="33" alt="">GWLab<span class="version38">v4.1</span></a>
+  <a href="../" class="sb-brand" aria-label="GWLab"><img src="../gw.svg" width="33" height="33" alt="">GWLab<span class="version38">v4.2</span></a>
   <button type="button" class="sb-mobile" aria-controls="sb-links" aria-expanded="false">
    <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16"/></svg>
    <span data-en="Menu">导航</span>
@@ -89,6 +89,22 @@
    <label><input type="checkbox" id="foreground"><span data-en="Foreground fit">混淆前景拟合</span></label>
   </div>
  </div>
+ <div id="kerrPanel" hidden>
+  <label><span data-en="Orbit">轨道</span> <select id="orbitKind">
+    <option value="generic" data-en="Inclined · eccentric">倾斜偏心</option>
+    <option value="bhpt" data-en="BHPT · reference orbit">微扰通量 · 参考轨道</option>
+    <option value="equatorial" data-en="Circular · equatorial">圆赤道</option>
+  </select></label>
+  <span id="bhptInputs" hidden>χ 0.7　p₀ / M 13　e₀ 0.25　x₀ +0.7</span>
+  <div id="elements">
+   <label><span data-en="Spin χ">自旋 χ</span><input type="number" id="spin" step=".01" min=".1" max=".95" value=".7"></label>
+   <label><span data-en="p₀ / M">半通径 p₀ / M</span><input type="number" id="p0" step=".1" min="13" max="18" value="13"></label>
+   <label><span data-en="Eccentricity e₀">偏心率 e₀</span><input type="number" id="e0" step=".01" min=".05" max=".45" value=".25"></label>
+   <label><span data-en="Inclination |x|">倾角参数 |x|</span><input type="number" id="x0" step=".01" min=".2" max=".95" value=".7"></label>
+   <select id="sense" aria-label="Orbit direction / 轨道方向"><option value="1" data-en="Prograde">顺行</option><option value="-1" data-en="Retrograde">逆行</option></select>
+  </div>
+  <button id="follow" data-en="Follow the orbit">跟随小天体</button>
+ </div>
  <div id="notice" role="status" aria-live="polite"></div>
  <div id="workspace">
   <div class="duo">
@@ -101,14 +117,26 @@
      <h2 data-en="All-sky localization">全天区定位</h2>
      <b id="area"></b><select id="precision" aria-label="Sky quadrature / 时刻分层"><option value="64" data-en="64 strata">64 层</option><option value="256" data-en="256 strata">256 层</option></select><button id="zoom" aria-pressed="false" data-en="Zoom in">局部放大</button>
     </div>
+    <div class="line infer">
+     <select id="skyKind" aria-label="Sky inference / 天区推断"><option value="marginal" data-en="Integrate 4 amplitudes">边缘化四个振幅分量</option><option value="fixed" data-en="Fixed amplitudes">固定振幅与相位</option></select>
+     <button id="footprint" disabled data-en="On globe ↗">天球查看 ↗</button>
+    </div>
     <div class="map">
      <canvas id="sky" role="img" aria-label="Sky likelihood / 天区似然"></canvas>
      <div id="loading"></div>
+    </div>
+    <div id="skyStats" hidden>
+     <div><small>50% · deg²</small><b id="half"></b></div>
+     <div id="fixedStats"><small data-en="Fixed 90% · deg²">固定 90% · deg²</small><b id="baseline"></b></div>
+     <div id="areaStats"><small data-en="Area ratio">面积比</small><b id="ratio"></b></div>
+     <div><small data-en="Grid change">网格加密变化</small><b id="gridError"></b></div>
     </div>
     <div class="line mapnote"><span id="condition" data-en="Fixed track · zero noise · finite grid">固定演化 · 零噪声 · 有限网格</span><span id="stamp"></span></div>
     <div id="candidate" aria-live="polite"></div>
    </section>
   </div>
+  <div class="line" id="geodesic" hidden><b id="orbitRead"></b><span id="tones"></span></div>
+  <output id="fluxDiff" hidden></output>
   <section class="timeline">
    <div class="line">
     <div class="group">
@@ -130,7 +158,8 @@
     <p id="tracknote"></p>
    </section>
    <section class="panel wave">
-    <div class="line"><h2 data-en="TDI · A and E">TDI · A 与 E</h2>
+    <div class="line"><h2 id="waveLabel">TDI · A/E</h2>
+     <button id="strain" hidden aria-pressed="false">h₊ / h×</button>
      <select id="channel" aria-label="Constellation / 星座"><option value="taiji" data-en="Taiji">太极</option><option value="lisa">LISA</option><option value="tianqin" data-en="TianQin">天琴</option></select>
     </div>
     <canvas id="trace" role="img" aria-label="A / E"></canvas><p id="traceNote"></p>
@@ -145,11 +174,13 @@
  </div>
  <footer>
   <div><b id="scenario"></b> <span id="explain"></span>
+   <p id="inferenceNote"></p>
    <p data-en="These are forecasts, including the J0651 example. Glyph sizes and camera travel are illustrative. The 90% sky area is conditional on the waveform, independent instrument noise and the adopted prior. It is not a measured posterior.">包括 J0651 在内均为模拟预报。星体大小和镜头移动仅作示意。90% 天区依赖给定波形、独立仪器噪声及所选先验，不能解释为实测后验。</p>
   </div>
-  <nav><a href="https://github.com/iphysresearch/gwlab/blob/v4.1/static/network/evolution41.md" data-en="Evolution models ↗">演化模型 ↗</a>
-   <a href="https://github.com/iphysresearch/gwlab/blob/v4.1/static/network/sky41.md" data-en="Sky inference ↗">天区推断 ↗</a>
-   <a href="https://github.com/iphysresearch/gwlab/blob/v4.1/static/network/voyage41.md" data-en="Views and timing ↗">视角与时钟 ↗</a>
+  <nav><a href="https://github.com/iphysresearch/gwlab/blob/main/static/network/emri42.md" data-en="Kerr orbits ↗">Kerr 轨道 ↗</a>
+   <a href="https://github.com/iphysresearch/gwlab/blob/main/static/network/evolution41.md" data-en="Evolution models ↗">演化模型 ↗</a>
+   <a href="https://github.com/iphysresearch/gwlab/blob/main/static/network/sky42.md" data-en="Sky inference ↗">天区推断 ↗</a>
+   <a href="https://github.com/iphysresearch/gwlab/blob/main/static/network/voyage41.md" data-en="Views and timing ↗">视角与时钟 ↗</a>
   </nav>
  </footer>
 </main>
