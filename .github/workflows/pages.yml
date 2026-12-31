@@ -34,7 +34,7 @@ jobs:
       fail-fast: false
       matrix:
         browser: [chromium, firefox]
-        shard: [0, 1]
+        shard: [0, 1, 2, 3]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -169,7 +169,10 @@ jobs:
               for model in inference36 global36 challenge36 selection36; do node "tests/$model-model.cjs"; done
               tests+=(inference36 global36 challenge36 selection36)
             fi
-            if [[ -f tests/release39.cjs ]]; then
+            if [[ -f tests/release40.cjs ]]; then
+              node tests/release40.cjs dist
+              tests+=(mission40 orbit40 stations40 switch40 validation39 fit39 joint39 evolution39 shell38 fit38 raw38 evolution38 calibration38 transband37 calibration37 challenge37 hierarchy37 inference36 global36 challenge36 selection36)
+            elif [[ -f tests/release39.cjs ]]; then
               node tests/release39.cjs dist
               tests+=(validation39 fit39 joint39 evolution39 shell38 fit38 raw38 evolution38 calibration38 transband37 calibration37 challenge37 hierarchy37 inference36 global36 challenge36 selection36)
             elif [[ -f tests/release38.cjs ]]; then
@@ -182,7 +185,7 @@ jobs:
             i=0
             for test in "${tests[@]}"; do
               i=$((i+1))
-              if (( i % 2 != ${{ matrix.shard }} )); then continue; fi
+              if (( i % 4 != ${{ matrix.shard }} )); then continue; fi
               if [[ "$BROWSER" == firefox ]]; then
                 xvfb-run -a node "tests/$test.cjs" "$site"
               else

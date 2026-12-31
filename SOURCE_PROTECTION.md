@@ -23,3 +23,9 @@ Public release assets exclude the private development archive and raw input file
 公开页面使用与 IPhysResearch 博客相同的 MapMyVisitors 统计标识。数字汇总两个站点的访问，不能解读为 GWLab 独立访客量。地图在隔离的文档中运行，向 MapMyVisitors 及其依赖站点请求资源，第三方会收到请求的 IP、浏览器等网络信息。统计页不会收到分析页面的查询参数、导入文件、原始波形或后验数据。点击页脚的眼睛图标可保存本机偏好。自动化测试和本地预览默认不计入访问。
 
 The public site shares its [MapMyVisitors](https://mapmyvisitors.com/) counter with the IPhysResearch blog. Counts cover both sites. A sandboxed subdocument loads the map and its dependencies, including jQuery. External services receive normal connection metadata such as IP address and user agent. The map has no access to the analysis DOM, local storage or input files. Use the eye icon in the footer to remember that preference for future visits. Blocking the service leaves the scientific experiments operational.
+
+## v4.0 静态发布 / Static release
+
+三座星座的预测和台站波形分析在浏览器中运行。公开包包含可下载的模型代码、数据与方法说明。私库单独保管构建源码和独立数值复算脚本。压缩只提高阅读成本，不能阻止下载、复制或重新托管。旧的公开提交仍可获取。
+
+The mission forecast and station comparison run in the browser. Their packaged code, inputs and method notes are downloadable. Build sources and independent numerical checks stay in the private repository. Minification cannot block copying, cloning the distribution or rehosting it. Earlier public revisions remain accessible.

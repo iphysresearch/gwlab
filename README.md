@@ -124,6 +124,12 @@
 
 GWLab 是一个在浏览器中运行的引力波虚拟实验室。可以从太阳系进入太极星座，沿一条双向激光链路走进可移动光学组件（MOSA），也可以从 GW150914 的双站观测回看双黑洞并合。
 
+### v4.0 在同一条时间轴上比较探测器
+
+- [太极、LISA 与天琴](https://iphysresearch.github.io/gwlab/network/mission40.html)　选一个双星，拖动四年时间轴。对照星座轨道和 A/E 通道，切换观测计划，看累计信噪比和局部 90% 定位面积怎样变化。[模型假设](static/network/mission40.md) · [三维坐标](static/network/orbit40.md)
+- [地面多台站](https://iphysresearch.github.io/gwlab/events/stations40.html)　从 GW170814 开始，在 25 个真实事件中比较双站和三站到时。调整时间窗，检查对齐后的波形和残差。[数据与方法](static/events/stations40.md)
+- 空间观测采用模拟波源和 Fisher 预测。地面波形一致性仅用于探索公开应变。Global Fit 维持 v3.9 版本。
+
 ### v3.9 频带泄漏与长期观测
 
 - [连续变维拟合](https://iphysresearch.github.io/gwlab/network/challenge.html#fit39) 让每个双星同时作用于所有选中频带。每带上限可设至 8，联合估计噪声与混淆前景。
@@ -214,6 +220,12 @@ GWLab 是一个在浏览器中运行的引力波虚拟实验室。可以从太�
 
 GWLab is a browser-based gravitational-wave laboratory. Follow a wavefront from a solar-system view into the Taiji constellation and its movable optical sub-assembly (MOSA), or compare the two detectors that observed GW150914.
 
+### v4.0 One clock across the network
+
+- [Taiji, LISA and TianQin](https://iphysresearch.github.io/gwlab/network/mission40.html) · Follow a binary over four years. Compare orbits and A/E channels, change the observing schedule and inspect cumulative SNR and local 90% sky area. [Forecast model](static/network/mission40.md) · [3D coordinates](static/network/orbit40.md)
+- [Ground network](https://iphysresearch.github.io/gwlab/events/stations40.html) · Start with GW170814 and compare arrival times across 25 public events. Vary the window to check the alignment and residuals. [Data and methods](static/events/stations40.md)
+- The space experiment uses simulated binaries and local Fisher estimates. The ground experiment is an exploratory strain comparison. Global Fit stays at v3.9.
+
 ### v3.9 Leakage and long observations
 
 - [Continuous Global Fit](https://iphysresearch.github.io/gwlab/network/challenge.html#fit39) models each source in all selected windows with a configurable cap of eight per band. It fits instrumental and foreground powers jointly.
@@ -296,11 +308,11 @@ Browse 43 experiments in five categories in the [workspace](https://iphysresearc
 
 在论文、课程或演示中使用本站时，请注明 GWLab、网址和实际访问日期。引用特定实验结果时，请同时记录实验链接、参数及使用的[版本](https://github.com/iphysresearch/gwlab/tags)或提交 SHA。
 
-> GWLab（2026）。《引力波探测虚拟实验室》v3.9 [在线软件]。https://iphysresearch.github.io/gwlab/ （访问日期 YYYY-MM-DD）。
+> GWLab（2027）。《引力波探测虚拟实验室》v4.0 [在线软件]。https://iphysresearch.github.io/gwlab/ （访问日期 YYYY-MM-DD）。
 
 When using GWLab in a paper, course or presentation, include the site URL and your access date. For a specific result, also record the experiment link, settings and [release tag](https://github.com/iphysresearch/gwlab/tags) or commit SHA.
 
-> GWLab (2026). *Gravitational-Wave Virtual Lab* v3.9 [Web application]. https://iphysresearch.github.io/gwlab/ (accessed YYYY-MM-DD).
+> GWLab (2027). *Gravitational-Wave Virtual Lab* v4.0 [Web application]. https://iphysresearch.github.io/gwlab/ (accessed YYYY-MM-DD).
 
 **BibTeX** · [CITATION.cff](CITATION.cff)
 
