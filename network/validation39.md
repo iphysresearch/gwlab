@@ -13,6 +13,8 @@ Two neighboring 17-bin windows near 3 mHz are separated by 21 Fourier spacings. 
 |256|111/128|72/128|3/128|17/24|
 |1024|109/128|81/128|11/128|16/24|
 
+In the CSV, the minimum band-1 offset is in Fourier bins (3.0517578125 μHz per bin). An empty band is encoded as zero, with true_band1_empty set to 1 in 48 of the 128 trials. The same empty-band convention is applied to posterior draws. The instrument and additional band powers are relative to the nominal instrument noise power.
+
 The diagonal is the reference for independent posterior draws under the full prior. Serial dependence, missed modes and finite sample sizes can all distort ranks. Pointwise 95% Wilson intervals describe trial variability only. Diagnostic pass requires both rank-normalized and folded split R-hat at most 1.01 and bulk ESS at least 100. An undefined constant chain is inconclusive. The count histograms compare two sampling budgets. The ten-bin rank histogram reports trial counts on [0,1]. The preset study ends here. Longer chains improve mode recovery in aggregate, while count coverage remains low in crowded bands. No claim of calibration on real observations follows.
 
 [Simulation-based calibration, Talts et al.](https://arxiv.org/abs/1804.06788) · [Rank diagnostics, Vehtari et al.](https://arxiv.org/abs/1903.08008) · [Wilson score intervals](https://doi.org/10.1080/01621459.1927.10502953)

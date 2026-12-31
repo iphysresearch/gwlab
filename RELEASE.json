@@ -5,7 +5,7 @@
   "entrypoint": "index.html",
   "manifest": {
     "path": "MANIFEST.sha256",
-    "sha256": "62b1f021cb082f9c1398c874347c64902e9b9b58cc5671e06fa8fa424d29dc5e"
+    "sha256": "cc288889bb305c81441c61df90339181171ad5a55d326fca131817067c778ec3"
   },
   "revision": "gwlab-v3.9",
   "api_modes": [
@@ -14,7 +14,7 @@
   "files": [
     {
       "path": "DISTRIBUTION.json",
-      "sha256": "9b1c57bde8ea43e263796813a2db5f332d2a3b139484435429222b1ed8cddd98",
+      "sha256": "3dd6c93f120bbd6f31f44c092d6ef77a9f2063194df0bb40605c7c7a6896b5da",
       "bytes": 2216
     },
     {
@@ -2444,8 +2444,8 @@
     },
     {
       "path": "network/validation39-model.mjs",
-      "sha256": "0ee496cdf35aebf61c58732d0e9723a65921b2f290cd544542f01b4f53f3404d",
-      "bytes": 2606
+      "sha256": "0ff386a0a4dec3c3fcf767c99c8c8c0a32248644dd09c16788e2aab2c8f885c4",
+      "bytes": 2687
     },
     {
       "path": "network/validation39.css",
@@ -2454,8 +2454,8 @@
     },
     {
       "path": "network/validation39.html",
-      "sha256": "70138779a85fad1d03e09c03e7804c76c429b9be73d419ce86cae06624205793",
-      "bytes": 9041
+      "sha256": "994689020eeecb727e3a554bfd8e8ec44799e3a8e724687d3ccd12e1a9bac911",
+      "bytes": 9081
     },
     {
       "path": "network/validation39.json",
@@ -2464,13 +2464,13 @@
     },
     {
       "path": "network/validation39.md",
-      "sha256": "586b75dc4426d0ea96f0fea5cedc03206a2b0b3dd9804dcad8be220e8825b012",
-      "bytes": 3027
+      "sha256": "e792d7bc9a0019df5e70a244d048011144b0a4897b5356a2c5bd5f4cc16923db",
+      "bytes": 3360
     },
     {
       "path": "network/validation39.mjs",
-      "sha256": "646fcd53bb995399e3b119dfb5c99da03c56e5df05511968a327488601499c01",
-      "bytes": 6127
+      "sha256": "55a29c8cff51ee235dfd81b528ba44d6fdfd590efd361699792e0bc085992fab",
+      "bytes": 7137
     },
     {
       "path": "network/worker.mjs",
@@ -2524,7 +2524,7 @@
     },
     {
       "path": "sources/SOURCES.json",
-      "sha256": "ec7624c5dc0b1cd059cbffa8446a7e4b59aef15604c60256dd4bca67c6ef2b2b",
+      "sha256": "d3d18d616eef2cfd9e175dbdf0a8ce391e6d7edb5e639a12418cb3a1c865992e",
       "bytes": 54009
     },
     {
@@ -2625,5 +2625,5 @@
   "sources": [
     "sources/SOURCES.json"
   ],
-  "total_bytes": 151167593
+  "total_bytes": 151169057
 }

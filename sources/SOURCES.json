@@ -787,7 +787,7 @@
       "path": "network/validation39-model.mjs",
       "kind": "Paired prior simulations and chain diagnostics",
       "url": "https://arxiv.org/abs/1804.06788",
-      "sha256": "0ee496cdf35aebf61c58732d0e9723a65921b2f290cd544542f01b4f53f3404d",
+      "sha256": "0ff386a0a4dec3c3fcf767c99c8c8c0a32248644dd09c16788e2aab2c8f885c4",
       "references": [
         "https://arxiv.org/abs/1903.08008",
         "https://doi.org/10.1080/01621459.1927.10502953"

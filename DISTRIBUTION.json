@@ -66,7 +66,7 @@
     "network/validation39.css",
     "network/validation39.mjs"
   ],
-  "inputBytes": 403858,
-  "outputBytes": 334210,
+  "inputBytes": 404988,
+  "outputBytes": 335301,
   "notes": "Local computation. Browser assets are downloadable. Private build tools and study recipes are excluded."
 }
