@@ -30,6 +30,13 @@ const near=(x,y,t=1e-5)=>assert(Math.abs(x-y)<t*Math.max(1,Math.abs(y)),x+' vs '
    const a=report.original=await ready()
    assert.equal(a.backend,'worker')
    near(+a.area,10.49117,.003);near(+a.fisher,9.65240585)
+   // Exercise a transient collapsed canvas on reflow, without refitting the data.
+   await el('sky').evaluate(c=>c.style.width='0px')
+   await el('gw-language').click()
+   await el('sky').evaluate(c=>c.style.width='')
+   await p.waitForFunction(()=>document.querySelector('#sky').width>100)
+   await el('gw-language').click()
+   assert.equal((await ready()).area,a.area)
    await shot('bayes-zh')
    const [d]=await Promise.all([p.waitForEvent('download'),el('download').click()])
    const csv=fs.readFileSync(await d.path(),'utf8')
