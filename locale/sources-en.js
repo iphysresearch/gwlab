@@ -1,4 +1,5 @@
 window.GWEnglish.add({
+ "四类波源的长期观测":"Evolving binaries over four years", "演化与响应":"Evolution and response", "条件天区":"Conditional sky map", "相干网络重建":"Coherent reconstruction", "观测与残差检验":"Observations and residual tests",
  "四年联合观测":"Four years of joint observations", "轨道与定位投影":"Orbits and sky projection", "多台站到时与残差":"Multi-detector delays and residuals", "模型与观测计划":"Model and observing schedule", "实测数据与方法":"Strain data and methods",
  '连续变维源表':'Continuous transdimensional catalog',
  '同时计算各频带的信号泄漏和混淆前景。':'Model leakage and confusion across the selected bands.',

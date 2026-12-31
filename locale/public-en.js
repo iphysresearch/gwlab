@@ -1,4 +1,5 @@
 window.GWEnglish.add({
+ "四类波源联测":"Four source families", "多台站相干重建":"Coherent reconstruction",
  "三座星座联测":"Space network", "地面多台站":"Ground network",
  '研究博客':'Research blog',
  '多频带联合拟合':'Multi-band inference',

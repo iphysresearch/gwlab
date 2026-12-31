@@ -1,0 +1,171 @@
+<!doctype html>
+<html data-gw-page="network" lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#06131f">
+<title>演化波源联合观测 · GWLab</title>
+<link rel="icon" href="../gw.svg">
+<link rel="stylesheet" href="./orbit40.css">
+<link rel="stylesheet" href="./voyage41.css">
+<script src="../locale/runtime.js"></script><script src="../locale/public-en.js"></script><link rel="stylesheet" href="../locale/ui.css"><link rel="stylesheet" href="../components/sitebar.css"><link rel="stylesheet" href="../components/lab30.css"><script defer src="../components/catalog30.js"></script><script defer src="../components/sitebar.js"></script><link rel="stylesheet" href="../components/studio31.css"><link rel="stylesheet" href="../components/footer38.css"><script type="module" src="../components/footer38.mjs"></script></head>
+<body><div id="sitebar" data-page="network" data-base="../" translate="no">
+ <div class="sb-inner">
+  <a href="../" class="sb-brand" aria-label="GWLab"><img src="../gw.svg" width="33" height="33" alt="">GWLab<span class="version38">v4.1</span></a>
+  <button type="button" class="sb-mobile" aria-controls="sb-links" aria-expanded="false">
+   <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16"/></svg>
+   <span data-en="Menu">导航</span>
+  </button>
+  <div role="navigation" aria-label="GWLab" id="sb-links">
+   <a href="../lab/" data-route29="labdir" data-en="Workspace">实验工作区</a>
+   <a href="../workspace.html#solar" data-route29="solar" data-en="3D scenes">三维场景</a>
+   <a href="../network/" data-route29="network">
+    <svg viewBox="0 0 22 22" width="19" height="19" aria-hidden="true"><path d="m5 14 5-9m2 0 5 9M6 16h10"/><circle cx="11" cy="4" r="2"/><circle cx="4" cy="16" r="2"/><circle cx="18" cy="16" r="2"/></svg>
+    <span data-en="Space network">空间联合观测</span>
+   </a>
+   <a href="../events/" data-route29="events">
+    <svg viewBox="0 0 22 22" width="19" height="19" aria-hidden="true"><path d="M1 11h2.5l1-2 2 5 2-8 2.5 12 2.5-15 2.5 12 1.5-6 1 2H21"/></svg>
+    <span data-en="Ground events">地面事件</span>
+   </a>
+   <a href="../nr/" data-route29="nr" data-en="NR archive">NR 归档</a>
+   <a href="../sources/" data-route29="sources" data-en="Sources">数据与文献</a>
+   <button type="button" id="sb-tools" aria-expanded="false" aria-controls="sb-panel">
+    <span data-en="Lab tools">实验工具</span>
+    <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
+   </button>
+   <div id="sb-panel">
+    <div role="group" aria-labelledby="sb-space">
+     <strong id="sb-space" data-en="Space interferometry">空间干涉测量</strong>
+     <a href="../tdi/" data-route29="tdi" data-en="Taiji TDI">太极 TDI</a>
+     <a href="../tdi/instrument.html" data-route29="instrument" data-en="Instrument readouts">仪器读出</a>
+     <a href="../emri/?preset=kerr" data-route29="emri" data-en="Equatorial EMRIs">赤道 EMRI</a>
+     <a href="../emri/inclined.html" data-route29="inclined" data-en="Inclined EMRIs">倾斜 EMRI</a>
+    </div>
+    <div role="group" aria-labelledby="sb-data">
+     <strong id="sb-data" data-en="Data analysis">数据分析</strong>
+     <a href="../workspace.html#gw150914" data-route29="gw150914" data-en="GW150914 strain">GW150914 实测</a>
+     <a href="../workspace.html#discovery" data-route29="discovery" data-en="Signal detection">信号发现</a>
+     <a href="../workspace.html#inference" data-route29="inference" data-en="Inference">科学推断</a>
+     <a href="../workspace.html#teach" data-route29="teach" data-en="Event studies">事件研究</a>
+    </div>
+    <div role="group" aria-labelledby="sb-detectors">
+     <strong id="sb-detectors" data-en="Detectors &amp; tours">探测器与漫游</strong>
+     <a href="../workspace.html#space" data-route29="space" data-en="Taiji constellation">太极星座</a>
+     <a href="../workspace.html#ground" data-route29="ground" data-en="Ground detectors">地基探测</a>
+     <a href="../workspace.html#joint" data-route29="joint" data-en="Ground &amp; space">地空联测</a>
+     <a href="../workspace.html#chain" data-route29="chain" data-en="Measurement chain">测量链与噪声</a>
+    </div>
+   </div>
+  </div>
+  <button type="button" id="sb-search" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k" aria-label="查找实验">
+   <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><circle cx="8" cy="8" r="5.7"/><path d="m12.5 12.5 5 5"/></svg>
+  </button>
+  <span class="sb-slot"></span>
+ </div>
+</div>
+
+<main id="v41" data-state="loading" translate="no">
+ <header class="line">
+  <h1 data-en="Evolving sources">演化波源联合观测</h1>
+  <nav class="group">
+   <a href="./mission40.html" data-en="Monochromatic model">单色对照</a>
+   <a href="../events/coherent41.html" data-en="Ground network ↗">地面相干重建 ↗</a>
+   <button id="reset" data-en="Reset">复位</button><button id="save" data-en="Export JSON ↓" disabled>导出 JSON ↓</button>
+  </nav>
+ </header>
+ <div id="sources" class="sourceTabs" role="group" aria-label="Source / 波源">
+  <button data-id="gb"><b data-en="Verification binary">银河系验证双星</b><small>J0651</small></button>
+  <button data-id="mbhb"><b data-en="Massive black holes">超大质量双黑洞</b><small>MBHB</small></button>
+  <button data-id="emri"><b data-en="Extreme mass ratio">极端质量比旋近</b><small>EMRI</small></button>
+  <button data-id="sbbh"><b data-en="Multiband binary">多频带恒星级双黑洞</b><small data-en="Space → Ground">空间 → 地面</small></button>
+ </div>
+ <div class="line config">
+  <span id="params"></span>
+  <div class="group">
+   <label><span data-en="Span">观测期</span> <select id="years">
+    <option value="1" data-en="1 yr">1 年</option><option value="2" data-en="2 yr">2 年</option><option value="3" data-en="3 yr">3 年</option><option value="4" selected data-en="4 yr">4 年</option>
+   </select></label>
+   <label><input type="checkbox" id="season" checked><span data-en="TianQin alternate quarters">天琴隔季观测</span></label>
+   <label><input type="checkbox" id="foreground"><span data-en="Foreground fit">混淆前景拟合</span></label>
+  </div>
+ </div>
+ <div id="notice" role="status" aria-live="polite"></div>
+ <div id="workspace">
+  <div class="duo">
+   <section class="view">
+    <div id="m40Orbit"></div>
+    <div class="line caption"><b id="stage"></b><span id="distance"></span></div>
+   </section>
+   <section class="sky panel">
+    <div class="line">
+     <h2 data-en="All-sky localization">全天区定位</h2>
+     <b id="area"></b><select id="precision" aria-label="Sky quadrature / 时刻分层"><option value="64" data-en="64 strata">64 层</option><option value="256" data-en="256 strata">256 层</option></select><button id="zoom" aria-pressed="false" data-en="Zoom in">局部放大</button>
+    </div>
+    <div class="map">
+     <canvas id="sky" role="img" aria-label="Sky likelihood / 天区似然"></canvas>
+     <div id="loading"></div>
+    </div>
+    <div class="line mapnote"><span id="condition" data-en="Fixed track · zero noise · finite grid">固定演化 · 零噪声 · 有限网格</span><span id="stamp"></span></div>
+    <div id="candidate" aria-live="polite"></div>
+   </section>
+  </div>
+  <section class="timeline">
+   <div class="line">
+    <div class="group">
+     <button id="play" aria-pressed="false" class="accent" data-en="Play">播放</button>
+     <select id="speed" aria-label="Playback / 播放速度"><option value="80" data-en="80 s / span">80 秒全程</option><option value="30" selected data-en="30 s / span">30 秒全程</option><option value="10" data-en="10 s / span">10 秒全程</option><option value="orbit" data-en="Slow phase">慢看相位</option></select>
+     <label><span data-en="Day">第几天</span><input id="day" type="number" value="730.5" step="any" min="0" max="1461"></label>
+    </div>
+    <div class="group" id="marks"></div>
+   </div>
+   <input id="time" type="range" min="0" max="1" step="any" aria-label="Elapsed time / 观测历时">
+   <div class="line"><output id="stamp2"></output><b id="frequency"></b><span id="snr"></span></div>
+  </section>
+  <div class="lower">
+   <section class="panel curve">
+    <div class="line"><h2 data-en="Evolution">波源演化</h2>
+     <select id="metric" aria-label="Curve / 演化曲线"><option value="freq" data-en="Frequency">引力波频率</option><option value="snr" data-en="Cumulative SNR">累计信噪比</option><option value="amplitude" data-en="Amplitude">应变振幅</option></select>
+    </div>
+    <canvas id="track" role="img" tabindex="0" aria-label="Evolution / 演化"></canvas>
+    <p id="tracknote"></p>
+   </section>
+   <section class="panel wave">
+    <div class="line"><h2 data-en="TDI · A and E">TDI · A 与 E</h2>
+     <select id="channel" aria-label="Constellation / 星座"><option value="taiji" data-en="Taiji">太极</option><option value="lisa">LISA</option><option value="tianqin" data-en="TianQin">天琴</option></select>
+    </div>
+    <canvas id="trace" role="img" aria-label="A / E"></canvas><p id="traceNote"></p>
+   </section>
+   <section class="panel plan">
+    <div class="line"><h2 data-en="Observing plan">观测方案</h2><button id="all" data-en="All three">全选三星座</button></div>
+    <div class="columns hint"><span data-en="Use / duty">启用 / 占空比</span><span data-en="Live days">有效天数</span><span>SNR</span></div>
+    <div id="detectors"></div>
+    <p data-en="The plan applies from day zero. The map updates at the stamped epoch.">方案从第 0 天起生效。天区图按标注时刻更新。</p>
+   </section>
+  </div>
+ </div>
+ <footer>
+  <div><b id="scenario"></b> <span id="explain"></span>
+   <p data-en="These are forecasts, including the J0651 example. Glyph sizes and camera travel are illustrative. The 90% sky area is conditional on the waveform, independent instrument noise and the adopted prior. It is not a measured posterior.">包括 J0651 在内均为模拟预报。星体大小和镜头移动仅作示意。90% 天区依赖给定波形、独立仪器噪声及所选先验，不能解释为实测后验。</p>
+  </div>
+  <nav><a href="https://github.com/iphysresearch/gwlab/blob/v4.1/static/network/evolution41.md" data-en="Evolution models ↗">演化模型 ↗</a>
+   <a href="https://github.com/iphysresearch/gwlab/blob/v4.1/static/network/sky41.md" data-en="Sky inference ↗">天区推断 ↗</a>
+   <a href="https://github.com/iphysresearch/gwlab/blob/v4.1/static/network/voyage41.md" data-en="Views and timing ↗">视角与时钟 ↗</a>
+  </nav>
+ </footer>
+</main>
+<script type="module" src="./voyage41.mjs"></script>
+<div id="foot38" role="contentinfo" translate="no" data-state="idle">
+ <div class="f38-inner">
+  <div class="f38-caption">
+   <div class="f38-title"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 6.5q7 2.5 14 0M5 17.5q7-2.5 14 0"/></svg><span data-en="Visitors around the world">全球访客</span>
+    <button type="button" id="f38-switch" aria-controls="f38-map" aria-label="显示地图" aria-expanded="false">
+     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12q10-15 20 0-10 15-20 0Z"/><circle cx="12" cy="12" r="3"/><path class="f38-slash" d="M3 3l18 18"/></svg>
+    </button>
+   </div>
+   <div class="f38-by">MapMyVisitors <span>·</span> IPhysResearch</div>
+  </div>
+  <div id="f38-map" aria-live="polite"></div>
+ </div>
+</div>
+</body>
+</html>

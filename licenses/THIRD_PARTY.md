@@ -106,6 +106,10 @@ See [Drasco and Hughes](https://arxiv.org/abs/gr-qc/0509101) for the generic-orb
 
 [Phase checks](../emri/phase31.json) used [KerrGeoPy](https://github.com/BlackHolePerturbationToolkit/KerrGeoPy) and pybhpt offline. The [workspace](../lab/) uses the same released GWOSC data and Triangle Simulator ephemeris as the detector experiments. Details and provenance are on the [sources page](../sources/).
 
+## GWLab v4.1
+
+Follow [evolving sources](network/voyage41.html) and inspect [coherent strain](events/coherent41.html). See [evolution](network/evolution41.md), [sky localization](network/sky41.md) and [coherence](events/coherent41.md) for model assumptions. Global Fit remains frozen.
+
 ## GWLab v4.0
 
 Follow one model binary with Taiji, LISA and TianQin in [Mission](network/mission40.html). Compare detector arrivals and waveform residuals with [public strain](events/stations40.html). See [forecast assumptions](network/mission40.md), [3D coordinates](network/orbit40.md) and [delay estimation](events/stations40.md). Global Fit remains at its v3.9 milestone.

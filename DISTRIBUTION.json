@@ -1,5 +1,5 @@
 {
-  "version": "v4.0",
+  "version": "v4.1",
   "visibility": "public",
   "build": "static",
   "compiler": "esbuild 0.28.2",
@@ -7,6 +7,9 @@
   "modules": [
     "components/footer38.css",
     "components/footer38.mjs",
+    "events/coherent41-model.mjs",
+    "events/coherent41.css",
+    "events/coherent41.mjs",
     "events/evolution38-model.mjs",
     "events/evolution38.css",
     "events/evolution38.mjs",
@@ -29,6 +32,7 @@
     "network/challenge37-model.mjs",
     "network/challenge37-panel.mjs",
     "network/challenge37-worker.mjs",
+    "network/evolution41-model.mjs",
     "network/fit38-model.mjs",
     "network/fit38-panel.mjs",
     "network/fit38-plots.mjs",
@@ -68,6 +72,8 @@
     "network/raw38-orbit.mjs",
     "network/raw38-panel.mjs",
     "network/refresh38-model.mjs",
+    "network/sky41-model.mjs",
+    "network/sky41.mjs",
     "network/transband-model.mjs",
     "network/transband-plots.mjs",
     "network/transband-worker.mjs",
@@ -75,9 +81,13 @@
     "network/transband.mjs",
     "network/validation39-model.mjs",
     "network/validation39.css",
-    "network/validation39.mjs"
+    "network/validation39.mjs",
+    "network/voyage41-view.mjs",
+    "network/voyage41-worker.mjs",
+    "network/voyage41.css",
+    "network/voyage41.mjs"
   ],
-  "inputBytes": 498675,
-  "outputBytes": 410694,
+  "inputBytes": 587972,
+  "outputBytes": 483549,
   "notes": "Local computation. Browser assets are downloadable. Private build tools and study recipes are excluded."
 }
