@@ -31,6 +31,9 @@ const [base,out]=process.argv.slice(2),engine=process.env.BROWSER||'chromium'
     if(out&&width>320)await page.screenshot({path:out+'/'+lang+width+'.png',fullPage:true})
    }
   }
+  await id('metric39').selectOption('6')
+  assert.match(await id('unit39').innerText(),/48\/128.*placeholder/)
+  await id('metric39').selectOption('0')
   await id('crowd39').check()
   assert.match(await id('coverage39').innerText(),/17\/24.*16\/24/)
   await id('mission39').selectOption('Taiji');await id('metric39').selectOption('6');await id('level39').selectOption('0.8')
@@ -41,6 +44,7 @@ const [base,out]=process.argv.slice(2),engine=process.env.BROWSER||'chromium'
   const waiting=page.waitForEvent('download')
   await id('save39').click()
   const dl=await waiting,body=fs.readFileSync(await dl.path(),'utf8')
+  assert.match(body,/true_fmin1_bins_zero_if_empty,true_band1_empty/)
   assert.equal(body.trim().split('\n').length,2*n+1)
   if(out)fs.writeFileSync(out+'/'+dl.suggestedFilename(),body)
   assert.deepEqual(log.errors,[])
