@@ -5,7 +5,7 @@
   "entrypoint": "index.html",
   "manifest": {
     "path": "MANIFEST.sha256",
-    "sha256": "68d96d4a057b01c13d183aebe36b212195e99f5e0a499a9b2d48d36f96419305"
+    "sha256": "02a3522273c9f1b36d650acab37d9e9ce964c1e568b9e04d3615ae59817686bf"
   },
   "revision": "gwlab-v3.8",
   "api_modes": [
@@ -14,7 +14,7 @@
   "files": [
     {
       "path": "DISTRIBUTION.json",
-      "sha256": "312fef271a7a1afa43735a0cfab9c7f9b4e838d04e4731f339a1161d773dbef8",
+      "sha256": "84c48d1c377e62651f79a2c8cdc00ff35d6c510dd94182c76a491ff375c4d428",
       "bytes": 1689
     },
     {
@@ -424,8 +424,8 @@
     },
     {
       "path": "events/evolution38.mjs",
-      "sha256": "3c112502549ce73e59fe0f2ca71703bc1c7fe0a9e16e943fbec0f462dc427838",
-      "bytes": 11060
+      "sha256": "2d5e283d74fa68f75f1bd0b780ce6c6a0c10188b1478b3bb8b690045539a4613",
+      "bytes": 11121
     },
     {
       "path": "events/gwtc3-model.mjs",
@@ -1339,8 +1339,8 @@
     },
     {
       "path": "index.html",
-      "sha256": "414af7c7f8cd8191c5240eaedb8cbddb579b892d9b9887837af3f9f4d51b3d3a",
-      "bytes": 27190
+      "sha256": "7c69acee75a9f2b985ae5d585ba2a46eb4ba996b564c418be7c8a3c71febfa3f",
+      "bytes": 27308
     },
     {
       "path": "lab/index.html",
@@ -1919,8 +1919,8 @@
     },
     {
       "path": "network/challenge.mjs",
-      "sha256": "820aa0fe0cf8ce1b2a252e1258c15a9f0dcfae3c6b1c26873b53067dab3d9ac6",
-      "bytes": 11239
+      "sha256": "1e3a7f3466326cb58645a27091d4b901091efbfbd8e40a1718fece71f965a0c8",
+      "bytes": 11291
     },
     {
       "path": "network/challenge37-model.mjs",
@@ -1984,8 +1984,8 @@
     },
     {
       "path": "network/fit38-panel.mjs",
-      "sha256": "0fc0f49ed560577deae42235f4db10700753e1527601f18251b0b34634fb6210",
-      "bytes": 19496
+      "sha256": "f1b8ef9bb9847862ecf0b5e3619c6562622a4f4bd522991e1af8d3b3f6e1da76",
+      "bytes": 19555
     },
     {
       "path": "network/fit38-plots.mjs",
@@ -2500,5 +2500,5 @@
   "sources": [
     "sources/SOURCES.json"
   ],
-  "total_bytes": 148721914
+  "total_bytes": 148722204
 }
