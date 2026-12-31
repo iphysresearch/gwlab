@@ -29,3 +29,8 @@ The public site shares its [MapMyVisitors](https://mapmyvisitors.com/) counter w
 三座星座的预测和台站波形分析在浏览器中运行。公开包包含可下载的模型代码、数据与方法说明。私库单独保管构建源码和独立数值复算脚本。压缩只提高阅读成本，不能阻止下载、复制或重新托管。旧的公开提交仍可获取。
 
 The mission forecast and station comparison run in the browser. Their packaged code, inputs and method notes are downloadable. Build sources and independent numerical checks stay in the private repository. Minification cannot block copying, cloning the distribution or rehosting it. Earlier public revisions remain accessible.
+
+## v4.1 发布范围 / Distribution scope
+
+波源演化、条件天区图和地面相干投影在客户端运行。发布包不含独立的 Python 复核程序。观测配置可保存在 URL 中，公开链接只应用于公开的预设参数。
+Waveform tracks, conditional sky scans and ground projections run on the client. Independent Python checks remain private. Shared URLs can contain the public preset and observing configuration.

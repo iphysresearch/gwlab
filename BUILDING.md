@@ -1,4 +1,4 @@
-# v4.0 公开发行版 / Public distribution
+# v4.1 公开发行版 / Public distribution
 
 使用完整 Git 克隆。浅克隆请先执行 `git fetch origin refs/heads/gh-pages:refs/remotes/origin/gh-pages`。执行 `python3 build.py --out dist` 后，程序从固定的静态提交恢复站点并校验文件。没有 Git 历史时，请从 [Releases](https://github.com/iphysresearch/gwlab/releases) 下载 Pages ZIP，解压后将其中的 gwlab 目录作为站点根目录。
 

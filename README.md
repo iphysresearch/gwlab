@@ -124,6 +124,12 @@
 
 GWLab 是一个在浏览器中运行的引力波虚拟实验室。可以从太阳系进入太极星座，沿一条双向激光链路走进可移动光学组件（MOSA），也可以从 GW150914 的双站观测回看双黑洞并合。
 
+### v4.1 从四年旋近到并合前的几秒
+
+- [演化波源联合观测](https://iphysresearch.github.io/gwlab/network/voyage41.html)　选择 J0651、超大质量双黑洞、圆赤道 Kerr EMRI 或多频带恒星级双黑洞，看太极、LISA 和天琴的响应。试试[并合前一天](https://iphysresearch.github.io/gwlab/network/voyage41.html?source=mbhb&day=1460)，再跳到振铃。
+- [相干网络重建](https://iphysresearch.github.io/gwlab/events/coherent41.html)　选择 25 个真实事件中的一个，改变试探方向，在同一时频单元比较输入、相干信号和残差。
+- [演化模型](static/network/evolution41.md) · [三维视角](static/network/voyage41.md) · [全天区定位](static/network/sky41.md) · [地面方法](static/events/coherent41.md)。空间天区固定波形与相位，采用零噪声注入。地面方向图是相干功率图。Global Fit 保持 v3.9。
+
 ### v4.0 在同一条时间轴上比较探测器
 
 - [太极、LISA 与天琴](https://iphysresearch.github.io/gwlab/network/mission40.html)　选一个双星，拖动四年时间轴。对照星座轨道和 A/E 通道，切换观测计划，看累计信噪比和局部 90% 定位面积怎样变化。[模型假设](static/network/mission40.md) · [三维坐标](static/network/orbit40.md)
@@ -220,6 +226,12 @@ GWLab 是一个在浏览器中运行的引力波虚拟实验室。可以从太�
 
 GWLab is a browser-based gravitational-wave laboratory. Follow a wavefront from a solar-system view into the Taiji constellation and its movable optical sub-assembly (MOSA), or compare the two detectors that observed GW150914.
 
+### v4.1 From four years of inspiral to the final seconds
+
+- [Evolving sources](https://iphysresearch.github.io/gwlab/network/voyage41.html) · Observe J0651, a massive black hole pair, a circular equatorial Kerr EMRI or a multiband stellar binary with Taiji, LISA and TianQin. Start [just before merger](https://iphysresearch.github.io/gwlab/network/voyage41.html?source=mbhb&day=1460) and jump to ringdown.
+- [Coherent reconstruction](https://iphysresearch.github.io/gwlab/events/coherent41.html) · Pick one of 25 public events. Change the trial direction and compare measured, projected and residual power in the same time–frequency tile.
+- [Tracks](static/network/evolution41.md) · [3D frames](static/network/voyage41.md) · [Sky method](static/network/sky41.md) · [Ground method](static/events/coherent41.md). Space localization conditions on a fixed waveform and phase in zero noise. The ground map shows coherent power. Global Fit remains at v3.9.
+
 ### v4.0 One clock across the network
 
 - [Taiji, LISA and TianQin](https://iphysresearch.github.io/gwlab/network/mission40.html) · Follow a binary over four years. Compare orbits and A/E channels, change the observing schedule and inspect cumulative SNR and local 90% sky area. [Forecast model](static/network/mission40.md) · [3D coordinates](static/network/orbit40.md)
@@ -308,11 +320,11 @@ Browse 43 experiments in five categories in the [workspace](https://iphysresearc
 
 在论文、课程或演示中使用本站时，请注明 GWLab、网址和实际访问日期。引用特定实验结果时，请同时记录实验链接、参数及使用的[版本](https://github.com/iphysresearch/gwlab/tags)或提交 SHA。
 
-> GWLab（2027）。《引力波探测虚拟实验室》v4.0 [在线软件]。https://iphysresearch.github.io/gwlab/ （访问日期 YYYY-MM-DD）。
+> GWLab（2027）。《引力波探测虚拟实验室》v4.1 [在线软件]。https://iphysresearch.github.io/gwlab/ （访问日期 YYYY-MM-DD）。
 
 When using GWLab in a paper, course or presentation, include the site URL and your access date. For a specific result, also record the experiment link, settings and [release tag](https://github.com/iphysresearch/gwlab/tags) or commit SHA.
 
-> GWLab (2027). *Gravitational-Wave Virtual Lab* v4.0 [Web application]. https://iphysresearch.github.io/gwlab/ (accessed YYYY-MM-DD).
+> GWLab (2027). *Gravitational-Wave Virtual Lab* v4.1 [Web application]. https://iphysresearch.github.io/gwlab/ (accessed YYYY-MM-DD).
 
 **BibTeX** · [CITATION.cff](CITATION.cff)
 

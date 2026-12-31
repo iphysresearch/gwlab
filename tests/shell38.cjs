@@ -26,7 +26,7 @@ const [base,out]=process.argv.slice(2),engine=process.env.BROWSER||'chromium'
   })
   await page.goto(new URL('?test=do-not-share',base).href)
   const ver=await page.evaluate(async()=> (await (await fetch('./RELEASE.json')).json()).version)
-  assert.equal(ver,'v4.0')
+  assert.equal(ver,'v4.1')
   const foot=at('foot38')
   assert.equal(await foot.locator('p').count(),0)
   assert.equal((await at('f38-switch').textContent()).trim(),'')
