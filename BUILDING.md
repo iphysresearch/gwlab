@@ -1,8 +1,8 @@
-# v4.1 公开发行版 / Public distribution
+# v4.2 公开发行版 / Public distribution
 
-使用完整 Git 克隆。浅克隆请先执行 `git fetch origin refs/heads/gh-pages:refs/remotes/origin/gh-pages`。执行 `python3 build.py --out dist` 后，程序从固定的静态提交恢复站点并校验文件。没有 Git 历史时，请从 [Releases](https://github.com/iphysresearch/gwlab/releases) 下载 Pages ZIP，解压后将其中的 gwlab 目录作为站点根目录。
+使用完整 Git 克隆。浅克隆请先执行 `git fetch origin refs/heads/gh-pages:refs/remotes/origin/gh-pages`。执行 `python3 build.py --out dist` 后，程序从固定的静态提交恢复站点并校验文件。小版本只更新 Pages。仅整数大版本创建公开 GitHub Release。请使用上面的命令还原当前静态站点。
 
-Use a full clone or fetch gh-pages as above. The build command restores the verified site at the commit in PAGES_BUILD.json. Without Git history, serve the gwlab directory from the Pages release ZIP. The v3.6 source snapshot is retained for reference. Changes to that historical tree do not rebuild the current release. See [distribution policy](SOURCE_PROTECTION.md).
+Use a full clone or fetch gh-pages as above. The build command restores the verified site at the commit in PAGES_BUILD.json. Only integer major versions get a public GitHub Release. Use the pinned Pages build for minor versions. The v3.6 source snapshot is retained for reference. Changes to that historical tree do not rebuild the current release. See [distribution policy](SOURCE_PROTECTION.md).
 
 ---
 

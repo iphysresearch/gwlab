@@ -124,6 +124,13 @@
 
 GWLab 是一个在浏览器中运行的引力波虚拟实验室。可以从太阳系进入太极星座，沿一条双向激光链路走进可移动光学组件（MOSA），也可以从 GW150914 的双站观测回看双黑洞并合。
 
+### v4.2 从偏心轨道到三座星座
+
+- [跟随 EMRI 轨道](https://iphysresearch.github.io/gwlab/network/voyage41.html?source=emri&day=775.25)。调整自旋、偏心率和轨道倾角，切换顺行与逆行，比较源端双偏振应变与太极、LISA、天琴的 A/E 读数。[微扰通量参考轨道](https://iphysresearch.github.io/gwlab/network/voyage41.html?source=emri&orbit=bhpt&day=1461) 仅适用于指定初值。
+- [比较 90% 天区](https://iphysresearch.github.io/gwlab/network/voyage41.html?source=mbhb&day=1460&sky=marginal)。对四个实振幅分量积分，保留相同的内禀演化。选择天球查看可放大可信区域。
+- [检验 GW170814 三站零流](https://iphysresearch.github.io/gwlab/events/coherent41.html?event=GW170814&rank=2)。在相同方向比较椭圆偏振与双偏振投影，检查早、中、晚三个窗口中的残差。
+- [轨道近似](static/network/emri42.md) · [天区推断](static/network/sky42.md) · [地面投影](static/events/coherent41.md)。Global Fit 维持 v3.9。
+
 ### v4.1 从四年旋近到并合前的几秒
 
 - [演化波源联合观测](https://iphysresearch.github.io/gwlab/network/voyage41.html)　选择 J0651、超大质量双黑洞、圆赤道 Kerr EMRI 或多频带恒星级双黑洞，看太极、LISA 和天琴的响应。试试[并合前一天](https://iphysresearch.github.io/gwlab/network/voyage41.html?source=mbhb&day=1460)，再跳到振铃。
@@ -226,6 +233,13 @@ GWLab 是一个在浏览器中运行的引力波虚拟实验室。可以从太�
 
 GWLab is a browser-based gravitational-wave laboratory. Follow a wavefront from a solar-system view into the Taiji constellation and its movable optical sub-assembly (MOSA), or compare the two detectors that observed GW150914.
 
+### v4.2 From an eccentric orbit to three constellations
+
+- [Track a Kerr EMRI](https://iphysresearch.github.io/gwlab/network/voyage41.html?source=emri&day=775.25). Switch from prograde to retrograde and compare the two source polarizations with A/E in Taiji, LISA and TianQin. The [perturbative reference](https://iphysresearch.github.io/gwlab/network/voyage41.html?source=emri&orbit=bhpt&day=1461) applies to one initial orbit.
+- [Compare 90% sky areas](https://iphysresearch.github.io/gwlab/network/voyage41.html?source=mbhb&day=1460&sky=marginal). Integrate four real amplitude quadratures at fixed intrinsic evolution. Inspect the region on the celestial sphere.
+- [Inspect GW170814](https://iphysresearch.github.io/gwlab/events/coherent41.html?event=GW170814&rank=2). Compare elliptical and two-polarization projections at a common direction. Inspect the null stream across three windows.
+- [Orbit model](static/network/emri42.md) · [Sky inference](static/network/sky42.md) · [Ground analysis](static/events/coherent41.md). Global Fit remains at v3.9.
+
 ### v4.1 From four years of inspiral to the final seconds
 
 - [Evolving sources](https://iphysresearch.github.io/gwlab/network/voyage41.html) · Observe J0651, a massive black hole pair, a circular equatorial Kerr EMRI or a multiband stellar binary with Taiji, LISA and TianQin. Start [just before merger](https://iphysresearch.github.io/gwlab/network/voyage41.html?source=mbhb&day=1460) and jump to ringdown.
@@ -320,11 +334,11 @@ Browse 43 experiments in five categories in the [workspace](https://iphysresearc
 
 在论文、课程或演示中使用本站时，请注明 GWLab、网址和实际访问日期。引用特定实验结果时，请同时记录实验链接、参数及使用的[版本](https://github.com/iphysresearch/gwlab/tags)或提交 SHA。
 
-> GWLab（2027）。《引力波探测虚拟实验室》v4.1 [在线软件]。https://iphysresearch.github.io/gwlab/ （访问日期 YYYY-MM-DD）。
+> GWLab（2027）。《引力波探测虚拟实验室》v4.2 [在线软件]。https://iphysresearch.github.io/gwlab/ （访问日期 YYYY-MM-DD）。
 
 When using GWLab in a paper, course or presentation, include the site URL and your access date. For a specific result, also record the experiment link, settings and [release tag](https://github.com/iphysresearch/gwlab/tags) or commit SHA.
 
-> GWLab (2027). *Gravitational-Wave Virtual Lab* v4.1 [Web application]. https://iphysresearch.github.io/gwlab/ (accessed YYYY-MM-DD).
+> GWLab (2027). *Gravitational-Wave Virtual Lab* v4.2 [Web application]. https://iphysresearch.github.io/gwlab/ (accessed YYYY-MM-DD).
 
 **BibTeX** · [CITATION.cff](CITATION.cff)
 

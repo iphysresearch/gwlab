@@ -1,0 +1,76 @@
+const engines=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs')
+const [base,out]=process.argv.slice(2),engine=process.env.BROWSER||'chromium'
+const report={engine,passed:false,errors:[],layouts:[]}
+;(async()=>{
+ const b=await engines[engine].launch(engine==='chromium'?{channel:process.env.CHROME_CHANNEL}:{})
+ try{
+  if(out)fs.mkdirSync(out,{recursive:true})
+  const p=await b.newPage({locale:'zh-CN',viewport:{width:1480,height:1040}})
+  p.setDefaultTimeout(90000)
+  p.on('pageerror',e=>report.errors.push(e.message))
+  const ready=()=>p.waitForSelector('#v41[data-state=ready][data-map=ready] #save:enabled')
+  const click=id=>p.locator('#'+id).click()
+  const shot=async id=>{if(out)await p.screenshot({path:out+'/'+id+'.png',fullPage:true})}
+  const dump=async tag=>{
+   await ready()
+   const [f]=await Promise.all([p.waitForEvent('download'),click('save')])
+   const data=JSON.parse(fs.readFileSync(await f.path()))
+   if(out&&tag)await f.saveAs(out+'/GWLab-'+tag+'.json')
+   await f.delete()
+   assert.equal(data.now.day,data.sky.day)
+   assert.equal(data.sky.snr,data.now.rows.network.snr)
+   assert.equal(data.polarizations.plus[48],data.source.plus)
+   assert.equal(data.source.modes.length,15)
+   return data
+  }
+  await p.goto(base.replace(/\/?$/,'/')+'network/voyage41.html?source=emri&day=775.25')
+  const x=await dump('kerr')
+  assert(x.sky.marginal&&x.sky.area50<x.sky.area&&x.sky.ratio>1&&x.sky.area<10)
+  assert.equal(x.wave.A[48],x.now.rows.taiji.A)
+  await click('strain')
+  assert.equal(await p.locator('#strain').getAttribute('aria-pressed'),'true')
+  await shot('kerr')
+  await click('footprint')
+  assert.equal(await p.locator('#m40Orbit').getAttribute('data-camera'),'sky')
+  assert(+await p.locator('canvas[data-mode=sky]').getAttribute('data-zoom')>2)
+  await p.waitForTimeout(300);await shot('region')
+  await p.selectOption('#skyKind','fixed')
+  const fixed=await dump()
+  assert(!fixed.sky.marginal)
+  assert(Math.abs(fixed.sky.area/x.sky.conditionalArea-1)<1e-6)
+  await click('follow');await p.waitForTimeout(700);await click('play')
+  const later=await dump()
+  assert(later.now.day>x.now.day&&later.source.cycles>x.source.cycles)
+  assert.notDeepEqual(later.source.xyz,x.source.xyz)
+  await p.locator('#p0').fill('17');await p.locator('#p0').press('Tab')
+  await p.selectOption('#sense','-1')
+  await p.locator('#x0').fill('0.45');await p.locator('#x0').press('Tab')
+  await p.selectOption('#skyKind','marginal')
+  await p.locator('#day').fill('775.25');await p.locator('#day').press('Enter')
+  const y=await dump('retro')
+  assert(y.now.day===775.25&&y.kerr.x===-.45&&y.kerr.p===17&&y.source.frequencies[2]<0)
+  await p.waitForTimeout(300);await p.reload()
+  const z=await dump()
+  assert.deepEqual(z.source,y.source)
+  await p.selectOption('#orbitKind','bhpt');await ready()
+  await p.locator('[data-jump=end]').click()
+  const ref=await dump('bhpt')
+  assert.equal(ref.kerr.flux,'bhpt')
+  assert.notEqual(ref.source.x,.7)
+  const drift=Number(await p.locator('#fluxDiff').getAttribute('data-cycles'))
+  assert(Math.abs(drift+139.352)<.01)
+  report.drift=drift
+  await shot('bhpt')
+  await p.selectOption('#orbitKind','generic');await ready()
+  await click('gw-language');await p.waitForTimeout(300)
+  for(const width of [1440,980,760,390,320]){
+   await p.setViewportSize({width,height:920});await p.waitForTimeout(95)
+   const err=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth)
+   report.layouts.push([width,err]);assert(err<=1)
+   assert(!/[一-龥]/.test(await p.locator('#v41').innerText()))
+   if(width===390)await shot('retro-mobile')
+  }
+  report.evidence={fixed:fixed.sky.area,marginal:x.sky.area,retro:y.now.rows.network.snr}
+  assert(!report.errors.length);report.passed=true
+ }finally{await b.close()}
+})().catch(e=>{report.errors.push(e.stack);process.exitCode=1}).finally(()=>console.log(JSON.stringify(report)))

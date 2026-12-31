@@ -64,7 +64,7 @@ const result={engine,passed:false,errors:[],epochs:[],layouts:[]}
   const e=await save('emri');assert.equal(e.source.spin,.7);assert(e.source.r>0)
   await click('gw-language');await layout('en',1440);await shot('en')
   for(const width of [320,390,768,1024]){await layout('en',width);if(width===390)await shot('mobile-en')}
-  await layout('en',1440);await jump('plunge');assert.equal(await attr('trace','live'),'false')
+  await layout('en',1440);await el('orbitKind').selectOption('equatorial');await ready();await jump('plunge');assert.equal(await attr('trace','live'),'false')
   await source('sbbh');await jump('gap');const gap=await save();assert(!gap.wave)
   await jump('tail');await jump('ground');const g=await save('sbbh')
   assert.equal(g.source.stage,'ground');assert(Math.abs(g.source.frequency-10)<1e-7)
