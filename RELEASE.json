@@ -5,7 +5,7 @@
   "entrypoint": "index.html",
   "manifest": {
     "path": "MANIFEST.sha256",
-    "sha256": "331d9bc75d61f91febae402e488acdfef5783ef01ecc59f3a31f76c163b0c109"
+    "sha256": "b39e7734d286e2b43b1bc49e2507b61c26a2541f6b97b988752a598dc8652647"
   },
   "revision": "gwlab-v3.8",
   "api_modes": [
@@ -14,8 +14,8 @@
   "files": [
     {
       "path": "DISTRIBUTION.json",
-      "sha256": "cb79c6ce8994f5edf00a4406adbbe4d16fd96940b6c2421462ba37312100b36b",
-      "bytes": 1689
+      "sha256": "758d1fb564ee7af676d156c29bffa42d9e3595021ffff2e281b7d3d289184abb",
+      "bytes": 1714
     },
     {
       "path": "components/api_switch20.js",
@@ -1819,8 +1819,8 @@
     },
     {
       "path": "network/bayes.mjs",
-      "sha256": "1cc04ae1b0cf3ea30d215c0a4e69f9f210aefd58371891074262235a462c8264",
-      "bytes": 10376
+      "sha256": "964d33e6683d7eab0d6df67c5d31a8e1156fdaef14aae5dbc98422150dbe02ff",
+      "bytes": 9008
     },
     {
       "path": "network/blind-model.mjs",
@@ -2500,5 +2500,5 @@
   "sources": [
     "sources/SOURCES.json"
   ],
-  "total_bytes": 148722661
+  "total_bytes": 148721318
 }
