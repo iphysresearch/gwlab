@@ -1,3 +1,4 @@
+import {reflectURL} from './location.mjs'
 import {verify,csvEvents,periods,colors,format} from './gwtc3-model.mjs'
 import {comparison} from './populations-cdf.mjs'
 import {axes,networks,value,limits,norm,scale,distribution,quantile,select,fromParams,params} from './populations-model.mjs'
@@ -126,7 +127,7 @@ function detail(){
    const range=limits(active,k)
    return axes[k].key+' '+(range?'['+range.map(number).join(', ')+']':'—')
  }).join('   ·   ')
- if(active.strain)$('mode').textContent+='   ·   '+Object.keys(active.strain.files).join(' + ')+(active.strain.product?' · BayesWave':' · GWOSC')
+ if(active.strain)$('mode').textContent+='   ·   '+Object.keys(active.strain.files).join(' + ')+(active.strain.product?' · BayesWave':active.strain.gwpy?tr(' · GWOSC / GWpy · 无质量标志',' · GWOSC / GWpy · No quality flags'):' · GWOSC')
 }
 function charts(){
  $('histograms').replaceChildren()
@@ -186,7 +187,7 @@ function render(){
  $('notice').textContent=''
  controls();charts();detail();plot();cumulative(selected,s)
  const url=new URL(location.href);url.search=params(s)
- history.replaceState(null,'',url)
+ reflectURL(url)
 }
 for(const k of ['run','mass','snr','site','split','metric'])$(k).onchange=e=>{
  if(k==='mass')delete s.ranges[s.mass]

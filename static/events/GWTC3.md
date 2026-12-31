@@ -27,7 +27,7 @@ Each event contributes once. The selected mass is logarithmic, the effective spi
 
 ### 累积分布与应变筛选 / Cumulative distributions and strain filters
 
-[交互对照](https://iphysresearch.github.io/gwlab/events/populations.html?split=loud&metric=z#comparison)先应用筛选，再按 O3a 与 O3b、O1/O2 与 O3、是否收录应变，或目录网络 SNR 是否达到 12 分组。12 是展示用切分点，不代表目录发现阈值。选择台站时，事件必须含有该台站的本地记录，允许同时含其他台站。H1、L1、V1 分别覆盖 21、26、15 个事件，其中 8 个事件同时有三站记录。数据可用不等于单站检出。
+[交互对照](https://iphysresearch.github.io/gwlab/events/populations.html?split=loud&metric=z#comparison)先应用筛选，再按 O3a 与 O3b、O1/O2 与 O3、是否收录应变，或目录网络 SNR 是否达到 12 分组。12 是展示用切分点，不代表目录发现阈值。选择台站时，事件必须含有该台站的本地记录，允许同时含其他台站。H1、L1、V1 分别覆盖 27、31、16 个事件，其中 9 个事件同时有三站记录。数据可用不等于单站检出。
 
 Use event-wise catalog point estimates. The O3a/O3b split excludes the 11 earlier events. The two other time or amplitude cuts compare O1/O2 to O3, or network SNR below 12 to at least 12. The latter is a demonstration cut. The archive split compares events without and with locally available strain. A site filter requires all listed streams and permits additional sites. An archived stream does not establish an independent detection at a given site.
 
@@ -35,17 +35,28 @@ Use event-wise catalog point estimates. The O3a/O3b split excludes the 11 earlie
 
 The CSV includes both denominators and cumulative counts at each distinct pooled threshold. A is the first group in the menu and B is the second. Our distance is the supremum of the absolute ECDF difference, with ties included simultaneously. An empty group has no ECDF and the distance is undefined. For example, the redshift split by SNR yields D = 0.435 across 90 events. This is descriptive. The [independent audit](../../tests/gwtc35-audit.py) compares 20 distances against the two-sided statistic from [SciPy](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.ks_2samp.html). The application does not report a p-value or infer an intrinsic distribution.
 
+[选择效应实验](https://iphysresearch.github.io/gwlab/events/selection.html)另用 LVK 注入记录进行带探测效率的前向预测。假设与复现方法见[说明](selection.md)。The separate [selection experiment](selection.md) uses LVK injections to predict detected mass counts. The catalog browser above keeps the original empirical distributions.
+
 ## 实测应变 / Detector strain
 
-本页累计提供 34 个事件的 62 条台站时序，按 O1、O2、O3a、O3b 分别为 1、4、15、14 个事件。O3 的 29 个事件共 49 条时序。早期 5 个事件直接复用[双列对比](METHODS.md)原有的 13 条实测数据，避免重复打包。台站覆盖受数据可用性、去毛刺与质量筛选影响，不能作为无偏样本。每个台站的下载地址和输入摘要收录于[事件索引](gwtc3.json)。
+本页累计提供 40 个事件的 74 条台站时序，按 O1、O2、O3a、O3b 分别为 3、7、16、14 个事件。O3 的 30 个事件共 50 条时序。早期 5 个事件直接复用[双列对比](METHODS.md)原有的 13 条实测数据，避免重复打包。台站覆盖受数据可用性、去毛刺与质量筛选影响，不能作为无偏样本。每个台站的数据来源和输入摘要收录于[事件索引](gwtc3.json)。
 
-The explorer links 34 events and 62 detector records. GWOSC HDF5 accounts for 49 streams in 23 events, including 13 shared GWTC-1 streams. The other 13 streams come from the LIGO glitch subtraction releases. The GWTC-1 source keys and GPS times are kept alongside the current catalog keys. Only the selected event loads its strain. The peak button jumps to the first sample maximizing absolute whitened strain in the displayed window. Its value is in off-event RMS units and does not measure detection significance.
+The explorer links 40 events and 74 detector records. GWOSC accounts for 61 streams in 29 events, including 13 shared GWTC-1 streams and 11 GWpy extracts without quality metadata. The other 13 streams come from the LIGO glitch subtraction releases. The GWTC-1 source keys and GPS times are kept alongside the current catalog keys. Only the selected event loads its strain. The peak button jumps to the first sample maximizing absolute whitened strain in the displayed window. Its value is in off-event RMS units and does not measure detection significance.
+
+### v3.6 新增实测数据 / Additional public strain
+
+- [GW190421_213856](https://gwosc.org/eventapi/html/GWTC-2/GW190421_213856/v1/) 采用 GWTC-2 v1 的 32 秒 H1 原件和 GWTC-2.1 的目录值。L1 的部分秒未通过 CBC_CAT2，整段排除。The H1 file passed the complete 32 s check. The excluded L1 file and its quality masks are pinned in [the input manifest](../../tests/gwtc36-inputs.json). This conservative exclusion is about the entire analysis segment, not a claim of a glitch at merger.
+- [O1](https://gwosc.org/archive/O1/) 的 GW151012、GW151226 与 [O2](https://gwosc.org/archive/O2/) 的 GW170608、GW170729、GW170823 采用 GWpy 取回的公开应变长片段，各有 H1 和 L1，GW170729 另有 V1。存档不含原始质量与硬件注入标志，页面逐条标注。没有用模拟应变补齐缺口。
+- These 11 GWpy [open-data extracts](https://gwpy.readthedocs.io/en/stable/timeseries/remote-access/) have 1,032 s at 4,096 Hz. Their source archives did not retain quality or hardware-injection flags in the local extracts. They cannot pass the independent four-flag review applied to original detector HDF5 containers. No data quality claim is made for them.
+- 对 GW151226 截取前 32 秒，取第 9 至 31 秒为噪声参考。其余四例截取最后 32 秒，取第 5 至 27 秒为参考。Welch 采用 2 秒 Hann 窗和 1 秒步长，参考段同时用于白化归一化和时频背景。32 秒数据两端各用 1 秒渐消。原始采样时钟保留，无人为移相。
+- Select the first 32 seconds for GW151226, the last 32 for the other four. The 22 s off-event region is [9,31) seconds for GW151226 and [5,27) for the others, relative to the extracted window. Use a periodic 2 s Hann Welch estimate, a 1 s hop and the same reference region for RMS normalization and mean STFT power. A 1 s taper at each end leaves the displayed samples outside both tapers. The integer GPS origin and fractional start sample are stored as `start` and `phase`, with `zero` relative to the integer origin. No relative time or phase adjustment is applied.
+- To reproduce, place the two GW190421 HDF5 files and the 11 GWpy files named in [the manifest](../../tests/gwtc36-inputs.json) in RAW36. For the latter use [TimeSeries.fetch_open_data](https://gwpy.readthedocs.io/en/stable/api/gwpy.timeseries.TimeSeries/) with the indicated detector, sample rate, exact sample origin `x0` and duration. If fetching whole seconds first, slice on the exact sample grid. Write HDF5 dataset `Strain` with attributes `x0` and `dx=1/4096`. Their SHA-256 covers the selected unconditioned 32 s as contiguous little-endian float64, independent of the container. For the two GW190421 files it covers the original HDF5 bytes. A changed data release must fail verification. The separate LVK BBH input in RAW36 is listed in [selection.md](selection.md).
 
 ### GWOSC HDF5
 
 v3.5 新增 15 个 O3 事件、29 条通过全段质量检查的 GWOSC 时序。[GW190521](https://gwosc.org/eventapi/html/O3_Discovery_Papers/GW190521/v2/) 采用发现论文公开的 R2 应变，目录参数沿用 GWTC-2.1，请与同一天的另一个事件 [GW190521_074359](https://gwosc.org/eventapi/html/GWTC-2.1-confident/GW190521_074359/v2/) 区分。GW190413_052954 与 GW190413_134308 均采用各自发布的 GWOSC 应变。可通过[原件列表](../../tests/gwtc35-inputs.json)逐项核对链接与 SHA-256。
 
-The 15 new O3 events contribute 29 GWOSC HDF5 streams. GW190521 uses the discovery release R2 for strain with GWTC-2.1 summary parameters. It is distinct from GW190521_074359. In the index, `files` lists validated streams. An entry in `unavailable` is a known release link absent from this archive, with no quality determination. An entry in `omitted` documents a failed quality check. These categories are separate.
+The 15 v3.5 O3 events contribute 29 GWOSC HDF5 streams. GW190521 uses the discovery release R2 for strain with GWTC-2.1 summary parameters. It is distinct from GW190521_074359. In the index, `files` lists validated streams. An entry in `unavailable` is a known release link absent from this archive, with no quality determination. An entry in `omitted` documents a failed quality check. These categories are separate.
 
 [GW200311_115853](https://gwosc.org/eventapi/html/GWTC-3-confident/GW200311_115853/v1/) 展示 H1、L1 和 V1。[GW200129_065458](https://gwosc.org/eventapi/html/GWTC-3-confident/GW200129_065458/v1/) 展示 H1 与 V1。[GW200112_155838](https://gwosc.org/eventapi/html/GWTC-3-confident/GW200112_155838/v1/) 展示 L1 和 V1。取 4,096 Hz、32 秒的 GWOSC 应变文件，要求每一秒均有 DATA、CBC_CAT1、CBC_CAT2 和 NO_CBC_HW_INJ 标志。GW200129 的 L1 文件未通过整段质量检查，在波形视图中排除。[数据质量讨论](https://arxiv.org/abs/2206.11932)。所选公开后验沿用原分析的台站及降噪处理，不能由本页截取的应变复算。
 
@@ -76,7 +87,12 @@ python3 tests/events3-build.py GWTC1 LOSC OUTPUT --verify static/events
 python3 tests/gwtc33-build.py RAW PE21 PE3 OUTPUT --strain GW200311_115853 GW200129_065458 GW200112_155838
 python3 tests/gwtc34-build.py RAW FRAMES21 FRAMES3 OUTPUT
 python3 tests/gwtc35-build.py RAW OUTPUT
+python3 tests/gwtc36-build.py RAW36 OUTPUT
+python3 tests/selection36-build.py RAW36 RAW OUTPUT
 python3 tests/gwtc35-audit.py RAW
+python3 tests/gwtc36-audit.py RAW36
+node tests/selection36-model.cjs
+BROWSER=chromium node tests/selection36.cjs http://127.0.0.1:8000/
 node tests/populations34-model.cjs
 node tests/gwtc33-model.cjs
 BROWSER=chromium node tests/populations34.cjs http://127.0.0.1:8000/

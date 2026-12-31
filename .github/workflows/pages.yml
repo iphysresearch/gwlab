@@ -55,8 +55,13 @@ jobs:
           fi
           echo "GWLab source $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
       - name: Assemble and verify static release
+        env:
+          ROLLBACK_REVISION: ${{ inputs.revision }}
         run: |
           python3 build.py --out dist
+          if [[ -z "$ROLLBACK_REVISION" || -f tests/protection.py ]]; then
+            python3 tests/protection.py dist
+          fi
           (cd dist && sha256sum --check --strict MANIFEST.sha256)
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -154,9 +159,14 @@ jobs:
             if [[ -f tests/joint35.cjs ]]; then
               node tests/blind35-model.cjs
               node tests/joint35-model.cjs
-              node tests/release35.cjs dist
+              if [[ -f tests/release35.cjs ]]; then node tests/release35.cjs dist; fi
               export GWLAB_ALL_STRAINS=1
               tests+=(blind35 joint35 transfer35)
+            fi
+            if [[ -f tests/release36.cjs ]]; then
+              node tests/release36.cjs dist
+              for model in inference36 global36 challenge36 selection36; do node "tests/$model-model.cjs"; done
+              tests+=(inference36 global36 challenge36 selection36)
             fi
             for test in "${tests[@]}"; do
               if [[ "$BROWSER" == firefox ]]; then

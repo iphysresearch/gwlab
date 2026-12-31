@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>混合观测联合推断 · GWLab</title>
+<link rel="icon" href="../gw.svg">
+<link rel="stylesheet" href="./inference.css">
+</head>
+<body>
+<main id="mixture" translate="no" data-ready="false">
+ <header class="line">
+  <div class="row"><h1 data-en="Mixture inference">混合观测联合推断</h1>
+   <a href="./blind.html" data-en="Blind search ↗">多源盲搜 ↗</a>
+   <a href="./global.html" data-en="Four bands ↗">四频带拟合 ↗</a>
+   <a href="./challenge.html" data-en="Challenge files ↗">挑战数据 ↗</a>
+  </div>
+  <div class="row">
+   <button id="open" data-en="Open A/E">打开 A/E</button>
+   <input type="file" accept=".json" id="file" hidden>
+   <button id="data" disabled data-en="Observations ↓">观测数据 ↓</button>
+   <button id="save" disabled data-en="Chains JSON ↓">采样链 JSON ↓</button>
+   <button id="csv" disabled data-en="Samples CSV ↓">样本 CSV ↓</button>
+  </div>
+ </header>
+ <div class="bar">
+  <label><span data-en="Observation">观测</span><select id="case">
+   <option value="standard" data-en="One year · mixture">一年混合观测</option>
+   <option value="close" data-en="90 d · close tones">90 天近频混合</option>
+   <option value="short" data-en="90 d · sky ambiguity">90 天天区简并</option>
+   <option value="noise" data-en="No resolved injections">仅噪声及前景</option>
+   <option value="file" id="opened" disabled data-en="Local observation">本地观测</option>
+  </select></label>
+  <label><span data-en="Steps per replica">每条链步数</span><select id="steps"><option>160</option><option selected>512</option><option>2048</option><option>8000</option></select></label>
+  <label><span data-en="Poisson mean">源数先验均值</span><select id="rate"><option>1</option><option selected>3</option><option>5</option></select></label>
+  <label><span data-en="Amplitude σ (10⁻²²)">振幅 σ（10⁻²²）</span><select id="scale"><option>0.5</option><option selected>1</option><option>2</option></select></label>
+  <label><span data-en="Foreground α">前景倍率 α</span><select id="noise"><option value="sample" data-en="Joint fit">联合采样</option><option value="fixed" data-en="Fix at 1">固定为 1</option></select></label>
+  <label><span data-en="MCMC seed">采样种子</span><input type="number" id="seed" value="36" min="0" max="4294967295" step="1"></label>
+  <button id="run" class="main" data-en="Run MCMC">运行 MCMC</button>
+  <button id="stop" data-en="Stop" disabled>停止</button>
+ </div>
+ <div class="line info"><span id="origin"></span><output id="progress" role="status"></output></div>
+ <p id="error" role="alert" hidden></p>
+ <progress id="meter" max="1" value="0" aria-label="MCMC"></progress>
+ <div id="result" hidden>
+  <div class="duo">
+   <section id="skyPane">
+    <div class="line"><h2 data-en="All-sky samples">全天区样本</h2><div id="keys" class="row"></div></div>
+    <canvas id="sky" role="img"></canvas>
+    <div class="line caption"><span data-en="Ecliptic coordinates · equal area">黄道坐标 · 等面积投影</span><span id="mode"></span></div>
+   </section>
+   <section id="jointPane">
+    <div class="line"><h2 id="focus"></h2><select id="coord" aria-label="λ / β"><option value="lat" data-en="Latitude × Δf">黄纬 × Δf</option><option value="lon" data-en="Longitude × Δf">黄经 × Δf</option><option value="h0" data-en="Amplitude × Δf">振幅 × Δf</option></select></div>
+    <canvas id="cloud" role="img"></canvas>
+    <div class="line caption"><span class="cyan" data-en="● Chain A">● 链 A</span><span class="gold" data-en="● Chain B">● 链 B</span><span id="ess"></span></div>
+   </section>
+  </div>
+  <div class="line switch"><label><span data-en="Condition on source count">按源数筛选</span> <select id="count"></select></label>
+   <span id="regionInfo"></span>
+   <span data-en="Median [5%, 95%] · ordered by frequency">中位数 [5%, 95%] · 按频率排序</span>
+  </div>
+  <div class="overflow"><table><thead><tr>
+   <th data-en="Rank">频序</th><th>Δf / nHz</th><th>λ / °</th><th>β / °</th><th>h₀ / 10⁻²²</th><th>ι / °</th>
+  </tr></thead><tbody id="rows"></tbody></table></div>
+  <div class="duo bottom">
+   <section>
+    <div class="line"><h2 data-en="Cold-chain traces">冷链轨迹</h2><select id="traceMode" aria-label="MCMC"><option value="logLike" data-en="Log likelihood">对数似然</option><option value="k" data-en="Source count">源数</option><option value="alpha" data-en="Foreground α">前景倍率 α</option></select></div>
+    <canvas id="trace" role="img"></canvas>
+    <div id="diagnosis" class="caption"></div>
+   </section>
+   <section>
+    <div class="line"><h2 data-en="Source-count visits">源数访问比例</h2><span id="visits"></span></div>
+    <canvas id="bars" role="img"></canvas>
+    <div class="caption" id="counts"></div>
+   </section>
+  </div>
+  <p id="warning"></p>
+ </div>
+ <div class="notes">
+  <section><h3 data-en="Same observations">同一份观测</h3>
+  <p data-en="The search and likelihood use all 512 epochs of the same six simulated A/E streams near 3 mHz. Each link carries data only. No injection labels, selected source or residuals enter the sampler.">盲搜与似然使用同一份 3 mHz 附近的六路 A/E 模拟数据，共 512 个时刻。跨页只传观测，采样器不读注入标签、单源候选或扣除后的残差。</p>
+  <p data-en="Open a GWLab dwd-ae/v1 JSON file. Data stay in this tab.">支持打开 GWLab dwd-ae/v1 JSON 文件。观测只在当前标签页处理。</p>
+  <button id="clear" data-en="Clear local observation">清除本地观测</button></section>
+  <section><h3 data-en="Reading the chains">怎样读图</h3>
+  <p data-en="Two tempered ensembles sample 0–7 sources. Four real amplitudes per binary are integrated out and drawn conditionally. Foreground power follows a discrete grid. Only cold samples after the first quarter are shown.">两组并行回火链探索 0–7 个源。每对双星的四个实振幅经边缘化后再按条件分布抽样。前景功率在离散网格上变化。只展示舍去前四分之一后的冷链。</p>
+  <p data-en="Use the short examples to look for separate clusters. Ranks can exchange identities. A long interval may bridge a gap between modes.">可用短观测样例查看相隔较远的样本簇。频序可能交换身份，较长的区间可能跨越两个峰之间的空隙。</p></section>
+  <section><h3 data-en="Scope and references">方法与出处</h3>
+  <p data-en="Finite-arm response at the carrier, continuous operation and a fixed foreground shape. Short runs can miss modes and counts. Inspect the traces before interpreting any interval.">采用载频处有限臂响应、连续观测与固定的前景谱形。短链可能漏掉峰或源数，解读区间前请先核对轨迹。</p>
+  <a href="https://github.com/iphysresearch/gwlab/blob/v3.6/static/network/inference.md" data-en="Likelihood and validation ↗">似然与复核 ↗</a>
+  <span> · </span><a href="https://arxiv.org/abs/2004.08464">Littenberg et al.</a> · <a href="https://arxiv.org/abs/2301.03673">GLASS</a>
+  </section>
+ </div>
+</main>
+<script type="module" src="./inference.mjs"></script>
+</body></html>

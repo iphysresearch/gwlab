@@ -1,4 +1,4 @@
-"""GWLab v3.5 assembly. Data are built separately. CI only needs Python."""
+"""GWLab v3.6 assembly. Data are built separately. CI only needs Python."""
 import re,base64,hashlib,json,shutil,sys,subprocess
 from pathlib import Path
 from nr.assemble import install
@@ -241,7 +241,7 @@ See [Drasco and Hughes](https://arxiv.org/abs/gr-qc/0509101) for the generic-orb
 
 [Phase checks](../emri/phase31.json) used [KerrGeoPy](https://github.com/BlackHolePerturbationToolkit/KerrGeoPy) and pybhpt offline. The [workspace](../lab/) uses the same released GWOSC data and Triangle Simulator ephemeris as the detector experiments. Details and provenance are on the [sources page](../sources/).
 """)
-    doc['release']='v3.5'
+    doc['release']='v3.6'
     def cite3(name,path,kind,url,**details):
         doc['sources'].append(dict(id=name,path=path,kind=kind,url=url,
             sha256=hashlib.sha256((out/path).read_bytes()).hexdigest(),**details))
@@ -276,6 +276,20 @@ See [Drasco and Hughes](https://arxiv.org/abs/gr-qc/0509101) for the generic-orb
     cite3('Galactic-foreground-34','network/evolution34-data.mjs','Frequency and subtraction-dependent CEb60 sky templates',
         'https://doi.org/10.5281/zenodo.13872540',license='CC-BY-4.0',credit='Delfavero et al. (2024)',
         references=['https://arxiv.org/abs/1803.01944'],method='network/evolution34.md')
+    cite3('Galactic-global-36','network/global-model.mjs','Four narrow windows and a shared Galactic foreground power law',
+        'https://arxiv.org/abs/2301.03673',references=['https://arxiv.org/abs/2103.09391'],method='network/global.md')
+    cite3('Mixture-36','network/inference-model.mjs','All-sky trans-dimensional MCMC on six complex simulated channels',
+        'https://arxiv.org/abs/2004.08464',references=['https://arxiv.org/abs/cond-mat/9512035'],method='network/inference.md')
+    cite3('Challenges-36','network/challenge-model.mjs','Synthetic example and local MLDC, LDC and TDCII time-series reader',
+        'https://arxiv.org/abs/gr-qc/0609106',references=['https://lisa-ldc.lal.in2p3.fr/challenge2b',
+        'https://github.com/TriangleDataCenter/Taiji-Data-Challenge-II-Docs-Links','https://zenodo.org/records/17538642'],method='network/challenge.md')
+    injection=json.loads((out/'events/selection36.json').read_bytes())
+    if injection['retained']!=289620 or injection['inDomain']!=127472:
+        raise ValueError('Unexpected BBH injection table')
+    cite3('LVK-injections-36','events/selection36.json','Binned search-injection weights for selection effects',
+        injection['source'],input_sha256=injection['sha256'],license='CC-BY-4.0',method='events/selection.md')
+    cite3('Selection-36','events/selection-model.mjs','Mass-spectrum illustration conditioned on detection',
+        'https://arxiv.org/abs/1903.08008',references=[injection['source']],method='events/selection.md')
     cite3('Galactic-blind-35','network/blind-model.mjs','Narrow-band multi-source search with residual foreground re-estimation',
         'https://arxiv.org/abs/2103.09391',references=['https://arxiv.org/abs/2004.08464'],method='network/blind.md')
     cite3('Joint-frequency-sky-35','network/joint-model.mjs','Frequency and sky inference on simulated A/E channels with injection tests',
@@ -301,11 +315,11 @@ See [Drasco and Hughes](https://arxiv.org/abs/gr-qc/0509101) for the generic-orb
             if event.get(kind):
                 records[event['name']+suffix]=event[kind]['sha256']
     actual={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in (out/'events/records').glob('*.json')}
-    if (len(records)!=89+29 or sum(bool(e.get('strain')) for e in gwtc['events'])!=34
-        or sum(len(e['strain']['files']) for e in gwtc['events'] if e.get('strain'))!=62
+    if (len(records)!=89+35 or sum(bool(e.get('strain')) for e in gwtc['events'])!=40
+        or sum(len(e['strain']['files']) for e in gwtc['events'] if e.get('strain'))!=74
         or sum(bool(e.get('pe')) for e in gwtc['events'])!=89 or records!=actual):
         raise ValueError('Missing or modified GWTC-3 records')
-    cite3('GWTC-3','events/gwtc3.json','O1–O3 catalog, 89 projected posteriors and 62 strain records from 34 events',
+    cite3('GWTC-3','events/gwtc3.json','O1–O3 catalog, 89 projected posteriors and 74 strain records from 40 events',
         'https://gwosc.org/GWTC-3/',references=['https://doi.org/10.7935/b024-1886','https://arxiv.org/abs/2111.03606',
         'https://doi.org/10.5281/zenodo.6513631','https://doi.org/10.5281/zenodo.5546663'],
         license='CC-BY-4.0',credit='GWOSC and the LIGO, Virgo and KAGRA collaborations',method='events/GWTC3.md',
@@ -320,6 +334,12 @@ See [Drasco and Hughes](https://arxiv.org/abs/gr-qc/0509101) for the generic-orb
             method='events/METHODS.md',originals=event['files'])
     with p.open('a',encoding='utf-8') as fp:
         fp.write("""
+## GWLab v3.6
+
+[Four-band fits](../network/global.md) and [mixture MCMC](../network/inference.md) use synthetic observations and the Galactic covariance model documented below. See [Littenberg et al.](https://arxiv.org/abs/2004.08464) and [GLASS](https://arxiv.org/abs/2301.03673). The [challenge reader](../network/challenge.md) ships a synthetic demonstration only. Users provide MLDC, LDC or TDCII files under the corresponding access terms.
+
+[Selection weights](../events/selection.md) are an adaptation of [LVK GWTC-3 population injections](https://doi.org/10.5281/zenodo.5636816), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), filtered and binned for a restricted binary black hole model. [Strain provenance](../events/GWTC3.md) lists the added GWOSC windows and data-quality limits.
+
 ## GWLab v3.5
 
 [Blind binary search](../network/blind.md) and [frequency and sky inference](../network/joint.md) use simulations. See [Galactic binary inference](https://arxiv.org/abs/2004.08464), [iterative subtraction](https://arxiv.org/abs/2103.09391), and [injection tests](https://arxiv.org/abs/1409.7215). The [GWTC-3 event explorer](../events/GWTC3.md) identifies the source, data product and processing of each included record.
@@ -341,6 +361,6 @@ See [Drasco and Hughes](https://arxiv.org/abs/gr-qc/0509101) for the generic-orb
     dump(s,doc)
     subprocess.run([sys.executable,str(base/'manifest20.py'),str(out)],check=True)
     release=json.loads((out/'RELEASE.json').read_bytes())
-    dump(out/'ROLLBACK.json',dict(schema='gwlab.rollback.v2',current=dict(version='v3.5',manifest_sha256=release['manifest']['sha256']),
-        previous=dict(commit='2ea38b08b7bee2c75d84609039425270c1d8dc97',path='https://github.com/iphysresearch/gwlab/tree/v3.4'),
+    dump(out/'ROLLBACK.json',dict(schema='gwlab.rollback.v2',current=dict(version='v3.6',manifest_sha256=release['manifest']['sha256']),
+        previous=dict(commit='bb993243b90880e36e3c0274fea43f5e5488fd1d',path='https://github.com/iphysresearch/gwlab/tree/v3.5'),
         original='https://github.com/iphysresearch/iphysresearch.github.io/tree/eaa39b12d5cf9650435b33c86258e01072b11881/gwlab'))

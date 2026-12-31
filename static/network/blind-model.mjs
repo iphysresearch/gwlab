@@ -104,7 +104,10 @@ export function factor(m,alpha){
   }
   return y
  }
- return {alpha,whiten,color}
+ // Complex log det(C) = twice the sum over the Cholesky diagonal.
+ let logDet=0
+ for(let i=0;i<N;i++)for(let j=0;j<6;j++)logDet+=2*Math.log(R[i*36+7*j])
+ return {alpha,whiten,color,logDet}
 }
 export function template(m,{l,b,f=0}){
  const dir=sky(l,b),q=vec(24),x=vec(size),y=vec(size)
@@ -128,7 +131,7 @@ function project([x,y],[u,v,a,b]){
  return z
 }
 export const synth=(m,s)=>project(template(m,s),s.amp)
-function polar(amp){
+export function polar(amp){
  const [a,b,c,d]=amp,p=sqrt(hypot(a-d,b+c)),q=sqrt(hypot(a+d,b-c))
  return {h0:unit*(p+q)**2/2,cosI:(p-q)/(p+q||1),
    phi:(atan2(b+c,a-d)+atan2(b-c,a+d))/2,psi:(atan2(b+c,a-d)-atan2(b-c,a+d))/4}
@@ -179,7 +182,7 @@ export function fft(z){
  }
  return z
 }
-function dictionary(m){
+export function dictionary(m){
  const bank=[]
  for(let j=0;j<H;j++)for(let i=0;i<W;i++){
   const p={l:turn*(i+.5)/W,b:PI*((j+.5)/H-.5)}
@@ -262,7 +265,7 @@ function linearFit(m,data,weight,y,stars){
 }
 // Variable projection. Include amplitude columns in each derivative solve,
 // then solve amplitudes exactly at the trial sky positions and frequencies.
-function optimize(m,data,weight,stars,steps){
+export function optimize(m,data,weight,stars,steps){
  const y=weight.whiten(data)
  let fit=linearFit(m,data,weight,y,stars)
  if(!fit)return null

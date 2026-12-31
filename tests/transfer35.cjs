@@ -25,7 +25,7 @@ async function test() {
     await el('gw-language').waitFor()
     assert.equal(await p.locator('html').getAttribute('lang'),'en')
     const cards=p.locator('#gallery a[data-topic]')
-    assert.equal(await cards.count(),18)
+    assert.equal(await cards.count(),21)
     const words=await cards.evaluateAll(links=>links.map(a=>a.innerText+' '+a.querySelector('img').alt))
     assert.deepEqual(words.filter(t=>/[一-龥]/.test(t)),[])
     if(out) {

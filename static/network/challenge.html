@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#06131f">
+<title>空间数据挑战 · GWLab</title>
+<link rel="icon" href="../gw.svg">
+<link rel="stylesheet" href="./challenge.css">
+</head>
+<body>
+<main id="challenge" translate="no" data-ready="false">
+ <header class="row">
+  <div class="row">
+   <h1 data-en="Space data challenges">空间数据挑战</h1>
+   <a href="../tdi/" data-en="How TDI works ↗">TDI 原理 ↗</a>
+  </div>
+  <div class="row">
+   <button id="example" data-en="Reset demo">恢复演示</button>
+   <button id="save" disabled data-en="Spectrum CSV ↓">导出频谱 CSV ↓</button>
+   <button id="open" class="primary" data-en="Open local files">打开本地文件</button>
+   <input type="file" id="files" accept=".xml,.bin,.h5,.hdf5" multiple hidden>
+  </div>
+ </header>
+ <div id="loader" class="row">
+  <div>
+   <strong id="source"></strong>
+   <span id="path"></span>
+  </div>
+  <a href="#formats" data-en="MLDC · LDC 1/2 · TDC II formats ↓">MLDC · LDC 1/2 · TDC II 格式 ↓</a>
+  <span id="local" data-en="Drop one HDF5 file or a paired XML + BIN here. Files stay in this tab.">拖入一个 HDF5 文件，或同时选择 XML 与 BIN。数据仅在当前页面处理。</span>
+ </div>
+ <div id="status" class="row" hidden>
+  <output id="notice" role="status"></output>
+  <button id="cancel" data-en="Cancel">取消</button>
+ </div>
+ <section id="controls">
+  <div class="row">
+   <label><span data-en="Channels">通道</span><select id="basis"><option>AET</option><option>XYZ</option></select></label>
+   <label><span data-en="Samples">窗口点数</span><select id="count">
+    <option>8192</option><option selected>65536</option><option>262144</option><option>524288</option>
+   </select></label>
+   <label><span data-en="FFT length">FFT 长度</span><select id="fft">
+    <option>1024</option><option>4096</option><option selected>8192</option><option>32768</option><option>131072</option>
+   </select></label>
+   <label id="componentBox" hidden><span data-en="Subtract known component">扣除已知分量</span><select id="component"></select></label>
+   <label class="start"><span data-en="Start index">起点序号</span><input type="number" id="start" value="0" min="0" step="1"></label>
+   <button id="apply" data-en="Read window">读取窗口</button>
+  </div>
+  <div class="row scrub">
+   <button id="prev">−</button>
+   <input id="position" type="range" step="1" min="0" value="0">
+   <button id="next">+</button><span id="extent"></span>
+  </div>
+ </section>
+ <div id="results">
+  <div id="chart">
+   <div class="row">
+    <h2 data-en="Welch spectrum">Welch 频谱</h2>
+    <div class="row">
+     <select id="scale" aria-label="Spectrum"><option>ASD</option><option>PSD</option></select>
+     <label><input type="checkbox" id="log" checked><span data-en="Log frequency">对数频率</span></label>
+    </div>
+   </div>
+   <canvas id="spectrum" role="slider" tabindex="0" aria-valuemin="1"></canvas>
+   <div class="row">
+    <h2 data-en="Time series">时序</h2><span id="timeUnit"></span>
+   </div>
+   <canvas id="time" role="img"></canvas>
+  </div>
+  <aside>
+   <div class="row"><h2 data-en="Frequency cursor">频率游标</h2><button id="peak" data-en="Strongest bin">最强频点</button></div>
+   <strong id="frequency"></strong>
+   <form id="seek" class="row">
+    <label><input type="number" id="target" min="0" step="any" required disabled aria-label="mHz"> mHz</label>
+    <button id="go" disabled data-en="Nearest bin">就近读数</button>
+   </form>
+   <span id="quantity"></span>
+   <div id="channels"></div>
+   <p id="coherence"></p>
+   <p data-en="Move over the spectrum or use the arrow keys.">移动光标或使用左右方向键读谱。</p>
+   <h2 data-en="Window quality">窗口质量</h2>
+   <dl>
+    <dt data-en="Cadence">采样间隔</dt><dd id="cadence"></dd>
+    <dt data-en="Frequency step">频率间隔</dt><dd id="df"></dd>
+    <dt data-en="FFT samples">实际 FFT 点数</dt><dd id="size"></dd>
+    <dt data-en="Valid segments">有效分段</dt><dd id="segments"></dd>
+    <dt data-en="Missing rows">缺失点数</dt><dd id="missing"></dd>
+   </dl>
+   <p id="note"></p>
+  </aside>
+ </div>
+ <div id="formats">
+  <section>
+   <h2 data-en="Supported inputs">文件约定</h2>
+   <p><a href="https://arxiv.org/abs/gr-qc/0609106">MLDC</a> · <span data-en="lisaXML with one local binary TDI series. Xf is fractional frequency. Xs is equivalent strain.">lisaXML 与单个本地二进制 TDI 序列。Xf 为分数频率，Xs 为等效应变。</span></p>
+   <p><a href="https://lisa-ldc.lal.in2p3.fr/challenge1">LDC 1</a> · H5LISA/PreProcess/TDIdata</p>
+   <p><a href="https://lisa-ldc.lal.in2p3.fr/challenge2a">Sangria</a> / <a href="https://lisa-ldc.lal.in2p3.fr/challenge2b">Spritz</a> · obs/tdi</p>
+   <p><a href="https://github.com/TriangleDataCenter/Taiji-Data-Challenge-II-Docs-Links">TDC II</a> · XYZ/{X2,Y2,Z2}<br><a href="https://zenodo.org/records/17538642" data-en="TDC II training">TDC II 训练集</a> · data/XYZ</p>
+  </section>
+  <section>
+   <h2 data-en="Compare the combinations">比较通道组合</h2>
+   <p data-en="Select XYZ for the native Michelson outputs. AET applies the same orthonormal transform to each sample. The channels can still have correlated noise.">XYZ 显示文件中的 Michelson 输出。AET 对每个采样点做同一组正交变换，实际噪声仍可能相关。</p>
+   <p class="math">A = (Z − X)/√2　 E = (X − 2Y + Z)/√6<br>T = (X + Y + Z)/√3</p>
+   <p data-en="Compare spectra before and after removing a supplied TDC II training component. This operation uses the answer key.">可对照 TDC II 训练集扣除分量前后的频谱。这一步直接使用训练集提供的已知分量。</p>
+  </section>
+  <section>
+   <h2 data-en="Interpreting the spectrum">如何读谱</h2>
+   <p data-en="One-sided Welch estimate with 50% overlap, segment demeaning and a periodic Hann taper. Segments with gaps are skipped in all channels. No white-noise floor is added.">单边 Welch 估计，分段去均值，使用周期 Hann 窗和 50% 重叠。任一通道缺测时整段跳过，不填入白噪声。</p>
+   <p data-en="This is the spectrum of the recorded output, with no response correction. A spectral peak alone cannot identify a source. The six-channel simulated likelihood is not applied.">频谱描述原通道输出，未校正响应。单个谱峰不能确定波源。此处不套用六通道模拟似然。</p>
+   <a href="https://doi.org/10.1109/TAU.1967.1161901">Welch (1967)</a> ·
+   <a href="https://github.com/iphysresearch/gwlab/blob/v3.6/static/network/challenge.md" data-en="Conventions and tests ↗">数据约定与核验 ↗</a>
+  </section>
+ </div>
+</main>
+<script type="module" src="./challenge.mjs"></script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # 工作区构建
 
-在项目根目录运行以下命令。Python 3.9 及以上版本可直接完成 v3.2 构建，全程读取仓库内的公开文件。
+在项目根目录运行以下命令。Python 3.9 及以上版本可直接完成 v3.6 构建，全程读取仓库内的公开文件。
 
 ```sh
 python3 build.py --out dist
@@ -20,7 +20,7 @@ python3 -m http.server --bind 127.0.0.1 --directory dist 8000
 | `nr/`、`src/science25/`、`src/science26/` | [独立演化、MOTS、约束与 CCE](nr/STUDY.md)，分档数据和 WebAssembly |
 | `nr/amr27/`、`nr/long27/`、`src/science27/` | 移动网格、七档 SpEC 视界对照及坐标时间交互 |
 | `static/tdi/`、`static/components/journey27.js` | 原理与仪器 TDI、联动参数白名单和同标签页恢复 |
-| `static/emri/`、`static/gallery/` | EMRI、FEW 表及许可、九项实验截图 |
+| `static/emri/`、`static/gallery/` | EMRI、FEW 表及许可、案例截图 |
 | `src/ground/`、`src/taiji/`、`src/taiji24/`、`src/instrument/` | 地基台站、星座、双向光束和测量链 |
 | `src/posterior/`、`src/workers/`、`src/dwd24/` | 本地后验处理、计算线程和多源频谱 |
 | `src/data/`、`src/vendor/` | 早期公开版内嵌数据、运行库与原有太阳系组件。保留各自的版权和许可声明 |
@@ -189,6 +189,15 @@ done
 
 浏览器下载的 CSV 保留信号与噪声模型标识。The snapshot used for rollback is the v3.3 source revision documented in README. Keep the old source archive and its byte-verified Pages artifact.
 
+## v3.6 联合推断与数据挑战 / Mixture analysis
+
+Use a clean checkout. The [public exposure check](SOURCE_PROTECTION.md) scans source and Pages files before deployment. Reproduce the [four-band](static/network/global.md), [single-window](static/network/inference.md) and [selection](static/events/selection.md) studies separately from CI. Run optional [challenge-file checks](static/network/challenge.md) only on local, authorized data. Keep output outside the checkout.
+
+```sh
+node tests/inference36-study.mjs > /tmp/mixture-study.json
+node tests/global36-sweep.mjs > /tmp/global-sweep.json
+```
+
 ## v3.5 盲搜、联合推断与实测应变 / Search, inference and strain
 
 在仓库根目录构建。默认发布包只含浏览器端运行所需的公开数据。实测数据的复算需要另外准备指定的原始文件。
@@ -199,8 +208,9 @@ Build from the repository root. The static site includes the public extracts for
 npm ci --ignore-scripts
 npx playwright install chromium firefox webkit
 python3 build.py --out dist
-node tests/release35.cjs dist
-for model in blind35 joint35 gwtc33 populations34; do
+python3 tests/protection.py dist
+node tests/release36.cjs dist
+for model in inference36 global36 challenge36 selection36 blind35 joint35 gwtc33 populations34; do
   node "tests/$model-model.cjs" || exit 1
 done
 python3 -m http.server 8173 --bind 127.0.0.1 --directory dist
@@ -212,11 +222,11 @@ python3 -m http.server 8173 --bind 127.0.0.1 --directory dist
 set -e
 export GWLAB_ALL_STRAINS=1
 for browser in chromium firefox; do
-  for spec in blind35 joint35 transfer35 gallery gwtc33 populations34 workspace30; do
+  for spec in inference36 global36 challenge36 selection36 blind35 joint35 transfer35 gallery gwtc33 populations34 workspace30; do
     BROWSER=$browser node "tests/$spec.cjs" http://127.0.0.1:8173/
   done
 done
-for spec in blind35 joint35 transfer35 gwtc33 populations34; do
+for spec in inference36 global36 challenge36 selection36 blind35 joint35 transfer35 gwtc33 populations34; do
   BROWSER=webkit node "tests/$spec.cjs" http://127.0.0.1:8173/
 done
 ```

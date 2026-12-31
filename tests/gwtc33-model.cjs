@@ -73,6 +73,10 @@ const read=(file,sha)=>{
        assert.equal(f.channel,site+':DCS-CALIB_STRAIN_CLEAN_SUB60HZ_C01_T1700406_v4')
        assert(f.rate===16384&&f.relativeSubtractionError<1e-6)
        assert(f.url.endsWith(f.file)&&f.md5.length===32&&f.sha256.length===64)
+     }else if(s.gwpy){
+       assert(!f.dqMask&&!f.injMask)
+       assert.equal(f.x0+f.offset,s.start+s.phase/4096)
+       assert.equal(f.sha256,read('../../tests/gwtc36-inputs.json')[e.name][site].sha256)
      }else{
        assert(f.dqMask.every(v=>(v&7)===7))
        assert(f.injMask.every(v=>v&1))
@@ -90,7 +94,7 @@ const read=(file,sha)=>{
  const damaged=structuredClone(c)
  damaged.events.find(e=>e.strain).strain.gps='1000000000'
  assert.throws(()=>verify(damaged))
- assert.deepEqual(detectors,{H1:21,L1:26,V1:15})
- assert.equal(streams,62);assert.deepEqual(rejected,['GW200129_065458-L1'])
+ assert.deepEqual(detectors,{H1:27,L1:31,V1:16})
+ assert.equal(streams,74);assert.deepEqual(rejected,['GW200129_065458-L1'])
  console.log(JSON.stringify({passed:true,runs,files,draws,grids,levels,streams,reused,added,detectors,rejected}))
 })().catch(e=>{console.error(e);process.exitCode=1})

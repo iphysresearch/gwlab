@@ -20,7 +20,7 @@ def validate(root):
        if re.search(r'-----BEGIN .*PRIVATE KEY-----|\bsk-[A-Za-z0-9]{20,}\b',t):errors.append('credential-like text '+str(p.relative_to(root)))
     return errors
 def main():
- p=argparse.ArgumentParser();p.add_argument('root',type=Path);p.add_argument('--version',default='v3.5');a=p.parse_args()
+ p=argparse.ArgumentParser();p.add_argument('root',type=Path);p.add_argument('--version',default='v3.6');a=p.parse_args()
  if not (a.root/'index.html').is_file():raise SystemExit('missing index.html')
  errors=validate(a.root)
  if errors:

@@ -1,4 +1,13 @@
 window.GWEnglish.add({
+ "多频带全局拟合": "Multi-band global fit",
+ "四个窄频带共享前景谱参数。每轮从原始模拟数据扣除当前源表，重新估计剩余功率。": "Four windows share a foreground spectrum. Each iteration subtracts the current catalog from the original simulations and refits the residual power.",
+ "混合观测联合推断": "Bayesian mixture inference",
+ "直接使用六通道混合观测，边缘化振幅并用变维 MCMC 搜索全天区。短链可能漏掉峰。": "Search the entire sky with trans-dimensional MCMC on six mixed channels after marginalizing amplitudes. Short runs may miss modes.",
+ "空间数据挑战": "Space data challenges",
+ "本地分析 MLDC、LDC 和 TDCII 的时序与频谱。页面示例为合成数据。": "Inspect MLDC, LDC and TDCII time series and spectra locally. The example is synthetic.",
+ "探测选择效应": "Detection selection effects",
+ "用 LVK 公开注入估计探测效率。质量谱示范使用目录点估计，未做完整层次推断。": "Estimate detection efficiency from public LVK injections. The mass spectrum uses catalog point estimates without full hierarchical inference.",
+ "方法与验证": "Methods and checks",
  "双白矮星多源盲搜": "Blind binary search",
  "多源搜索方法": "Multi-source search method",
  "从带噪的多通道模拟观测中搜索方向和频率。每轮联合重拟合，并根据残差更新前景功率。": "Search noisy simulated channels for binary directions and frequencies. Each iteration refits the sources together and updates foreground power from the residual.",
@@ -7,6 +16,15 @@ window.GWEnglish.add({
  "对给定频带和局部天区做联合推断。重复注入检验可信区包含真值的比例。": "Infer frequency and direction in a specified band and sky patch. Repeated injections measure how often credible regions contain the true parameters."
 })
 window.GWEnglish.add({
+ "多频带全局拟合": "Multi-band global fit",
+ "四个窄频带共享前景谱参数。每轮从原始模拟数据扣除当前源表，重新估计剩余功率。": "Four windows share a foreground spectrum. Each iteration subtracts the current catalog from the original simulations and refits the residual power.",
+ "混合观测联合推断": "Bayesian mixture inference",
+ "直接使用六通道混合观测，边缘化振幅并用变维 MCMC 搜索全天区。短链可能漏掉峰。": "Search the entire sky with trans-dimensional MCMC on six mixed channels after marginalizing amplitudes. Short runs may miss modes.",
+ "空间数据挑战": "Space data challenges",
+ "本地分析 MLDC、LDC 和 TDCII 的时序与频谱。页面示例为合成数据。": "Inspect MLDC, LDC and TDCII time series and spectra locally. The example is synthetic.",
+ "探测选择效应": "Detection selection effects",
+ "用 LVK 公开注入估计探测效率。质量谱示范使用目录点估计，未做完整层次推断。": "Estimate detection efficiency from public LVK injections. The mass spectrum uses catalog point estimates without full hierarchical inference.",
+ "方法与验证": "Methods and checks",
  "贝叶斯天区定位":"Bayesian sky localization","双白矮星逐源扣除":"Subtract Galactic binaries","并合事件群体":"Merger populations",
  "固定频率，边缘化两种复偏振振幅，并与同条件下的 Fisher 预测比较。":"Fix frequency, marginalize over two complex polarization amplitudes and compare with a Fisher forecast under matching assumptions.",
  "电磁观测与合成源族分列。采用弱源方向权重和随轨道演化的六通道复响应。定位椭圆只描述局部误差。":"EM systems and synthetic binaries are listed separately. The model combines weak-source angular weights with six complex channel responses along the orbits. Ellipses describe local uncertainty.",
@@ -156,6 +174,15 @@ window.GWEnglish.add({
  "回到目录 ↑": "Back to contents ↑"
 })
 window.GWEnglish.add({
+ "多频带全局拟合": "Multi-band global fit",
+ "四个窄频带共享前景谱参数。每轮从原始模拟数据扣除当前源表，重新估计剩余功率。": "Four windows share a foreground spectrum. Each iteration subtracts the current catalog from the original simulations and refits the residual power.",
+ "混合观测联合推断": "Bayesian mixture inference",
+ "直接使用六通道混合观测，边缘化振幅并用变维 MCMC 搜索全天区。短链可能漏掉峰。": "Search the entire sky with trans-dimensional MCMC on six mixed channels after marginalizing amplitudes. Short runs may miss modes.",
+ "空间数据挑战": "Space data challenges",
+ "本地分析 MLDC、LDC 和 TDCII 的时序与频谱。页面示例为合成数据。": "Inspect MLDC, LDC and TDCII time series and spectra locally. The example is synthetic.",
+ "探测选择效应": "Detection selection effects",
+ "用 LVK 公开注入估计探测效率。质量谱示范使用目录点估计，未做完整层次推断。": "Estimate detection efficiency from public LVK injections. The mass spectrum uses catalog point estimates without full hierarchical inference.",
+ "方法与验证": "Methods and checks",
  "采用赤道束缚偏心测地线，视线倾角只改变投影。绝热演化使用 FEW V2 的 KerrEccEqFluxData.h5 通量，止于分界轨道外侧。支持在已验证范围内插值 Teukolsky 模式，或导入指定轨道的本地直算。截断模式快照、绝热轨道和四极矩近似分别标注。": " uses bound eccentric equatorial orbits. Viewing inclination only affects the projection. Adiabatic evolution uses FEW V2 KerrEccEqFluxData.h5 fluxes and stops outside the separatrix. Interpolate Teukolsky modes within the tested domain or import a local solve for a specific orbit. Truncated snapshots, adiabatic tracks and quadrupole approximations are labeled separately.",
  "下载 pybhpt 直算脚本": "Download the pybhpt solver",
  "独立轨道对照": "Held-out orbits",
@@ -166,6 +193,15 @@ window.GWEnglish.add({
 })
 
 window.GWEnglish.add({
+ "多频带全局拟合": "Multi-band global fit",
+ "四个窄频带共享前景谱参数。每轮从原始模拟数据扣除当前源表，重新估计剩余功率。": "Four windows share a foreground spectrum. Each iteration subtracts the current catalog from the original simulations and refits the residual power.",
+ "混合观测联合推断": "Bayesian mixture inference",
+ "直接使用六通道混合观测，边缘化振幅并用变维 MCMC 搜索全天区。短链可能漏掉峰。": "Search the entire sky with trans-dimensional MCMC on six mixed channels after marginalizing amplitudes. Short runs may miss modes.",
+ "空间数据挑战": "Space data challenges",
+ "本地分析 MLDC、LDC 和 TDCII 的时序与频谱。页面示例为合成数据。": "Inspect MLDC, LDC and TDCII time series and spectra locally. The example is synthetic.",
+ "探测选择效应": "Detection selection effects",
+ "用 LVK 公开注入估计探测效率。质量谱示范使用目录点估计，未做完整层次推断。": "Estimate detection efficiency from public LVK injections. The mass spectrum uses catalog point estimates without full hierarchical inference.",
+ "方法与验证": "Methods and checks",
   "倾斜 Kerr 轨道同时追踪径向、极向与方位角相位。两个 90 天样例采用有限谐波截断和绝热演化。核验范围仅限所列参数与采样点。": "Inclined Kerr orbits track the radial, polar and azimuthal phases. The two 90-day examples use a finite mode sum and adiabatic evolution. Checks apply only to the listed parameters and epochs.",
   "倾斜轨道与太极响应": "Inclined orbits and Taiji",
   "数值核验": "Numerical checks",
@@ -175,11 +211,29 @@ window.GWEnglish.add({
 })
 
 window.GWEnglish.add({
+ "多频带全局拟合": "Multi-band global fit",
+ "四个窄频带共享前景谱参数。每轮从原始模拟数据扣除当前源表，重新估计剩余功率。": "Four windows share a foreground spectrum. Each iteration subtracts the current catalog from the original simulations and refits the residual power.",
+ "混合观测联合推断": "Bayesian mixture inference",
+ "直接使用六通道混合观测，边缘化振幅并用变维 MCMC 搜索全天区。短链可能漏掉峰。": "Search the entire sky with trans-dimensional MCMC on six mixed channels after marginalizing amplitudes. Short runs may miss modes.",
+ "空间数据挑战": "Space data challenges",
+ "本地分析 MLDC、LDC 和 TDCII 的时序与频谱。页面示例为合成数据。": "Inspect MLDC, LDC and TDCII time series and spectra locally. The example is synthetic.",
+ "探测选择效应": "Detection selection effects",
+ "用 LVK 公开注入估计探测效率。质量谱示范使用目录点估计，未做完整层次推断。": "Estimate detection efficiency from public LVK injections. The mass spectrum uses catalog point estimates without full hierarchical inference.",
+ "方法与验证": "Methods and checks",
   "NR31 分别比较长时程辐射相位、遗迹质量与自旋，以及本机短时演化的约束残差。": "NR31 compares long-duration radiation phase, remnant mass and spin, and constraint residuals from a short local evolution.",
   "独立轨道积分使用相同的通量求解器。步长和模式截断的影响分别列出。": "Independent orbit integration shares the flux solver. Step size and mode truncation are tested separately."
 })
 
 window.GWEnglish.add({
+ "多频带全局拟合": "Multi-band global fit",
+ "四个窄频带共享前景谱参数。每轮从原始模拟数据扣除当前源表，重新估计剩余功率。": "Four windows share a foreground spectrum. Each iteration subtracts the current catalog from the original simulations and refits the residual power.",
+ "混合观测联合推断": "Bayesian mixture inference",
+ "直接使用六通道混合观测，边缘化振幅并用变维 MCMC 搜索全天区。短链可能漏掉峰。": "Search the entire sky with trans-dimensional MCMC on six mixed channels after marginalizing amplitudes. Short runs may miss modes.",
+ "空间数据挑战": "Space data challenges",
+ "本地分析 MLDC、LDC 和 TDCII 的时序与频谱。页面示例为合成数据。": "Inspect MLDC, LDC and TDCII time series and spectra locally. The example is synthetic.",
+ "探测选择效应": "Detection selection effects",
+ "用 LVK 公开注入估计探测效率。质量谱示范使用目录点估计，未做完整层次推断。": "Estimate detection efficiency from public LVK injections. The mass spectrum uses catalog point estimates without full hierarchical inference.",
+ "方法与验证": "Methods and checks",
   "三个星座共享解析轨道时钟与单频波源。TDI 读出使用运动臂，联测预测使用慢变等臂 A/E、仪器噪声及计划观测窗口。": "Three constellations share analytic orbits, a clock and a monochromatic source. TDI readouts use moving arms. The forecast uses slowly varying equal-arm A/E responses, instrumental noise and scheduled windows.",
   "空间联合观测": "Space detector network",
   "五场双黑洞并合的 13 条观测记录来自 GWOSC。谱估计、带通和白化方法与单场精细分析分开列出。": "Thirteen GWOSC records span five binary black hole mergers. Spectral estimation, filtering and whitening are documented separately from the single-event analysis.",
@@ -187,6 +241,15 @@ window.GWEnglish.add({
 })
 
 window.GWEnglish.add({
+ "多频带全局拟合": "Multi-band global fit",
+ "四个窄频带共享前景谱参数。每轮从原始模拟数据扣除当前源表，重新估计剩余功率。": "Four windows share a foreground spectrum. Each iteration subtracts the current catalog from the original simulations and refits the residual power.",
+ "混合观测联合推断": "Bayesian mixture inference",
+ "直接使用六通道混合观测，边缘化振幅并用变维 MCMC 搜索全天区。短链可能漏掉峰。": "Search the entire sky with trans-dimensional MCMC on six mixed channels after marginalizing amplitudes. Short runs may miss modes.",
+ "空间数据挑战": "Space data challenges",
+ "本地分析 MLDC、LDC 和 TDCII 的时序与频谱。页面示例为合成数据。": "Inspect MLDC, LDC and TDCII time series and spectra locally. The example is synthetic.",
+ "探测选择效应": "Detection selection effects",
+ "用 LVK 公开注入估计探测效率。质量谱示范使用目录点估计，未做完整层次推断。": "Estimate detection efficiency from public LVK injections. The mass spectrum uses catalog point estimates without full hierarchical inference.",
+ "方法与验证": "Methods and checks",
   "全天区联合探测图": "All-sky network maps",
   "比较圆轨道单频源、演化双星和偏心双星的信噪比、天线响应与局部定位面积。银河系双星前景采用 LISA 的去源残余拟合。将该拟合用于太极和天琴时，仅作情景比较。": "Compare SNR, antenna response and local error areas for circular tones, chirping binaries and eccentric binaries. The residual Galactic foreground fit comes from LISA simulations. Its use for Taiji and TianQin is exploratory.",
   "Robson 等 · 前景与啁啾": "Robson et al. · Foreground and chirp",

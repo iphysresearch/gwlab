@@ -120,15 +120,17 @@ const report={engine,passed:false,errors:[],widths:[],exports:{},events:[]}
    report.peak=peak
    await el('center').click();assert.equal(await el('index33').inputValue(),'0')
    await el('period').selectOption('wave');await ready('GW190521_074359')
-   assert.equal(await p.locator('#which option').count(),34)
+   assert.equal(await p.locator('#which option').count(),40)
    let traces=require('../static/events/gwtc3.json').events.filter(e=>e.strain)
-   if(!process.env.GWLAB_ALL_STRAINS)traces=traces.filter(e=>['GW150914','GW170814','GW190412','GW190521','GW190814'].includes(e.name))
+   if(!process.env.GWLAB_ALL_STRAINS)traces=traces.filter(e=>['GW150914','GW170814','GW190412','GW190521','GW190814','GW151226','GW170729','GW190421_213856'].includes(e.name))
    report.traces={}
    for(const item of traces){
      await el('which').selectOption(item.name);await ready(item.name)
      const keys=Object.keys(item.strain.files)
      assert.deepEqual(await p.locator('#stations button').allTextContents(),keys)
      assert(await el('record').isVisible())
+     if(item.strain.gwpy)assert.match(await el('product').innerText(),/flags unavailable/)
+     if(item.name==='GW190421_213856')assert.match(await el('product').innerText(),/CBC_CAT2/)
      if(item.strain.legacy)assert.match(await el('product').innerText(),/GWTC-1/)
      if(item.name==='GW190521')assert.match(await el('product').innerText(),/R2/)
      if(item.name==='GW190814')assert.match(await el('product').innerText(),/Quality unevaluated/)
@@ -140,7 +142,7 @@ const report={engine,passed:false,errors:[],widths:[],exports:{},events:[]}
      }
      report.traces[item.name]=keys
    }
-   if(process.env.GWLAB_ALL_STRAINS)assert.equal(Object.values(report.traces).flat().length,62)
+   if(process.env.GWLAB_ALL_STRAINS)assert.equal(Object.values(report.traces).flat().length,74)
    assert.deepEqual(report.errors,[])
    report.passed=true
  }finally{

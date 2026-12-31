@@ -1,3 +1,4 @@
+import {reflectURL} from './location.mjs'
 import {fields,periods,traces,colors,plots,filter,verify,checkPE,csvEvents,csvGrid,format,pairs} from './gwtc3-model.mjs'
 import {catalogPlot,densityPlot} from './gwtc3-plots.mjs'
 import {at,anchor,check,csv,rangeMS} from './model.mjs'
@@ -34,7 +35,7 @@ function download(file,content){
 function save(){
  const url=new URL(location.href)
  for(const [key,v] of Object.entries({event:event.name,period,chart,pair,level,site,mode}))url.searchParams.set(key,v)
- history.replaceState(null,'',url)
+ reflectURL(url)
 }
 function note(msg){
  $('notice').hidden=!msg;$('notice').textContent=msg
@@ -175,6 +176,11 @@ function wave(){
  $('product').textContent=cleaned?
   tr('LIGO 校准应变 · BayesWave 去毛刺产品，16,384 Hz 降采样至 4,096 Hz。该归档不含 GWOSC 质量标志。仅显示此产品提供的台站。','LIGO calibrated strain after BayesWave glitch subtraction, resampled from 16,384 Hz to 4,096 Hz. This archive lacks GWOSC quality flags. Only sites in this release are shown.'):
   tr('GWOSC · 4,096 Hz。32 秒全段通过 DATA、CBC_CAT1、CBC_CAT2 与无 CBC 硬件注入检查。','GWOSC · 4,096 Hz. All 32 seconds pass DATA, CBC_CAT1, CBC_CAT2 and the no-CBC-hardware-injection check.')
+ if(event.strain.gwpy){
+   $('rawFile').textContent=tr('GWOSC 归档 ↗','GWOSC archive ↗')
+   $('product').textContent=tr('GWOSC · GWpy 存档，4,096 Hz。在事件'+(event.strain.files[site].offset?'前':'后')+'选取 22 秒估计噪声谱。未保留质量与硬件注入标志。','GWOSC via GWpy · 4,096 Hz. Noise PSD estimated from 22 s '+(event.strain.files[site].offset?'before':'after')+' the event. Quality and hardware-injection flags unavailable.')
+ }
+ if(event.strain.excludedDQ)$('product').textContent+=tr(' 使用 GWTC-2 v1 应变。L1 片段未全程通过 CBC_CAT2，未纳入。',' GWTC-2 v1 strain. L1 excluded because part of its 32 s segment fails CBC_CAT2.')
  if(event.strain.legacy)$('product').textContent+=tr(' 采用 GWTC-1 应变归档，目录参数沿用 GWTC-2.1。',' Strain from the GWTC-1 archive with GWTC-2.1 catalog parameters.')
  if(event.strain.key==='GW190521-v2')$('product').textContent+=tr(' 采用 GW190521 发现论文数据 R2，目录参数沿用 GWTC-2.1。',' GW190521 discovery release R2 with GWTC-2.1 catalog parameters.')
  const missing=Object.keys(event.strain.unavailable||{})

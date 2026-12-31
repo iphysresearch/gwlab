@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GWTC-3 · GWLab</title>
+<link rel="icon" href="../gw.svg">
+<link rel="stylesheet" href="./selection.css">
+</head>
+<body>
+<main id="selection" translate="no" data-ready="false">
+ <div class="mast">
+  <h1>GWTC-3 <span data-en="Selection effects">选择效应</span></h1>
+  <nav><a href="./" data-en="Compare records">双列对比</a><a href="./?view=timing&amp;event=GW170814" data-en="Detector lags">多站时差</a><a href="./gwtc3.html" data-en="Events">事件图谱</a><a href="./populations.html" data-en="Populations">群体分析</a><a href="./selection.html" aria-current="page" data-en="Selection effects">选择效应</a></nav>
+  <button id="reset" data-en="Reset">重置</button><button id="save" class="accent" data-en="Mass bins CSV ↓">分箱 CSV ↓</button>
+ </div>
+ <div id="issue" role="alert" hidden><span data-en="Could not verify catalog or injections.">目录或注入数据校验失败。</span> <button id="retry" data-en="Retry">重试</button></div>
+ <div class="workspace36">
+  <div class="controls">
+   <label class="slope"><span data-en="Mass slope">主星质量斜率</span> α <input id="alpha" type="range" min="-4" max="6" step="0.01"><output for="alpha" id="index"></output></label>
+   <label>O1 + O2 · SNR ≥ <select id="early"><option>9</option><option>10</option><option>11</option></select></label>
+   <label>O3 · FAR &lt; <select id="late"><option>0.1</option><option>1</option><option>10</option></select> <span data-en="yr⁻¹">每年</span></label>
+  </div>
+  <div class="grid">
+   <section>
+    <div class="heading"><h2 data-en="Which binaries reach the catalog?">哪些双黑洞更容易进入目录？</h2><span id="sampleSize"></span></div>
+    <div class="legend"><span class="observed" data-en="Catalog">目录占比</span><span class="input" data-en="Intrinsic model">内禀模型</span><span class="predicted" data-en="Predicted detections">预计探测占比</span></div>
+    <canvas id="shape" tabindex="0" role="slider" aria-valuemin="1" aria-valuemax="12" aria-describedby="guide"></canvas>
+    <p id="guide" data-en="Select a mass bin or use ← →. Lower panel shows detection efficiency with approximate Monte Carlo errors from finite injections.">点选质量区间或按 ← →。下图显示探测效率，误差棒仅表示注入数有限引起的近似蒙特卡洛误差。</p>
+    <div class="binStats" aria-live="polite">
+     <strong id="bin"></strong>
+     <div><span data-en="Observed">目录事件</span><b id="n"></b></div>
+     <div><span data-en="Predicted">预计探测</span><b id="expected"></b></div>
+     <div><span data-en="Efficiency">探测效率</span><b id="eff"></b></div>
+     <div><span data-en="Recovered injections">恢复注入</span><b id="recovered"></b></div>
+     <div><span data-en="Kish ESS">有效样本量</span><b id="ess"></b></div>
+    </div>
+    <div id="eventLinks"></div>
+   </section>
+   <aside>
+    <section>
+     <h2 data-en="Fit the catalog mass counts">拟合目录中的质量分布</h2>
+     <p data-en="Compare grid maxima of the conditional multinomial likelihood. Choose a slope to apply it to the chart.">比较条件多项分布似然在网格上的最大值位置。点击斜率即可在图中查看预测。</p>
+     <div class="fits">
+      <button id="naive"><span data-en="Ignore selection">忽略选择效应</span><b></b></button>
+      <button id="folded"><span data-en="Include selection">加入选择效应</span><b></b></button>
+     </div>
+     <p id="contrast"></p>
+    </section>
+    <section>
+     <h2 data-en="O1–O3 injection experiment">O1–O3 注入实验</h2>
+     <dl>
+      <dt data-en="Recovered in domain">域内恢复注入</dt><dd id="found"></dd>
+      <dt data-en="Mean efficiency">平均探测效率</dt><dd id="rate"></dd>
+      <dt data-en="Weighted ESS">加权有效样本量</dt><dd id="totalEss"></dd>
+     </dl>
+     <p data-en="The LVK file retains 289,620 injections, 127,472 in this domain. We use weighted sums and the generation normalization. Raw recovery fractions would overestimate efficiency.">LVK 文件保留 289,620 条注入，其中 127,472 条在参考域内。计算使用加权和及生成总量归一化。直接计算保留记录中的恢复比例会高估效率。</p>
+     <p id="threshold"></p>
+    </section>
+   </aside>
+  </div>
+  <section class="notes">
+   <h2 data-en="What this comparison assumes">比较的前提与限制</h2>
+   <p data-en="Each 5 M☉ bin receives the integral of a power law in source-frame primary mass, proportional to m₁ raised to −α. The mass density is uniform inside each bin. Predicted detections reweight these bin probabilities by injection efficiency, then normalize to the catalog count.">在源系主星质量上，将指数为 −α 的幂律在每个 5 M☉ 区间上的积分作为内禀概率，箱内取均匀密度。逐箱乘以注入测得的探测效率，再按目录样本数归一化，得到预计探测数。</p>
+   <p data-en="The model uses 10 ≤ m₁/M☉ &lt; 70, uniform 0.5 ≤ q ≤ 1, isotropic spins with uniform magnitudes below 0.95 and a constant source-frame merger rate per comoving volume for z &lt; 1. Catalog cuts use central estimates of masses and redshift only, with no spin cut.">模型取 10 ≤ m₁/M☉ &lt; 70，质量比在 0.5 至 1 之间均匀分布，自旋方向各向同性，大小在 0 至 0.95 间均匀分布。红移 z &lt; 1，单位共动体积源系并合率恒定。目录物理参数筛选只用质量和红移中心值，不按自旋筛选。</p>
+   <p data-en="The catalog is already selected. O1–O2 observed SNR and O3 reported FAR may differ from the injection statistics. Results illustrate model sensitivity, omit event uncertainty and do not measure an intrinsic rate. No strain download is required for inclusion.">目录本身已经过筛选。O1、O2 实测信噪比与 O3 目录误警率和注入统计量可能不同。此处演示模型敏感性，未传播事件参数不确定性，不能据此测量内禀并合率。是否收录应变不影响事件入选。</p>
+   <div class="sources">LIGO · Virgo · KAGRA &nbsp; <a href="https://doi.org/10.5281/zenodo.5636816" data-en="LVK injections">LVK 注入数据</a><a href="https://gwosc.org/GWTC-2.1/">GWTC-2.1</a><a href="https://gwosc.org/GWTC-3/">GWTC-3</a><a href="https://arxiv.org/abs/2111.03634" data-en="Population study">群体研究</a><a href="https://doi.org/10.3847/2515-5172/ac2ba7" data-en="Mixture weights">混合权重</a><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a><a href="https://github.com/iphysresearch/gwlab/blob/v3.6/static/events/selection.md" data-en="Methods">计算方法</a><a href="./selection36.json" data-en="Derived data">派生数据</a></div>
+  </section>
+ </div>
+</main>
+<script type="module" src="./selection.mjs"></script>
+</body>
+</html>

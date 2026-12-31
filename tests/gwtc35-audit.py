@@ -15,12 +15,13 @@ STATIC = HERE.parent / 'static/events'
 FS = 4096
 
 
-def reference(x, zero):
+def reference(x, zero, single=None):
     # Welch spectra from explicit, mean-subtracted Hann segments. Neither
     # events3-build.py nor its Welch call is used as the reference.
     nperseg = 2 * FS
     hann = np.hanning(nperseg + 1)[:-1]
-    segments = np.array([x[i*FS:i*FS+nperseg] for i in [*range(13), *range(18, 31)]])
+    starts = [*range(13), *range(18, 31)] if single is None else range(single,single+21)
+    segments = np.array([x[i*FS:i*FS+nperseg] for i in starts])
     segments -= segments.mean(axis=1)[:, None]
     psd = (abs(fft.rfft(segments*hann, axis=1))**2).mean(axis=0) / (FS * sum(hann**2))
     psd[1:-1] *= 2
@@ -30,14 +31,15 @@ def reference(x, zero):
     for left, right, sign in [(35, 45, -1), (335, 350, 1)]:
         m = (f >= left) & (f <= right)
         window[m] = .5 * (1 + sign*np.cos(np.pi * (f[m]-left)/(right-left)))
-    spectrum = fft.rfft((x-x.mean()) * signal.windows.tukey(len(x), .125)) * window
+    spectrum = fft.rfft((x-x.mean()) * signal.windows.tukey(len(x), .125 if single is None else .0625)) * window
     white = fft.irfft(spectrum/np.sqrt(np.interp(f, np.arange(len(psd)) / 2, psd)*FS*.5))
-    off = np.concatenate([white[2*FS:13*FS], white[19*FS:30*FS]])
+    intervals = [(2,13),(19,30)] if single is None else [(single,single+22)]
+    off = np.concatenate([white[i*FS:j*FS] for i,j in intervals])
     white /= np.sqrt(np.mean(off**2))
     background = []
     w = np.hanning(257)[:-1]
-    for i in [2, 19]:
-        for j in range(i * FS, (i + 11)*FS - 255, 128):
+    for i,end in intervals:
+        for j in range(i * FS, end*FS - 255, 128):
             background.append(abs(fft.rfft(w * white[j:j+256], 512)[5:44])**2)
     sl = slice(zero - 3072, zero + 2049)
     return dict(strain=fft.irfft(spectrum)[sl]*1e21, white=white[sl], psd=psd[70:701],

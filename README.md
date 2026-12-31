@@ -79,6 +79,24 @@
       How tightly can three constellations localize a binary if its frequency is unknown?
     </td>
   </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://iphysresearch.github.io/gwlab/network/global.html">
+        <img src="static/gallery/global36.webp" width="100%" alt="四个频带的初始与残差搜索谱 / Initial and residual search spectra in four bands"><br>
+        <strong>四个频带里藏着多少双星？ · How many binaries in four bands?</strong>
+      </a><br>
+      跟踪每次扣除后留下的谱峰，重建银河系混淆前景。<br>
+      Follow the peaks left after each subtraction and reconstruct the confusion foreground.
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://iphysresearch.github.io/gwlab/network/inference.html?case=short">
+        <img src="static/gallery/inference36.webp" width="100%" alt="短时观测的全天区后验样本 / All-sky posterior samples from a short observation"><br>
+        <strong>同一份数据，几种答案？ · One data set, multiple solutions</strong>
+      </a><br>
+      从混合观测联合推断源数和方向，对照两条采样链。<br>
+      Infer source counts and sky positions from a mixture. Compare two chains.
+    </td>
+  </tr>
 </table>
 
 [浏览全部实验 / Browse all experiments →](https://iphysresearch.github.io/gwlab/lab/)
@@ -88,6 +106,13 @@
 
 GWLab 是一个在浏览器中运行的引力波虚拟实验室。可以从太阳系进入太极星座，沿一条双向激光链路走进可移动光学组件（MOSA），也可以从 GW150914 的双站观测回看双黑洞并合。
 
+### v3.6 从混合观测追踪到源表
+
+1. [四频带全局拟合](https://iphysresearch.github.io/gwlab/network/global.html)　一起分析四个窄带，交替更新双星目录和混淆前景谱。将 3 mHz 窗口送入[联合推断](https://iphysresearch.github.io/gwlab/network/inference.html)，直接使用太极、LISA、天琴的六路模拟 A/E 数据。比较两条冷链的源数、全天区位置和频率，检查短链是否漏峰。
+2. [空间数据挑战](https://iphysresearch.github.io/gwlab/network/challenge.html)　在浏览器本地读取 MLDC、LDC1/2 和 TDCII 的部分数据格式，检查缺测、频谱与相干性。挑战数据和上述六通道模拟各自独立。历史 MLDC 仅用格式样例验证。
+3. [选择效应](https://iphysresearch.github.io/gwlab/events/selection.html)　改变探测阈值，用 LVK 公开注入对比不同质量双黑洞的探测效率，观察选择效应如何影响质量谱斜率。这里采用目录点估计和条件模型。
+4. [发布检查](SOURCE_PROTECTION.md)　源码和页面资源公开可下载。每次发布检查文件范围、凭据特征及二进制资源，保留来源和校验值。
+
 ### v3.5 新实验
 
 1. [多源盲搜](https://iphysresearch.github.io/gwlab/network/blind.html)。在含噪的窄带模拟数据里搜索双星，联合更新参数及残差前景功率。可以导出不含真值的观测，再独立导入搜索。
@@ -96,7 +121,7 @@ GWLab 是一个在浏览器中运行的引力波虚拟实验室。可以从太�
 
 ### 从一个问题开始
 
-[实验工作区](https://iphysresearch.github.io/gwlab/lab/)将 39 个入口分为五类。按 Ctrl/⌘ + K 可以从任意实验搜索，最近打开和收藏只保存在当前浏览器。
+[实验工作区](https://iphysresearch.github.io/gwlab/lab/)将 43 个入口分为五类。按 Ctrl/⌘ + K 可以从任意实验搜索，最近打开和收藏只保存在当前浏览器。
 
 | 问题 | 建议操作 |
 | --- | --- |
@@ -120,7 +145,7 @@ GWLab 是一个在浏览器中运行的引力波虚拟实验室。可以从太�
 - **v3.4 联合定位**　[比较贝叶斯与 Fisher 天区](https://iphysresearch.github.io/gwlab/network/bayes.html)。可重抽噪声、加密全天网格和改变振幅先验。[方法](static/network/BAYES34.md)固定单颗双星的频率。
 - **v3.4 地面**　[并合事件群体](https://iphysresearch.github.io/gwlab/events/populations.html)联动质量、有效自旋和红移，显示观测样本的统计分布。未校正选择效应。
 - **v3.3 银河系**　[从 SDSS J0651 开始](https://iphysresearch.github.io/gwlab/network/galaxy.html)。沿时间轴对照相关前景、仅去除跨星座项、各向同性独立和仅仪器四个模型下的累计信噪比与局部定位椭圆。[双星目录](static/network/population33.md)区分 13 例电磁观测约束双星和 1,705 个合成候选。[六通道模型](static/network/COVARIANCE33.md)使用 793,798 个模拟弱源生成的固定角模板，前景谱采用 LISA 拟合。
-- **GWTC-3 实测**　[GWTC-3 事件图谱](https://iphysresearch.github.io/gwlab/events/gwtc3.html)覆盖 O1–O3 总计 90 个事件，可筛选 O3b 的 35 个事件。提供 89 个事件的后验投影，可查看 34 个事件的 62 条台站应变，其中 29 个事件来自 O3。见[公开数据处理、质量标志与例外](static/events/GWTC3.md)。
+- **GWTC-3 实测**　[GWTC-3 事件图谱](https://iphysresearch.github.io/gwlab/events/gwtc3.html)覆盖 O1–O3 总计 90 个事件，可筛选 O3b 的 35 个事件。提供 89 个事件的后验投影，可查看 40 个事件的 74 条台站应变，其中 30 个事件来自 O3。见[公开数据处理、质量标志与例外](static/events/GWTC3.md)。
 - **v3.2 全天区**　[地图和三维星空](https://iphysresearch.github.io/gwlab/network/sky.html)用同一波源比较方向响应、联合 SNR、相对增益和 90% 定位面积。[前景实验](https://iphysresearch.github.io/gwlab/network/sky.html?frequency=0.001&fg=1#budget)可改变光程与加速度噪声，加入银河系残余前景。详见[三个波源模型及局限](static/network/SCIENCE32.md)。[三站实测](https://iphysresearch.github.io/gwlab/events/?view=timing&event=GW170814)给出多窗口时移与事件外对照。相关峰随窗口和噪声变化，不能直接作为天区定位或误警率。
 - **v3.1 联合探测**　[运动臂读出](static/network/METHODS.md)与[联测预测](static/network/FORECAST.md)共享解析轨道和单频圆双星。预测采用慢变等臂近似和三套[仪器噪声模型](static/network/NOISE.md)。联合 SNR 由独立的 A/E 数据加权，天区取局部 Fisher 椭圆。未加入银河系前景。天琴低频和传递零点附近需特别留意近似误差。
 - **地面数据**　[五场地面事件](static/events/METHODS.md)来自 GWOSC 的 13 条实测记录，横轴零点采用精度为 0.1 秒的目录时间，保留台站之间的原始相对定时。
@@ -136,7 +161,7 @@ GWLab 是一个在浏览器中运行的引力波虚拟实验室。可以从太�
 
 ### 运行、复核与回退
 
-按下方[构建命令](#run)启动。发布只包含静态文件。GitHub Actions 在 Chromium 和 Firefox 验证后发布到独立的项目站。通过 [Pages 工作流](https://github.com/iphysresearch/gwlab/actions/workflows/pages.yml)选择 main，填写历史提交的完整 SHA 即可重新构建旧版。v3.5 的回退版本为 [v3.4](https://github.com/iphysresearch/gwlab/tree/v3.4)，提交见下方。
+按下方[构建命令](#run)启动。发布只包含静态文件。GitHub Actions 在 Chromium 和 Firefox 验证后发布到独立的项目站。通过 [Pages 工作流](https://github.com/iphysresearch/gwlab/actions/workflows/pages.yml)选择 main，填写历史提交的完整 SHA 即可重新构建旧版。v3.6 的回退版本为 [v3.5](https://github.com/iphysresearch/gwlab/tree/v3.5)，提交见下方。
 
 请按[来源页](https://iphysresearch.github.io/gwlab/sources/)的具体条目引用。各数据、软件、原始太阳系组件及纹理保留各自使用条件，公开仓库没有统一授予再分发或商用许可。不要将未发表数据、私有模板和凭据提交到公开仓库。
 
@@ -147,6 +172,13 @@ GWLab 是一个在浏览器中运行的引力波虚拟实验室。可以从太�
 
 GWLab is a browser-based gravitational-wave laboratory. Follow a wavefront from a solar-system view into the Taiji constellation and its movable optical sub-assembly (MOSA), or compare the two detectors that observed GW150914.
 
+### v3.6 From a mixture to a source catalog
+
+1. [Fit four narrow bands](https://iphysresearch.github.io/gwlab/network/global.html) with one foreground spectrum. Pass the original simulated 3 mHz window into [Bayesian inference](https://iphysresearch.github.io/gwlab/network/inference.html). Compare source counts, full-sky positions and frequencies between two cold chains using Taiji, LISA and TianQin A/E channels. Short runs may miss modes.
+2. [Inspect challenge data](https://iphysresearch.github.io/gwlab/network/challenge.html) locally. Check gaps, spectra and coherence in supported MLDC, LDC1/2 and TDCII layouts. This workflow is separate from the six-stream simulation. MLDC was tested on format fixtures only.
+3. [Measure selection effects](https://iphysresearch.github.io/gwlab/events/selection.html) with LVK injections. Vary the detection threshold and compare mass-spectrum fits under a conditional model using catalog point estimates.
+4. [Review public exposure](SOURCE_PROTECTION.md). Both source and Pages assets are downloadable. Releases check file scope, credential patterns and binary assets, with provenance and checksums.
+
 ### New experiments in v3.5
 
 1. [Blind search](https://iphysresearch.github.io/gwlab/network/blind.html). Search a simulated band for binaries, refit them jointly and update foreground power from the residual. Export observations without truth labels for a separate search.
@@ -155,7 +187,7 @@ GWLab is a browser-based gravitational-wave laboratory. Follow a wavefront from 
 
 ### Choose a question
 
-Browse 39 experiments in five categories in the [workspace](https://iphysresearch.github.io/gwlab/lab/). Use Ctrl/⌘ + K to search from any experiment. Favorites and recent visits stay in the browser.
+Browse 43 experiments in five categories in the [workspace](https://iphysresearch.github.io/gwlab/lab/). Use Ctrl/⌘ + K to search from any experiment. Favorites and recent visits stay in the browser.
 
 | Question | Experiment |
 | --- | --- |
@@ -179,7 +211,7 @@ Browse 39 experiments in five categories in the [workspace](https://iphysresearc
 - **v3.4 Sky inference.** [Compare the posterior with Fisher](https://iphysresearch.github.io/gwlab/network/bayes.html) for a single fixed-frequency injection. Repeat the noise draw or refine the sky grid. [Priors and assumptions](static/network/BAYES34.md).
 - **v3.4 Ground observations.** [Filter mergers](https://iphysresearch.github.io/gwlab/events/populations.html) by mass, effective spin and redshift. The plots describe detections without correcting for selection.
 - **v3.3 Galactic binaries**　[Start with SDSS J0651](https://iphysresearch.github.io/gwlab/network/galaxy.html). Compare cumulative SNR and local sky ellipses under four noise scenarios. The [catalog](static/network/population33.md) separates 13 systems with EM constraints from 1,705 synthetic candidates. The [six-channel model](static/network/COVARIANCE33.md) uses a fixed angular template of 793,798 simulated weak sources and a LISA residual spectrum.
-- **GWTC-3 data**　[Explore GWTC-3](https://iphysresearch.github.io/gwlab/events/gwtc3.html) across 90 O1–O3 events or the 35 O3b entries. View projected public posteriors for 89 systems and 62 detector records for 34 events, including 29 from O3. [Methods, quality flags and exclusions](static/events/GWTC3.md).
+- **GWTC-3 data**　[Explore GWTC-3](https://iphysresearch.github.io/gwlab/events/gwtc3.html) across 90 O1–O3 events or the 35 O3b entries. View projected public posteriors for 89 systems and 74 detector records for 40 events, including 30 from O3. [Methods, quality flags and exclusions](static/events/GWTC3.md).
 - **v3.2 sky survey**　[Link the sky to a 3D star chart](https://iphysresearch.github.io/gwlab/network/sky.html) and compare antenna response, network SNR, gain and 90% sky area. The [noise experiment](https://iphysresearch.github.io/gwlab/network/sky.html?frequency=0.001&fg=1#budget) includes adjustable optical and acceleration noise plus a Galactic residual. See [three source models and limitations](static/network/SCIENCE32.md). [Three-site timing](https://iphysresearch.github.io/gwlab/events/?view=timing&event=GW170814) compares correlation peaks across windows with off-event controls. These peaks alone do not establish localization or a false-alarm rate.
 - **v3.1 network**　[Moving-arm readouts](static/network/METHODS.md) and [network forecasts](static/network/FORECAST.md) share the same analytic orbits and circular monochromatic source. Forecasts use slowly varying equal arms, independent A/E [instrument noise](static/network/NOISE.md) and local Fisher ellipses. The Galactic foreground is excluded. Take care at low frequencies for TianQin and near transfer zeros.
 - **Ground data**　 [Five ground events](static/events/METHODS.md) use 13 GWOSC records. The catalog time has 0.1 s precision and serves as a reference while preserving intersite timing.
@@ -198,11 +230,11 @@ Browse 39 experiments in five categories in the [workspace](https://iphysresearc
 
 在论文、课程或演示中使用本站时，请注明 GWLab、网址和实际访问日期。引用特定实验结果时，请同时记录实验链接、参数及使用的[版本](https://github.com/iphysresearch/gwlab/tags)或提交 SHA。
 
-> GWLab（2026）。《引力波探测虚拟实验室》v3.5 [在线软件]。https://iphysresearch.github.io/gwlab/ （访问日期 YYYY-MM-DD）。
+> GWLab（2026）。《引力波探测虚拟实验室》v3.6 [在线软件]。https://iphysresearch.github.io/gwlab/ （访问日期 YYYY-MM-DD）。
 
 When using GWLab in a paper, course or presentation, include the site URL and your access date. For a specific result, also record the experiment link, settings and [release tag](https://github.com/iphysresearch/gwlab/tags) or commit SHA.
 
-> GWLab (2026). *Gravitational-Wave Virtual Lab* v3.5 [Web application]. https://iphysresearch.github.io/gwlab/ (accessed YYYY-MM-DD).
+> GWLab (2026). *Gravitational-Wave Virtual Lab* v3.6 [Web application]. https://iphysresearch.github.io/gwlab/ (accessed YYYY-MM-DD).
 
 **BibTeX** · [CITATION.cff](CITATION.cff)
 
@@ -230,7 +262,7 @@ python3 build.py --out dist
 python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
 ```
 
-Open [localhost](http://127.0.0.1:8000/). GitHub Actions tests Chromium and Firefox before deploying the static site. To roll back, run [GWLab Pages](https://github.com/iphysresearch/gwlab/actions/workflows/pages.yml) on main with the full historical SHA. The previous release is [v3.4](https://github.com/iphysresearch/gwlab/tree/v3.4) at `2ea38b08b7bee2c75d84609039425270c1d8dc97`.
+Open [localhost](http://127.0.0.1:8000/). GitHub Actions tests Chromium and Firefox before deploying the static site. To roll back, run [GWLab Pages](https://github.com/iphysresearch/gwlab/actions/workflows/pages.yml) on main with the full historical SHA. The previous release is [v3.5](https://github.com/iphysresearch/gwlab/tree/v3.5) at `bb993243b90880e36e3c0274fea43f5e5488fd1d`.
 
 ### 署名与使用条件 / Attribution and terms
 

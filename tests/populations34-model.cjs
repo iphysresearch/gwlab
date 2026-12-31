@@ -23,19 +23,19 @@ const assert=require('node:assert/strict')
  const medians=['primary','spin','z'].map(k=>quantile(events,k,.5))
  ;[34.95,.055,.295].forEach((x,i)=>assert(Math.abs(medians[i]-x)<1e-10))
  const traces=select(events,{...defaults,wave:true})
- assert.equal(traces.length,34)
- assert.equal(traces.filter(e=>e.run==='O3a').length,15)
+ assert.equal(traces.length,40)
+ assert.equal(traces.filter(e=>e.run==='O3a').length,16)
  assert.equal(traces.filter(e=>e.run==='O3b').length,14)
  assert.equal(traces.filter(e=>e.strain.product==='BayesWave').length,11)
  const streams=traces.reduce((n,e)=>n+Object.keys(e.strain.files).length,0)
- assert.equal(streams,62)
+ assert.equal(streams,74)
  const counts={},coefficients={}
  for(const site of networks){
   const state={...defaults,site,metric:'z',split:'wave'}
   counts[site]=select(events,state).length
   assert.deepEqual(fromParams(params(state)),state)
  }
- assert.deepEqual(counts,{any:90,H1:21,L1:26,V1:15,'H1+L1':14,'H1+L1+V1':8,GWOSC:23,BayesWave:11})
+ assert.deepEqual(counts,{any:90,H1:27,L1:31,V1:16,'H1+L1':19,'H1+L1+V1':9,GWOSC:29,BayesWave:11})
  for(const kind of groups){
   coefficients[kind]={}
   for(const k in axes){
