@@ -18,8 +18,8 @@ The private build uses reviewed paths, pinned tools and local verification. The 
 
 Public release assets exclude the private development archive and raw input files. Automatic GitHub source downloads refer to the public tree. Data supplied through the challenge reader are analyzed in browser memory. Keep private inputs outside shared computers and do not publish derived exports without permission.
 
-## v3.8 访客统计 / Visitor statistics
+## v3.9 访客统计 / Visitor statistics
 
-公开页面使用与 IPhysResearch 博客相同的 MapMyVisitors 统计标识。数字汇总两个站点的访问，不能解读为 GWLab 独立访客量。地图在隔离的文档中运行，向 MapMyVisitors 及其依赖站点请求资源，第三方会收到请求的 IP、浏览器等网络信息。统计页不会收到分析页面的查询参数、导入文件、原始波形或后验数据。点击页脚「停用统计」可保存本机偏好。自动化测试和本地预览默认不计入访问。
+公开页面使用与 IPhysResearch 博客相同的 MapMyVisitors 统计标识。数字汇总两个站点的访问，不能解读为 GWLab 独立访客量。地图在隔离的文档中运行，向 MapMyVisitors 及其依赖站点请求资源，第三方会收到请求的 IP、浏览器等网络信息。统计页不会收到分析页面的查询参数、导入文件、原始波形或后验数据。点击页脚的眼睛图标可保存本机偏好。自动化测试和本地预览默认不计入访问。
 
-The public site shares its [MapMyVisitors](https://mapmyvisitors.com/) counter with the IPhysResearch blog. Counts cover both sites. A sandboxed subdocument loads the map and its dependencies, including jQuery. External services receive normal connection metadata such as IP address and user agent. The map has no access to the analysis DOM, local storage or input files. Disable it from the footer to remember that preference for future visits. Blocking the service leaves the scientific experiments operational.
+The public site shares its [MapMyVisitors](https://mapmyvisitors.com/) counter with the IPhysResearch blog. Counts cover both sites. A sandboxed subdocument loads the map and its dependencies, including jQuery. External services receive normal connection metadata such as IP address and user agent. The map has no access to the analysis DOM, local storage or input files. Use the eye icon in the footer to remember that preference for future visits. Blocking the service leaves the scientific experiments operational.

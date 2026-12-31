@@ -34,6 +34,7 @@ jobs:
       fail-fast: false
       matrix:
         browser: [chromium, firefox]
+        shard: [0, 1]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -168,14 +169,20 @@ jobs:
               for model in inference36 global36 challenge36 selection36; do node "tests/$model-model.cjs"; done
               tests+=(inference36 global36 challenge36 selection36)
             fi
-            if [[ -f tests/release38.cjs ]]; then
+            if [[ -f tests/release39.cjs ]]; then
+              node tests/release39.cjs dist
+              tests+=(validation39 fit39 joint39 evolution39 shell38 fit38 raw38 evolution38 calibration38 transband37 calibration37 challenge37 hierarchy37 inference36 global36 challenge36 selection36)
+            elif [[ -f tests/release38.cjs ]]; then
               node tests/release38.cjs dist
               tests+=(shell38 fit38 raw38 evolution38 calibration38 transband37 calibration37 challenge37 hierarchy37 inference36 global36 challenge36 selection36)
             elif [[ -f tests/release37.cjs ]]; then
               node tests/release37.cjs dist
               tests+=(transband37 calibration37 challenge37 hierarchy37 inference36 global36 challenge36 selection36)
             fi
+            i=0
             for test in "${tests[@]}"; do
+              i=$((i+1))
+              if (( i % 2 != ${{ matrix.shard }} )); then continue; fi
               if [[ "$BROWSER" == firefox ]]; then
                 xvfb-run -a node "tests/$test.cjs" "$site"
               else
@@ -191,7 +198,7 @@ jobs:
         run: |
           python3 -c "import json, pathlib, materialize as m; m.verify(pathlib.Path('dist'),json.load(open('PAGES_BUILD.json')))"
       - name: Stage only tested static files
-        if: github.ref == 'refs/heads/main' && matrix.browser == 'chromium'
+        if: github.ref == 'refs/heads/main' && matrix.browser == 'chromium' && matrix.shard == 0
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: dist

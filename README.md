@@ -124,6 +124,13 @@
 
 GWLab 是一个在浏览器中运行的引力波虚拟实验室。可以从太阳系进入太极星座，沿一条双向激光链路走进可移动光学组件（MOSA），也可以从 GW150914 的双站观测回看双黑洞并合。
 
+### v3.9 频带泄漏与长期观测
+
+- [连续变维拟合](https://iphysresearch.github.io/gwlab/network/challenge.html#fit39) 让每个双星同时作用于所有选中频带。每带上限可设至 8，联合估计噪声与混淆前景。
+- [数清双星](https://iphysresearch.github.io/gwlab/network/validation39.html) 对比 128 组模拟。长链的源数众数命中 81 组。标称 90% 的随机秩覆盖为 109/128，拥挤子集为 16/24。收敛检验至此归档，仍有未充分采样的后验。
+- [LISA 与太极](https://iphysresearch.github.io/gwlab/network/joint39.html) 比较观测时间增加时的频率约束。两项挑战默认分开分析。
+- [黑洞群体与红移](https://iphysresearch.github.io/gwlab/events/evolution39.html) 对公开后验与搜索注入重加权，比较固定与重采样选择函数。当前数据允许质量峰占比和平均自旋幅度不随红移改变。
+
 ### v3.8 从原始时序到联合源表
 
 - [多频带推断](https://iphysresearch.github.io/gwlab/network/challenge.html#fit38)可读本机 LDC Sangria 和 TDCII 文件。查看星历、时变 TDI、噪声先验和各频带的源数后验，或[先做一次可验证的模拟](https://iphysresearch.github.io/gwlab/network/challenge.html?fit=prior#fit38)。有限频带、有限天区网格，每带最多两颗双星。
@@ -207,6 +214,13 @@ GWLab 是一个在浏览器中运行的引力波虚拟实验室。可以从太�
 
 GWLab is a browser-based gravitational-wave laboratory. Follow a wavefront from a solar-system view into the Taiji constellation and its movable optical sub-assembly (MOSA), or compare the two detectors that observed GW150914.
 
+### v3.9 Leakage and long observations
+
+- [Continuous Global Fit](https://iphysresearch.github.io/gwlab/network/challenge.html#fit39) models each source in all selected windows with a configurable cap of eight per band. It fits instrumental and foreground powers jointly.
+- [Counting binaries](https://iphysresearch.github.io/gwlab/network/validation39.html) closes a 128-pair simulation study. Longer runs recovered the count mode in 81 trials. At a nominal 90%, randomized rank coverage reached 109/128 overall and 16/24 in crowded bands. Some modes remain poorly sampled.
+- [LISA and Taiji](https://iphysresearch.github.io/gwlab/network/joint39.html) track frequency information over time. Challenge observations are separate by default.
+- [Black holes across redshift](https://iphysresearch.github.io/gwlab/events/evolution39.html) reweights public posteriors and injections with fixed or resampled selection. Both mass peak fraction and spin magnitude trends remain compatible with zero.
+
 ### v3.8 From time series to a joint catalog
 
 - [Fit local Sangria or TDCII files](https://iphysresearch.github.io/gwlab/network/challenge.html#fit38) using orbital motion and time-dependent TDI, or [start with a prior simulation](https://iphysresearch.github.io/gwlab/network/challenge.html?fit=prior#fit38). Inspect shared noise and source counts over four finite bands with up to two binaries per band.
@@ -282,11 +296,11 @@ Browse 43 experiments in five categories in the [workspace](https://iphysresearc
 
 在论文、课程或演示中使用本站时，请注明 GWLab、网址和实际访问日期。引用特定实验结果时，请同时记录实验链接、参数及使用的[版本](https://github.com/iphysresearch/gwlab/tags)或提交 SHA。
 
-> GWLab（2026）。《引力波探测虚拟实验室》v3.8 [在线软件]。https://iphysresearch.github.io/gwlab/ （访问日期 YYYY-MM-DD）。
+> GWLab（2026）。《引力波探测虚拟实验室》v3.9 [在线软件]。https://iphysresearch.github.io/gwlab/ （访问日期 YYYY-MM-DD）。
 
 When using GWLab in a paper, course or presentation, include the site URL and your access date. For a specific result, also record the experiment link, settings and [release tag](https://github.com/iphysresearch/gwlab/tags) or commit SHA.
 
-> GWLab (2026). *Gravitational-Wave Virtual Lab* v3.8 [Web application]. https://iphysresearch.github.io/gwlab/ (accessed YYYY-MM-DD).
+> GWLab (2026). *Gravitational-Wave Virtual Lab* v3.9 [Web application]. https://iphysresearch.github.io/gwlab/ (accessed YYYY-MM-DD).
 
 **BibTeX** · [CITATION.cff](CITATION.cff)
 
