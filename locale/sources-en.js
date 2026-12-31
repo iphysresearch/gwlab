@@ -1,4 +1,12 @@
 window.GWEnglish.add({
+ '连续变维源表':'Continuous transdimensional catalog',
+ '同时计算各频带的信号泄漏和混淆前景。':'Model leakage and confusion across the selected bands.',
+ '源数与覆盖率':'Count coverage',
+ '128 组配对模拟包含所有未通过的链诊断。':'The 128 paired simulations include every failed chain diagnostic.',
+ '长时程双星座观测':'Long observations with two constellations',
+ '分别处理两项挑战的时间轴和响应。':'Each challenge retains its own clock and response.',
+ '红移演化与选择效应':'Redshift evolution and selection',
+ '检验质量峰占比和平均自旋幅度随红移的变化。':'Test changes in the mass peak fraction and mean spin magnitude with redshift.',
  '时变 TDI 响应':'Time-varying TDI response',
  '从本地 Sangria 与 TDCII 时序提取 A/E，按星历计算轨道调制与延迟。':'Extract A/E from local Sangria and TDCII data and evaluate orbital modulation and link delays.',
  '多频带联合似然':'Multi-band likelihood',

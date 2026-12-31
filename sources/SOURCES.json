@@ -1,6 +1,6 @@
 {
   "schema": "gwlab.sources.v2",
-  "release": "v3.8",
+  "release": "v3.9",
   "sources": [
     {
       "id": "gwlab-v1.7",
@@ -730,6 +730,99 @@
         "https://arxiv.org/abs/1803.01944"
       ],
       "method": "network/evolution34.md"
+    },
+    {
+      "id": "Continuous catalogue posterior-39",
+      "path": "network/fit39-model.mjs",
+      "kind": "Continuous catalogue posterior",
+      "url": "https://arxiv.org/abs/2301.03673",
+      "sha256": "a30afc9a1f8be1daf43e382e22efba34b4ff1dee59d18797b0573ec0ff658d53",
+      "references": [
+        "https://lisa-ldc.lal.in2p3.fr/challenge2a",
+        "https://github.com/TriangleDataCenter/Triangle-Simulator/tree/e6c7d0d6caa29232139d8b8a6947c211f6a676d7",
+        "https://zenodo.org/records/17538642"
+      ],
+      "method": "network/fit39.md"
+    },
+    {
+      "id": "Leakage between selected frequency windows-39",
+      "path": "network/fit39-response.mjs",
+      "kind": "Leakage between selected frequency windows",
+      "url": "https://arxiv.org/abs/2301.03673",
+      "sha256": "697571ed6f993c7ddb02f21c14b5f0c4098634df36b6fff8f1fb5c153f18fbe0",
+      "references": [
+        "https://lisa-ldc.lal.in2p3.fr/challenge2a",
+        "https://github.com/TriangleDataCenter/Triangle-Simulator/tree/e6c7d0d6caa29232139d8b8a6947c211f6a676d7",
+        "https://zenodo.org/records/17538642"
+      ],
+      "method": "network/fit39.md"
+    },
+    {
+      "id": "Long-baseline LISA and Taiji comparison-39",
+      "path": "network/joint39-model.mjs",
+      "kind": "Long-baseline LISA and Taiji comparison",
+      "url": "https://arxiv.org/abs/2301.03673",
+      "sha256": "ee6d9a1fd3a1136e6530f35bd8c8da724e5a5f633864f6f0e749101ec9100130",
+      "references": [
+        "https://lisa-ldc.lal.in2p3.fr/challenge2a",
+        "https://github.com/TriangleDataCenter/Triangle-Simulator/tree/e6c7d0d6caa29232139d8b8a6947c211f6a676d7",
+        "https://zenodo.org/records/17538642"
+      ],
+      "method": "network/joint39.md"
+    },
+    {
+      "id": "Ranks-39-validation39.json",
+      "path": "network/validation39.json",
+      "kind": "Paired prior simulations and chain diagnostics",
+      "url": "https://arxiv.org/abs/1804.06788",
+      "sha256": "264ee6aa2b01ddc7a16b1cfc4f99befde3ca707d710bad6f53e8b6d049d5cda1",
+      "references": [
+        "https://arxiv.org/abs/1903.08008",
+        "https://doi.org/10.1080/01621459.1927.10502953"
+      ],
+      "method": "network/validation39.md"
+    },
+    {
+      "id": "Ranks-39-validation39-model.mjs",
+      "path": "network/validation39-model.mjs",
+      "kind": "Paired prior simulations and chain diagnostics",
+      "url": "https://arxiv.org/abs/1804.06788",
+      "sha256": "0ee496cdf35aebf61c58732d0e9723a65921b2f290cd544542f01b4f53f3404d",
+      "references": [
+        "https://arxiv.org/abs/1903.08008",
+        "https://doi.org/10.1080/01621459.1927.10502953"
+      ],
+      "method": "network/validation39.md"
+    },
+    {
+      "id": "Evolution-39-evolution39.json",
+      "path": "events/evolution39.json",
+      "kind": "Redshift-dependent mass mixture and spin amplitude with a stratified selection bootstrap",
+      "url": "https://arxiv.org/abs/2111.03634",
+      "sha256": "e1bce5beeb5c2f00dd3ddf1bd1ae204fe658e8adf9fa99ce1a4a80ca049d9f1d",
+      "references": [
+        "https://arxiv.org/abs/1809.02063",
+        "https://doi.org/10.3847/2515-5172/ab1d5f",
+        "https://doi.org/10.5281/zenodo.6513631",
+        "https://doi.org/10.5281/zenodo.5546663",
+        "https://doi.org/10.5281/zenodo.5636816"
+      ],
+      "method": "events/evolution39.md"
+    },
+    {
+      "id": "Evolution-39-evolution39-model.mjs",
+      "path": "events/evolution39-model.mjs",
+      "kind": "Redshift-dependent mass mixture and spin amplitude with a stratified selection bootstrap",
+      "url": "https://arxiv.org/abs/2111.03634",
+      "sha256": "3b9659e7983822bdf8ed9c079c9245ea5db8372ec636c588fe716235df9b9284",
+      "references": [
+        "https://arxiv.org/abs/1809.02063",
+        "https://doi.org/10.3847/2515-5172/ab1d5f",
+        "https://doi.org/10.5281/zenodo.6513631",
+        "https://doi.org/10.5281/zenodo.5546663",
+        "https://doi.org/10.5281/zenodo.5636816"
+      ],
+      "method": "events/evolution39.md"
     },
     {
       "id": "TDI-38",

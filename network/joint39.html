@@ -1,0 +1,163 @@
+<!doctype html>
+<html data-gw-page="network" lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#06131f">
+<title>长时程联合观测 · GWLab</title>
+<link rel="icon" href="../gw.svg">
+<link rel="stylesheet" href="./joint39.css">
+<script src="../locale/runtime.js"></script><script src="../locale/public-en.js"></script><link rel="stylesheet" href="../locale/ui.css"><link rel="stylesheet" href="../components/sitebar.css"><link rel="stylesheet" href="../components/lab30.css"><script defer src="../components/catalog30.js"></script><script defer src="../components/sitebar.js"></script><link rel="stylesheet" href="../components/studio31.css"><link rel="stylesheet" href="../components/footer38.css"><script type="module" src="../components/footer38.mjs"></script></head>
+<body><div id="sitebar" data-page="network" data-base="../" translate="no">
+ <div class="sb-inner">
+  <a href="../" class="sb-brand" aria-label="GWLab"><img src="../gw.svg" width="33" height="33" alt="">GWLab<span class="version38">v3.9</span></a>
+  <button type="button" class="sb-mobile" aria-controls="sb-links" aria-expanded="false">
+   <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16"/></svg>
+   <span data-en="Menu">导航</span>
+  </button>
+  <div role="navigation" aria-label="GWLab" id="sb-links">
+   <a href="../lab/" data-route29="labdir" data-en="Workspace">实验工作区</a>
+   <a href="../workspace.html#solar" data-route29="solar" data-en="3D scenes">三维场景</a>
+   <a href="../network/" data-route29="network">
+    <svg viewBox="0 0 22 22" width="19" height="19" aria-hidden="true"><path d="m5 14 5-9m2 0 5 9M6 16h10"/><circle cx="11" cy="4" r="2"/><circle cx="4" cy="16" r="2"/><circle cx="18" cy="16" r="2"/></svg>
+    <span data-en="Space network">空间联合观测</span>
+   </a>
+   <a href="../events/" data-route29="events">
+    <svg viewBox="0 0 22 22" width="19" height="19" aria-hidden="true"><path d="M1 11h2.5l1-2 2 5 2-8 2.5 12 2.5-15 2.5 12 1.5-6 1 2H21"/></svg>
+    <span data-en="Ground events">地面事件</span>
+   </a>
+   <a href="../nr/" data-route29="nr" data-en="NR archive">NR 归档</a>
+   <a href="../sources/" data-route29="sources" data-en="Sources">数据与文献</a>
+   <button type="button" id="sb-tools" aria-expanded="false" aria-controls="sb-panel">
+    <span data-en="Lab tools">实验工具</span>
+    <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
+   </button>
+   <div id="sb-panel">
+    <div role="group" aria-labelledby="sb-space">
+     <strong id="sb-space" data-en="Space interferometry">空间干涉测量</strong>
+     <a href="../tdi/" data-route29="tdi" data-en="Taiji TDI">太极 TDI</a>
+     <a href="../tdi/instrument.html" data-route29="instrument" data-en="Instrument readouts">仪器读出</a>
+     <a href="../emri/?preset=kerr" data-route29="emri" data-en="Equatorial EMRIs">赤道 EMRI</a>
+     <a href="../emri/inclined.html" data-route29="inclined" data-en="Inclined EMRIs">倾斜 EMRI</a>
+    </div>
+    <div role="group" aria-labelledby="sb-data">
+     <strong id="sb-data" data-en="Data analysis">数据分析</strong>
+     <a href="../workspace.html#gw150914" data-route29="gw150914" data-en="GW150914 strain">GW150914 实测</a>
+     <a href="../workspace.html#discovery" data-route29="discovery" data-en="Signal detection">信号发现</a>
+     <a href="../workspace.html#inference" data-route29="inference" data-en="Inference">科学推断</a>
+     <a href="../workspace.html#teach" data-route29="teach" data-en="Event studies">事件研究</a>
+    </div>
+    <div role="group" aria-labelledby="sb-detectors">
+     <strong id="sb-detectors" data-en="Detectors &amp; tours">探测器与漫游</strong>
+     <a href="../workspace.html#space" data-route29="space" data-en="Taiji constellation">太极星座</a>
+     <a href="../workspace.html#ground" data-route29="ground" data-en="Ground detectors">地基探测</a>
+     <a href="../workspace.html#joint" data-route29="joint" data-en="Ground &amp; space">地空联测</a>
+     <a href="../workspace.html#chain" data-route29="chain" data-en="Measurement chain">测量链与噪声</a>
+    </div>
+   </div>
+  </div>
+  <button type="button" id="sb-search" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k" aria-label="查找实验">
+   <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><circle cx="8" cy="8" r="5.7"/><path d="m12.5 12.5 5 5"/></svg>
+  </button>
+  <span class="sb-slot"></span>
+ </div>
+</div>
+
+<main id="joint39" data-state="idle" translate="no">
+ <header>
+  <div><small data-en="SPACE NETWORK   /   LISA × TAIJI">空间探测网络　/　LISA × 太极</small>
+   <h1 data-en="Long-baseline observations">长时程联合观测</h1></div>
+  <nav><a href="./" data-en="Orbit viewer ↗">三维轨道 ↗</a><a href="./challenge.html#fit38" data-en="Multi-band fit ↗">多频带拟合 ↗</a>
+   <a href="https://github.com/iphysresearch/gwlab/blob/v3.9/static/network/joint39.md" data-en="Methods ↗">模型与核验 ↗</a></nav>
+ </header>
+ <form id="j39Form">
+ <div class="bar">
+  <label><span data-en="Experiment">实验模式</span>
+   <select id="j39Mode">
+    <option value="demo" data-en="Shared synthetic signal">合成同源信号</option>
+    <option value="parallel" data-en="Local files · independent">本地文件 · 并列诊断</option>
+    <option value="inject" data-en="Local files + shared injection">本地文件 · 叠加同源注入</option>
+    <option value="shared" data-en="Local files · common-source hypothesis">本地文件 · 同源假设检验</option>
+   </select></label>
+  <label><span data-en="First day">起始日</span><input id="j39Start" type="number" value="0" min="0" max="348" required></label>
+  <label><span data-en="Span / d">时长 / 天</span>
+   <select id="j39Days"><option>16</option><option>32</option><option>96</option><option>192</option><option selected>360</option></select></label>
+  <div class="buttons">
+   <button id="j39Reset" type="button" data-en="Reset">重置</button>
+   <button id="joint39Save" type="button" disabled data-en="Summary JSON ↓">导出摘要 ↓</button>
+   <button id="joint39Run" type="submit" data-en="Analyze">开始分析</button>
+   <button id="j39Stop" type="button" hidden data-en="Stop">停止</button>
+  </div>
+ </div>
+ <section id="j39Files" hidden>
+  <div class="uploads">
+   <label><span>LISA  ·  Sangria X₁.₅</span><input id="j39L" type="file" accept=".h5,.hdf5"></label>
+   <label><span data-en="Taiji · TDC II X₂">太极 · TDC II X₂</span><input id="j39T" type="file" accept=".h5,.hdf5"></label>
+  </div>
+  <p data-en="Use the original Michelson series from two authorized local files. Their simulated populations and epochs are independent. Files stay in this browser.">仅在浏览器中读取两份获准使用的本地 Michelson 时序。两个挑战的模拟源族与历元彼此独立。</p>
+  <label id="j39Confirm"><input type="checkbox" id="j39Ack">
+   <span data-en="I explicitly assume compatible barycentric seconds, orbital frames and channel conventions. The epoch offset below defines a hypothetical clock alignment.">我明确假设两份文件的质心秒、轨道坐标系和通道约定兼容，以下历元偏移只定义假设性的时间对应。</span>
+  </label>
+ </section>
+ <div class="workspace">
+  <aside>
+   <h2 data-en="Source and clock">波源与时标</h2>
+   <label><span data-en="Carrier / mHz">中心频率 / mHz</span><input id="j39Hz" type="number" step="any" min="0.5" max="10" value="3" required></label>
+   <label><span data-en="Longitude λ / °">黄经 λ / °</span><input id="j39Lon" type="number" step="any" min="0" max="360" value="120" required></label>
+   <label><span data-en="Latitude β / °">黄纬 β / °</span><input id="j39Lat" type="number" step="any" min="-90" max="90" value="30" required></label>
+   <label><span data-en="Inclination ι / °">倾角 ι / °</span><input id="j39Inc" type="number" step="any" min="0" max="180" value="50" required></label>
+   <label><span data-en="Polarization ψ / °">偏振角 ψ / °</span><input id="j39Psi" type="number" step="any" min="0" max="180" value="20" required></label>
+   <label id="j39AmpBox"><span data-en="Injection / 10⁻²²">注入振幅 / 10⁻²²</span><input id="j39Amp" type="number" step="any" min="0" max="30" value="3"></label>
+   <label><span data-en="Prior σ / 10⁻²²">先验 σ / 10⁻²²</span><input id="j39Prior" type="number" step="any" min="0.1" max="100" value="5" required></label>
+   <hr>
+   <label id="j39EpochBox"><span data-en="Taiji epoch Δt / s">太极历元偏移 / s</span><input id="j39Epoch" type="number" step="any" min="-31536000" max="31536000" value="28800"></label>
+   <p id="j39Reference"></p>
+   <label class="check"><input id="j39Fg" type="checkbox" checked><span data-en="One-year foreground reference">一年混淆前景参考谱</span></label>
+   <p data-en="Eight-day Hann projections of A and E. Each candidate keeps one barycentric phase. Points are shown at block ends. ln B compares one tone with noise.">每 8 天对 A、E 通道做一次 Hann 投影，每个候选信号在整段观测中保持连续的质心相位。图中按片段结束时刻标点。ln B 比较一条谱线与纯噪声。</p>
+  </aside>
+  <article>
+   <p id="j39Notice"></p>
+   <div class="status"><output id="j39Status" role="status"></output><progress id="j39Progress" max="1" hidden></progress></div>
+   <div id="j39Results" hidden>
+    <div id="j39Tiles"></div>
+    <section class="wave">
+     <div class="heading"><h2 data-en="Orbital modulation">轨道调制</h2>
+      <select id="j39View" aria-label="TDI">
+       <option value="gain" data-en="A and E response">A、E 综合响应</option><option value="A">TDI · A</option><option value="E">TDI · E</option>
+       <option value="power" data-en="Observed power">观测功率</option></select></div>
+     <canvas id="j39Response" tabindex="0" role="img"></canvas>
+     <div class="timeline"><button id="j39Play" type="button" data-en="Play">播放</button>
+      <input type="range" id="j39Time" value="0" min="0" max="1" aria-label="t"><output id="j39Clock"></output></div>
+    </section>
+    <div class="plots">
+     <section><h2 data-en="Cumulative log Bayes factor">累积对数贝叶斯因子</h2><canvas id="j39Evidence" role="img"></canvas></section>
+     <section><div class="heading"><h2 data-en="Frequency posterior">频率后验</h2>
+      <label class="check"><input id="j39Zoom" type="checkbox" checked><span data-en="Zoom">聚焦</span></label></div>
+      <canvas id="j39Posterior" role="img"></canvas></section>
+    </div>
+    <p id="j39Details"></p>
+    <p id="j39Amplitude"></p>
+    <p id="j39Warning"></p>
+   </div>
+  </article>
+ </div>
+ </form>
+ <footer><p data-en="Conditional on a fixed sky position and orientation, one monochromatic source and independent stationary reference spectra. These local factors cannot establish a discovery.">固定天区、取向、单色源与独立平稳参考噪声谱。局部贝叶斯因子不能用于确认探测。</p>
+ <nav><a href="https://lisa-ldc.lal.in2p3.fr/challenge2a">LDC Sangria</a><a href="https://github.com/TriangleDataCenter/Taiji-Data-Challenge-II-Docs-Links">TDC II</a><a href="https://github.com/TriangleDataCenter/Triangle-Simulator/tree/e6c7d0d6caa29232139d8b8a6947c211f6a676d7">Triangle</a><a href="https://arxiv.org/abs/1803.01944" data-en="Confusion foreground">混淆前景</a></nav></footer>
+</main>
+<script type="module" src="./joint39.mjs"></script>
+<div id="foot38" role="contentinfo" translate="no" data-state="idle">
+ <div class="f38-inner">
+  <div class="f38-caption">
+   <div class="f38-title"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 6.5q7 2.5 14 0M5 17.5q7-2.5 14 0"/></svg><span data-en="Visitors around the world">全球访客</span>
+    <button type="button" id="f38-switch" aria-controls="f38-map" aria-label="显示地图" aria-expanded="false">
+     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12q10-15 20 0-10 15-20 0Z"/><circle cx="12" cy="12" r="3"/><path class="f38-slash" d="M3 3l18 18"/></svg>
+    </button>
+   </div>
+   <div class="f38-by">MapMyVisitors <span>·</span> IPhysResearch</div>
+  </div>
+  <div id="f38-map" aria-live="polite"></div>
+ </div>
+</div>
+</body>
+</html>

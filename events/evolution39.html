@@ -1,0 +1,192 @@
+<!doctype html>
+<html data-gw-page="events" lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GWTC-3 · GWLab</title>
+<link rel="icon" href="../gw.svg">
+<link rel="stylesheet" href="./evolution39.css">
+<script src="../locale/runtime.js"></script><script src="../locale/public-en.js"></script><link rel="stylesheet" href="../locale/ui.css"><link rel="stylesheet" href="../components/sitebar.css"><link rel="stylesheet" href="../components/lab30.css"><script defer src="../components/catalog30.js"></script><script defer src="../components/sitebar.js"></script><link rel="stylesheet" href="../components/studio31.css"><link rel="stylesheet" href="../components/footer38.css"><script type="module" src="../components/footer38.mjs"></script></head>
+<body><div id="sitebar" data-page="events" data-base="../" translate="no">
+ <div class="sb-inner">
+  <a href="../" class="sb-brand" aria-label="GWLab"><img src="../gw.svg" width="33" height="33" alt="">GWLab<span class="version38">v3.9</span></a>
+  <button type="button" class="sb-mobile" aria-controls="sb-links" aria-expanded="false">
+   <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16"/></svg>
+   <span data-en="Menu">导航</span>
+  </button>
+  <div role="navigation" aria-label="GWLab" id="sb-links">
+   <a href="../lab/" data-route29="labdir" data-en="Workspace">实验工作区</a>
+   <a href="../workspace.html#solar" data-route29="solar" data-en="3D scenes">三维场景</a>
+   <a href="../network/" data-route29="network">
+    <svg viewBox="0 0 22 22" width="19" height="19" aria-hidden="true"><path d="m5 14 5-9m2 0 5 9M6 16h10"/><circle cx="11" cy="4" r="2"/><circle cx="4" cy="16" r="2"/><circle cx="18" cy="16" r="2"/></svg>
+    <span data-en="Space network">空间联合观测</span>
+   </a>
+   <a href="../events/" data-route29="events">
+    <svg viewBox="0 0 22 22" width="19" height="19" aria-hidden="true"><path d="M1 11h2.5l1-2 2 5 2-8 2.5 12 2.5-15 2.5 12 1.5-6 1 2H21"/></svg>
+    <span data-en="Ground events">地面事件</span>
+   </a>
+   <a href="../nr/" data-route29="nr" data-en="NR archive">NR 归档</a>
+   <a href="../sources/" data-route29="sources" data-en="Sources">数据与文献</a>
+   <button type="button" id="sb-tools" aria-expanded="false" aria-controls="sb-panel">
+    <span data-en="Lab tools">实验工具</span>
+    <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
+   </button>
+   <div id="sb-panel">
+    <div role="group" aria-labelledby="sb-space">
+     <strong id="sb-space" data-en="Space interferometry">空间干涉测量</strong>
+     <a href="../tdi/" data-route29="tdi" data-en="Taiji TDI">太极 TDI</a>
+     <a href="../tdi/instrument.html" data-route29="instrument" data-en="Instrument readouts">仪器读出</a>
+     <a href="../emri/?preset=kerr" data-route29="emri" data-en="Equatorial EMRIs">赤道 EMRI</a>
+     <a href="../emri/inclined.html" data-route29="inclined" data-en="Inclined EMRIs">倾斜 EMRI</a>
+    </div>
+    <div role="group" aria-labelledby="sb-data">
+     <strong id="sb-data" data-en="Data analysis">数据分析</strong>
+     <a href="../workspace.html#gw150914" data-route29="gw150914" data-en="GW150914 strain">GW150914 实测</a>
+     <a href="../workspace.html#discovery" data-route29="discovery" data-en="Signal detection">信号发现</a>
+     <a href="../workspace.html#inference" data-route29="inference" data-en="Inference">科学推断</a>
+     <a href="../workspace.html#teach" data-route29="teach" data-en="Event studies">事件研究</a>
+    </div>
+    <div role="group" aria-labelledby="sb-detectors">
+     <strong id="sb-detectors" data-en="Detectors &amp; tours">探测器与漫游</strong>
+     <a href="../workspace.html#space" data-route29="space" data-en="Taiji constellation">太极星座</a>
+     <a href="../workspace.html#ground" data-route29="ground" data-en="Ground detectors">地基探测</a>
+     <a href="../workspace.html#joint" data-route29="joint" data-en="Ground &amp; space">地空联测</a>
+     <a href="../workspace.html#chain" data-route29="chain" data-en="Measurement chain">测量链与噪声</a>
+    </div>
+   </div>
+  </div>
+  <button type="button" id="sb-search" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k" aria-label="查找实验">
+   <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><circle cx="8" cy="8" r="5.7"/><path d="m12.5 12.5 5 5"/></svg>
+  </button>
+  <span class="sb-slot"></span>
+ </div>
+</div>
+
+<main id="evolution39" translate="no" data-ready="false">
+ <header>
+  <h1>GWTC-3 <span data-en="Joint evolution">联合演化</span></h1>
+  <nav>
+   <a href="./gwtc3.html" data-en="Events">事件图谱</a>
+   <a href="./populations.html" data-en="Populations">群体分析</a>
+   <a href="./selection.html" data-en="Selection effects">选择效应</a>
+   <a href="./hierarchy.html" data-en="Hierarchical model">层次模型</a>
+   <a href="./evolution38.html" data-en="Evolution">群体演化</a>
+   <a href="./evolution39.html" aria-current="page" data-en="Joint trends">联合演化</a>
+  </nav>
+  <div class="actions">
+   <button id="reset" autocomplete="off" data-en="Reset" disabled>重置</button>
+   <button id="save" autocomplete="off" data-en="Posterior CSV ↓" disabled>后验 CSV ↓</button>
+  </div>
+ </header>
+ <p id="progress" role="status" data-en="Loading the joint posterior…">正在读取联合后验…</p>
+ <p id="issue" role="alert" hidden><span data-en="Could not verify the joint posterior.">联合后验校验失败。</span> <button id="retry" data-en="Retry">重试</button></p>
+ <div id="lab">
+  <div class="controls">
+   <label><span data-en="Selection model">选择效应</span>
+    <select id="method">
+     <option value="mixed" data-en="Propagate injection uncertainty">传播注入不确定性</option>
+     <option value="plug" data-en="Fixed efficiency estimate">固定效率估计</option>
+    </select>
+   </label>
+   <label class="range"><span data-en="Redshift z">红移 z</span>
+    <input type="range" min="0" max="30" step="1" value="20" id="z"><output id="zValue" for="z"></output>
+   </label>
+   <output id="sample"></output>
+  </div>
+  <div class="pair">
+   <section id="joint">
+    <div id="pairs" role="group">
+     <button data-pair="growth" data-en="Trends">演化量</button>
+     <button data-pair="epoch" data-en="At z">同一红移</button>
+     <button data-pair="mass">Δf × κ</button>
+     <button data-pair="spin">Δμ × κ</button>
+    </div>
+    <canvas id="jointMap" role="img" tabindex="0" aria-describedby="help"></canvas>
+    <div class="row"><output id="selected"></output><button id="home" data-en="Peak bin">峰值格</button></div>
+    <p class="caption" id="help"></p>
+   </section>
+   <section id="curves">
+    <div class="row">
+     <h2 data-en="Population at redshift z">不同红移下的群体</h2>
+     <div class="legend"><span class="teal" data-en="Median and 90% band">中位数与 90% 区间</span><span class="violet" data-en="One draw">单个样本</span></div>
+    </div>
+    <div class="strip">
+     <div class="row"><h3 data-en="35 M☉ peak fraction f">35 M☉ 高斯峰占比 f</h3><b id="stat0"></b></div>
+     <canvas id="curve0" role="img"></canvas>
+    </div>
+    <div class="strip">
+     <div class="row"><h3 data-en="Mean spin magnitude μ">平均自旋幅度 μ</h3><b id="stat1"></b></div>
+     <canvas id="curve1" role="img"></canvas>
+    </div>
+    <div class="strip">
+     <div class="row"><h3 data-en="R(z) / R(0) · log scale">并合率比 R(z) / R(0) · 对数轴</h3><b id="stat2"></b></div>
+     <canvas id="curve2" role="img"></canvas>
+    </div>
+    <p class="caption" id="trajectory"></p>
+   </section>
+  </div>
+  <div class="pair">
+   <section>
+    <h2 data-en="How strong is the evidence for evolution?">演化趋势有多明确？</h2>
+    <p class="caption" data-en="Δ denotes the value at z = 1.5 minus its local value at z = 0. The numbers are posterior probabilities under the selected model.">Δ 表示红移 1.5 处的值减去红移 0 处的值。以下为所选模型下的后验概率。</p>
+    <div class="probs">
+     <div><span>Δf &gt; 0</span><b id="positive0"></b></div>
+     <div><span>Δμ &gt; 0</span><b id="positive1"></b></div>
+     <div><span data-en="Both positive">两者均增加</span><b id="positive2"></b></div>
+    </div>
+    <p id="verdict" class="caption"></p>
+   </section>
+   <section>
+    <h2 data-en="How much uncertainty comes from injections?">注入样本贡献了多少不确定性？</h2>
+    <table>
+     <thead><tr><th data-en="Parameter">参数</th><th data-en="Median [90%]">中位数 [90%]</th><th>σ</th><th>σ<sub>sel</sub></th></tr></thead>
+     <tbody>
+      <tr><th>Δf</th><td></td><td></td><td></td></tr>
+      <tr><th>Δμ</th><td></td><td></td><td></td></tr>
+      <tr><th>α</th><td></td><td></td><td></td></tr>
+      <tr><th>κ</th><td></td><td></td><td></td></tr>
+     </tbody>
+    </table>
+    <p class="caption" id="variance"></p>
+   </section>
+  </div>
+  <div class="pair">
+   <section>
+    <h2 data-en="What evolves?">哪些分布会变化？</h2>
+    <p class="caption" data-en="The primary mass follows a power law of slope −α plus a fixed 35 M☉ Gaussian peak. Its fraction f changes linearly with redshift, as does the mixture of two spin magnitude distributions with means 0.12 and 0.42. Spin directions are isotropic.">主星质量谱由斜率为 −α 的幂律和 35 M☉ 高斯峰组成。峰占比 f 与自旋幅度两分量的混合比例均随红移线性变化。两种自旋分量的均值为 0.12 和 0.42，方向各向同性。</p>
+    <p class="caption" data-en="The source-frame rate per comoving volume scales as (1 + z) to the power κ. Mass and spin are independent at fixed z. The grid constrains relative rates. It does not infer an absolute rate.">单位共动体积的源系并合率与 (1 + z) 的 κ 次方成正比。给定红移时，质量与自旋相互独立。这里只推断相对并合率。</p>
+   </section>
+   <section>
+    <h2 data-en="Selection and limitations">选择效应与模型边界</h2>
+    <p class="caption" data-en="Joint PE draws from 68 events are reweighted by the population-to-prior density ratio. Selection uses 4,782 recovered O1/O2 injections and 30,894 O3 recoveries. The search thresholds approximate catalog selection.">对 68 个事件的联合后验样本按群体密度与先验密度之比重加权。选择项采用 O1/O2 的 4,782 条和 O3 的 30,894 条恢复注入。搜索门槛近似目录筛选条件。</p>
+    <p class="caption" data-en="We mix 128 separately normalized posteriors from a stratified Bayesian bootstrap. This propagates variations in the recovered injection composition. Recovery counts, event classes and waveform models remain fixed. Trends at high redshift are sensitive to the endpoint priors.">对恢复注入做分层贝叶斯自助重采样，分别归一化 128 份后验再混合。传播的是恢复注入构成的不确定性。恢复总数、事件分类和波形模型固定，高红移趋势受端点先验影响。</p>
+   </section>
+  </div>
+ </div>
+ <footer>
+  <span data-en="LVK posterior draws">LVK 后验样本</span>
+  <a href="https://doi.org/10.5281/zenodo.6513631">GWTC-2.1</a>
+  <a href="https://doi.org/10.5281/zenodo.5546663">GWTC-3</a>
+  <a href="https://doi.org/10.5281/zenodo.5636816" data-en="O1–O3 injections">O1–O3 注入</a>
+  <a href="https://arxiv.org/abs/2111.03634" data-en="LVK populations">LVK 群体研究</a>
+  <a href="https://arxiv.org/abs/1809.02063" data-en="Selection effects">选择效应方法</a>
+  <a href="https://doi.org/10.3847/2515-5172/ab1d5f" data-en="Injection uncertainty">注入不确定性</a>
+  <a href="https://github.com/iphysresearch/gwlab/blob/v3.9/static/events/evolution39.md" data-en="Methods and tests ↗">方法与核验 ↗</a>
+ </footer>
+</main>
+<script type="module" src="./evolution39.mjs"></script>
+<div id="foot38" role="contentinfo" translate="no" data-state="idle">
+ <div class="f38-inner">
+  <div class="f38-caption">
+   <div class="f38-title"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 6.5q7 2.5 14 0M5 17.5q7-2.5 14 0"/></svg><span data-en="Visitors around the world">全球访客</span>
+    <button type="button" id="f38-switch" aria-controls="f38-map" aria-label="显示地图" aria-expanded="false">
+     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12q10-15 20 0-10 15-20 0Z"/><circle cx="12" cy="12" r="3"/><path class="f38-slash" d="M3 3l18 18"/></svg>
+    </button>
+   </div>
+   <div class="f38-by">MapMyVisitors <span>·</span> IPhysResearch</div>
+  </div>
+  <div id="f38-map" aria-live="polite"></div>
+ </div>
+</div>
+</body>
+</html>

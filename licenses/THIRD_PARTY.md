@@ -106,6 +106,10 @@ See [Drasco and Hughes](https://arxiv.org/abs/gr-qc/0509101) for the generic-orb
 
 [Phase checks](../emri/phase31.json) used [KerrGeoPy](https://github.com/BlackHolePerturbationToolkit/KerrGeoPy) and pybhpt offline. The [workspace](../lab/) uses the same released GWOSC data and Triangle Simulator ephemeris as the detector experiments. Details and provenance are on the [sources page](../sources/).
 
+## GWLab v3.9
+
+[Continuous Global Fit](../network/fit39.md) models leakage into every selected band. [Paired calibration](../network/validation39.md) includes inconclusive and failed diagnostics. [Long observations](../network/joint39.md) separate two challenges unless the user explicitly adopts a common-source hypothesis. [Evolving populations](../events/evolution39.md) use reduced public LVK posteriors with bootstrap uncertainty in the selection function.
+
 ## GWLab v3.8
 
 [Raw TDI data and response](../network/raw38.md) · [Joint search](../network/fit38.md) · [Count calibration](../network/calibration38.md) · [GWTC hierarchical inference](../events/evolution38.md). Original challenge files remain local. The published grid uses reduced LVK products. [MapMyVisitors](https://mapmyvisitors.com/) provides a remote visitor map in an isolated subdocument. It shares the IPhysResearch blog counter and can be disabled locally.

@@ -72,6 +72,7 @@ window.GWEnglish.add({
  '并合事件的群体画像':'A census of mergers',
  '从 90 个真实事件中筛选质量、自旋和红移，追踪每一个数据点。':'Filter 90 detections by mass, spin and redshift, then inspect an event.',
  'GWTC-3 并合事件的质量、自旋与红移':'Mass, spin and redshift across GWTC-3',
+ '连续变维拟合':'Continuous Global Fit','长时程联测':'Joint observations','黑洞群体演化':'Black hole evolution',
  '银河系双星定位':'Galactic binary localization','GWTC-3 事件目录':'GWTC-3 catalog',
  '在太极星座中追踪激光，':'Trace light through the Taiji constellation. ',
  '用两座地面干涉仪的数据还原黑洞并合。':'Reconstruct a merger with two LIGO detectors.',
