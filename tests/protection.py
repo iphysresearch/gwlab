@@ -51,8 +51,11 @@ def main():
     actual={p.relative_to(pages).as_posix() for p in pages.rglob('*') if p.is_file() or p.is_symlink()}
     if paths != actual or release.get('api_modes') != ['static']:
         sys.exit('unlisted/missing Pages asset or non-static access mode')
-    source=subprocess.check_output(['git','ls-files','-z','--cached','--others','--exclude-standard'],cwd=ROOT)
-    files={os.fsdecode(n) for n in source.split(b'\0') if n}
+    if (ROOT/'.git').exists():
+        source=subprocess.check_output(['git','ls-files','-z','--cached','--others','--exclude-standard'],cwd=ROOT)
+        files={os.fsdecode(n) for n in source.split(b'\0') if n}
+    else:
+        files={p.relative_to(ROOT).as_posix() for p in ROOT.rglob('*') if (p.is_file() or p.is_symlink()) and not {'node_modules','dist','__pycache__'}.intersection(p.relative_to(ROOT).parts)}
     problems=[]
     stats={}
     for area,root,names in [('source',ROOT,files), ('pages',pages,actual)]:
@@ -67,7 +70,7 @@ def main():
                 scripts+=len(data)
             problems.extend((area,name,what) for what in audit(name,data,area))
         stats[area]=dict(files=len(names),script_bytes=scripts)
-    summary=dict(version=release['version'],copy_risk='high',visibility='public',scope=stats,
+    summary=dict(version=release['version'],copy_risk='high',visibility='public distribution',source_visibility='private development since v3.7',scope=stats,
                  negative_controls=6,passed=not problems,findings=problems)
     print(json.dumps(summary))
     if problems:
@@ -75,7 +78,7 @@ def main():
     if os.environ.get('GITHUB_STEP_SUMMARY'):
         with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
             print('Public release scan passed for',len(files),'source files and',len(actual),
-                  'site files. Copy risk remains high. Public code and scientific products can be downloaded.',file=f)
+                  'site files. Copy risk remains high. Browser code and public scientific products can be downloaded. Development sources remain private.',file=f)
 
 if __name__=='__main__':
     main()

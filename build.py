@@ -81,6 +81,9 @@ def assemble(out, baseline=False):
 
 
 def build(out, baseline=False):
+    if not baseline and (ROOT/'PAGES_BUILD.json').exists():
+        from materialize import restore
+        return restore(out)
     out = out.resolve()
     if ROOT.is_relative_to(out) or any(out.is_relative_to(p) for p in (SRC, STATIC, REFERENCE)):
         raise ValueError("Output must be separate from the source tree")

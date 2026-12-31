@@ -9,6 +9,24 @@
 <table>
   <tr>
     <td width="50%" valign="top">
+      <a href="https://iphysresearch.github.io/gwlab/network/transband.html">
+        <img src="static/gallery/bands37.webp" width="100%" alt="跨频带的双星候选与后验分布 / Binary candidates and posterior samples across bands"><br>
+        <strong>双星、前景，还是仪器噪声？ · Binaries, foreground or noise?</strong>
+      </a><br>
+      让源数随采样变化，看四个频带如何共同约束噪声。<br>
+      Vary the source count and see how four bands constrain the noise.
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://iphysresearch.github.io/gwlab/events/hierarchy.html">
+        <img src="static/gallery/hierarchical37.webp" width="100%" alt="双黑洞质量谱的层次后验 / Hierarchical posterior for the binary black hole mass spectrum"><br>
+        <strong>黑洞质量谱有多陡？ · How steep is the mass spectrum?</strong>
+      </a><br>
+      用真实事件后验和搜索注入，比较选择效应修正前后的质量谱。<br>
+      Compare mass spectra with and without selection effects using event posteriors and search injections.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
       <a href="https://iphysresearch.github.io/gwlab/emri/?preset=kerr">
         <img src="static/gallery/emri.webp" width="100%" alt="黑洞周围的花瓣状轨道 / A rosette orbit around a black hole"><br>
         <strong>近心进动 · Kerr orbits</strong>
@@ -106,6 +124,15 @@
 
 GWLab 是一个在浏览器中运行的引力波虚拟实验室。可以从太阳系进入太极星座，沿一条双向激光链路走进可移动光学组件（MOSA），也可以从 GW150914 的双站观测回看双黑洞并合。
 
+### v3.7 从谱线到群体
+
+- [打开本地 Sangria 或 TDCII 文件](https://iphysresearch.github.io/gwlab/network/challenge.html#bayes37)，从 A、E 通道推断一条谱线的频率、幅相和有效噪声。文件留在浏览器中。该模型未估计天区。
+- [跨频带变维拟合](https://iphysresearch.github.io/gwlab/network/transband.html)用四个窄频带的模拟观测联合估计双星数、前景谱和仪器噪声。请先检查链间差异，再解读源表。
+- [四组采样链与覆盖率](https://iphysresearch.github.io/gwlab/network/inference.html?case=close&starts=4#coverage37)展示另一组单频带模拟的 128 次先验预测实验。90% 标称水平下，源数覆盖 108 次。它不能证明跨频带采样已经收敛。
+- [GWTC-3 层次分析](https://iphysresearch.github.io/gwlab/events/hierarchy.html)默认使用 68 个事件的后验和公开搜索注入。切换选择效应，检查每个事件对质量谱的影响。区间以固定分类和群体模型为条件。
+
+[静态发布与源码边界](SOURCE_PROTECTION.md) · [数据与算法](https://iphysresearch.github.io/gwlab/sources/)
+
 ### v3.6 从混合观测追踪到源表
 
 1. [四频带全局拟合](https://iphysresearch.github.io/gwlab/network/global.html)　一起分析四个窄带，交替更新双星目录和混淆前景谱。将 3 mHz 窗口送入[联合推断](https://iphysresearch.github.io/gwlab/network/inference.html)，直接使用太极、LISA、天琴的六路模拟 A/E 数据。比较两条冷链的源数、全天区位置和频率，检查短链是否漏峰。
@@ -172,6 +199,15 @@ GWLab 是一个在浏览器中运行的引力波虚拟实验室。可以从太�
 
 GWLab is a browser-based gravitational-wave laboratory. Follow a wavefront from a solar-system view into the Taiji constellation and its movable optical sub-assembly (MOSA), or compare the two detectors that observed GW150914.
 
+### v3.7 From lines to populations
+
+- [Open Sangria or TDCII](https://iphysresearch.github.io/gwlab/network/challenge.html#bayes37) locally. Infer one detector-frame line in A and E, its channel amplitudes and phases, and effective noise. Files stay in your browser. The line model does not localize a source.
+- [Trans-dimensional global fit](https://iphysresearch.github.io/gwlab/network/transband.html) jointly samples the binary catalog, foreground spectrum and instrumental noise across four simulated narrow bands. Check chain disagreement before interpreting the catalog.
+- [Four ladders and calibration](https://iphysresearch.github.io/gwlab/network/inference.html?case=close&starts=4#coverage37) reports 128 simulations of a separate single-band sampler. At 90% nominal coverage, the count interval covers in 108 trials. The result cannot certify cross-band convergence.
+- [GWTC-3 hierarchical inference](https://iphysresearch.github.io/gwlab/events/hierarchy.html) uses posterior samples from 68 events by default and public search injections. Compare selection assumptions and leave out individual events. Intervals condition on fixed classifications and population assumptions.
+
+[Static releases and source visibility](SOURCE_PROTECTION.md) · [Methods and data](https://iphysresearch.github.io/gwlab/sources/)
+
 ### v3.6 From a mixture to a source catalog
 
 1. [Fit four narrow bands](https://iphysresearch.github.io/gwlab/network/global.html) with one foreground spectrum. Pass the original simulated 3 mHz window into [Bayesian inference](https://iphysresearch.github.io/gwlab/network/inference.html). Compare source counts, full-sky positions and frequencies between two cold chains using Taiji, LISA and TianQin A/E channels. Short runs may miss modes.
@@ -230,11 +266,11 @@ Browse 43 experiments in five categories in the [workspace](https://iphysresearc
 
 在论文、课程或演示中使用本站时，请注明 GWLab、网址和实际访问日期。引用特定实验结果时，请同时记录实验链接、参数及使用的[版本](https://github.com/iphysresearch/gwlab/tags)或提交 SHA。
 
-> GWLab（2026）。《引力波探测虚拟实验室》v3.6 [在线软件]。https://iphysresearch.github.io/gwlab/ （访问日期 YYYY-MM-DD）。
+> GWLab（2026）。《引力波探测虚拟实验室》v3.7 [在线软件]。https://iphysresearch.github.io/gwlab/ （访问日期 YYYY-MM-DD）。
 
 When using GWLab in a paper, course or presentation, include the site URL and your access date. For a specific result, also record the experiment link, settings and [release tag](https://github.com/iphysresearch/gwlab/tags) or commit SHA.
 
-> GWLab (2026). *Gravitational-Wave Virtual Lab* v3.6 [Web application]. https://iphysresearch.github.io/gwlab/ (accessed YYYY-MM-DD).
+> GWLab (2026). *Gravitational-Wave Virtual Lab* v3.7 [Web application]. https://iphysresearch.github.io/gwlab/ (accessed YYYY-MM-DD).
 
 **BibTeX** · [CITATION.cff](CITATION.cff)
 

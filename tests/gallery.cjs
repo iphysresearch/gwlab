@@ -19,6 +19,9 @@ const cases = [
     "./network/sky.html?metric=snr",
     "#sky[data-ready=true]"
   ],
+  ["./network/transband.html", "#transband[data-ready=true]"],
+  ["./events/hierarchy.html", "#hierarchy[data-ready=true]"],
+  ["./network/inference.html?case=close&starts=4#coverage37", "#mixture[data-ready=true] #coverage37"],
   ["./network/global.html", "#global[data-ready=true]"],
   ["./network/inference.html?case=short", "#mixture[data-ready=true]"],
   ["./network/challenge.html", "#challenge[data-ready=true]"],
@@ -160,7 +163,7 @@ async function main(){
       const label=await link.locator('h3').innerText()
       if(index%2===0)await link.locator('img').click()
       else await link.press('Enter')
-      const target=/\/(global|inference|challenge)\.html/.test(href)||href.includes('populations.html')||href.includes('/joint.html')||href.includes('/blind.html')||href.includes('gwtc3.html')||href.includes('subtract.html')
+      const target=/\/(global|inference|challenge|transband|hierarchy)\.html/.test(href)||href.includes('populations.html')||href.includes('/joint.html')||href.includes('/blind.html')||href.includes('gwtc3.html')||href.includes('subtract.html')
       await page.waitForURL(target?u=>u.origin===destination.origin&&u.pathname===destination.pathname:destination.href)
       if(!href.startsWith('./workspace.html')){
         await page.locator(selector).waitFor()

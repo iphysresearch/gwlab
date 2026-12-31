@@ -10,11 +10,11 @@ const json = name => JSON.parse(read(name))
 const hash = data => createHash('sha256').update(data).digest('hex')
 const release = json('RELEASE.json'), rollback = json('ROLLBACK.json')
 const sources = json('sources/SOURCES.json')
-assert.equal(release.version, 'v3.6')
+assert.equal(release.version, 'v3.7')
 assert.equal(release.revision, 'gwlab-' + release.version)
 assert.equal(sources.release, release.version)
 assert.equal(rollback.current.version, release.version)
-assert.equal(rollback.previous.commit, 'bb993243b90880e36e3c0274fea43f5e5488fd1d')
+assert.equal(rollback.previous.commit, '917ede6b965854ed4bea7d0a193b1e76cecd8728')
 assert.equal(rollback.current.manifest_sha256, release.manifest.sha256)
 assert.equal(hash(read(release.manifest.path)), release.manifest.sha256)
 const files = new Map()
@@ -40,6 +40,19 @@ for (const p of ['events/selection-model.mjs','events/selection36.json']) {
   assert(src && files.has(src.method) && files.get(p) === src.sha256, p)
 }
 assert(files.has('legacy/chunks/h5wasm-b46c921ef1b69639.js'))
+for (const key of ['events/hierarchy-model.mjs','events/hierarchy37.json','network/transband-model.mjs','network/challenge37-model.mjs','network/mixing37-model.mjs','network/calibration37.json']) {
+  const src = sources.sources.find(s=>s.path===key)
+  assert(src && files.has(src.method) && src.sha256===files.get(key),key)
+}
+const pkg=json('DISTRIBUTION.json')
+assert.equal(pkg.sourceMaps,false)
+assert(pkg.outputBytes<pkg.inputBytes)
+for(const module of pkg.modules){
+  assert(files.has(module) && !read(module).includes('sourceMappingURL='),module)
+}
+for(const dest of ['network/transband-model.mjs','events/hierarchy-model.mjs','network/challenge37-model.mjs','network/mixing37-model.mjs']){
+  assert(pkg.modules.includes(dest) && read(dest).length>256)
+}
 const base = 'https://iphysresearch.github.io/gwlab/'
 const decode = href => new URL(href.replaceAll('&amp;', '&'), base).href
 const gallery = new Map()
@@ -50,13 +63,13 @@ for (const [,href,image] of read('index.html').toString().matchAll(/<a data-topi
   const link = url.pathname.slice('/gwlab/'.length)
   assert(files.has(link.endsWith('/') ? link+'index.html' : link), href)
 }
-assert.equal(gallery.size, 21)
+assert.equal(gallery.size, 24)
 const cards = new Set()
 for (const [,href,image] of fs.readFileSync('README.md','utf8').matchAll(/<a href="([^"]+)">\s*<img src="static\/(gallery\/[^"]+)"/g)) {
   assert.equal(gallery.get(decode(href)), image, href)
   assert.equal(hash(fs.readFileSync('static/'+image)), files.get(image))
   cards.add(href)
 }
-assert.equal(cards.size, 10)
+assert.equal(cards.size, 12)
 console.log(JSON.stringify({passed:true, version:release.version, manifest:release.manifest.sha256,
   bytes, files:files.size, gallery:gallery.size, readme:cards.size}))

@@ -168,6 +168,10 @@ jobs:
               for model in inference36 global36 challenge36 selection36; do node "tests/$model-model.cjs"; done
               tests+=(inference36 global36 challenge36 selection36)
             fi
+            if [[ -f tests/release37.cjs ]]; then
+              node tests/release37.cjs dist
+              tests+=(transband37 calibration37 challenge37 hierarchy37 inference36 global36 challenge36 selection36)
+            fi
             for test in "${tests[@]}"; do
               if [[ "$BROWSER" == firefox ]]; then
                 xvfb-run -a node "tests/$test.cjs" "$site"
@@ -179,6 +183,10 @@ jobs:
               for grid in coarse fine target; do node nr/rays.cjs "nr/study/$grid"; done
             fi
           fi
+      - name: Confirm packaged bytes after browser tests
+        if: hashFiles('PAGES_BUILD.json') != ''
+        run: |
+          python3 -c "import json, pathlib, materialize as m; m.verify(pathlib.Path('dist'),json.load(open('PAGES_BUILD.json')))"
       - name: Stage only tested static files
         if: github.ref == 'refs/heads/main' && matrix.browser == 'chromium'
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1

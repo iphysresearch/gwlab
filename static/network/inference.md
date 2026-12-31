@@ -2,6 +2,8 @@
 
 [启动实验 / Run](https://iphysresearch.github.io/gwlab/network/inference.html) · [Short observation / 短观测](https://iphysresearch.github.io/gwlab/network/inference.html?case=short) · [Model](inference-model.mjs)
 
+v3.7 可选四组独立温度梯，默认为两组。参见[多峰与覆盖率](calibration37.md)。 / Two ladders by default or four on request. See [mixing and coverage](calibration37.md).
+
 ## 数据与问题 / Inputs
 
 从[盲搜](blind.md)或[四频带拟合](global.md)进入时，当前标签页传递原始的 3 mHz 复数窄带模拟观测。太极、LISA、天琴各提供 A/E 两路，共 512 个历元，按实部和虚部交错。可选 90、180 或 365.25 天。没有注入真值、已减除的残差或先前的点估计。对解析后重新序列化的 JSON 计算 SHA-256，下载的链和 CSV 均带指纹。传递失败会停下，禁止自动换成新数据。可清除本地观测，或下载后重新导入。
