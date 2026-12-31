@@ -55,10 +55,11 @@
         }
       }
       const sync=()=>{
-        if(frame.contentWindow.location.hash!==route()){
-          frame.contentWindow.addEventListener('hashchange',applyView,{once:true});
-          frame.contentWindow.location.replace(new URL(target+route(),location.href).href);
-        }else applyView();
+        // The embedded app reads the outer URL. Notify it without writing
+        // a second history entry or reloading the live science workspace.
+        const child=frame.contentWindow;
+        if(frame.dataset.activeRoute!==route())child.dispatchEvent(new child.Event('hashchange'));
+        applyView();
       };
       // A back/forward traversal that changes both search and hash can
       // emit only popstate. The outer URL owns history, even in Firefox.

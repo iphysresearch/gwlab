@@ -1,5 +1,5 @@
 {
-  "version": "v3.9",
+  "version": "v4.0",
   "visibility": "public",
   "build": "static",
   "compiler": "esbuild 0.28.2",
@@ -16,6 +16,9 @@
     "events/hierarchy-model.mjs",
     "events/hierarchy.css",
     "events/hierarchy.mjs",
+    "events/stations40-model.mjs",
+    "events/stations40.css",
+    "events/stations40.mjs",
     "network/bayes.mjs",
     "network/calibration38-model.mjs",
     "network/calibration38.mjs",
@@ -51,8 +54,16 @@
     "network/joint39-worker.js",
     "network/joint39.css",
     "network/joint39.mjs",
+    "network/mission40-model.mjs",
+    "network/mission40-plots.mjs",
+    "network/mission40-worker.mjs",
+    "network/mission40.css",
+    "network/mission40.mjs",
     "network/mixing37-model.mjs",
     "network/mixing37.mjs",
+    "network/orbit40.css",
+    "network/orbit40.mjs",
+    "network/orbits.mjs",
     "network/raw38-model.mjs",
     "network/raw38-orbit.mjs",
     "network/raw38-panel.mjs",
@@ -66,7 +77,7 @@
     "network/validation39.css",
     "network/validation39.mjs"
   ],
-  "inputBytes": 404988,
-  "outputBytes": 335301,
+  "inputBytes": 498675,
+  "outputBytes": 410694,
   "notes": "Local computation. Browser assets are downloadable. Private build tools and study recipes are excluded."
 }

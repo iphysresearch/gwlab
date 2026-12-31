@@ -4746,7 +4746,11 @@ function setupScience21(dialog,onManual){
    try{
      const host=window.frameElement?.id==='gw20-legacy'?window.parent:window
      const url=new URL(host.location.href)
-     if(mode===undefined)return url.hash==='#gw150914'?url.searchParams.get('view'):null
+     // close fires after the launcher restores the previous experiment.
+     // Its query belongs to that experiment, even when this dialog still
+     // has an outstanding cleanup callback.
+     if(url.hash!=='#gw150914')return null
+     if(mode===undefined)return url.searchParams.get('view')
      if(mode!=='merger')for(const key of ['field','frame','nr','run'])url.searchParams.delete(key)
      if(mode==='compare')url.searchParams.delete('view')
      else url.searchParams.set('view',mode)
@@ -9912,13 +9916,19 @@ function infer9(lab,stop){
      if(d.result)R=d.result
      if(d.background)B=d.background
      if(d.loc)coh=coherentMap9(d.loc)
-     update()
+     // A worker reply is not navigation. The loaded inference panel can
+     // remain behind the event dialog or a pending catalog request. Running
+     // the view guard here would abort that newer user action.
+     continueAnalysis()
    }
    job='run';active.postMessage({job,net,ids,o,source:o,earth:earth3data})
  }
  function update(){
+   if(!o.active||GW29.guard(space()?'dwd':'inference',continueAnalysis))return
+   continueAnalysis()
+ }
+ function continueAnalysis(){
    if(!o.active)return
-   if(GW29.guard(space()?'dwd':'inference',update))return
    try{
      if(space()){
        D=separate9({seed:o.spinSeed,gap:o.gap,noise:o.noise,count:o.count,steps:o.steps})
@@ -10071,6 +10081,10 @@ function infer9(lab,stop){
  }
  function show(yes,restored=false){
    const incoming=lab.active&&yes&&!restored?lab.state():null
+   // Keep the previous view usable until a cold start can be committed.
+   // Switching away during this fetch must not strand a half-open panel.
+   const dwd=incoming?incoming.mode==='tdi':space()
+   if(yes&&GW29.guard(dwd?'dwd':'inference',()=>show(yes,restored)))return
    o.active=yes;host.hidden=!yes;$('r-infer').classList.toggle('on',yes);$('r').classList.toggle('infer9',yes)
    if(!yes){reset();return}
    stop();document.querySelectorAll('#gw-header [data-tour]').forEach(e=>e.classList.remove('on'))
@@ -10083,7 +10097,7 @@ function infer9(lab,stop){
      }
      o.truth=false
    }
-   host.scrollTop=0;update()
+   host.scrollTop=0;continueAnalysis()
  }
  host.addEventListener('click',e=>{
    const b=e.target.closest('button')
@@ -13288,6 +13302,12 @@ function setupWorkspaceNav(){
  // The shortcuts delegate to the live experiment. No scene, detector state
  // or lazy-loaded worker is recreated just to change the active tool.
  const quick=$('quick31')
+ // One history owner per workspace. Mirroring every transition into both
+ // documents spends the same browser history budget twice. The child keeps
+ // its committed route on the frame, the outer URL stays shareable.
+ const shell=window.frameElement?.id==='gw20-legacy'?window.frameElement:null
+ if(shell)shell.dataset.activeRoute=location.hash||'#teach'
+ const requestedRoute=()=>shell?(parent.location.hash||'#teach'):location.hash
  let previousView=null
  function syncAddress(hash,view){
    try{
@@ -13355,6 +13375,12 @@ function setupWorkspaceNav(){
    tabs.setAttribute('role','group')
    tabs.setAttribute('aria-label','双站分析视图')
    const modes=[...tabs.querySelectorAll('button')]
+   // WebKit leaves focus on the dialog after a pointer click. Anchor the
+   // next arrow key to the actual control after re-entering this frame.
+   tabs.addEventListener('click',e=>{
+     const button=e.target.closest('button')
+     if(modes.includes(button))button.focus({preventScroll:true})
+   },true)
    tabs.addEventListener('keydown',e=>{
      if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return
      const i=modes.indexOf(e.target)
@@ -13429,6 +13455,9 @@ function setupWorkspaceNav(){
    closeSceneControls()
    $('r').classList.remove('scopeOpen')
    if(button.dataset.jump31){
+     // Native dialog.close() restores the focused launcher. Mouse clicks
+     // on buttons do not focus them on all platforms.
+     button.focus({preventScroll:true})
      switchTool(button.dataset.jump31)
    }else if(button.dataset.scene22){
      roam5.exit();root.classList.remove('clean');go(button.dataset.scene22);reflect()
@@ -13449,12 +13478,16 @@ function setupWorkspaceNav(){
    }
    const name=selected?.dataset.route||(s.mode==='solar'?'solar':'lab')
    indicate(name)
-   const alias=selected?.dataset.tour&&['#classic','#roam'].includes(location.hash)&&roam5.state().route===name
-   const hash=alias?location.hash:'#'+name
-   if(location.hash===hash||(!location.hash&&name==='teach'))return
+   const requested=requestedRoute()
+   const alias=selected?.dataset.tour&&['#classic','#roam'].includes(requested)&&roam5.state().route===name
+   const hash=alias?requested:'#'+name
+   const current=shell?shell.dataset.activeRoute:location.hash
+   if(current===hash||(!current&&name==='teach'))return
    try{
-     history.replaceState(history.state,'',hash)
-     syncAddress(hash,previousView?.hash===hash?previousView.view:undefined)
+     if(shell){
+       shell.dataset.activeRoute=hash
+       syncAddress(hash,previousView?.hash===hash?previousView.view:undefined)
+     }else history.replaceState(history.state,'',hash)
      if(hash!=='#gw150914')previousView=null
    }catch(_){/* Opaque local file and sandboxed iframe origins may forbid this. */}
  }
@@ -13469,7 +13502,7 @@ function setupWorkspaceNav(){
  function navigate(){
    previousView=null
    closeSceneControls();closeMenus()
-   const name=location.hash.slice(1)
+   const name=requestedRoute().slice(1)
    for(const modal of all('dialog[open]'))modal.close()
    if(name==='solar'||name==='lab'){
      roam5.exit()

@@ -1,0 +1,180 @@
+<!doctype html>
+<html data-gw-page="events" lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GWLab · H1 L1 V1</title>
+<link rel="icon" href="../gw.svg">
+<link rel="stylesheet" href="./stations40.css">
+<script src="../locale/runtime.js"></script><script src="../locale/public-en.js"></script><link rel="stylesheet" href="../locale/ui.css"><link rel="stylesheet" href="../components/sitebar.css"><link rel="stylesheet" href="../components/lab30.css"><script defer src="../components/catalog30.js"></script><script defer src="../components/sitebar.js"></script><link rel="stylesheet" href="../components/studio31.css"><link rel="stylesheet" href="../components/footer38.css"><script type="module" src="../components/footer38.mjs"></script></head>
+<body><div id="sitebar" data-page="events" data-base="../" translate="no">
+ <div class="sb-inner">
+  <a href="../" class="sb-brand" aria-label="GWLab"><img src="../gw.svg" width="33" height="33" alt="">GWLab<span class="version38">v4.0</span></a>
+  <button type="button" class="sb-mobile" aria-controls="sb-links" aria-expanded="false">
+   <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16"/></svg>
+   <span data-en="Menu">导航</span>
+  </button>
+  <div role="navigation" aria-label="GWLab" id="sb-links">
+   <a href="../lab/" data-route29="labdir" data-en="Workspace">实验工作区</a>
+   <a href="../workspace.html#solar" data-route29="solar" data-en="3D scenes">三维场景</a>
+   <a href="../network/" data-route29="network">
+    <svg viewBox="0 0 22 22" width="19" height="19" aria-hidden="true"><path d="m5 14 5-9m2 0 5 9M6 16h10"/><circle cx="11" cy="4" r="2"/><circle cx="4" cy="16" r="2"/><circle cx="18" cy="16" r="2"/></svg>
+    <span data-en="Space network">空间联合观测</span>
+   </a>
+   <a href="../events/" data-route29="events">
+    <svg viewBox="0 0 22 22" width="19" height="19" aria-hidden="true"><path d="M1 11h2.5l1-2 2 5 2-8 2.5 12 2.5-15 2.5 12 1.5-6 1 2H21"/></svg>
+    <span data-en="Ground events">地面事件</span>
+   </a>
+   <a href="../nr/" data-route29="nr" data-en="NR archive">NR 归档</a>
+   <a href="../sources/" data-route29="sources" data-en="Sources">数据与文献</a>
+   <button type="button" id="sb-tools" aria-expanded="false" aria-controls="sb-panel">
+    <span data-en="Lab tools">实验工具</span>
+    <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
+   </button>
+   <div id="sb-panel">
+    <div role="group" aria-labelledby="sb-space">
+     <strong id="sb-space" data-en="Space interferometry">空间干涉测量</strong>
+     <a href="../tdi/" data-route29="tdi" data-en="Taiji TDI">太极 TDI</a>
+     <a href="../tdi/instrument.html" data-route29="instrument" data-en="Instrument readouts">仪器读出</a>
+     <a href="../emri/?preset=kerr" data-route29="emri" data-en="Equatorial EMRIs">赤道 EMRI</a>
+     <a href="../emri/inclined.html" data-route29="inclined" data-en="Inclined EMRIs">倾斜 EMRI</a>
+    </div>
+    <div role="group" aria-labelledby="sb-data">
+     <strong id="sb-data" data-en="Data analysis">数据分析</strong>
+     <a href="../workspace.html#gw150914" data-route29="gw150914" data-en="GW150914 strain">GW150914 实测</a>
+     <a href="../workspace.html#discovery" data-route29="discovery" data-en="Signal detection">信号发现</a>
+     <a href="../workspace.html#inference" data-route29="inference" data-en="Inference">科学推断</a>
+     <a href="../workspace.html#teach" data-route29="teach" data-en="Event studies">事件研究</a>
+    </div>
+    <div role="group" aria-labelledby="sb-detectors">
+     <strong id="sb-detectors" data-en="Detectors &amp; tours">探测器与漫游</strong>
+     <a href="../workspace.html#space" data-route29="space" data-en="Taiji constellation">太极星座</a>
+     <a href="../workspace.html#ground" data-route29="ground" data-en="Ground detectors">地基探测</a>
+     <a href="../workspace.html#joint" data-route29="joint" data-en="Ground &amp; space">地空联测</a>
+     <a href="../workspace.html#chain" data-route29="chain" data-en="Measurement chain">测量链与噪声</a>
+    </div>
+   </div>
+  </div>
+  <button type="button" id="sb-search" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k" aria-label="查找实验">
+   <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><circle cx="8" cy="8" r="5.7"/><path d="m12.5 12.5 5 5"/></svg>
+  </button>
+  <span class="sb-slot"></span>
+ </div>
+</div>
+
+<main id="stations40" translate="no" data-ready="false">
+ <header>
+  <h1 data-en="Detector network">多站联合观测</h1>
+  <nav>
+   <a href="./" data-en="Compare">双列对比</a>
+   <a href="./?view=timing&amp;event=GW170814" id="classic" data-en="Lag controls">时差与背景</a>
+   <a href="./stations40.html" aria-current="page" data-en="Network">多站联测</a>
+   <a href="./gwtc3.html" id="catalog" data-en="Event atlas">事件图谱</a>
+   <a href="./populations.html" data-en="Populations">群体分析</a>
+  </nav>
+  <div class="actions">
+   <button id="reset" data-en="Reset" disabled>重置</button>
+   <button id="save" data-en="Traces CSV ↓" disabled>波形 CSV ↓</button>
+   <button id="lagsCSV" data-en="Lags CSV ↓" disabled>时延 CSV ↓</button>
+  </div>
+ </header>
+ <div class="controls">
+  <label><span data-en="Event">事件</span><select id="event" disabled></select></label>
+  <label><span data-en="Window">时间窗</span><select id="window">
+   <option value="410">100 ms</option><option value="820">200 ms</option><option value="1228">300 ms</option>
+  </select></label>
+  <label class="range"><span data-en="Center">中心</span><input type="range" id="center" min="-492" max="492" value="0"><output id="offset"></output></label>
+  <button id="origin" data-en="Catalog time">回到目录时刻</button>
+ </div>
+ <p role="status" id="loading" data-en="Checking the strain records…">正在校验实测记录…</p>
+ <p id="issue" role="alert" hidden><span data-en="Could not verify these records.">记录校验失败。</span> <button id="retry" data-en="Retry">重试</button></p>
+ <div id="lab">
+  <div class="pair">
+   <section>
+    <div class="row"><h2 id="heading"></h2>
+     <div id="modes">
+      <button data-mode="white" data-en="Whitened">白化</button>
+      <button data-mode="strain" data-en="Strain">应变</button>
+      <button data-mode="aligned" data-en="Aligned">时移</button>
+      <button data-mode="residual" data-en="Residual">残差</button>
+     </div>
+    </div>
+    <canvas id="trace" tabindex="0" role="slider"></canvas>
+    <div class="row"><output id="clock"></output><output id="values"></output></div>
+    <p class="caption" id="traceHint"></p>
+   </section>
+   <section>
+    <div class="row"><h2 data-en="Arrival geometry">波面到达几何</h2><button id="best" data-en="Best trial">最优试探</button></div>
+    <canvas id="sky" tabindex="0" role="img" aria-describedby="skyHint"></canvas>
+    <output id="solutions"></output>
+    <p class="caption" id="skyHint"></p>
+   </section>
+  </div>
+  <div class="pair">
+   <section>
+    <div class="row">
+     <label><span data-en="Baseline">基线</span><select id="pair"></select></label>
+     <output id="distance"></output>
+    </div>
+    <canvas id="corr" tabindex="0" role="slider"></canvas>
+    <div class="row">
+     <label class="range"><span data-en="Lag">时延</span><input type="range" id="lag"><output id="read"></output></label>
+     <button id="zero" data-en="All zero">全部归零</button>
+     <button id="peak" data-en="Pair peak">单对峰值</button>
+    </div>
+    <p class="caption" id="corrHint"></p>
+   </section>
+   <section>
+    <div class="row"><h2 data-en="Waveform consistency">波形一致性</h2><span id="reference"></span></div>
+    <div class="metrics">
+     <div><span data-en="Shape score S">形状得分 S</span><b id="score"></b></div>
+     <div><span data-en="Residual power">残差功率占比</span><b id="power"></b></div>
+     <div><span data-en="Peak closure">峰值闭合差</span><b id="closure"></b></div>
+    </div>
+    <table>
+     <thead><tr><th data-en="Pair">站对</th><th data-en="Peak · ms">峰值 · ms</th><th data-en="Trial · ms">试探 · ms</th><th data-en="Aligned r">时移后 r</th></tr></thead>
+     <tbody id="rows"></tbody>
+    </table>
+    <p class="caption" id="consistency"></p>
+   </section>
+  </div>
+  <div class="notes">
+   <div>
+    <h3 data-en="Data and timing">数据与计时</h3>
+    <p class="caption" id="originNote"></p>
+    <div id="sources"></div>
+   </div>
+   <div>
+    <h3 data-en="Reading the map">地图怎样读？</h3>
+    <p class="caption" data-en="Click a direction to test the nearest allowed integer delays. The map uses Earth-fixed longitude and latitude of the direction to the source. Dots mark geocentric detector directions. The colors show shape scores only. No antenna response, sky prior or localization probability enters this map.">点选方向，试探最近的可行整数时延。坐标是指向波源的地固系经纬度，彩色圆点表示台站的地心方向。着色仅反映形状得分，未计入天线响应、天区先验或定位概率。</p>
+   </div>
+   <div>
+    <h3 data-en="What is subtracted?">残差扣除了什么？</h3>
+    <p class="caption" data-en="After shifting, each whitened trace is centered and scaled to unit RMS. We subtract the best rank-one fit in that same window. S rescales the largest correlation eigenvalue to 0–1. Noise, polarization and station response differences can remain. This diagnostic cannot establish detection significance or supply a calibrated null stream.">对白化数据时移、去均值并归一到单位均方根，然后扣除同窗内拟合的一种共同波形，各站系数可正可负。S 把相关矩阵的最大特征值归一到 0–1。残差仍可含有噪声、偏振和台站响应差异。这里不能据此判定探测显著性或构造校准零流。</p>
+   </div>
+  </div>
+ </div>
+ <footer>
+  <a href="https://gwosc.org/acknowledgement/" data-en="GWOSC data">GWOSC 数据</a>
+  <a href="https://arxiv.org/abs/1709.09660" data-en="GW170814 observation">GW170814 三站观测</a>
+  <a href="https://arxiv.org/abs/1908.11170" data-en="Detector noise">探测器噪声</a>
+  <a href="https://lscsoft.docs.ligo.org/lalsuite/7.26/lal/_l_a_l_detectors_8h_source.html" data-en="LAL detector vertices">LAL 台站坐标</a>
+  <a href="https://github.com/iphysresearch/gwlab/blob/v4.0/static/events/stations40.md" data-en="Methods and checks ↗">方法与核验 ↗</a>
+ </footer>
+</main>
+<script type="module" src="./stations40.mjs"></script>
+<div id="foot38" role="contentinfo" translate="no" data-state="idle">
+ <div class="f38-inner">
+  <div class="f38-caption">
+   <div class="f38-title"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 6.5q7 2.5 14 0M5 17.5q7-2.5 14 0"/></svg><span data-en="Visitors around the world">全球访客</span>
+    <button type="button" id="f38-switch" aria-controls="f38-map" aria-label="显示地图" aria-expanded="false">
+     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12q10-15 20 0-10 15-20 0Z"/><circle cx="12" cy="12" r="3"/><path class="f38-slash" d="M3 3l18 18"/></svg>
+    </button>
+   </div>
+   <div class="f38-by">MapMyVisitors <span>·</span> IPhysResearch</div>
+  </div>
+  <div id="f38-map" aria-live="polite"></div>
+ </div>
+</div>
+</body>
+</html>

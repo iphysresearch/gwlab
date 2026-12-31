@@ -1,4 +1,5 @@
 window.GWEnglish.add({
+ "三座星座联测":"Space network", "地面多台站":"Ground network",
  '研究博客':'Research blog',
  '多频带联合拟合':'Multi-band inference',
  '源数覆盖率':'Count coverage',

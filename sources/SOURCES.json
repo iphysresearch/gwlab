@@ -1,12 +1,12 @@
 {
   "schema": "gwlab.sources.v2",
-  "release": "v3.9",
+  "release": "v4.0",
   "sources": [
     {
       "id": "gwlab-v1.7",
       "kind": "local-legacy-bundle",
       "path": "legacy/gwlab-v1.7.html",
-      "sha256": "e0579747d8f58991eaff0ebb1d2ccfdeb7b0c835a8f8a9bfc6bc35b68a58f525"
+      "sha256": "1aaf79598ff2ea2586f26ad635137fececb1c0b32b1456f3e6755f1993f4f37a"
     },
     {
       "id": "gwosc-catalog",
@@ -730,6 +730,41 @@
         "https://arxiv.org/abs/1803.01944"
       ],
       "method": "network/evolution34.md"
+    },
+    {
+      "id": "Mission-40",
+      "path": "network/mission40-model.mjs",
+      "kind": "Accumulated A/E signal and local Fisher forecast",
+      "url": "https://arxiv.org/abs/2009.03476",
+      "sha256": "73cfcfdfa4ea2e93da956b6f3bbef901807f6aecb397f7c32b2590cf40e8ab90",
+      "references": [
+        "https://arxiv.org/abs/1512.02076",
+        "https://arxiv.org/abs/1803.01944"
+      ],
+      "method": "network/mission40.md"
+    },
+    {
+      "id": "Orbit-40",
+      "path": "network/orbit40.mjs",
+      "kind": "Mission geometry and projected local contours against HYG stars",
+      "url": "https://github.com/astronexus/HYG-Database",
+      "sha256": "fc303f3a2bd2d67b39c1ca727271ba6fae55546c2d7892c7506883916b6d83e1",
+      "references": [
+        "https://arxiv.org/abs/2009.03476"
+      ],
+      "method": "network/orbit40.md"
+    },
+    {
+      "id": "Stations-40",
+      "path": "events/stations40-model.mjs",
+      "kind": "GWOSC multi-site strain, time delays and residuals",
+      "url": "https://gwosc.org/GWTC-1/",
+      "sha256": "6fab65a1ce21bc1c567a415bd2c64117d258e484b4dd09cace0362e14e3e7a5c",
+      "references": [
+        "https://arxiv.org/abs/1709.09660",
+        "https://gwosc.org/GWTC-3/"
+      ],
+      "method": "events/stations40.md"
     },
     {
       "id": "Continuous catalogue posterior-39",

@@ -1,0 +1,1 @@
+import{predict as t,IDS as a}from"./mission40-model.mjs";self.onmessage=({data:s})=>{try{const e=t(s);const r=a.flatMap(f=>["power","live","info"].map(o=>e[f][o].buffer));self.postMessage({result:e},[e.grid.buffer,...r])}catch{self.postMessage({error:"model"})}};
