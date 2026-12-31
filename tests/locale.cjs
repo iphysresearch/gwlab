@@ -13,7 +13,7 @@ const report={site:base.href,errors:[],sections:[],passed:false}
   p.setDefaultTimeout(55000)
   p.on('pageerror',e=>report.errors.push(e.message))
   p.on('response',r=>{if(r.status()>=400&&!r.url().endsWith('favicon.ico'))report.errors.push(r.url())})
-  const language=p.locator('#gw-language'),f=p.frameLocator('iframe'),el=k=>f.locator('#gw-'+k)
+  const language=p.locator('#gw-language'),f=p.frameLocator('#gw20-legacy'),el=k=>f.locator('#gw-'+k)
   const capture=name=>out&&p.screenshot({path:path.join(out,name+'.png')})
   async function goto(s){
    await p.goto(new URL(s,base).href)

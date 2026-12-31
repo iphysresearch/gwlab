@@ -10,11 +10,11 @@ const json = name => JSON.parse(read(name))
 const hash = data => createHash('sha256').update(data).digest('hex')
 const release = json('RELEASE.json'), rollback = json('ROLLBACK.json')
 const sources = json('sources/SOURCES.json')
-assert.equal(release.version, 'v3.7')
+assert.equal(release.version, 'v3.8')
 assert.equal(release.revision, 'gwlab-' + release.version)
 assert.equal(sources.release, release.version)
 assert.equal(rollback.current.version, release.version)
-assert.equal(rollback.previous.commit, '917ede6b965854ed4bea7d0a193b1e76cecd8728')
+assert.equal(rollback.previous.commit, '79d2135c6a1851e0a7b82c997124d266f645360b')
 assert.equal(rollback.current.manifest_sha256, release.manifest.sha256)
 assert.equal(hash(read(release.manifest.path)), release.manifest.sha256)
 const files = new Map()
@@ -44,6 +44,20 @@ for (const key of ['events/hierarchy-model.mjs','events/hierarchy37.json','netwo
   const src = sources.sources.find(s=>s.path===key)
   assert(src && files.has(src.method) && src.sha256===files.get(key),key)
 }
+for(const file of ['network/fit38-model.mjs','network/raw38-model.mjs','network/raw38-orbit.mjs','network/calibration38-model.mjs','network/refresh38-model.mjs','network/calibration38.json','events/evolution38-model.mjs','events/evolution38.json']){
+ const entry=sources.sources.find(s=>s.path===file)
+ assert(entry&&files.has(entry.method)&&entry.sha256===files.get(file),file)
+}
+for(const name of files.keys()){
+ if(!name.endsWith('.html')||name.startsWith('legacy/')||name==='components/visitors.html')continue
+ const content=read(name).toString()
+ assert.equal((content.match(/id="foot38"/g)||[]).length,1,name)
+ assert(content.includes('class="version38">'+release.version+'</span>'),name)
+ assert(content.includes('components/footer38.mjs'),name)
+ assert(!content.includes('mapmyvisitors.com/map.js'),name)
+}
+assert(read('components/visitors.html').includes('mapmyvisitors.com/map.js'))
+assert(read('legacy/gwlab-v1.7.html').includes('if(self===top)location.replace'))
 const pkg=json('DISTRIBUTION.json')
 assert.equal(pkg.sourceMaps,false)
 assert(pkg.outputBytes<pkg.inputBytes)

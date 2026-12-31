@@ -168,7 +168,10 @@ jobs:
               for model in inference36 global36 challenge36 selection36; do node "tests/$model-model.cjs"; done
               tests+=(inference36 global36 challenge36 selection36)
             fi
-            if [[ -f tests/release37.cjs ]]; then
+            if [[ -f tests/release38.cjs ]]; then
+              node tests/release38.cjs dist
+              tests+=(shell38 fit38 raw38 evolution38 calibration38 transband37 calibration37 challenge37 hierarchy37 inference36 global36 challenge36 selection36)
+            elif [[ -f tests/release37.cjs ]]; then
               node tests/release37.cjs dist
               tests+=(transband37 calibration37 challenge37 hierarchy37 inference36 global36 challenge36 selection36)
             fi

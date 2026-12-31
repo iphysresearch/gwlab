@@ -34,7 +34,7 @@ const report={site:root.href,errors:[],pages:[],passed:false}
   await link('labdir').click()
   await get('lab-query').waitFor()
   const rows=p.locator('#lib-results .lib-link')
-  assert.equal(await rows.count(),45)
+  assert.equal(await rows.count(),47)
   await layout('library-zh')
   await lang.click()
   for(const [text,key] of [['trans-dimensional','transband'],['hierarchical','hierarchy'],['mixture inference','mixture'],['global fit','globalFit'],['selection effects','selection'],['TDCII','challenge'],['blind search','blind'],['frequency and sky posterior','frequencySky']]){

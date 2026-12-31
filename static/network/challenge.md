@@ -43,9 +43,9 @@ $$
 
 Here $c_k=1$ at DC and Nyquist and 2 at interior bins. The chart toggles between $P_{xx}$ and $\sqrt{P_{xx}}$. CSV exports one-sided PSD. Magnitude-squared coherence is $|P_{xy}|^2/(P_{xx}P_{yy})$ for XY or AE, omitted when either power vanishes or fewer than two segments survive. Overlap correlates segments. Coherence is a descriptive statistic. A peak alone carries no detection significance.
 
-原始观测可直接送入[双通道贝叶斯谱线推断](challenge37.md)。该模型拟合探测器系定频信号。Welch 谱仅用于选频。训练分量扣除调用已知分量，启用时锁定推断。更一般的多源物理推断仍需按产品匹配星历、时延组合、响应、协方差与缺测模型。
+原始观测可直接送入[双通道单线推断](challenge37.md)。对 Sangria X₁.₅ 和太极 X₂，还可运行带[轨道与时变 TDI 响应](raw38.md)的[多频带联合推断](fit38.md)。训练分量扣除会用到已知分量，启用时两种推断均锁定。Welch 谱只辅助选频。
 
-The [two-channel Bayesian line fit](challenge37.md) takes the original time samples, independently of the Welch spectra. Subtracting a supplied training component disables this fit. Applying a physical multi-source likelihood to these files would require product-specific orbits, delays, detector response, covariance and gap treatment. These files stay separate from the six-channel simulation.
+The [single-line model](challenge37.md) fits a stationary detector-frame tone. For Sangria X₁.₅ and Taiji X₂, a [multi-band fit](fit38.md) uses [moving orbits and time-dependent TDI templates](raw38.md). Both fits take the original observations independently of the Welch spectrum. Both are disabled when training components have been subtracted. The separate six-channel simulation uses its own likelihood.
 
 ## 核验 · Validation
 

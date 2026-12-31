@@ -124,6 +124,14 @@
 
 GWLab 是一个在浏览器中运行的引力波虚拟实验室。可以从太阳系进入太极星座，沿一条双向激光链路走进可移动光学组件（MOSA），也可以从 GW150914 的双站观测回看双黑洞并合。
 
+### v3.8 从原始时序到联合源表
+
+- [多频带推断](https://iphysresearch.github.io/gwlab/network/challenge.html#fit38)可读本机 LDC Sangria 和 TDCII 文件。查看星历、时变 TDI、噪声先验和各频带的源数后验，或[先做一次可验证的模拟](https://iphysresearch.github.io/gwlab/network/challenge.html?fit=prior#fit38)。有限频带、有限天区网格，每带最多两颗双星。
+- [源数覆盖率](https://iphysresearch.github.io/gwlab/network/inference.html?case=close&starts=4#calibration38)对照随机秩覆盖率和独立检验的保形预测集。多峰混合与覆盖率需要分别检查。
+- [质量、自旋与红移](https://iphysresearch.github.io/gwlab/events/evolution38.html)联合推断主星质量谱、自旋幅度及并合率的红移演化，检查选择效应与注入样本波动。
+
+[主站](https://iphysresearch.github.io/) · [博客](https://iphysresearch.github.io/blog/) · [数据与文献](https://iphysresearch.github.io/gwlab/sources/)
+
 ### v3.7 从谱线到群体
 
 - [打开本地 Sangria 或 TDCII 文件](https://iphysresearch.github.io/gwlab/network/challenge.html#bayes37)，从 A、E 通道推断一条谱线的频率、幅相和有效噪声。文件留在浏览器中。该模型未估计天区。
@@ -199,6 +207,14 @@ GWLab 是一个在浏览器中运行的引力波虚拟实验室。可以从太�
 
 GWLab is a browser-based gravitational-wave laboratory. Follow a wavefront from a solar-system view into the Taiji constellation and its movable optical sub-assembly (MOSA), or compare the two detectors that observed GW150914.
 
+### v3.8 From time series to a joint catalog
+
+- [Fit local Sangria or TDCII files](https://iphysresearch.github.io/gwlab/network/challenge.html#fit38) using orbital motion and time-dependent TDI, or [start with a prior simulation](https://iphysresearch.github.io/gwlab/network/challenge.html?fit=prior#fit38). Inspect shared noise and source counts over four finite bands with up to two binaries per band.
+- [Count calibration](https://iphysresearch.github.io/gwlab/network/inference.html?case=close&starts=4#calibration38) separates raw randomized ranks from split-conformal prediction on independent simulations. Neither certifies convergence of all modes.
+- [Mass, spin and redshift](https://iphysresearch.github.io/gwlab/events/evolution38.html) jointly estimates the primary mass spectrum, spin magnitudes and redshift evolution of the merger rate. Inspect sensitivity to the selection function.
+
+[Homepage](https://iphysresearch.github.io/) · [Blog](https://iphysresearch.github.io/blog/) · [Provenance](https://iphysresearch.github.io/gwlab/sources/)
+
 ### v3.7 From lines to populations
 
 - [Open Sangria or TDCII](https://iphysresearch.github.io/gwlab/network/challenge.html#bayes37) locally. Infer one detector-frame line in A and E, its channel amplitudes and phases, and effective noise. Files stay in your browser. The line model does not localize a source.
@@ -266,11 +282,11 @@ Browse 43 experiments in five categories in the [workspace](https://iphysresearc
 
 在论文、课程或演示中使用本站时，请注明 GWLab、网址和实际访问日期。引用特定实验结果时，请同时记录实验链接、参数及使用的[版本](https://github.com/iphysresearch/gwlab/tags)或提交 SHA。
 
-> GWLab（2026）。《引力波探测虚拟实验室》v3.7 [在线软件]。https://iphysresearch.github.io/gwlab/ （访问日期 YYYY-MM-DD）。
+> GWLab（2026）。《引力波探测虚拟实验室》v3.8 [在线软件]。https://iphysresearch.github.io/gwlab/ （访问日期 YYYY-MM-DD）。
 
 When using GWLab in a paper, course or presentation, include the site URL and your access date. For a specific result, also record the experiment link, settings and [release tag](https://github.com/iphysresearch/gwlab/tags) or commit SHA.
 
-> GWLab (2026). *Gravitational-Wave Virtual Lab* v3.7 [Web application]. https://iphysresearch.github.io/gwlab/ (accessed YYYY-MM-DD).
+> GWLab (2026). *Gravitational-Wave Virtual Lab* v3.8 [Web application]. https://iphysresearch.github.io/gwlab/ (accessed YYYY-MM-DD).
 
 **BibTeX** · [CITATION.cff](CITATION.cff)
 
