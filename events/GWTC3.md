@@ -25,17 +25,31 @@ Points and individual error bars show supplied estimates and bounds, clipped to 
 
 Each event contributes once. The selected mass is logarithmic, the effective spin and redshift are linear. The three histograms use 16 bins each, left inclusive and right exclusive except at the axis maximum. Clicking a bar selects its interval. A drag on the scatter plot updates both displayed ranges. Changing the mass variable clears the previous mass cut. Medians and quartiles use linear interpolation at rank (N − 1)p. No population-level likelihood, selection correction or propagation of individual uncertainties is applied. See [LVK, Population of merging compact binaries](https://arxiv.org/abs/2111.03634) for astrophysical population inference.
 
-## O3 实测 / O3 strain
+### 累积分布与应变筛选 / Cumulative distributions and strain filters
 
-共 14 个 O3 事件，覆盖 6 个 O3a 和 8 个 O3b 事件，含 20 条台站时序。具有应变记录的事件按可用文件、去毛刺和质量条件选取，不能作为无偏样本使用。每个台站的下载地址和输入摘要收录于[事件索引](gwtc3.json)。
+[交互对照](https://iphysresearch.github.io/gwlab/events/populations.html?split=loud&metric=z#comparison)先应用筛选，再按 O3a 与 O3b、O1/O2 与 O3、是否收录应变，或目录网络 SNR 是否达到 12 分组。12 是展示用切分点，不代表目录发现阈值。选择台站时，事件必须含有该台站的本地记录，允许同时含其他台站。H1、L1、V1 分别覆盖 21、26、15 个事件，其中 8 个事件同时有三站记录。数据可用不等于单站检出。
 
-The 20 series cover 14 events. Seven series come from GWOSC and 13 from the LIGO glitch subtraction releases. The selection is illustrative and biased by data availability and cleaning.
+Use event-wise catalog point estimates. The O3a/O3b split excludes the 11 earlier events. The two other time or amplitude cuts compare O1/O2 to O3, or network SNR below 12 to at least 12. The latter is a demonstration cut. The archive split compares events without and with locally available strain. A site filter requires all listed streams and permits additional sites. An archived stream does not establish an independent detection at a given site.
+
+在两组所有不重复阈值上分别计算右连续经验累积分布 `F(x) = n(X ≤ x) / N`，并列值同时计入。D 为两条曲线纵向间距的最大绝对值。若有一组为空，缺失的比例与 D 留空。导出的 CSV 标明 A、B 两组的总数、累计计数、比例和逐点间距。图中 A 对应选项左侧，B 对应右侧。
+
+The CSV includes both denominators and cumulative counts at each distinct pooled threshold. A is the first group in the menu and B is the second. Our distance is the supremum of the absolute ECDF difference, with ties included simultaneously. An empty group has no ECDF and the distance is undefined. For example, the redshift split by SNR yields D = 0.435 across 90 events. This is descriptive. The [independent audit](../../tests/gwtc35-audit.py) compares 20 distances against the two-sided statistic from [SciPy](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.ks_2samp.html). The application does not report a p-value or infer an intrinsic distribution.
+
+## 实测应变 / Detector strain
+
+本页累计提供 34 个事件的 62 条台站时序，按 O1、O2、O3a、O3b 分别为 1、4、15、14 个事件。O3 的 29 个事件共 49 条时序。早期 5 个事件直接复用[双列对比](METHODS.md)原有的 13 条实测数据，避免重复打包。台站覆盖受数据可用性、去毛刺与质量筛选影响，不能作为无偏样本。每个台站的下载地址和输入摘要收录于[事件索引](gwtc3.json)。
+
+The explorer links 34 events and 62 detector records. GWOSC HDF5 accounts for 49 streams in 23 events, including 13 shared GWTC-1 streams. The other 13 streams come from the LIGO glitch subtraction releases. The GWTC-1 source keys and GPS times are kept alongside the current catalog keys. Only the selected event loads its strain. The peak button jumps to the first sample maximizing absolute whitened strain in the displayed window. Its value is in off-event RMS units and does not measure detection significance.
 
 ### GWOSC HDF5
 
+v3.5 新增 15 个 O3 事件、29 条通过全段质量检查的 GWOSC 时序。[GW190521](https://gwosc.org/eventapi/html/O3_Discovery_Papers/GW190521/v2/) 采用发现论文公开的 R2 应变，目录参数沿用 GWTC-2.1，请与同一天的另一个事件 [GW190521_074359](https://gwosc.org/eventapi/html/GWTC-2.1-confident/GW190521_074359/v2/) 区分。GW190413_052954 与 GW190413_134308 均采用各自发布的 GWOSC 应变。可通过[原件列表](../../tests/gwtc35-inputs.json)逐项核对链接与 SHA-256。
+
+The 15 new O3 events contribute 29 GWOSC HDF5 streams. GW190521 uses the discovery release R2 for strain with GWTC-2.1 summary parameters. It is distinct from GW190521_074359. In the index, `files` lists validated streams. An entry in `unavailable` is a known release link absent from this archive, with no quality determination. An entry in `omitted` documents a failed quality check. These categories are separate.
+
 [GW200311_115853](https://gwosc.org/eventapi/html/GWTC-3-confident/GW200311_115853/v1/) 展示 H1、L1 和 V1。[GW200129_065458](https://gwosc.org/eventapi/html/GWTC-3-confident/GW200129_065458/v1/) 展示 H1 与 V1。[GW200112_155838](https://gwosc.org/eventapi/html/GWTC-3-confident/GW200112_155838/v1/) 展示 L1 和 V1。取 4,096 Hz、32 秒的 GWOSC 应变文件，要求每一秒均有 DATA、CBC_CAT1、CBC_CAT2 和 NO_CBC_HW_INJ 标志。GW200129 的 L1 文件未通过整段质量检查，在波形视图中排除。[数据质量讨论](https://arxiv.org/abs/2206.11932)。所选公开后验沿用原分析的台站及降噪处理，不能由本页截取的应变复算。
 
-These three O3b examples use public HDF5 files. We require every second of the full 32 s to pass all four flags above, including the off-event intervals used for whitening. The L1 record for GW200129 fails CBC_CAT2. This conservative display cut does not modify the set of instruments used by the original PE analysis. [GWOSC data release](https://gwosc.org/GWTC-3/).
+The original three O3b examples use public HDF5 files. We require every second of the full 32 s to pass all four flags above, including the off-event intervals used for whitening. The L1 record for GW200129 fails CBC_CAT2. This conservative display cut does not modify the set of instruments used by the original PE analysis. [GWOSC data release](https://gwosc.org/GWTC-3/).
 
 ### 经去毛刺的实测应变 / BayesWave-cleaned measurements
 
@@ -53,13 +67,22 @@ The [comparison pipeline](METHODS.md) supplies a zero-phase 35–350 Hz bandpass
 
 原件均为公开数据，页面只含派生直方图及截取的信号。GWLab 根据 [GWOSC](https://gwosc.org/)、LIGO Scientific Collaboration、Virgo Collaboration 和 KAGRA Collaboration 的公开数据整理，遵循 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。[输入表](gwtc3.json) 保存用于定位原件的链接、文件名与哈希。每次选取事件才加载相应的派生记录。无需通过浏览器上传或在线请求原始 HDF5。
 
-Download each catalog URL from the input table into RAW as GWTC-1-confident.json, GWTC-2.1-confident.json and GWTC-3-confident.json. Save https://zenodo.org/api/records/6513631 and https://zenodo.org/api/records/5546663 as 6513631.json and 5546663.json in RAW. Place each listed PE file in PE21 or PE3 according to its release. For the three GWOSC time-series events save the event JSON under its versioned key plus .json in RAW. Download all eight listed GWOSC 4 kHz HDF5 files there with their original filenames. For the 13 LIGO frame files, save the Zenodo API records 6477076 and 5546680 as ID.json in RAW, or the record pages as ID.html. Place the listed GWF files under FRAMES21 and FRAMES3 respectively. The frame reader requires the LALSuite Python bindings. The public GWOSC index can change. Check source digests before comparing output. The original PE products stay outside the published site.
+Download each catalog URL from the input table into RAW as GWTC-1-confident.json, GWTC-2.1-confident.json and GWTC-3-confident.json. Save https://zenodo.org/api/records/6513631 and https://zenodo.org/api/records/5546663 as 6513631.json and 5546663.json in RAW. Place each listed PE file in PE21 or PE3 according to its release. For the original three O3b GWOSC time-series events save the event JSON under its versioned key plus .json in RAW. Download all eight listed GWOSC 4 kHz HDF5 files there with their original filenames. For the 13 LIGO frame files, save the Zenodo API records 6477076 and 5546680 as ID.json in RAW, or the record pages as ID.html. Place the listed GWF files under FRAMES21 and FRAMES3 respectively. The frame reader requires the LALSuite Python bindings. The public GWOSC index can change. Check source digests before comparing output. The original PE products stay outside the published site.
+
+Build the original GWTC-1 data as in [METHODS.md](METHODS.md), with its own catalog and the LOSC V2 files. For v3.5 save each file listed under `files` in [the manifest](../../tests/gwtc35-inputs.json) to RAW with its original name. The builder checks input SHA-256 and metadata before conditioning. To reproduce the published bytes the original catalog, PE and BayesWave builders used NumPy 2.3.2 and SciPy 1.16.3. The v3.5 additions used NumPy 1.26.4, SciPy 1.13.1 and h5py 3.14.0. Other numerical libraries can produce small rounding differences. Run the audit on the published static files beside these scripts.
 
 ```sh
+python3 tests/events3-build.py GWTC1 LOSC OUTPUT --verify static/events
 python3 tests/gwtc33-build.py RAW PE21 PE3 OUTPUT --strain GW200311_115853 GW200129_065458 GW200112_155838
 python3 tests/gwtc34-build.py RAW FRAMES21 FRAMES3 OUTPUT
+python3 tests/gwtc35-build.py RAW OUTPUT
+python3 tests/gwtc35-audit.py RAW
 node tests/populations34-model.cjs
 node tests/gwtc33-model.cjs
-BROWSER=chromium node tests/gwtc33.cjs http://127.0.0.1:8000/
-BROWSER=firefox node tests/gwtc33.cjs http://127.0.0.1:8000/
+BROWSER=chromium node tests/populations34.cjs http://127.0.0.1:8000/
+BROWSER=firefox node tests/populations34.cjs http://127.0.0.1:8000/
+BROWSER=webkit node tests/populations34.cjs http://127.0.0.1:8000/
+GWLAB_ALL_STRAINS=1 BROWSER=chromium node tests/gwtc33.cjs http://127.0.0.1:8000/
+GWLAB_ALL_STRAINS=1 BROWSER=firefox node tests/gwtc33.cjs http://127.0.0.1:8000/
+GWLAB_ALL_STRAINS=1 BROWSER=webkit node tests/gwtc33.cjs http://127.0.0.1:8000/
 ```

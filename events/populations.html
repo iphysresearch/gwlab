@@ -76,6 +76,7 @@
    <label><span data-en="Run">观测轮次</span><select id="run"></select></label>
    <label><span data-en="Mass">质量</span><select id="mass"></select></label>
    <label><span data-en="Network SNR">网络 SNR</span><select id="snr"></select></label>
+   <label><span data-en="Strain archive">应变档案</span><select id="site"></select></label>
    <label><input type="checkbox" id="onlyWave"><span data-en="With strain">含应变记录</span></label>
    <button id="reset" data-en="Reset">重置</button>
   </div>
@@ -106,6 +107,27 @@
    </div>
    <p id="mode"></p>
   </section>
+  <section id="comparison">
+   <div class="row">
+    <h2 data-en="Cumulative distributions">累积分布对照</h2>
+    <label><span data-en="Split">分组</span><select id="split"></select></label>
+    <label><span data-en="Variable">变量</span><select id="metric"></select></label>
+    <button id="saveCurves" data-en="Curves CSV ↓">曲线 CSV ↓</button>
+   </div>
+   <div class="comparison-body">
+    <div>
+     <canvas id="ecdf" role="img" tabindex="0"></canvas>
+     <div class="row" id="probe" aria-live="polite"></div>
+    </div>
+    <div>
+     <div id="sampleA" class="population-sample"></div>
+     <div id="sampleB" class="population-sample"></div>
+     <div id="separation" aria-live="polite"></div>
+     <p id="compareInfo"></p>
+    </div>
+   </div>
+   <p data-en="Current filters apply first. Each step gives the fraction at or below the threshold within its own group. Hover or press ← → to inspect. D is the largest absolute difference between these fractions. It is descriptive and has no significance calibration.">先应用当前筛选条件。阶梯高度为组内不超过横轴阈值的事件比例。移动指针或按 ← → 查看。D 为两组累积比例之差的最大绝对值，仅用于描述差异，未做显著性标定。</p>
+  </section>
   <section>
    <div class="row"><h2 data-en="By observing run">分轮次比较</h2><span data-en="Median [25th, 75th percentile]">中位数 [25%, 75% 分位数]</span></div>
    <div class="scroll"><table id="groups"></table></div>
@@ -119,7 +141,8 @@
    <div>
     <h3 data-en="Selection effects">选择效应</h3>
     <p data-en="These 90 catalog events include GW170817. Sensitivity, detection thresholds and run duration affect what was seen. The strain subset also reflects data availability and glitch cleaning. Counts give a descriptive view of detections, without selection correction, uncertainty propagation or inference of intrinsic rates.">90 个目录事件包含 GW170817。灵敏度、探测阈值与运行时长都会影响样本，应变子集还受公开数据与去毛刺处理的选择影响。这里描述已探测样本，未校正选择效应或传播测量误差，不能据此推断内禀分布或并合率。</p>
-    <p>LVK · <a href="https://gwosc.org/GWTC-1/">GWTC-1</a> · <a href="https://gwosc.org/GWTC-2.1/">GWTC-2.1</a> · <a href="https://gwosc.org/GWTC-3/">GWTC-3</a> · <a href="https://arxiv.org/abs/2111.03634" data-en="Population paper">群体研究</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+    <p data-en="Detector selections require every named stream in this archive and allow additional sites. Availability does not establish a single-site detection. The strain filter includes GWOSC and BayesWave unless restricted.">台站选择要求本站具备列出的全部数据流，允许同时含有其他台站。数据可用不等于该站单独检出。未限定产品时，应变子集同时含 GWOSC 和 BayesWave。</p>
+    <p>LVK · <a href="https://gwosc.org/GWTC-1/">GWTC-1</a> · <a href="https://gwosc.org/GWTC-2.1/">GWTC-2.1</a> · <a href="https://gwosc.org/GWTC-3/">GWTC-3</a> · <a href="https://arxiv.org/abs/2111.03634" data-en="Population paper">群体研究</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="https://github.com/iphysresearch/gwlab/blob/v3.5/static/events/GWTC3.md" data-en="Methods">方法</a> · <a href="./gwtc3.json" data-en="Provenance">数据来源</a></p>
    </div>
   </div>
  </div>

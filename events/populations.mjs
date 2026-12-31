@@ -1,5 +1,6 @@
 import {verify,csvEvents,periods,colors,format} from './gwtc3-model.mjs'
-import {axes,value,limits,norm,scale,distribution,quantile,select,fromParams,params} from './populations-model.mjs'
+import {comparison} from './populations-cdf.mjs'
+import {axes,networks,value,limits,norm,scale,distribution,quantile,select,fromParams,params} from './populations-model.mjs'
 const $=id=>document.getElementById(id),root=$('populations'),canvas=$('scatter')
 const tr=(zh,en)=>window.GWEnglish?.lang==='en'?en:zh
 const label=k=>tr(...axes[k].label)
@@ -87,7 +88,9 @@ function controls(){
  options('run',[['all',tr('全部轮次','All runs')],...periods.map(k=>[k,k])],s.run)
  options('mass',['primary','secondary','chirp'].map(k=>[k,label(k)]),s.mass)
  options('snr',[0,8,12,16,20].map(v=>[v,v?'≥ '+v:tr('不限','Any')]),s.snr)
- $('onlyWave').checked=s.wave;$('bars').checked=s.bars
+ options('site',networks.map(n=>[n,n==='any'?tr('不限','Any'):n]),s.site)
+ $('onlyWave').disabled=s.site!=='any'
+ $('onlyWave').checked=s.wave||s.site!=='any';$('bars').checked=s.bars
  $('reset').title=tr('恢复全部事件与初始参数','Show all events with default settings')
  for(const k of ['spin','z'])$(k).setAttribute('aria-pressed',String(s.y===k))
  const count=selected.length+' / '+events.length
@@ -116,7 +119,8 @@ function detail(){
    return
  }
  $('detail').href='./gwtc3.html?event='+s.id
- $('strain').href=$('detail').href+'#record'
+ const station=s.site.split('+')[0]
+ $('strain').href=$('detail').href+(/^[HLV]1$/.test(station)?'&site='+station:'')+'#record'
  $('summary').textContent=[active.run,...keys().map(k=>axes[k].key+'  '+format(value(active,k))),'SNR  '+format(active.fields[5][0])].join('   ·   ')
  $('mode').textContent=tr('一维 90% 区间  ','Marginal 90% intervals  ')+keys().map(k=>{
    const range=limits(active,k)
@@ -172,6 +176,7 @@ function charts(){
    $('groups').append(row)
  }
 }
+const cumulative=comparison({$,tr,tag,label,number,options,download})
 function render(){
  if(!events)return
  selected=select(events,s)
@@ -179,11 +184,11 @@ function render(){
  if(active)s.id=active.name
  Object.assign(root.dataset,{ready:'true',count:selected.length,event:active?.name||''})
  $('notice').textContent=''
- controls();charts();detail();plot()
+ controls();charts();detail();plot();cumulative(selected,s)
  const url=new URL(location.href);url.search=params(s)
  history.replaceState(null,'',url)
 }
-for(const k of ['run','mass','snr'])$(k).onchange=e=>{
+for(const k of ['run','mass','snr','site','split','metric'])$(k).onchange=e=>{
  if(k==='mass')delete s.ranges[s.mass]
  s[k]=k==='snr'?+e.target.value:e.target.value;render()
 }
@@ -197,10 +202,11 @@ $('copy').onclick=async()=>{
  try{await navigator.clipboard.writeText(location.href);$('notice').textContent=tr('已复制链接','Link copied')}
  catch{$('notice').textContent=location.href}
 }
-$('saveSubset').onclick=()=>{
+$('saveSubset').onclick=()=>download('GWLab-GWTC3-'+selected.length,csvEvents(selected))
+function download(name,data){
  const a=tag('a','')
- a.href=URL.createObjectURL(new Blob([csvEvents(selected)],{type:'text/csv;charset=utf-8'}))
- a.download='GWLab-GWTC3-'+selected.length+'.csv';a.click()
+ a.href=URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'}))
+ a.download=name+'.csv';a.click()
  setTimeout(()=>URL.revokeObjectURL(a.href),2000)
 }
 function nearest(e){
@@ -255,6 +261,8 @@ async function load(){
    return
  }
  $('retry').hidden=true;render()
+ // The first fragment navigation can occur before the catalog has expanded the figures.
+ if(location.hash==='#comparison')$('comparison').scrollIntoView({block:'start'})
 }
 $('retry').onclick=load
 new ResizeObserver(plot).observe(canvas)

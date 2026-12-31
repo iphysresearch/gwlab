@@ -1,4 +1,12 @@
 window.GWEnglish.add({
+ "双白矮星多源盲搜": "Blind binary search",
+ "多源搜索方法": "Multi-source search method",
+ "从带噪的多通道模拟观测中搜索方向和频率。每轮联合重拟合，并根据残差更新前景功率。": "Search noisy simulated channels for binary directions and frequencies. Each iteration refits the sources together and updates foreground power from the residual.",
+ "频率与天区联合后验": "Frequency and sky posterior",
+ "联合定位与覆盖率": "Joint localization and coverage",
+ "对给定频带和局部天区做联合推断。重复注入检验可信区包含真值的比例。": "Infer frequency and direction in a specified band and sky patch. Repeated injections measure how often credible regions contain the true parameters."
+})
+window.GWEnglish.add({
  "贝叶斯天区定位":"Bayesian sky localization","双白矮星逐源扣除":"Subtract Galactic binaries","并合事件群体":"Merger populations",
  "固定频率，边缘化两种复偏振振幅，并与同条件下的 Fisher 预测比较。":"Fix frequency, marginalize over two complex polarization amplitudes and compare with a Fisher forecast under matching assumptions.",
  "电磁观测与合成源族分列。采用弱源方向权重和随轨道演化的六通道复响应。定位椭圆只描述局部误差。":"EM systems and synthetic binaries are listed separately. The model combines weak-source angular weights with six complex channel responses along the orbits. Ellipses describe local uncertainty.",
@@ -172,7 +180,7 @@ window.GWEnglish.add({
 })
 
 window.GWEnglish.add({
-  "三座星座共享解析轨道时钟与单频波源。TDI 读出使用运动臂，联测预测使用慢变等臂 A/E、仪器噪声及计划观测窗口。": "Three constellations share analytic orbits, a clock and a monochromatic source. TDI readouts use moving arms. The forecast uses slowly varying equal-arm A/E responses, instrumental noise and scheduled windows.",
+  "三个星座共享解析轨道时钟与单频波源。TDI 读出使用运动臂，联测预测使用慢变等臂 A/E、仪器噪声及计划观测窗口。": "Three constellations share analytic orbits, a clock and a monochromatic source. TDI readouts use moving arms. The forecast uses slowly varying equal-arm A/E responses, instrumental noise and scheduled windows.",
   "空间联合观测": "Space detector network",
   "五场双黑洞并合的 13 条观测记录来自 GWOSC。谱估计、带通和白化方法与单场精细分析分开列出。": "Thirteen GWOSC records span five binary black hole mergers. Spectral estimation, filtering and whitening are documented separately from the single-event analysis.",
   "地面事件对照": "Compare ground events"

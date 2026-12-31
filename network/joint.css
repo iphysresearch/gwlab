@@ -1,0 +1,81 @@
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{background:#05111c;color:#ebf6fc;font:14px/1.55 system-ui,"PingFang SC",sans-serif;margin:0}
+#joint{--ink:#eff6fb;--hint:#a9c6d8;--aqua:#7be7e1;--line:#254054;--gold:#ffd18c;--slate:#0a1d2e;--plot:#051625;
+ width:min(94%,1480px);margin:auto;padding:18px 0 48px;font-variant-numeric:tabular-nums;color:var(--ink)}
+#joint :is(h1,h2,h3,p,dl,dd){margin:0}
+#joint h1{font:650 clamp(23px,2.1vw,33px)/1.3 var(--type31,system-ui)}
+#joint h2{font-size:17px}#joint h3{font-size:15px}
+#joint a{color:var(--aqua);font-size:13px;text-decoration:none}
+#joint a:hover{text-decoration:underline}
+#joint :is(header,.jh,.jr,label){display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}
+#joint [hidden]{display:none!important}
+#joint :is(.jh,header){justify-content:space-between}
+#joint header{margin:0 0 17px}
+#joint .jp{background:var(--slate);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+#joint .jc{gap:10px 22px;padding:12px 18px;border-bottom:1px solid var(--line)}
+#joint .jc+.jc{background:#091a29}
+#joint label{gap:6px;color:#c6ddec;font-size:13px;max-width:100%}
+#joint :is(button,select,input){font:520 13px/1.25 var(--type31,system-ui);background:#112c40;border:1px solid #375268;border-radius:6px;padding:6px 9px;min-height:32px;color:var(--ink);cursor:pointer;max-width:100%}
+#joint input[type=checkbox],#joint input[type=range]{margin:0;min-height:15px;accent-color:var(--aqua);padding:0}
+#joint input[type=range]{width:128px}
+#joint input[type=number]{width:109px;cursor:text}
+#joint #shift{min-width:44px;text-align:right;color:var(--gold)}
+#joint button:hover{background:#24475b}
+#joint :disabled{opacity:.46;cursor:default}
+#joint :is(button[aria-pressed=true],#run,#save){color:#062332;background:var(--aqua);border-color:transparent}
+#joint .jsub,#joint #jointNotes p{color:var(--hint);font-size:13px}
+#joint .jp>.jsub{background:#0f2a3d;border-bottom:1px solid var(--line);padding:9px 18px}
+#joint :is(#offsetResult,#progress,#calStatus){color:var(--aqua)}
+#joint-view,#coverageBody{display:grid;grid-template-columns:minmax(0,1.48fr) minmax(430px,1fr)}
+#joint section{min-width:0}
+#joint-view section,#coverageBody section{padding:16px 21px}
+#joint #mapPane{background:#071624;border-right:1px solid var(--line)}
+#joint #mapPane .jr{gap:5px}
+#joint #mapPane .jlegend{margin-top:10px;font-size:12px;color:var(--hint);gap:5px 16px}
+#joint .jlegend span{display:flex;align-items:center;gap:6px}
+#joint .jlegend span:before{content:"";width:20px;display:block}
+#joint .jlegend .jdensity:before{width:52px;height:8px;border-radius:2px;background:linear-gradient(90deg,#051625,#175c85,#269fa7,#ffe486)}
+#joint .jlegend .jhpd:before{border-top:2px solid var(--aqua)}
+#joint .jlegend .jfisher:before{border-top:2px dashed var(--gold)}
+#joint .jlegend .jtruth:before{content:"+";font:22px/1 monospace;width:13px;color:white}
+#joint canvas{display:block;width:100%;height:clamp(320px,25vw,404px)}
+#joint #jointPlot{cursor:crosshair}
+#joint #frequencyPlot{height:clamp(164px,12vw,214px);margin:8px 0}
+#joint #offsetResult{font-weight:560;font-size:16px}
+#joint #intervals{font-size:13px}
+#joint table{border-collapse:collapse;width:100%;font-size:13px;text-align:right}
+#joint th{color:var(--hint);font-weight:480}
+#joint :is(td,th){padding:6px 2px;border-bottom:1px solid var(--line)}
+#joint :is(td,th):first-child{text-align:left}
+#joint .actual{color:var(--gold)}
+#joint #areas{display:grid;grid-template-columns:1fr 1fr .72fr;gap:7px;padding:13px 0 1px;color:var(--hint);font-size:13px}
+#joint #areas strong{display:block;font-weight:560;font-size:clamp(17px,1.45vw,24px);color:var(--ink)}
+#joint #areas #area{color:var(--aqua)}#joint #areas #fisher{color:var(--gold)}
+#joint #coordinates{font-size:12px;min-height:1.5em}
+#joint #diagnostic{padding:13px 0;line-height:1.8}
+#joint #candidate{padding:7px 0 14px;color:var(--gold)}
+#joint #coverageBody{color:#c6ddec;font-size:13px;line-height:1.7}
+#joint #coverageBody:has(#ppPane[hidden]){grid-template-columns:1fr}
+#joint #pp{height:250px}
+#joint #calStatus{margin:10px 0}
+#joint #completion{accent-color:var(--aqua);width:100%}
+#joint #jointNotes{display:grid;grid-template-columns:repeat(3,1fr);gap:18px 32px;margin-top:20px}
+#joint #jointNotes p{margin:8px 0;line-height:1.8}
+#joint[data-ready=false] #joint-view{opacity:.55}
+@media(max-width:970px){
+ #joint-view,#jointNotes,#coverageBody,#joint #jointNotes{grid-template-columns:minmax(0,1fr)}
+ #joint #mapPane{border-right:0;border-bottom:1px solid var(--line)}
+ #joint #jointPlot{height:360px}
+}
+@media(max-width:520px){
+ #joint :is(.jc,#joint-view section,#coverageBody section,.jp>.jsub){padding:12px;gap:10px 12px}
+ #joint #jointPlot{height:280px}
+ #joint table{font-size:11px}
+ #joint #areas{font-size:12px}
+ #joint #areas strong{font-size:15px}
+ #joint #mapPane button{font-size:12px;padding:6px 7px}
+ #joint .jr{gap:8px 10px}
+ #joint h2{font-size:16px}
+ #joint .jsub{font-size:12px}
+}

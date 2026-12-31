@@ -1,6 +1,6 @@
 {
   "schema": "gwlab.sources.v2",
-  "release": "v3.4",
+  "release": "v3.5",
   "sources": [
     {
       "id": "gwlab-v1.7",
@@ -732,6 +732,29 @@
       "method": "network/evolution34.md"
     },
     {
+      "id": "Galactic-blind-35",
+      "path": "network/blind-model.mjs",
+      "kind": "Narrow-band multi-source search with residual foreground re-estimation",
+      "url": "https://arxiv.org/abs/2103.09391",
+      "sha256": "852b73d3896b8be904633497a9a50010ef1461a32dab7c0e35ab9e9a20a04fc9",
+      "references": [
+        "https://arxiv.org/abs/2004.08464"
+      ],
+      "method": "network/blind.md"
+    },
+    {
+      "id": "Joint-frequency-sky-35",
+      "path": "network/joint-model.mjs",
+      "kind": "Frequency and sky inference on simulated A/E channels with injection tests",
+      "url": "https://arxiv.org/abs/2004.08464",
+      "sha256": "03d0c3bd54d3490167aaedacdb062d28b84ce9f2c7bd5ab3510ba797a90d8076",
+      "references": [
+        "https://arxiv.org/abs/1409.7215",
+        "https://arxiv.org/abs/gr-qc/0703086"
+      ],
+      "method": "network/joint.md"
+    },
+    {
       "id": "Galactic-subtraction-34",
       "path": "network/subtract-model.mjs",
       "kind": "Iterative narrow-band search with refitting",
@@ -751,11 +774,11 @@
       "method": "network/BAYES34.md"
     },
     {
-      "id": "GWTC-3-population-34",
+      "id": "GWTC-3-population-35",
       "path": "events/populations-model.mjs",
-      "kind": "Descriptive filters and histograms for 90 event summaries",
+      "kind": "ECDF comparisons, filters and histograms for 90 detected events",
       "url": "https://arxiv.org/abs/2111.03606",
-      "sha256": "ac1076779a174fde7206a866de4edc78e3fb215b75920407fa479dc7047f315b",
+      "sha256": "85ce981ea94c718f9adca7dd7d5e19ebc7251d9a05c8ca9270c2d300a4e96cda",
       "references": [
         "https://doi.org/10.5281/zenodo.6477076",
         "https://doi.org/10.5281/zenodo.5546680"
@@ -765,9 +788,9 @@
     {
       "id": "GWTC-3",
       "path": "events/gwtc3.json",
-      "kind": "O1–O3 catalog, 89 projected posteriors and selected O3 strain records",
+      "kind": "O1–O3 catalog, 89 projected posteriors and 62 strain records from 34 events",
       "url": "https://gwosc.org/GWTC-3/",
-      "sha256": "e859022ced16abd4f07f59fac675aa2792b5a3ea0a2657c259609e1de8b36c4a",
+      "sha256": "6bba4b1ce42dd50ed004fb6aa8127ce4d928a59849b433d63a738f2e728a1993",
       "references": [
         "https://doi.org/10.7935/b024-1886",
         "https://arxiv.org/abs/2111.03606",

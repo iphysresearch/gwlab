@@ -106,6 +106,10 @@ See [Drasco and Hughes](https://arxiv.org/abs/gr-qc/0509101) for the generic-orb
 
 [Phase checks](../emri/phase31.json) used [KerrGeoPy](https://github.com/BlackHolePerturbationToolkit/KerrGeoPy) and pybhpt offline. The [workspace](../lab/) uses the same released GWOSC data and Triangle Simulator ephemeris as the detector experiments. Details and provenance are on the [sources page](../sources/).
 
+## GWLab v3.5
+
+[Blind binary search](../network/blind.md) and [frequency and sky inference](../network/joint.md) use simulations. See [Galactic binary inference](https://arxiv.org/abs/2004.08464), [iterative subtraction](https://arxiv.org/abs/2103.09391), and [injection tests](https://arxiv.org/abs/1409.7215). The [GWTC-3 event explorer](../events/GWTC3.md) identifies the source, data product and processing of each included record.
+
 ## GWLab v3.4
 
 [Frequency-dependent weights](../network/evolution34.md) adapt the CC BY 4.0 COSMIC data below. [Iterative subtraction](../network/subtract.md) and [Bayesian sky inference](../network/BAYES34.md) simulate controlled experiments. The [population explorer](../events/populations.html) covers detected events. Its [strain records](../events/GWTC3.md) include CC BY 4.0 [LVK O3a](https://doi.org/10.5281/zenodo.6477076) and [O3b](https://doi.org/10.5281/zenodo.5546680) BayesWave data.

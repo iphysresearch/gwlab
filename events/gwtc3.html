@@ -101,9 +101,10 @@
   </section>
   <section id="record" hidden>
    <div class="sectionHead">
-    <h2 data-en="Strain and spectrogram">实测应变与时频图</h2>
+    <h2><span id="traceName"></span> · <span data-en="Strain and spectrogram">实测应变与时频图</span></h2>
     <div class="levels" id="stations"></div>
     <div class="levels"><button id="white" data-en="Whitened">白化</button><button id="strain" data-en="Bandpass">带通</button></div>
+    <button id="strongest" data-en="Peak |whitened strain|">白化绝对峰值</button>
     <button id="saveTrace" data-en="Samples CSV ↓">时序 CSV ↓</button>
    </div>
    <p id="product"></p>
@@ -111,20 +112,20 @@
    <div class="samples"><span id="sample"></span><span class="ramp">−8 <i></i> +16 dB</span></div>
    <canvas id="wave" role="slider" tabindex="0"></canvas>
    <div class="cursor"><span>−300 ms</span><input id="index33" type="range" step="1" value="0"><span>+150 ms</span><button id="center" data-en="GPS zero">目录零点</button></div>
-   <p><span data-en="The reference GPS time has 0.1 s precision. The signal may peak away from zero. The cursor links the waveform and the short-time Fourier transform (STFT) of whitened data. Power is relative to the off-event mean at each frequency.">目录 GPS 只提供至 0.1 秒，信号峰值可能偏离零点。游标同步显示波形与白化数据的短时傅里叶变换（STFT）。色标以各频率的事件外平均功率为基准。</span> <a id="rawFile">GWOSC HDF5 ↗</a></p>
+   <p><span data-en="The reference GPS time has 0.1 s precision. The largest absolute whitened sample in this window can include noise. Its height is in off-event RMS units, distinct from matched-filter SNR. The cursor links the waveform and the short-time Fourier transform (STFT) of whitened data. Power is relative to the off-event mean at each frequency.">目录 GPS 只提供至 0.1 秒，窗内白化绝对峰值可能受噪声影响，其单位为事件外均方根，不能视为匹配滤波信噪比。游标同步显示波形与白化数据的短时傅里叶变换（STFT）。色标以各频率的事件外平均功率为基准。</span> <a id="rawFile">GWOSC HDF5 ↗</a></p>
   </section>
   <section class="notes">
    <div>
     <h3 data-en="Which events are included?">如何选取事件？</h3>
     <p data-en="90 distinct events through O3. We use the 54 GWTC-2.1 entries (10 from O1/O2 plus 44 from O3a), add GW170817 from GWTC-1 and the 35 GWTC-3 confident events from O3b. The O3b release and cumulative sample have different scopes.">截至 O3 共 90 个不同事件。采用 GWTC-2.1 的 54 项（O1 和 O2 共 10 项，O3a 共 44 项），补入 GWTC-1 的 GW170817，再加入 GWTC-3 的 35 个 O3b 可信事件。可按观测轮次筛选。</p>
-    <p data-en="Positions use catalog central estimates. The sample is affected by selection biases. Open strain for 14 O3 events here or use the five GWTC-1 records in Compare records.">散点位置取目录中心值，分布受探测和筛选偏差影响。本页提供14 个 O3 事件的实测应变，另有五个 GWTC-1 事件可进入双列对比。</p>
+    <p data-en="Positions use catalog central estimates. The sample is affected by selection biases. Filter by “With strain” to inspect the detector records available here. Five GWTC-1 events also support side-by-side comparison.">散点位置取目录中心值，分布受探测和筛选偏差影响。选择“含实测波形”查看已收录的台站记录，五个 GWTC-1 事件还可进入双列对比。</p>
     <a href="https://gwosc.org/GWTC-1/">GWTC-1</a> · <a href="https://gwosc.org/GWTC-2.1/">GWTC-2.1</a> · <a href="https://gwosc.org/GWTC-3/">GWTC-3</a> · <a href="https://arxiv.org/abs/2111.03606" data-en="Paper">目录论文</a>
    </div>
    <div>
     <h3 data-en="How to read the posterior">如何读后验图？</h3>
     <p data-en="Colors encode counts per equal-area bin. A white boundary encloses the densest bins up to the target probability, including all ties. The step plot on each margin is the corresponding 1D histogram. These grids are sensitive to the binning and finite sample size.">等面积网格按样本数着色。白边圈出从高密度向下累计至目标概率的网格，同密度格全部纳入。两侧阶梯线为边缘直方图。有限样本及分箱会影响轮廓。</p>
     <p data-en="We use fixed public cosmologically reweighted posterior releases. The GWOSC default analysis may differ. GWLab derives these tables, histograms and filtered strain excerpts from GWOSC and LIGO, Virgo and KAGRA data.">后验采用指定版本的公开宇宙学重加权样本，可能与 GWOSC 当前默认分析不同。GWLab 根据 GWOSC 及 LIGO、Virgo、KAGRA 公开数据整理表格、联合直方图与滤波时序。</p>
-    <a href="https://doi.org/10.5281/zenodo.6513631">PE 2.1 v2</a> · <a href="https://doi.org/10.5281/zenodo.5546663">PE 3 v1</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="https://github.com/iphysresearch/gwlab/blob/v3.3/static/events/GWTC3.md" data-en="Methods">方法</a> · <a href="./gwtc3.json" data-en="Provenance">数据来源</a>
+    <a href="https://doi.org/10.5281/zenodo.6513631">PE 2.1 v2</a> · <a href="https://doi.org/10.5281/zenodo.5546663">PE 3 v1</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="https://github.com/iphysresearch/gwlab/blob/v3.5/static/events/GWTC3.md" data-en="Methods">方法</a> · <a href="./gwtc3.json" data-en="Provenance">数据来源</a>
    </div>
   </section>
  </div>
