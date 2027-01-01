@@ -64,6 +64,6 @@ Independent Python injections use DOP853 in semi-major axis and eccentricity, [p
 | 逆行 / Retrograde | 4 | 263/512 | 461/512 | 87.14%–92.34% | 3 |
 | 内侧 / Inner | 1 | 250/512 | 442/512 | 83.08%–89.03% | 1 |
 
-一年组欠覆盖，不能视为已校准。四年组的结果仅适用于该模拟的局部先验。双倍噪声、自定轨道及真实信号没有相应保证。4,096 个独立复算点中，对数似然和基频最大绝对差分别小于 $7.64\times10^{-6}$ 和 $3.34\times10^{-6}$ μHz。这些差值衡量数值实现的一致性，物理模型误差仍然存在。
+一年组首次覆盖率偏低。保持算法与先验不变，另取四组新种子，独立复查 1,024 例。90% 联合区域覆盖 919/1024，比例为 89.75%，95% Wilson 区间为 87.74%–91.46%。首批偏低结果没有在复查中重复，尚不能确认持续欠覆盖。四年组的结果仅适用于该模拟的局部先验。双倍噪声、自定轨道及真实信号没有相应保证。4,096 个独立复算点中，对数似然和基频最大绝对差分别小于 $7.64\times10^{-6}$ 和 $3.34\times10^{-6}$ μHz。这些差值衡量数值实现的一致性，物理模型误差仍然存在。
 
-The one-year group undercovers. Four-year results are conditional on these synthetic local priors. Double noise, custom orbits and real sources remain uncalibrated. Across 4,096 cross-checks the maximum absolute differences in log likelihood and frequency were below $7.64\times10^{-6}$ and $3.34\times10^{-6}$ μHz respectively. This checks implementation agreement only.
+The initial one-year result was low. With four new seeds and the same priors and algorithm, the 90% region covered 919/1024 independent holdouts (89.75%, 95% Wilson interval 87.74%–91.46%). The second batch did not reproduce the shortfall. Persistent undercoverage remains unconfirmed. Four-year results are conditional on these synthetic local priors. Double noise, custom orbits and real sources remain uncalibrated. Across 4,096 cross-checks the maximum absolute differences in log likelihood and frequency were below $7.64\times10^{-6}$ and $3.34\times10^{-6}$ μHz respectively. This checks implementation agreement only.

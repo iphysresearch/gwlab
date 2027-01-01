@@ -45,6 +45,7 @@ const report={engine,passed:false,errors:[],layouts:[]}
   assert.equal(await el('i45Rows').locator('.i45-band').count(),8)
   await el('i45Summary').click()
   assert((await el('i45Results').innerText()).includes('512'))
+  assert((await el('intrinsic45').textContent()).includes('919/1024'))
   assert.equal(known.frequencies.length,9)
   assert.equal(known.cfg.years,4)
   const track=await el('i45Track').innerText()
