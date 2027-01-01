@@ -1,4 +1,5 @@
 window.GWEnglish.add({
+ "跨越百万公里的激光": "Laser light across space", "偏转望远镜，看看多少光能被另一颗卫星接住。": "Steer the beam. How much light reaches the next spacecraft?", "远场衍射斑与星间收发望远镜": "Diffraction pattern and laser telescopes", "谁在跟随谁？": "Who follows whom?", "调节反馈带宽，让航天器跟随自由落体的检验质量。": "Tune the feedback loop that keeps a spacecraft centred on its test mass.", "检验质量、电极与微推进器闭环": "Free-falling test mass and actuator loop", "留住光，还是留住带宽？": "Storage or bandwidth?", "改变臂腔精细度，追踪信号的衰减和相移。": "Vary the arm finesse and track the response to a modulation.", "臂腔往返光路与相位响应": "Round trips and modulation inside an arm",
  "四类波源联测":"Four source families", "多台站相干重建":"Coherent reconstruction",
  "三座星座联测":"Space network", "地面多台站":"Ground network",
  '研究博客':'Research blog',

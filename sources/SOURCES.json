@@ -1,12 +1,12 @@
 {
   "schema": "gwlab.sources.v2",
-  "release": "v4.7",
+  "release": "v4.8",
   "sources": [
     {
       "id": "gwlab-v1.7",
       "kind": "local-legacy-bundle",
       "path": "legacy/gwlab-v1.7.html",
-      "sha256": "f7d9354f4cafcba92d551f5b4b5a9bf38681168c87f7da7d61d61955e7262237"
+      "sha256": "c0f309ee8960f2cfe055e781efbd2d92cb705ea69aa5143133cb66d74ce9be15"
     },
     {
       "id": "gwosc-catalog",
@@ -476,7 +476,7 @@
     },
     {
       "id": "gallery",
-      "kind": "Twelve captures of running GWLab scenes",
+      "kind": "Twenty-seven captures of running GWLab scenes",
       "path": "gallery/"
     },
     {
@@ -736,18 +736,89 @@
       "path": "network/windows47.mjs",
       "kind": "Scenario gaps and time-dependent instrument noise",
       "url": "https://arxiv.org/abs/2104.12646",
-      "sha256": "813b753fcafe090682253db79f0418a205f008f11c1608da570bab5d48277b08",
+      "sha256": "9fef7a881bc089056dfa8dd5d44812617b25cae300685e94ca9f7cbf4c3104f1",
       "references": [
         "https://arxiv.org/abs/2009.03476"
       ],
       "method": "network/windows47.md"
     },
     {
+      "id": "v48-bench48-model.mjs",
+      "path": "instruments/bench48-model.mjs",
+      "kind": "Laser diffraction, test mass control and arm storage",
+      "url": "https://arxiv.org/abs/2402.07571",
+      "sha256": "2ea12a6df28806100f2f287e0338e99fafd85b19dd82ec19aea0b48eb037a21e",
+      "references": [
+        "https://arxiv.org/abs/1806.08581",
+        "https://arxiv.org/abs/1411.4547"
+      ],
+      "method": "instruments/METHODS.md"
+    },
+    {
+      "id": "v48-aliases48-coverage.mjs",
+      "path": "network/aliases48-coverage.mjs",
+      "kind": "Adaptive quadrature and cycle count coverage",
+      "url": "https://arxiv.org/abs/2102.02713",
+      "sha256": "ea38f0e7ddb66d43dc81896336f008d9b81117f629588da99fdbcc960f61ca87",
+      "references": [
+        "https://arxiv.org/abs/1804.06788"
+      ],
+      "method": "network/aliases47.md"
+    },
+    {
+      "id": "v48-flux48-data.mjs",
+      "path": "network/flux48-data.mjs",
+      "kind": "Radiative modes on evolving Kerr orbits",
+      "url": "https://arxiv.org/abs/2102.02713",
+      "sha256": "bcf3285d54155adef4ca25b25755a25b28076ea63cedfa183abac6e2d4b944d5",
+      "references": [
+        "https://doi.org/10.5281/zenodo.18317623"
+      ],
+      "method": "network/flux47.md"
+    },
+    {
+      "id": "v48-flux48-model.mjs",
+      "path": "network/flux48-model.mjs",
+      "kind": "Mode synthesis and detector projections",
+      "url": "https://arxiv.org/abs/2102.02713",
+      "sha256": "3a70d2c94423f543f90606d14e2e800920319c7eaf1b4fa425891256ad41a08f",
+      "references": [
+        "https://doi.org/10.5281/zenodo.18317623"
+      ],
+      "method": "network/flux47.md"
+    },
+    {
+      "id": "v48-compare48-model.mjs",
+      "path": "events/compare48-model.mjs",
+      "kind": "Normalized coherent background and time shifts",
+      "url": "https://gwosc.org/GWTC-3/",
+      "sha256": "393cc1d24bc0c8d97b930a6d4b602d2417ad55e441d92530f3f7f88a1e10239d",
+      "references": [
+        "https://arxiv.org/abs/0906.2120",
+        "https://arxiv.org/abs/gr-qc/0605002",
+        "https://arxiv.org/abs/1908.11170"
+      ],
+      "method": "events/compare47.md"
+    },
+    {
+      "id": "v48-compare48.json",
+      "path": "events/compare48.json",
+      "kind": "Normalized coherent background and time shifts",
+      "url": "https://gwosc.org/GWTC-3/",
+      "sha256": "a0f4f4545a496ce1d80ecebd652cf16e4e71c976ab99f7716e6dae539d6814d6",
+      "references": [
+        "https://arxiv.org/abs/0906.2120",
+        "https://arxiv.org/abs/gr-qc/0605002",
+        "https://arxiv.org/abs/1908.11170"
+      ],
+      "method": "events/compare47.md"
+    },
+    {
       "id": "Cycles-47-aliases47-model.mjs",
       "path": "network/aliases47-model.mjs",
       "kind": "Cycle-count inference on fixed Kerr tracks",
       "url": "https://arxiv.org/abs/2102.02713",
-      "sha256": "c48bc6171d63a1454d225ccfd7786dd0592456db095860cac918bef60aec5610",
+      "sha256": "4f9ae77377fcfb328e218799255bc2298a1b6d9b3fd19defd810d7590e7db038",
       "references": [
         "https://arxiv.org/abs/1804.06788"
       ],

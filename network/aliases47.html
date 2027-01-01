@@ -10,7 +10,7 @@
 <script src="../locale/runtime.js"></script><script src="../locale/public-en.js"></script><link rel="stylesheet" href="../locale/ui.css"><link rel="stylesheet" href="../components/sitebar.css"><link rel="stylesheet" href="../components/lab30.css"><script defer src="../components/catalog30.js"></script><script defer src="../components/sitebar.js"></script><link rel="stylesheet" href="../components/studio31.css"><link rel="stylesheet" href="../components/footer38.css"><script type="module" src="../components/footer38.mjs"></script></head>
 <body><div id="sitebar" data-page="network" data-base="../" translate="no">
  <div class="sb-inner">
-  <a href="../" class="sb-brand" aria-label="GWLab"><img src="../gw.svg" width="33" height="33" alt="">GWLab<span class="version38">v4.7</span></a>
+  <a href="../" class="sb-brand" aria-label="GWLab"><img src="../gw.svg" width="33" height="33" alt="">GWLab<span class="version38">v4.8</span></a>
   <button type="button" class="sb-mobile" aria-controls="sb-links" aria-expanded="false">
    <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16"/></svg>
    <span data-en="Menu">导航</span>
@@ -24,6 +24,7 @@
     <svg viewBox="0 0 22 22" width="19" height="19" aria-hidden="true"><path d="M1 11h2.5l1-2 2 5 2-8 2.5 12 2.5-15 2.5 12 1.5-6 1 2H21"/></svg>
     <span data-en="Ground events">地面事件</span>
    </a>
+   <a href="../instruments/?lab=link" data-route29="instruments" data-en="Instruments">探测仪器</a>
    <a href="../lab/" data-route29="labdir" data-en="Experiments">实验目录</a>
    <a href="../workspace.html#solar" data-route29="solar" data-en="3D scenes">三维场景</a>
    <a href="../nr/" data-route29="nr" data-en="NR archive">NR 归档</a>
@@ -35,6 +36,8 @@
    <div id="sb-panel">
     <div role="group" aria-labelledby="sb-space">
      <strong id="sb-space" data-en="Space interferometry">空间干涉测量</strong>
+     <a href="../instruments/?lab=free" data-route29="free48" data-en="Drag-free control">无拖曳控制</a>
+     <a href="../instruments/?lab=cavity" data-route29="cavity48" data-en="Arm cavity">地面臂腔</a>
      <a href="../tdi/" data-route29="tdi" data-en="Taiji TDI">太极 TDI</a>
      <a href="../tdi/instrument.html" data-route29="instrument" data-en="Instrument readouts">仪器读出</a>
      <a href="../emri/?preset=kerr" data-route29="emri" data-en="Equatorial EMRIs">赤道 EMRI</a>
@@ -98,6 +101,7 @@
   </label>
   <label><span data-en="Reference SNR">参考 SNR</span><select id="snr47"><option>6</option><option selected>12</option><option>18</option></select></label>
   <label><span data-en="Seed">种子</span><input id="seed47" type="number" min="1" max="999999999" value="47001" required></label>
+  <label><select id="stream47" aria-label="随机序列 / Random stream"><option value="custom" data-en="Free trial">自由实验</option><option value="paired" data-en="Study seeds">覆盖率序列</option></select></label>
   <button id="run47" class="primary" data-en="Recompute">重新计算</button>
   <label class="push"><input id="truth47" type="checkbox"><span data-en="Reveal injection">显示注入值</span></label>
   <button type="button" id="download47" disabled data-en="Export JSON ↓">导出 JSON ↓</button>
@@ -107,7 +111,7 @@
   <div id="windows47" role="group" aria-label="Observation windows / 观测窗口"></div>
   <div class="layout">
    <article>
-    <div class="pair"><h2 data-en="Frequency offset and initial phase">频率残差与初始相位</h2><small id="scales47"></small></div>
+    <div class="pair"><h2 data-en="Frequency offset and initial phase">频率残差与初始相位</h2><div class="mag48"><small id="scales47"></small><button id="zoom47" type="button" aria-pressed="false"></button></div></div>
     <canvas id="density47" aria-label="Joint posterior in initial phase and accumulated cycle offset / 初相位和累计周数偏移的联合后验"></canvas>
     <div id="cells47" role="group" aria-label="Cycle interval probabilities / 各整周区间概率"></div>
     <p id="guide47"></p>
@@ -120,18 +124,29 @@
     <p id="inject47" hidden></p>
    </article>
   </div>
+  <div class="precision48">
+   <div><h2 data-en="Adaptive integration">自适应积分</h2><small id="nodes47"></small></div>
+   <div><small data-en="Finest local steps per turn">每周最密网格</small><strong id="resolution47"></strong></div>
+   <div><small data-en="Cycle probability shift · TV">整周概率变化 · 总变差</small><strong id="shift47"></strong></div>
+   <label><input type="checkbox" id="fine47"><span data-en="4× refinement budget">四倍加密预算</span></label>
+   <p id="diagnosis47"></p>
+  </div>
  </section>
  <section id="audit47">
-  <div class="pair"><h2 data-en="Coverage on independent injections">独立注入恢复与覆盖率</h2><small id="scope47"></small></div>
+  <div class="pair"><h2 data-en="Coverage by observing schedule">不同排期的覆盖率</h2><small id="scope47"></small></div>
   <div class="validation">
    <canvas id="bars47" aria-label="Coverage of joint 90% regions with 95% Wilson intervals / 联合 90% 区域的覆盖率和 95% Wilson 区间"></canvas>
    <div><p id="coverage47"></p><p id="interpret47"></p></div>
+  </div>
+  <div class="review48"><p id="compare47"></p>
+   <a href="?orbit=outer&amp;seed=4720010&amp;snr=18&amp;windows=3&amp;stream=paired&amp;reveal=1" id="boundary47" data-en="Replay the 90% boundary case ↗">复现 90% 边界案例 ↗</a>
   </div>
  </section>
  <aside>
   <h2 data-en="What do the modes represent?">这些峰代表什么？</h2>
   <p data-en="At fixed Kerr evolution, fit an azimuthal frequency residual, a shared initial phase and a relative amplitude. Each harmonic carries its own azimuthal index. The nine bins count excess cycles relative to the reference orbit. A bin can contain several peaks.">固定 Kerr 参考演化，联合拟合方位频率残差、公共初相位和相对振幅。每条谐波按自身的方位指标累计相位。九个区间表示相对参考轨道多转或少转的周数，一个区间内可以有多个峰。</p>
   <p data-en="Taiji, LISA and TianQin contribute synthetic A/E observations with independent white noise. Each window contains 48 samples spaced by 25 s. There are no samples across the gaps. This conditional search does not fit masses or spin or model mission duty cycles.">太极、LISA 和天琴的 A/E 通道使用独立白噪声模拟，每窗 48 点，间隔 25 秒。空档没有观测值。这里的条件搜索固定质量与自旋，未引入任务占空比。</p>
+  <p data-en="Every cycle bin starts with 256 × 256 points. High-mass pixels receive finer subgrids. A pixel is drawn with its integrated mass, while the density rank uses the smaller cells and their areas. Refinement can miss peaks that the first pass failed to resolve.">每个整周区间先算 256 × 256 个点，再按初算概率对峰区局部加密。图像按像素总概率着色，密度排名保留细格点及其面积权重。粗网格未捕捉到的窄峰仍有漏检风险。</p>
   <nav><a href="./aliases47.md" data-en="Priors, likelihood and checks ↗">先验、似然与检验 ↗</a><a href="./teuk46.md" data-en="Mode tables ↗">模式表 ↗</a><a href="https://arxiv.org/abs/2102.02713" target="_blank" rel="noopener">Hughes et al. ↗</a><a href="https://arxiv.org/abs/1804.06788" target="_blank" rel="noopener">Talts et al. ↗</a></nav>
  </aside>
 </main>

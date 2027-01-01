@@ -1,5 +1,5 @@
 {
-  "version": "v4.7",
+  "version": "v4.8",
   "visibility": "public",
   "build": "static",
   "compiler": "esbuild 0.28.2",
@@ -18,6 +18,8 @@
     "events/compare47-model.mjs",
     "events/compare47.css",
     "events/compare47.mjs",
+    "events/compare48-model.mjs",
+    "events/compare48.mjs",
     "events/evolution38-model.mjs",
     "events/evolution38.css",
     "events/evolution38.mjs",
@@ -32,6 +34,10 @@
     "events/stations40-model.mjs",
     "events/stations40.css",
     "events/stations40.mjs",
+    "instruments/bench48-model.mjs",
+    "instruments/bench48.css",
+    "instruments/bench48.mjs",
+    "instruments/view48.mjs",
     "locale/scenes-en.js",
     "locale/workspace-en.js",
     "network/aliases47-coverage.mjs",
@@ -39,6 +45,7 @@
     "network/aliases47-worker.mjs",
     "network/aliases47.css",
     "network/aliases47.mjs",
+    "network/aliases48-coverage.mjs",
     "network/bayes.mjs",
     "network/calendar47.mjs",
     "network/calibration38-model.mjs",
@@ -74,6 +81,10 @@
     "network/flux47-model.mjs",
     "network/flux47.css",
     "network/flux47.mjs",
+    "network/flux48-data.mjs",
+    "network/flux48-model.mjs",
+    "network/flux48-worker.mjs",
+    "network/flux48.mjs",
     "network/global-model.mjs",
     "network/global-plots.mjs",
     "network/global-worker.mjs",
@@ -139,11 +150,11 @@
     "network/windows47.mjs"
   ],
   "workspace": {
-    "sourceBytes": 1371690,
-    "outputBytes": 1177407,
-    "sha256": "180163f679cf662c805f924cd9b63eb4c872ef64069346229d45846970bfbbce"
+    "sourceBytes": 1371939,
+    "outputBytes": 1177630,
+    "sha256": "5dd49caed3ae31a008f47152dc9cbc75dc8ef334e5f46025e7a15a1d94279cf2"
   },
-  "inputBytes": 5485041,
-  "outputBytes": 5292390,
+  "inputBytes": 7566243,
+  "outputBytes": 7362422,
   "notes": "Local computation. Browser assets are downloadable. Private build tools and study recipes are excluded."
 }

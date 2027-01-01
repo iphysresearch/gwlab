@@ -9,7 +9,7 @@
 <script src="../locale/runtime.js"></script><script src="../locale/public-en.js"></script><link rel="stylesheet" href="../locale/ui.css"><link rel="stylesheet" href="../components/sitebar.css"><link rel="stylesheet" href="../components/lab30.css"><script defer src="../components/catalog30.js"></script><script defer src="../components/sitebar.js"></script><link rel="stylesheet" href="../components/studio31.css"><link rel="stylesheet" href="../components/footer38.css"><script type="module" src="../components/footer38.mjs"></script></head>
 <body><div id="sitebar" data-page="events" data-base="../" translate="no">
  <div class="sb-inner">
-  <a href="../" class="sb-brand" aria-label="GWLab"><img src="../gw.svg" width="33" height="33" alt="">GWLab<span class="version38">v4.7</span></a>
+  <a href="../" class="sb-brand" aria-label="GWLab"><img src="../gw.svg" width="33" height="33" alt="">GWLab<span class="version38">v4.8</span></a>
   <button type="button" class="sb-mobile" aria-controls="sb-links" aria-expanded="false">
    <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16"/></svg>
    <span data-en="Menu">导航</span>
@@ -23,6 +23,7 @@
     <svg viewBox="0 0 22 22" width="19" height="19" aria-hidden="true"><path d="M1 11h2.5l1-2 2 5 2-8 2.5 12 2.5-15 2.5 12 1.5-6 1 2H21"/></svg>
     <span data-en="Ground events">地面事件</span>
    </a>
+   <a href="../instruments/?lab=link" data-route29="instruments" data-en="Instruments">探测仪器</a>
    <a href="../lab/" data-route29="labdir" data-en="Experiments">实验目录</a>
    <a href="../workspace.html#solar" data-route29="solar" data-en="3D scenes">三维场景</a>
    <a href="../nr/" data-route29="nr" data-en="NR archive">NR 归档</a>
@@ -34,6 +35,8 @@
    <div id="sb-panel">
     <div role="group" aria-labelledby="sb-space">
      <strong id="sb-space" data-en="Space interferometry">空间干涉测量</strong>
+     <a href="../instruments/?lab=free" data-route29="free48" data-en="Drag-free control">无拖曳控制</a>
+     <a href="../instruments/?lab=cavity" data-route29="cavity48" data-en="Arm cavity">地面臂腔</a>
      <a href="../tdi/" data-route29="tdi" data-en="Taiji TDI">太极 TDI</a>
      <a href="../tdi/instrument.html" data-route29="instrument" data-en="Instrument readouts">仪器读出</a>
      <a href="../emri/?preset=kerr" data-route29="emri" data-en="Equatorial EMRIs">赤道 EMRI</a>
@@ -109,6 +112,7 @@
    <label><span data-en="Controls">背景窗</span>
     <select id="part47"><option value="all" data-en="All">全部</option><option value="early" data-en="Earlier half">前半段</option><option value="late" data-en="Later half">后半段</option></select></label>
    <span class="sub47" data-en="GWOSC · 250 ms · 48–320 Hz · 4,608 sky directions × 2 circular polarizations">GWOSC · 250 ms · 48–320 Hz · 4,608 个天区方向 × 2 种圆偏振手性</span>
+   <a id="jump48" href="#calibrate48" data-en="Glitch checks ↓">单站干扰检验 ↓</a>
   </div>
   <div id="slots47"></div>
   <div id="legend47"></div>
@@ -137,12 +141,62 @@
    <p id="result47"></p>
    <p id="context47"></p>
   </div>
+  <section id="calibrate48" data-state="loading" aria-labelledby="question48">
+   <div class="line47">
+    <h2 id="question48" data-en="Can one site dominate a network score?">单站干扰会改变网络排名吗？</h2>
+    <button id="save48" data-en="Calibration CSV · 25 events ↓" disabled>校准 CSV · 25 事件 ↓</button>
+   </div>
+   <div id="pending48" role="status" data-en="Verifying calibration records…">正在核验校准记录…</div>
+   <div id="trouble48" role="alert" hidden>
+    <span data-en="Could not verify calibration data. The original scores remain available.">校准数据校验失败。仍可使用原始分数。</span>
+    <button id="again48" data-en="Retry">重试</button>
+   </div>
+   <div id="panel48" hidden>
+    <div id="tabs48"></div>
+    <div id="panes48">
+     <section class="box48">
+      <h3 data-en="Measured strain · same trigger, two statistics">实测应变 · 同一事件的两种分数</h3>
+      <p id="meta48" class="sub47"></p>
+      <table><thead><tr>
+       <th data-en="Statistic">指标</th>
+       <th data-en="Raw">原分数</th>
+       <th data-en="Normalized">归一后</th>
+      </tr></thead><tbody id="metrics48"></tbody></table>
+      <p id="stability48"></p>
+      <p class="sub47" data-en="Each score is divided by total whitened power in its own window. Remixed windows reuse the same short records. Their counts give no extra observing time or independent p-value.">归一分数为每窗的交叉项除以该窗全网白化总功率。错时重配重复使用同一批背景窗，计数不增加观测时长，也不给出独立的 p 值。</p>
+     </section>
+     <section class="box48">
+      <div class="line47">
+       <h3 data-en="Paired injections · passing the rank cut">配对注入 · 通过排名门槛的次数</h3>
+       <div class="line47">
+        <label><span data-en="Noise">噪声</span>
+         <select id="noise48"><option value="data" data-en="Measured">实测</option><option value="flat" data-en="Gaussian">高斯</option></select>
+        </label>
+        <label><span data-en="Top">前</span>
+         <select id="cut48"><option value="1" data-en="1">1 名</option><option value="2" data-en="2">2 名</option><option value="3" data-en="3">3 名</option></select>
+        </label>
+       </div>
+      </div>
+      <div id="bars48"></div>
+      <p id="trade48" role="status"></p>
+      <p id="design48" class="sub47"></p>
+     </section>
+    </div>
+   </div>
+   <details>
+    <summary data-en="What can these checks establish?">如何读懂校准结果？</summary>
+    <p data-en="At fixed PSD and background selection, rank each statistic separately. The event rank includes the trigger. The 25-event correction applies to one preselected statistic. Picking the better rank after comparing the two adds a trial. Neither rank measures the catalogue false-alarm rate.">在同一噪声谱和背景选择下，两种分数分别排名，事件排名计入事件窗。25 事件校正仅适用于事先选定的一种分数。比较后再挑更小的 p 值会引入额外试验。两种排名都无法给出目录误警率。</p>
+    <p data-en="Using the first site as anchor, cycle the second site by one or more windows and the third by twice that offset, separately within each half. Exclude coincident indices. The table counts remixes reaching each trigger score. The leave-block-out range measures sensitivity to local noise.">以首站为基准，各半段内将第二站循环错开若干窗，第三站错开双倍窗数，排除索引重合。表内计数是错时组合中达到或超过对应事件分数的组数。分块留一范围用于检查局部噪声的影响。</p>
+    <p data-en="A random-phase Gaussian envelope in frequency is projected onto the network or concentrated at one site at equal total power. In measured noise, inject into one control at a time and rank against all remaining controls. The trigger is excluded. Reused windows make these counts dependent.">给频域高斯包络添加随机相位，将其投影到台站网络，或以相同总功率集中在一站。实测模式每次向一个背景窗注入，再与其余背景窗比较，完全排除事件窗。同一批背景窗反复使用，结果彼此相关。</p>
+    <p data-en="Gaussian mode uses H1–L1 or H1–L1–V1 geometry by site count with flat equal noise spectra. Each independent trial has one test interval and 28 controls. Whiskers give marginal 95% Wilson intervals. The fixed injection strength and circular polarization limit generalization.">高斯模式按台站数量采用 H1–L1 或 H1–L1–V1 几何，假定各站噪声谱平坦且相同。每次独立试验含一个测试窗与 28 个背景窗。短线为各自的 95% Wilson 区间。注入强度和圆偏振假设限制了适用范围。</p>
+   </details>
+  </section>
   <details id="why47">
    <summary data-en="How are the sky search and the 25 comparisons counted?">如何计入全天区搜索与 25 次事件比较？</summary>
    <p data-en="Each station is whitened. In each 250 ms window, subtract the single-station terms from the projected network power. Average over frequency and retain the maximum across sky and handedness. The same search runs independently in every control window. Delays use phase shifts within each Fourier bin.">各台站分别白化。对每个 250 ms 窗，从投影后的网络功率中减去各站自身的功率项，按频率取平均，再选出天区和手性的最大值。每个背景窗独立重复同样的搜索，时延通过各频点的相位修正。</p>
    <p data-en="The dot plots show all selected synchronous controls. The spectral lines show signed cross terms at the winning direction of each trigger. Their average gives its score. Negative contributions reduce coherence. Noise, detector geometry and sky coverage differ by event. Compare the ranks before comparing raw scores.">散点图列出所有选中的同步背景窗。频率图显示各事件在最优方向的有符号交叉项，对频率取平均即得相干分数，负值会降低相干性。事件之间的噪声、台站几何和天区响应不同，优先比较各自在背景中的排名。</p>
    <p data-en="If the windows are exchangeable under noise, the local upper-tail rank equals (1 + number of controls at least as high as the trigger) / (1 + number of controls). The Bonferroni value uses all 25 events at the chosen setting. It does not account for choosing windows or PSD after looking at the results, or for catalogue selection.">若纯噪声下这些窗口可交换，局部右尾秩概率等于（1 + 不低于事件分数的背景窗数）/（1 + 背景窗数）。Bonferroni 校正覆盖当前设置下全部 25 个事件，未校正看过数据后再选择背景分段或噪声谱的操作，也未计入目录筛选。</p>
-   <p data-en="A single-site glitch can still give a high score by aligning with noise at another site. In 1,024 synthetic trials with flat noise spectra, 31 noise windows, 995 matched bursts and 236 single-site bursts exceeded all 28 controls. These are stress tests at one injected strength. Check each station and the residuals in the coherent fit.">单站毛刺仍可能与其他站的噪声偶然对齐。平坦噪声谱下的 1,024 组模拟中，纯噪声、相干注入和单站注入分别有 31、995 和 236 例超过全部 28 个背景窗。这项压力测试只用了一种注入强度，请结合相干重建图复查单站数据和残差。</p>
+   <p data-en="A large one-site burst can still align with noise at another site. Dividing the score by the total network power can reduce these coincidences while reducing recovery of coherent bursts. Compare both statistics under the same rank cut. Check the strain and residuals for each detector.">单站强干扰仍可能与另一站的噪声偶然对齐。使用全网总功率归一可以减少这种偶合，也可能漏掉部分相干注入。请在相同排名门槛下比较两种分数，并复查每站的应变和残差。</p>
   </details>
   <section id="list47">
    <div class="line47">
@@ -163,6 +217,7 @@
   <a href="https://gwosc.org/acknowledgement/" data-en="GWOSC data credits">GWOSC 数据致谢</a>
   <a href="https://arxiv.org/abs/gr-qc/0605002" data-en="Coherent power">相干功率</a>
   <a href="https://arxiv.org/abs/1908.11170" data-en="Detector noise">探测器噪声</a>
+  <a href="https://arxiv.org/abs/0906.2120" data-en="Time shifts">错时背景</a>
   <a href="https://doi.org/10.2202/1544-6115.1585" data-en="Rank tests">秩检验</a>
   <a href="https://github.com/iphysresearch/gwlab/blob/main/static/events/compare47.md" data-en="Methods &amp; checks ↗">方法与核验 ↗</a>
  </footer>

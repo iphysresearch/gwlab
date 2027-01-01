@@ -10,7 +10,7 @@
 <script src="../locale/runtime.js"></script><script src="../locale/public-en.js"></script><link rel="stylesheet" href="../locale/ui.css"><link rel="stylesheet" href="../components/sitebar.css"><link rel="stylesheet" href="../components/lab30.css"><script defer src="../components/catalog30.js"></script><script defer src="../components/sitebar.js"></script><link rel="stylesheet" href="../components/studio31.css"><link rel="stylesheet" href="../components/footer38.css"><script type="module" src="../components/footer38.mjs"></script></head>
 <body><div id="sitebar" data-page="network" data-base="../" translate="no">
  <div class="sb-inner">
-  <a href="../" class="sb-brand" aria-label="GWLab"><img src="../gw.svg" width="33" height="33" alt="">GWLab<span class="version38">v4.7</span></a>
+  <a href="../" class="sb-brand" aria-label="GWLab"><img src="../gw.svg" width="33" height="33" alt="">GWLab<span class="version38">v4.8</span></a>
   <button type="button" class="sb-mobile" aria-controls="sb-links" aria-expanded="false">
    <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16"/></svg>
    <span data-en="Menu">导航</span>
@@ -24,6 +24,7 @@
     <svg viewBox="0 0 22 22" width="19" height="19" aria-hidden="true"><path d="M1 11h2.5l1-2 2 5 2-8 2.5 12 2.5-15 2.5 12 1.5-6 1 2H21"/></svg>
     <span data-en="Ground events">地面事件</span>
    </a>
+   <a href="../instruments/?lab=link" data-route29="instruments" data-en="Instruments">探测仪器</a>
    <a href="../lab/" data-route29="labdir" data-en="Experiments">实验目录</a>
    <a href="../workspace.html#solar" data-route29="solar" data-en="3D scenes">三维场景</a>
    <a href="../nr/" data-route29="nr" data-en="NR archive">NR 归档</a>
@@ -35,6 +36,8 @@
    <div id="sb-panel">
     <div role="group" aria-labelledby="sb-space">
      <strong id="sb-space" data-en="Space interferometry">空间干涉测量</strong>
+     <a href="../instruments/?lab=free" data-route29="free48" data-en="Drag-free control">无拖曳控制</a>
+     <a href="../instruments/?lab=cavity" data-route29="cavity48" data-en="Arm cavity">地面臂腔</a>
      <a href="../tdi/" data-route29="tdi" data-en="Taiji TDI">太极 TDI</a>
      <a href="../tdi/instrument.html" data-route29="instrument" data-en="Instrument readouts">仪器读出</a>
      <a href="../emri/?preset=kerr" data-route29="emri" data-en="Equatorial EMRIs">赤道 EMRI</a>
@@ -89,6 +92,7 @@
   <div><small data-en="KERR EMRI   /   RADIATION REACTION">KERR EMRI　/　辐射反作用</small>
    <h1 data-en="Spin and accumulated phase">自旋与累计相位</h1></div>
   <nav>
+   <a href="#wave48" data-en="Waveforms ↓">波形对比 ↓</a>
    <a href="./aliases47.html" data-en="Cycle aliases ↗">整周混叠 ↗</a>
    <a id="f47Control" href="./voyage41.html?source=emri&amp;orbit=inner&amp;years=4#mission45" data-en="Reference waveform ↗">参考波形 ↗</a>
    <button id="f47Save" data-en="Export JSON ↓">导出 JSON ↓</button>
@@ -147,16 +151,71 @@
    <p class="f47Note" id="f47Readout"></p>
   </section>
  </div>
+ <section id="wave48" data-state="loading" aria-busy="true" aria-labelledby="w48Title">
+  <div class="f47Title">
+   <h2 id="w48Title" data-en="From radiation reaction to TDI">从辐射反作用到 TDI</h2>
+   <span id="w48Count"></span>
+  </div>
+  <div class="f47Strip">
+   <label for="w48Epoch"><span data-en="Epoch">观测历元</span></label>
+   <input type="range" id="w48Epoch" min="0" max="1461" step="0.1" value="1461">
+   <output id="w48Date" for="w48Epoch"></output>
+  </div>
+  <div class="w48Inputs">
+   <label><span data-en="Constellation">星座</span>
+    <select id="w48Detector">
+     <option value="taiji" data-en="Taiji">太极</option>
+     <option value="lisa">LISA</option>
+     <option value="tianqin" data-en="TianQin">天琴</option>
+    </select>
+   </label>
+   <label><span data-en="Viewing angle">观测极角</span>
+    <select id="w48Theta"><option value="30">30°</option><option value="57" selected>57°</option><option value="105">105°</option></select>
+   </label>
+   <label><span data-en="Distance">光度距离</span>
+    <select id="w48Distance"><option value="400">400 Mpc</option><option value="800" selected>800 Mpc</option><option value="1600">1,600 Mpc</option></select>
+   </label>
+   <label class="w48Overlay"><input id="w48Control" type="checkbox" checked> <span data-en="Overlay fixed track">叠加固定演化</span></label>
+   <button id="w48Save" disabled data-en="Waveforms ↓">波形数据 ↓</button>
+  </div>
+  <div class="w48Charts">
+   <div>
+    <div class="f47Title">
+     <h3 data-en="Strain at the barycenter">太阳系质心应变</h3>
+     <select id="w48Pol" aria-label="偏振 / Polarization"><option value="1">h₊</option><option value="2">h×</option></select>
+    </div>
+    <canvas id="w48Strain" role="img"></canvas>
+    <output id="w48Source"></output>
+   </div>
+   <div>
+    <div class="f47Title">
+     <h3 data-en="TDI fractional frequency">TDI 分数频移</h3>
+     <select id="w48Channel" aria-label="通道 / Channel"><option value="3">A</option><option value="4">E</option></select>
+    </div>
+    <canvas id="w48Response" role="img"></canvas>
+    <output id="w48TDI"></output>
+   </div>
+  </div>
+  <div class="f47Strip">
+   <label for="w48Cursor"><output id="w48Time">Δt 0 s</output></label>
+   <input id="w48Cursor" type="range" min="0" max="128" step="1" value="128" aria-label="样本 / Waveform sample">
+   <button id="w48Now" data-en="Selected epoch">回到所选历元</button>
+  </div>
+  <p class="f47Note" id="w48Explanation" role="status"></p>
+  <p class="f47Note" data-en="Both curves use the same spin. Each combines its own complex Teukolsky amplitudes with phases accumulated from day zero. Equal-arm, noise-free TDI assumes continuous observations.">两条曲线使用相同的自旋。每条轨道的 Teukolsky 复振幅与自身从第零天累计的相位合成波形。TDI 采用等臂无噪声模型，假设持续观测。</p>
+ </section>
  <section class="f47Check">
   <h2 data-en="Numerical checks">数值校验</h2>
   <p id="f47Cut"></p>
   <p id="f47Audit"></p>
+  <p id="w48Audit"></p>
  </section>
  <footer>
-  <p data-en="Leading adiabatic evolution. Phase is computed before propagation using detector-frame masses. No new strain amplitudes, TDI data or posterior samples are generated here.">采用一阶绝热演化与探测器系质量，只比较源端相位。本页没有生成新的应变振幅、TDI 数据或后验样本。</p>
+  <p data-en="v4.8 EMRI benchmark · Three adiabatic Kerr tracks, detector-frame masses. No resonance jumps, post-adiabatic corrections or new posterior samples.">v4.8 EMRI 基准 · 三条一阶绝热 Kerr 轨道，采用探测器系质量。未包含共振跃迁、后绝热修正或新的后验样本。</p>
   <nav>
    <a href="https://github.com/iphysresearch/gwlab/blob/main/static/network/flux47.md" data-en="Methods and limits ↗">方法与边界 ↗</a>
    <a href="https://pybhpt.readthedocs.io/en/latest/pybhpt.flux.html">pybhpt · FluxMode ↗</a>
+   <a href="https://pybhpt.readthedocs.io/en/latest/notebooks/waveform.html">Teukolsky ↗</a>
    <a href="https://arxiv.org/abs/2102.02713">Hughes et al. ↗</a>
   </nav>
  </footer>
