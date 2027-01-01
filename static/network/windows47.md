@@ -29,3 +29,10 @@ The optical and acceleration factors rescale separate amplitude spectra. Foregro
 The header is `detector,start_d,end_d,oms_pm,acc_fm`. Use taiji, lisa or tianqin. Enter elapsed days in [0,1461] with left-closed, right-open intervals of at least one second. Optical and acceleration ASD levels use pm/√Hz and fm/s²/√Hz respectively, before spectral shaping. Use two zeros for a gap, otherwise 0.01–1000 per value. Up to 512 rows and 64,000 bytes. Overlaps within a detector are rejected. Missing intervals revert to design. CSV replaces the preset. The URL does not store it. Exported JSON includes normalized levels.
 
 导入会替换预设，每行起止范围为第 0 至 1461 天，左闭右开，时长至少一秒。噪声填写频率整形前的光程与加速度幅度标度，单位分别为 pm/√Hz、fm/s²/√Hz。均为零代表缺口，否则各取 0.01–1000。最多 512 行、64,000 字节，同一个星座不允许重叠。未列时段使用设计值。网址不会保存文件，JSON 包含归一化结果。
+
+## v4.8 任务设计窗口 / Mission design windows
+
+[打开四年预测](https://iphysresearch.github.io/gwlab/network/voyage41.html?schedule=plan&years=4&day=1461#w47)。
+这是一段共同的假想观测期。地球初始黄经为零，取秋分附近为相对第零天。按[天琴观测方案](https://admin.library.oapen.org/bitstream/handle/20.500.12657/60892/9789811258251.pdf?isAllowed=y&sequence=1#page=149)在每个 365.25 天模型年的 [70,160) 与 [252,344) 天打开观测窗，近似冬夏两季。关闭季节限制时天琴全年工作。按 [ESA LISA 定义报告](https://www.cosmos.esa.int/documents/15452792/15452811/LISA_DEFINITION_STUDY_REPORT_ESA-SCI-DIR-RP-002_Public%2B%281%29.pdf#page=72) 的大于 82% 设计预期，以 82% 为含维护损失的保守权重，不再叠加 7 小时维护。采用[太极设计](https://doi.org/10.1093/ptep/ptaa083)的几何和噪声模型，80% 窗内权重及推迟一年入网均为敏感性测试假设。各任务没有共同的已执行排班或遥测数据。重叠天数统计具备观测条件的窗口，未对随机停机做独立性假设。频段内累计信噪比平方和定位信息使用各自有效占空比。用户可单独调整权重。
+
+The four-year common baseline is hypothetical. In each model year starting near September equinox, TianQin observes on days [70,160) and [252,344), approximating December–February and June–August. The seasonal switch can remove this constraint. LISA uses 82% as a conservative weight including maintenance, with no second duty penalty. Taiji's 80% weight and one-year delay are sensitivity assumptions. Overlap measures enabled windows before duty weighting. Integrated squared SNR and sky information use the live-time weights. No flight telemetry or committed joint operations calendar is implied.

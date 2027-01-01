@@ -124,6 +124,13 @@
 
 GWLab 是一个在浏览器中运行的引力波虚拟实验室。可以从太阳系进入太极星座，沿一条双向激光链路走进可移动光学组件（MOSA），也可以从 GW150914 的双站观测回看双黑洞并合。
 
+### v4.8 从仪器到联合观测
+
+- 调整[星间光束指向](https://iphysresearch.github.io/gwlab/instruments/?lab=link)、[无拖曳控制](https://iphysresearch.github.io/gwlab/instruments/?lab=free)和[臂光腔带宽](https://iphysresearch.github.io/gwlab/instruments/?lab=cavity)，对照图像、传递函数与读数。这些演示采用简化仪器模型。
+- 在[四年任务窗口](https://iphysresearch.github.io/gwlab/network/voyage41.html?years=4&day=1461&schedule=plan#w47)里让太极推迟一年加入，比较三个星座的重叠天数、信噪比和定位天区。窗口来自任务设计和公开假设，实际运行计划仍会变化。
+- [沿通量轨道合成波形](https://iphysresearch.github.io/gwlab/network/flux47.html?track=inner&day=1461#wave48)并复核[整周歧义](https://iphysresearch.github.io/gwlab/network/aliases47.html?orbit=outer&seed=4720010&snr=18&windows=3&stream=paired&reveal=1)。三条基准轨道限定了本次 EMRI 验证范围。长期预测与后验实验仍使用各自的振幅表。
+- [相干显著性校准](https://iphysresearch.github.io/gwlab/events/compare47.html#calibrate48)用实测背景中的配对注入，对照抑制单站干扰与损失相干信号的代价。短窗排名不能换算成目录误警率。
+
 ### v4.7 观测中断时，还能辨认同一个信号吗？
 
 [跨历元整周混叠](https://iphysresearch.github.io/gwlab/network/aliases47.html) · [辐射通量轨道](https://iphysresearch.github.io/gwlab/network/flux47.html) · [观测缺口与联合定位](https://iphysresearch.github.io/gwlab/network/voyage41.html?schedule=drift&day=61&duty=100,100,100#w47) · [地面事件相干对比](https://iphysresearch.github.io/gwlab/events/compare47.html)
@@ -267,6 +274,13 @@ GWLab 是一个在浏览器中运行的引力波虚拟实验室。可以从太�
 
 GWLab is a browser-based gravitational-wave laboratory. Follow a wavefront from a solar-system view into the Taiji constellation and its movable optical sub-assembly (MOSA), or compare the two detectors that observed GW150914.
 
+### v4.8 From instruments to joint observations
+
+- Vary the [laser pointing](https://iphysresearch.github.io/gwlab/instruments/?lab=link), [drag-free controller](https://iphysresearch.github.io/gwlab/instruments/?lab=free) and [arm cavity bandwidth](https://iphysresearch.github.io/gwlab/instruments/?lab=cavity). Compare each animation with the response curve and readouts of a simplified instrument.
+- In the [four-year observing scenario](https://iphysresearch.github.io/gwlab/network/voyage41.html?years=4&day=1461&schedule=plan#w47), delay Taiji by one year. Compare the overlap, signal-to-noise ratio and sky area. These configurations combine mission designs with explicit assumptions. Operational calendars may change.
+- [Synthesize waveforms along a flux-driven orbit](https://iphysresearch.github.io/gwlab/network/flux47.html?track=inner&day=1461#wave48) and examine [integer-cycle ambiguity](https://iphysresearch.github.io/gwlab/network/aliases47.html?orbit=outer&seed=4720010&snr=18&windows=3&stream=paired&reveal=1). Three benchmark orbits define the current EMRI validation scope. Long-term forecasts and posterior experiments retain their own amplitude tables.
+- [Calibrate coherence](https://iphysresearch.github.io/gwlab/events/compare47.html#calibrate48) with paired injections into real detector backgrounds. Compare glitch rejection with the loss of coherent signals. Short-window ranks cannot establish a catalog false-alarm rate.
+
 ### v4.7 Can we track the same signal across gaps?
 
 [Cycle aliases](https://iphysresearch.github.io/gwlab/network/aliases47.html) · [Flux-driven inspirals](https://iphysresearch.github.io/gwlab/network/flux47.html) · [Gaps and localization](https://iphysresearch.github.io/gwlab/network/voyage41.html?schedule=drift&day=61&duty=100,100,100#w47) · [Coherence across events](https://iphysresearch.github.io/gwlab/events/compare47.html)
@@ -404,11 +418,11 @@ Browse 43 experiments in five categories in the [workspace](https://iphysresearc
 
 在论文、课程或演示中使用本站时，请注明 GWLab、网址和实际访问日期。引用特定实验结果时，请同时记录实验链接、参数及使用的[版本](https://github.com/iphysresearch/gwlab/tags)或提交 SHA。
 
-> GWLab（2027）。《引力波探测虚拟实验室》v4.7 [在线软件]。https://iphysresearch.github.io/gwlab/ （访问日期 YYYY-MM-DD）。
+> GWLab（2027）。《引力波探测虚拟实验室》v4.8 [在线软件]。https://iphysresearch.github.io/gwlab/ （访问日期 YYYY-MM-DD）。
 
 When using GWLab in a paper, course or presentation, include the site URL and your access date. For a specific result, also record the experiment link, settings and [release tag](https://github.com/iphysresearch/gwlab/tags) or commit SHA.
 
-> GWLab (2027). *Gravitational-Wave Virtual Lab* v4.7 [Web application]. https://iphysresearch.github.io/gwlab/ (accessed YYYY-MM-DD).
+> GWLab (2027). *Gravitational-Wave Virtual Lab* v4.8 [Web application]. https://iphysresearch.github.io/gwlab/ (accessed YYYY-MM-DD).
 
 **BibTeX** · [CITATION.cff](CITATION.cff)
 

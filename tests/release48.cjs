@@ -10,11 +10,11 @@ const json = name => JSON.parse(read(name))
 const hash = data => createHash('sha256').update(data).digest('hex')
 const release = json('RELEASE.json'), rollback = json('ROLLBACK.json')
 const sources = json('sources/SOURCES.json')
-assert.equal(release.version, 'v4.7')
+assert.equal(release.version, 'v4.8')
 assert.equal(release.revision, 'gwlab-' + release.version)
 assert.equal(sources.release, release.version)
 assert.equal(rollback.current.version, release.version)
-assert.equal(rollback.previous.commit, '5cb60386d33dac93bcdfa377af496c49a2bba5fc')
+assert.equal(rollback.previous.commit, 'e200ec8778da285a6cef53ff9afd0f764d36d1fe')
 assert.equal(rollback.current.manifest_sha256, release.manifest.sha256)
 assert.equal(hash(read(release.manifest.path)), release.manifest.sha256)
 const files = new Map()
@@ -44,7 +44,7 @@ for (const key of ['events/hierarchy-model.mjs','events/hierarchy37.json','netwo
   const src = sources.sources.find(s=>s.path===key)
   assert(src && files.has(src.method) && src.sha256===files.get(key),key)
 }
-for(const file of ['network/windows47.mjs','network/flux47-data.mjs','network/aliases47-model.mjs','network/aliases47-coverage.mjs','events/compare47-model.mjs','events/compare47.json','network/teuk46-data.mjs','network/teuk46-clock.mjs','network/coherent46-model.mjs','events/far46.json','network/teuk45-data.mjs','network/intrinsic45-model.mjs','network/mission45.mjs','events/noise45.json','network/teuk44-data.mjs','network/intrinsic44-model.mjs','network/wave44.mjs','events/background44.json','network/flux43.mjs','network/emri42-model.mjs','network/evolution41-model.mjs','network/sky41-model.mjs','events/coherent41-model.mjs','network/mission40-model.mjs','network/orbit40.mjs','events/stations40-model.mjs','network/fit39-model.mjs','network/fit39-response.mjs','network/validation39.json','network/validation39-model.mjs','network/joint39-model.mjs','events/evolution39.json','events/evolution39-model.mjs','network/fit38-model.mjs','network/raw38-model.mjs','network/raw38-orbit.mjs','network/calibration38-model.mjs','network/refresh38-model.mjs','network/calibration38.json','events/evolution38-model.mjs','events/evolution38.json']){
+for(const file of ['instruments/bench48-model.mjs', 'network/aliases48-coverage.mjs', 'network/flux48-data.mjs', 'network/flux48-model.mjs', 'events/compare48-model.mjs', 'events/compare48.json','network/windows47.mjs','network/flux47-data.mjs','network/aliases47-model.mjs','network/aliases47-coverage.mjs','events/compare47-model.mjs','events/compare47.json','network/teuk46-data.mjs','network/teuk46-clock.mjs','network/coherent46-model.mjs','events/far46.json','network/teuk45-data.mjs','network/intrinsic45-model.mjs','network/mission45.mjs','events/noise45.json','network/teuk44-data.mjs','network/intrinsic44-model.mjs','network/wave44.mjs','events/background44.json','network/flux43.mjs','network/emri42-model.mjs','network/evolution41-model.mjs','network/sky41-model.mjs','events/coherent41-model.mjs','network/mission40-model.mjs','network/orbit40.mjs','events/stations40-model.mjs','network/fit39-model.mjs','network/fit39-response.mjs','network/validation39.json','network/validation39-model.mjs','network/joint39-model.mjs','events/evolution39.json','events/evolution39-model.mjs','network/fit38-model.mjs','network/raw38-model.mjs','network/raw38-orbit.mjs','network/calibration38-model.mjs','network/refresh38-model.mjs','network/calibration38.json','events/evolution38-model.mjs','events/evolution38.json']){
  const entry=sources.sources.find(s=>s.path===file)
  assert(entry&&files.has(entry.method)&&entry.sha256===files.get(file),file)
 }
@@ -85,7 +85,7 @@ for (const [,href,image] of read('index.html').toString().matchAll(/<a data-topi
   const link = url.pathname.slice('/gwlab/'.length)
   assert(files.has(link.endsWith('/') ? link+'index.html' : link), href)
 }
-assert.equal(gallery.size, 24)
+assert.equal(gallery.size, 27)
 const cards = new Set()
 for (const [,href,image] of fs.readFileSync('README.md','utf8').matchAll(/<a href="([^"]+)">\s*<img src="static\/(gallery\/[^"]+)"/g)) {
   assert.equal(gallery.get(decode(href)), image, href)

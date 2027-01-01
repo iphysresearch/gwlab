@@ -1,9 +1,9 @@
 {
-  "version": "v4.7",
-  "commit": "95f6e21508e728f29d66fca94c86d1a01ebb8266",
+  "version": "v4.8",
+  "commit": "252dae6167e5f019717571fb4c53b1462759b3e4",
   "hashes": {
-    "RELEASE.json": "80dda238c38e9ec5be4357b54ab7da89b097f3eef7af1916fac9fff309a77c0c",
-    "ROLLBACK.json": "072810137aaf2e83bcf2e9c0dcedf7ba2f3eb1fd898f9ce00313f842403f9e7c",
-    "MANIFEST.sha256": "49e316267d940721ccec59c94b5753aade8149319952b6ba7e01a87a19e12110"
+    "RELEASE.json": "b30058a944e0632b46723a0601b2e5728cdf995d1a11c1fb64437982a86bc5e5",
+    "ROLLBACK.json": "584f426d870a18cdb4e2bfd4ca5b4d13b0bfd06edfb8b18fe476b6c411b30963",
+    "MANIFEST.sha256": "2205e9ae695b1301fc1645cec4ad63a45563ee70c1f5f5bddaea54e60c1fcee1"
   }
 }

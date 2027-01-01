@@ -7,6 +7,9 @@ const path = require('node:path')
 const {chromium, firefox, webkit} = require('playwright')
 
 const cases = [
+  ["./instruments/?lab=link", "#bench48[data-ready=link]"],
+  ["./instruments/?lab=free", "#bench48[data-ready=free]"],
+  ["./instruments/?lab=cavity", "#bench48[data-ready=cavity]"],
   [
     "./emri/?preset=kerr",
     "#lab:not([hidden]) #orbitView"
