@@ -154,7 +154,7 @@
     "outputBytes": 1177630,
     "sha256": "5dd49caed3ae31a008f47152dc9cbc75dc8ef334e5f46025e7a15a1d94279cf2"
   },
-  "inputBytes": 7566243,
-  "outputBytes": 7362422,
+  "inputBytes": 7566703,
+  "outputBytes": 7362784,
   "notes": "Local computation. Browser assets are downloadable. Private build tools and study recipes are excluded."
 }
