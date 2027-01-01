@@ -1,4 +1,4 @@
-# v4.3 公开发行版 / Public distribution
+# v4.4 公开发行版 / Public distribution
 
 使用完整 Git 克隆。浅克隆请先执行 `git fetch origin refs/heads/gh-pages:refs/remotes/origin/gh-pages`。执行 `python3 build.py --out dist` 后，程序从固定的静态提交恢复站点并校验文件。小版本只更新 Pages。仅整数大版本创建公开 GitHub Release。请使用上面的命令还原当前静态站点。
 

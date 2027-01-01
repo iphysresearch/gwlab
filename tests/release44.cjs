@@ -10,11 +10,11 @@ const json = name => JSON.parse(read(name))
 const hash = data => createHash('sha256').update(data).digest('hex')
 const release = json('RELEASE.json'), rollback = json('ROLLBACK.json')
 const sources = json('sources/SOURCES.json')
-assert.equal(release.version, 'v4.3')
+assert.equal(release.version, 'v4.4')
 assert.equal(release.revision, 'gwlab-' + release.version)
 assert.equal(sources.release, release.version)
 assert.equal(rollback.current.version, release.version)
-assert.equal(rollback.previous.commit, '28a844795393f86e04a838e05c11c3a30d9f872c')
+assert.equal(rollback.previous.commit, '6a2eca4d27c6da1139d1c4355c86e7f3b01d26a7')
 assert.equal(rollback.current.manifest_sha256, release.manifest.sha256)
 assert.equal(hash(read(release.manifest.path)), release.manifest.sha256)
 const files = new Map()
@@ -44,7 +44,7 @@ for (const key of ['events/hierarchy-model.mjs','events/hierarchy37.json','netwo
   const src = sources.sources.find(s=>s.path===key)
   assert(src && files.has(src.method) && src.sha256===files.get(key),key)
 }
-for(const file of ['network/flux43.mjs','network/emri42-model.mjs','network/evolution41-model.mjs','network/sky41-model.mjs','events/coherent41-model.mjs','network/mission40-model.mjs','network/orbit40.mjs','events/stations40-model.mjs','network/fit39-model.mjs','network/fit39-response.mjs','network/validation39.json','network/validation39-model.mjs','network/joint39-model.mjs','events/evolution39.json','events/evolution39-model.mjs','network/fit38-model.mjs','network/raw38-model.mjs','network/raw38-orbit.mjs','network/calibration38-model.mjs','network/refresh38-model.mjs','network/calibration38.json','events/evolution38-model.mjs','events/evolution38.json']){
+for(const file of ['network/teuk44-data.mjs','network/intrinsic44-model.mjs','network/wave44.mjs','events/background44.json','network/flux43.mjs','network/emri42-model.mjs','network/evolution41-model.mjs','network/sky41-model.mjs','events/coherent41-model.mjs','network/mission40-model.mjs','network/orbit40.mjs','events/stations40-model.mjs','network/fit39-model.mjs','network/fit39-response.mjs','network/validation39.json','network/validation39-model.mjs','network/joint39-model.mjs','events/evolution39.json','events/evolution39-model.mjs','network/fit38-model.mjs','network/raw38-model.mjs','network/raw38-orbit.mjs','network/calibration38-model.mjs','network/refresh38-model.mjs','network/calibration38.json','events/evolution38-model.mjs','events/evolution38.json']){
  const entry=sources.sources.find(s=>s.path===file)
  assert(entry&&files.has(entry.method)&&entry.sha256===files.get(file),file)
 }

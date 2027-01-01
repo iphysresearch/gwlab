@@ -1,5 +1,11 @@
 # 倾斜偏心 Kerr 轨道与波形 / Eccentric, inclined Kerr orbits and waves
 
+## v4.4 · 瞬时波形和长期预测 / Instantaneous waveforms and forecasts
+
+三条参考轨道默认使用 [Teukolsky 复振幅](teuk44.md)。自定义轨道使用自适应包络。[谐波选择和残差](wave44.md)只作用于瞬时波形。下文的 15 线模型仍用于长期 SNR 和天区预测，并可在振幅菜单中复现。[轨道与天区联合推断](intrinsic44.md)采用独立的短时模拟数据。
+
+The reference tracks now use [complex Teukolsky amplitudes](teuk44.md) by default. Custom orbits use adaptive envelopes. [Harmonic selection](wave44.md) affects instantaneous waveforms. The 15-line model below remains available in the amplitude menu and drives long-term SNR and localization. [Orbit and sky inference](intrinsic44.md) uses separate short simulated observations.
+
 [v4.2 参考 / Legacy flux](https://iphysresearch.github.io/gwlab/network/voyage41.html?source=emri&orbit=bhpt&day=1461) · [顺行 / Prograde](https://iphysresearch.github.io/gwlab/network/voyage41.html?source=emri&orbit=generic&day=775.25) · [逆行 / Retrograde](https://iphysresearch.github.io/gwlab/network/voyage41.html?source=emri&orbit=generic&day=775.25&x=-0.7) · [三座星座 / Network](voyage41.md) · [单星座微扰波形 / Single-constellation perturbative waveforms](https://iphysresearch.github.io/gwlab/emri/inclined.html)
 
 选择双星视角，慢放相位。增大偏心率，比较近心点速度、远心点距离和两种偏振。将顺行改为逆行，观察方位基频的符号。初始条件改变后会从第零天重算。星图、三维轨迹、波源和各星座的瞬时读数共用坐标时。

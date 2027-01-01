@@ -23,7 +23,7 @@ const report={engine,passed:false,errors:[],layouts:[]}
    assert.equal(data.source.modes.length,15)
    return data
   }
-  await p.goto(base.replace(/\/?$/,'/')+'network/voyage41.html?source=emri&orbit=generic&day=775.25')
+  await p.goto(base.replace(/\/?$/,'/')+'network/voyage41.html?source=emri&orbit=generic&amp=legacy&day=775.25')
   const x=await dump('kerr')
   assert(x.sky.marginal&&x.sky.area50<x.sky.area&&x.sky.ratio>1&&x.sky.area<10)
   assert.equal(x.wave.A[48],x.now.rows.taiji.A)
