@@ -9,7 +9,7 @@
 <script src="../locale/runtime.js"></script><script src="../locale/public-en.js"></script><link rel="stylesheet" href="../locale/ui.css"><link rel="stylesheet" href="../components/sitebar.css"><link rel="stylesheet" href="../components/lab30.css"><script defer src="../components/catalog30.js"></script><script defer src="../components/sitebar.js"></script><link rel="stylesheet" href="../components/studio31.css"><link rel="stylesheet" href="../components/footer38.css"><script type="module" src="../components/footer38.mjs"></script></head>
 <body><div id="sitebar" data-page="events" data-base="../" translate="no">
  <div class="sb-inner">
-  <a href="../" class="sb-brand" aria-label="GWLab"><img src="../gw.svg" width="33" height="33" alt="">GWLab<span class="version38">v4.5</span></a>
+  <a href="../" class="sb-brand" aria-label="GWLab"><img src="../gw.svg" width="33" height="33" alt="">GWLab<span class="version38">v4.6</span></a>
   <button type="button" class="sb-mobile" aria-controls="sb-links" aria-expanded="false">
    <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16"/></svg>
    <span data-en="Menu">导航</span>
@@ -41,7 +41,8 @@
     </div>
     <div role="group" aria-labelledby="sb-mission">
      <strong id="sb-mission" data-en="Space missions">空间联合观测</strong>
-     <a href="../network/voyage41.html?source=emri&amp;orbit=inner&amp;day=1461&amp;years=4#mission45" data-route29="mission45" data-en="EMRI signal &amp; sky">EMRI 观测与定位</a>
+     <a href="../network/voyage41.html?source=emri&amp;orbit=inner&amp;years=4&amp;coherent=1#coherent46" data-route29="coherent46" data-en="Coherent EMRI inference">EMRI 相干波形推断</a>
+     <a href="../network/voyage41.html?source=emri&amp;orbit=inner&amp;day=1461&amp;years=4&amp;theta=68.5&amp;da=0.006#mission45" data-route29="mission45" data-en="EMRI signal &amp; sky">EMRI 观测与定位</a>
      <a href="../network/voyage41.html?source=emri&amp;orbit=inner&amp;years=4&amp;infer45=1#intrinsic45" data-route29="intrinsic45" data-en="Mass &amp; spin inference">质量与自旋推断</a>
      <a href="../network/voyage41.html?source=emri&amp;orbit=inner&amp;day=775.25&amp;amp=teuk#spectrum44" data-route29="harmonics44" data-en="Teukolsky waveforms">Teukolsky 波形</a>
      <a href="../network/voyage41.html?source=emri&amp;orbit=inner&amp;intrinsic=1#intrinsic44" data-route29="intrinsic44" data-en="Single-epoch orbit">单历元轨道推断</a>
@@ -52,6 +53,7 @@
     </div>
     <div role="group" aria-labelledby="sb-data">
      <strong id="sb-data" data-en="Ground events">地面事件分析</strong>
+     <a href="../events/coherent41.html?event=GW170814&amp;rank=2&amp;align=1#far46" data-route29="far46" data-en="Local false-alarm rate">局部误警率</a>
      <a href="../events/coherent41.html?event=GW170814&amp;rank=2&amp;align=1#noise45" data-route29="noise45" data-en="Detector noise drift">台站噪声漂移</a>
      <a href="../events/coherent41.html?event=GW170814&amp;rank=2&amp;align=1#background44" data-route29="residual44" data-en="Off-source background">窗外背景与显著性</a>
      <a href="../events/coherent41.html?event=GW170814&amp;rank=2&amp;align=1" data-route29="null43" data-en="GW170814 null stream">GW170814 零流</a>
@@ -147,6 +149,7 @@
    </section>
    <section>
     <div class="row"><h2 data-en="Residual check">残差检验</h2><output id="reference"></output>
+     <a href="#far46" class="jump44" data-en="Local FAR ↓">局部误警率 ↓</a>
      <a href="#noise45" class="jump44" data-en="Noise drift ↓">噪声漂移 ↓</a>
      <a href="#background44" class="jump44" data-en="Noise background ↓">噪声背景 ↓</a>
      <button id="nullCSV" data-en="Null CSV ↓" hidden disabled>零流 CSV ↓</button></div>
@@ -280,6 +283,66 @@
      </div>
     </div>
     <p id="limits45" class="caption" data-en="Station power is measured before projection. The ranks use network residuals. Each row corrects across four bands only. Changing noise levels can invalidate the rank interpretation. The spread after block removal is a sensitivity check. No false-alarm rate is inferred.">台站功率取自投影前的白化数据，排名采用网络拟合后的残差。每行只校正四个频段。噪声漂移可能使排名失去统计解释，删块范围仅用于检查稳健性，无法推断误警率。</p>
+   </div>
+  </section>
+  <section id="far46" data-state="loading" aria-labelledby="title46">
+   <div class="row">
+    <h2 id="title46" data-en="Time slides and local false-alarm rate">双站时移背景与局部误警率</h2>
+    <div class="controls44">
+     <label><span data-en="Pair">站对</span><select id="pair46" disabled></select></label>
+     <label><span data-en="Noise PSD">噪声 PSD</span>
+      <select id="plan46" disabled>
+       <option value="shared" data-en="Shared · 44 controls">共用 · 44 窗</option>
+       <option value="split" data-en="Held out · 28 controls">分段估计 · 28 窗</option>
+      </select>
+     </label>
+     <label><span data-en="Time slides">时移背景</span>
+      <select id="scope46" disabled>
+       <option value="local" data-en="Within each half">分段配对</option>
+       <option value="early" data-en="Early half only">仅前半段</option>
+       <option value="late" data-en="Late half only">仅后半段</option>
+       <option value="pool" data-en="Pool both halves">不分段配对</option>
+      </select>
+     </label>
+     <button id="csv46" data-en="Time slides CSV ↓" disabled>时移 CSV ↓</button>
+    </div>
+   </div>
+   <p id="status46" class="caption" aria-live="polite"></p>
+   <button id="retry46" hidden data-en="Retry download">重新加载</button>
+   <div id="result46" hidden>
+    <div class="grid44">
+     <div>
+      <div class="legend44">
+       <span class="early46" id="early46"></span>
+       <span class="late46" id="late46"></span>
+       <span class="active46" data-en="Selected slides">所选配对</span>
+       <span class="event44" id="event46"></span>
+      </div>
+      <canvas id="plot46" role="img" aria-describedby="level46"></canvas>
+      <div id="adjust46">
+       <label for="threshold46"><span data-en="Threshold">阈值</span> <output id="level46" for="threshold46"></output></label>
+       <input id="threshold46" type="range" min="0" max="1" step="0.00000001">
+       <button id="reset46" data-en="Use event peak">回到事件峰值</button>
+      </div>
+      <p id="times46" class="caption"></p>
+      <p id="trend46" class="caption"></p>
+     </div>
+     <div id="stats46">
+      <div class="stat44"><span data-en="Local FAR · gated time">局部误警率 · 按窗时长</span><b id="rate46" aria-live="polite"></b></div>
+      <div class="stat44"><span data-en="Slides at or above threshold">达到阈值的配对</span><b id="hits46"></b></div>
+      <div class="stat44"><span data-en="Reused exposure">配对等效时长</span><b id="exposure46"></b></div>
+      <div class="stat44"><span data-en="Unique gate time">原始分析窗时长</span><b id="unique46"></b></div>
+      <div class="stat44"><span data-en="Simultaneous controls above or at threshold">同步窗达到阈值</span><b id="simultaneous46"></b></div>
+      <div class="stat44"><span data-en="Conditional 95% upper bound">条件 95% 上限</span><b id="bound46"></b></div>
+      <p id="floor46" class="caption"></p>
+     </div>
+    </div>
+    <p id="limits46" class="caption" data-en="This separate two-site search permits one trigger per 250 ms gate. Reusing the same strain in time slides adds no independent observing time. The upper bound uses simultaneous controls only and assumes independent, identically distributed gates within each half at a prespecified threshold. PSD estimation and noise drift can violate these assumptions. No correction for choosing pairs or settings after inspection. This is not a catalog FAR.">独立的双站搜索每 250 ms 窗至多触发一次。时移重复使用数据，不增加独立观测时长。上限只用未移位的同步窗，假定预先指定阈值，且各半段内的窗独立同分布。PSD 估计和噪声漂移都可能破坏假设。事后挑选站对或设置未经多重校正，不能据此推断目录误警率。</p>
+    <div id="links46">
+     <a href="https://github.com/iphysresearch/gwlab/blob/main/static/events/coherent41.md#far46" data-en="Search and calibration ↗">搜索与校准方法 ↗</a>
+     <a href="https://arxiv.org/abs/0906.2120" data-en="Time-slide uncertainty ↗">时移统计误差 ↗</a>
+     <a href="https://arxiv.org/abs/2002.09407" data-en="Nonstationary noise ↗">非平稳噪声 ↗</a>
+    </div>
    </div>
   </section>
   <div class="notes">

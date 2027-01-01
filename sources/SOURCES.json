@@ -1,12 +1,12 @@
 {
   "schema": "gwlab.sources.v2",
-  "release": "v4.5",
+  "release": "v4.6",
   "sources": [
     {
       "id": "gwlab-v1.7",
       "kind": "local-legacy-bundle",
       "path": "legacy/gwlab-v1.7.html",
-      "sha256": "1aaf79598ff2ea2586f26ad635137fececb1c0b32b1456f3e6755f1993f4f37a"
+      "sha256": "7ec2cc7297008a25f2b6a2370d04fa1ab74c7ba36c7264b0de83f73bb0384e19"
     },
     {
       "id": "gwosc-catalog",
@@ -732,6 +732,51 @@
       "method": "network/evolution34.md"
     },
     {
+      "id": "Teukolsky-46",
+      "path": "network/teuk46-data.mjs",
+      "kind": "Kerr amplitude interpolation with off-grid tests",
+      "url": "https://pybhpt.readthedocs.io/en/latest/pybhpt.teuk.html",
+      "sha256": "9c93584a6f707e5ef5af57d1f39e79d19841982d9ffa02057f626cf4cb8a3784",
+      "references": [
+        "https://arxiv.org/abs/2102.02713"
+      ],
+      "method": "network/teuk46.md"
+    },
+    {
+      "id": "Clock-46",
+      "path": "network/teuk46-clock.mjs",
+      "kind": "Integrated orbital phases with frozen adiabatic evolution",
+      "url": "https://arxiv.org/abs/2102.02713",
+      "sha256": "79d07b3e02e5b07ef63bd3b7501137c816ada44fd3417a1250238bcaca5770a0",
+      "references": [
+        "https://pybhpt.readthedocs.io/en/latest/pybhpt.geo.html"
+      ],
+      "method": "network/teuk46.md"
+    },
+    {
+      "id": "Coherent-46",
+      "path": "network/coherent46-model.mjs",
+      "kind": "Phase-connected A/E injection recovery and local posterior coverage",
+      "url": "https://arxiv.org/abs/2102.02713",
+      "sha256": "d06017e251c8872c9879455ca832d58f120d7e7c48e0e01daa836a7c0594c7ee",
+      "references": [
+        "https://arxiv.org/abs/1804.06788"
+      ],
+      "method": "network/coherent46.md"
+    },
+    {
+      "id": "FAR-46",
+      "path": "events/far46.json",
+      "kind": "Stratified local time-shift backgrounds for measured event pairs",
+      "url": "https://gwosc.org/GWTC-3/",
+      "sha256": "ac2955a96dbb66604c24f2907cbe4c5bee59878d057665cef244f6d5e43d72b4",
+      "references": [
+        "https://arxiv.org/abs/0906.2120",
+        "https://arxiv.org/abs/2002.09407"
+      ],
+      "method": "events/coherent41.md"
+    },
+    {
       "id": "Teukolsky-45",
       "path": "network/teuk45-data.mjs",
       "kind": "Viewing-angle dependence of complex Kerr amplitudes",
@@ -747,7 +792,7 @@
       "path": "network/mission45.mjs",
       "kind": "Adaptive line integration for cumulative SNR and sky inference",
       "url": "https://arxiv.org/abs/2102.02713",
-      "sha256": "7f4e4dabb61c8f7388d536dc2aff892e809ecaf9eb818199cdbeb23ef91b0511",
+      "sha256": "7d2863a094f10824c0956f19a17d022fce5b681d28094720ff47c69fb0e6cbb3",
       "references": [
         "https://arxiv.org/abs/2008.06071",
         "https://arxiv.org/abs/2212.05967"
@@ -839,7 +884,7 @@
       "path": "network/emri42-model.mjs",
       "kind": "Eccentric, inclined Kerr harmonics",
       "url": "https://arxiv.org/abs/0906.1420",
-      "sha256": "9cce399e6995c5d44c5057e51fa6a3f3dfb8743be0eeb90e30749e1a6103d8e7",
+      "sha256": "7b4a317e78c595cfdd0fc75bb7ba876b18460143d50fb573176dd71d0dd8fb63",
       "references": [
         "https://doi.org/10.1103/PhysRev.136.B1224",
         "https://doi.org/10.1103/PhysRev.131.435"
@@ -862,7 +907,7 @@
       "path": "network/evolution41-model.mjs",
       "kind": "Binary evolution and moving arms",
       "url": "https://inspirehep.net/literature/1182086",
-      "sha256": "fcbb51d6819c53638de9da9cff75422a4fb52e78498f9227136b720e832e62f8",
+      "sha256": "545f7c713252e1c26919e8c74b75741965bd4caf578509153664f2210d267af9",
       "references": [
         "https://arxiv.org/abs/2109.13934",
         "https://arxiv.org/abs/0805.3337"
@@ -909,7 +954,7 @@
       "path": "network/orbit40.mjs",
       "kind": "Mission geometry and projected local contours against HYG stars",
       "url": "https://github.com/astronexus/HYG-Database",
-      "sha256": "fc303f3a2bd2d67b39c1ca727271ba6fae55546c2d7892c7506883916b6d83e1",
+      "sha256": "dddc50387ed97a4cb675f2552f9b39624b0be08d39cfa75c82749e5a2827bafe",
       "references": [
         "https://arxiv.org/abs/2009.03476"
       ],

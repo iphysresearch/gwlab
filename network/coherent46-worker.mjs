@@ -1,0 +1,1 @@
+import{run46 as r}from"./coherent46-run.mjs";self.onmessage=({data:{options:s,seed:t}})=>{try{const e=r(s,t,a=>self.postMessage({stage:a}));self.postMessage({result:e},[e.packet.buffer])}catch(e){self.postMessage({error:e.message})}};
