@@ -1,5 +1,8 @@
 # 四类波源的长期演化 / Long-term source evolution
 
+> v4.5 默认采用[自适应长期预测](mission45.md)。本文的固定 15 条包络预测保留为对照。
+> [Adaptive forecasts](mission45.md) are the default in v4.5. The fixed 15-mode forecast remains available as a control.
+
 [打开联合观测 / Open the simulation](https://iphysresearch.github.io/gwlab/network/voyage41.html) · [全天区定位 / Sky map](sky41.md) · [轨道与链路 / Orbits](METHODS.md) · [仪器噪声 / Noise](NOISE.md)
 
 第 0 天是共同的模型起点。切换观测年限只截短数据，不会把并合时刻提前。三座星座使用同一条本征频率与相位轨迹。下面只有 SDSS J0651 的输入来自已识别的电磁对应体。所有应变和 TDI 数据均为模拟。

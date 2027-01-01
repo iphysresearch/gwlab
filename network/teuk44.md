@@ -1,5 +1,8 @@
 # Kerr 极端质量比旋近的复振幅 / Complex amplitudes for Kerr inspirals
 
+> v4.5 默认采用[自适应长期预测](mission45.md)。本文的固定 15 条包络预测保留为对照。
+> [Adaptive forecasts](mission45.md) are the default in v4.5. The fixed 15-mode forecast remains available as a control.
+
 [内侧顺行 / Inner prograde](https://iphysresearch.github.io/gwlab/network/voyage41.html?source=emri&orbit=inner&amp=teuk&day=775.25#spectrum44) · [外侧顺行 / Outer prograde](https://iphysresearch.github.io/gwlab/network/voyage41.html?source=emri&orbit=outer&amp=teuk&day=775.25#spectrum44) · [逆行 / Retrograde](https://iphysresearch.github.io/gwlab/network/voyage41.html?source=emri&orbit=retro&amp=teuk&day=775.25#spectrum44) · [轨道与相位 / Orbits and phases](emri42.md) · [星座响应 / Detector response](FORECAST.md)
 
 先选一条参考轨道，暂停播放，比较同一时窗内保留的谱线和完整振幅表。切换星座后，太极、LISA 和天琴各自的臂长与方向会改变残差。即使选用全表，仍有离线截断和轨道模型误差。页面中的长期信噪比与天区预测另用近似谱线功率计算。

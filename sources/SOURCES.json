@@ -1,6 +1,6 @@
 {
   "schema": "gwlab.sources.v2",
-  "release": "v4.4",
+  "release": "v4.5",
   "sources": [
     {
       "id": "gwlab-v1.7",
@@ -732,6 +732,51 @@
       "method": "network/evolution34.md"
     },
     {
+      "id": "Teukolsky-45",
+      "path": "network/teuk45-data.mjs",
+      "kind": "Viewing-angle dependence of complex Kerr amplitudes",
+      "url": "https://pybhpt.readthedocs.io/en/latest/pybhpt.teuk.html",
+      "sha256": "4442057eccda483b9b6f785a7245524f5fd04efe75e75cce9eb7f136c6a4ae36",
+      "references": [
+        "https://arxiv.org/abs/2102.02713"
+      ],
+      "method": "network/teuk45.md"
+    },
+    {
+      "id": "Mission-45",
+      "path": "network/mission45.mjs",
+      "kind": "Adaptive line integration for cumulative SNR and sky inference",
+      "url": "https://arxiv.org/abs/2102.02713",
+      "sha256": "7f4e4dabb61c8f7388d536dc2aff892e809ecaf9eb818199cdbeb23ef91b0511",
+      "references": [
+        "https://arxiv.org/abs/2008.06071"
+      ],
+      "method": "network/mission45.md"
+    },
+    {
+      "id": "Intrinsic-45",
+      "path": "network/intrinsic45-model.mjs",
+      "kind": "Multi-epoch injection study with mass and spin",
+      "url": "https://arxiv.org/abs/0906.1420",
+      "sha256": "d702261275ab4d1428b6a2e420dee2af839770f109a79bf1ce1ae915f2900e9d",
+      "references": [
+        "https://arxiv.org/abs/0907.2569"
+      ],
+      "method": "network/intrinsic45.md"
+    },
+    {
+      "id": "Noise-45",
+      "path": "events/noise45.json",
+      "kind": "Local stationarity diagnostics for GWOSC event backgrounds",
+      "url": "https://gwosc.org/GWTC-3/",
+      "sha256": "7b93547f4f1c25c6963bd6f18f711625ca452fd9754c1dc62b1826b8542f2f9a",
+      "references": [
+        "https://arxiv.org/abs/2002.09407",
+        "https://itl.nist.gov/div898/handbook/eda/section3/eda35h.htm"
+      ],
+      "method": "events/coherent41.md"
+    },
+    {
       "id": "Teukolsky-44",
       "path": "network/teuk44-data.mjs",
       "kind": "Finite Kerr complex-amplitude bank for three trajectories",
@@ -805,7 +850,7 @@
       "path": "network/sky41-model.mjs",
       "kind": "Continuous sky directions and four polarization quadratures",
       "url": "https://arxiv.org/abs/0907.2569",
-      "sha256": "c1c2aa9f828eab2557b7acdfdc18eef3d3e85e11ac514085d8f7548ae17cf37f",
+      "sha256": "9774df2132b5a1a7e1901aec188efa94cb4ad4254bbfb8920587ec45d9ef44d2",
       "references": [
         "https://arxiv.org/abs/2009.03476"
       ],
@@ -816,7 +861,7 @@
       "path": "network/evolution41-model.mjs",
       "kind": "Binary evolution and moving arms",
       "url": "https://inspirehep.net/literature/1182086",
-      "sha256": "4b1928d2298deac4db79a14584b722fde15281f06d7019b3843804a555761379",
+      "sha256": "fcbb51d6819c53638de9da9cff75422a4fb52e78498f9227136b720e832e62f8",
       "references": [
         "https://arxiv.org/abs/2109.13934",
         "https://arxiv.org/abs/0805.3337"
@@ -828,7 +873,7 @@
       "path": "network/sky41-model.mjs",
       "kind": "Conditional full-sky localization",
       "url": "https://doi.org/10.34133/2021/6014164",
-      "sha256": "c1c2aa9f828eab2557b7acdfdc18eef3d3e85e11ac514085d8f7548ae17cf37f",
+      "sha256": "9774df2132b5a1a7e1901aec188efa94cb4ad4254bbfb8920587ec45d9ef44d2",
       "references": [
         "https://arxiv.org/abs/2009.03476"
       ],

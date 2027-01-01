@@ -1,5 +1,8 @@
 # 全天区定位 / All-sky localization
 
+> v4.5 默认采用[自适应长期预测](mission45.md)。本文的固定 15 条包络预测保留为对照。
+> [Adaptive forecasts](mission45.md) are the default in v4.5. The fixed 15-mode forecast remains available as a control.
+
 [打开联合观测 / Open the workbench](https://iphysresearch.github.io/gwlab/network/voyage41.html) · [轨道与波源 / Source tracks](evolution41.md)
 
 ## 怎样读这张图

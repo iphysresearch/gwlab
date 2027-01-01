@@ -1,6 +1,6 @@
 # 多台站相干重建 / Coherent network reconstruction
 
-[打开 GW170814 / Start with GW170814](https://iphysresearch.github.io/gwlab/events/coherent41.html?event=GW170814) · [噪声背景 / Noise controls](https://iphysresearch.github.io/gwlab/events/coherent41.html?event=GW170814&rank=2&align=1#background44) · [到时对比 / Delay comparison](stations40.md) · [应变与数据来源 / Public strain](GWTC3.md)
+[打开 GW170814 / Start with GW170814](https://iphysresearch.github.io/gwlab/events/coherent41.html?event=GW170814) · [噪声背景 / Noise controls](https://iphysresearch.github.io/gwlab/events/coherent41.html?event=GW170814&rank=2&align=1#background44) · [台站漂移 / Station drift](https://iphysresearch.github.io/gwlab/events/coherent41.html?event=GW170814&rank=2&align=1#noise45) · [到时对比 / Delay comparison](stations40.md) · [应变与数据来源 / Public strain](GWTC3.md)
 
 ## 读图 / Reading the display
 
@@ -162,6 +162,40 @@ For reproduction in the development checkout run **python3 tests/background44-bu
 另以固定种子 440094 生成 1,800 个三站独立高斯白噪声窗口，已知平坦谱，双偏振、加窗前校时、512 点窗。每 45 行一组，轮换指定事件行。在任一频段达到 5% 门槛的比例由未校正的 14.67% 变为校正后的 0.11%。同组重复使用对照，不能视为 1,800 次独立检验。离散秩在小样本下可能十分保守。
 
 For an intentionally strong stress test add distinct Gaussian-envelope chirps at the three sites to each designated row, keeping all controls free of injections. The center frequencies are 80, 160 and 256 Hz, with a common slope of 700 Hz/s and an envelope width of 18 ms. At amplitudes of 4 and 8 times the white-noise standard deviation, the adjusted 5% criterion on any band flags 95.61% and 98.55% of the 29-row rotations respectively. These are simulated incoherent disturbances. A single-site burst can be absorbed by the free sky fit. These checks do not estimate sensitivity to astrophysical signals.
+
+## 台站噪声变化与残差排名 / Noise drift and rank sensitivity
+
+[比较 GW170814 的对照时段 / Inspect control windows for GW170814](https://iphysresearch.github.io/gwlab/events/coherent41.html?event=GW170814&rank=2&align=1#noise45)
+
+先看各站功率，再切换右侧的时间范围。阴影标出参与该行排名的对照窗。上下两幅图共用游标，按左右方向键检查同一时段。黄圈标记的点仍参与计算。用“诊断 CSV”查看台站功率、稳健斜率、四组排名和逐块删去的结果。
+
+The shaded windows enter the selected rank comparison. Arrow keys move a shared cursor between station powers and network residuals. Changing the PSD plan or band updates both charts. The CSV lists station measurements, drift estimates, four time selections and each omitted pair.
+
+### 功率和漂移 / Power and drift
+
+每个台站保留自己的采样时钟。选取对照窗内 16 个中心帧，帧中心相对窗中心从 −256 到 +224 采样点，步长 32。计算白化序列在各频点的汉宁窗功率，按所选频带和 16 帧取均值。为保证频谱标度一致，沿用上方的窗能量归一化与正频率约定。图中纵轴为相对该站全部对照窗中位数的分贝值。网络残差另行使用选定的时延与偏振拟合。
+
+For the whitened stream $x$ on the native station clock, periodic Hann weights $w_j$, window length $N$ and frequency bins $K$, each control at sample $c$ contributes
+
+$$
+P_c=\frac{1}{16|K|\sum_j w_j^2}\sum_{r=-8}^{7}\sum_{k\in K}\left|\sum_{j=0}^{N-1} w_j x_{c+32r+j-N/2} e^{-2\pi i k j/N}\right|^2.
+$$
+
+Plot $d_c=10\log_{10}P_c$ after subtracting the station median $m$ in dB. The drift readout subtracts the early-half median from the late-half median. The [Theil–Sen slope](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.theilslopes.html) in the CSV is the median of every pairwise slope in dB/s. Flag $|0.67448975(d_c-m)/\mathrm{MAD}|>3.5$ using the median absolute deviation about $m$. Suppress this score when MAD is at most $10^{-10}$ dB. This [NIST screening convention](https://www.itl.nist.gov/div898/handbook/eda/section3/eda35h.htm) highlights unusual windows without assigning a probability to a glitch. All windows are retained. [Mozzon et al.](https://arxiv.org/abs/2002.09407) discuss changes in detector noise and their effects on searches. This exercise uses short local comparisons and does not apply their search reweighting.
+
+### 时间分组 / Time selections
+
+按时间先后分成两半，另按距事件的绝对时间差选最近的一半，边界并列全保留。早晚指对照窗的时间顺序，有些记录全部在事件同一侧。每组均把事件加入该组，再对所有窗重算四个频段的右尾秩及上文的最小秩校正。最后从全部对照按顺序每两个相邻窗配对，逐次删去一对，再重复四频段校正。删块范围只显示对局部数据的敏感性。四行共用数据，不能事后挑选最小排名声明发现。
+
+For GW170814 with the shared PSD, 512 samples, two polarizations and pre-window alignment, the full-band late-minus-early shifts are +0.13, +0.36 and +0.13 dB at H1, L1 and V1. The upper ranks are 30/45 overall, 16/23 nearby, 13/23 early and 18/23 late. Dropping each successive nonoverlapping pair in turn gives four-band adjusted ranks from 97.67% to 100%. This range measures sensitivity to those 22 omissions. It supplies neither confidence limits nor a false-alarm rate. The four-band adjustment does not cover choices of time group, PSD, event, window length or projection.
+
+### 验证与限制 / Validation and limits
+
+单独的纯噪声模拟每组 8,192 次。三个独立子带功率服从 $\chi^2_8/8$，全频段取三者平均。只在模拟中把事件与就近一半的功率同时乘 1.4。使用全部 44 个对照时，单看全频段右尾秩不超过 10% 的比例由 8.50% 升至 15.58%。只用就近一半时，由于模拟中这一组同倍缩放，比例均为 8.06%。该示例说明非平稳性会影响排名。真实事件附近既可能有噪声漂移也可能有延伸信号，不能假定就近选窗能消除偏差。
+
+The synthetic null above uses an imposed 40% power change at the event and its 22 nearest controls. The nearby subset is exchangeable by construction in that example. The reduction in sample size also coarsens the attainable ranks. Real data need separate checks for glitches, drift and signal leakage. No drift correction is assumed.
+
+The private build uses **python3 tests/noise45-build.py FIXTURES static/events/noise45.json**, with the same off-source fixtures as the previous section. **node tests/noise45-model.cjs static** and **python3 tests/noise45-audit.py FIXTURES --site static** check the 25 events. A direct complex DFT on the same whitened inputs agrees on 33,984 station powers within $5\times10^{-9}$ relative error after rounding. Independent slope and rank checks cover 944 station profiles and 23,936 rank comparisons. The checks share input preprocessing.
 
 ## 导出和核验 / Export and checks
 

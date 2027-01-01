@@ -9,10 +9,11 @@
 <link rel="stylesheet" href="./orbit40.css">
 <link rel="stylesheet" href="./voyage41.css">
 <link rel="stylesheet" href="./intrinsic44.css">
+<link rel="stylesheet" href="./intrinsic45.css">
 <script src="../locale/runtime.js"></script><script src="../locale/public-en.js"></script><link rel="stylesheet" href="../locale/ui.css"><link rel="stylesheet" href="../components/sitebar.css"><link rel="stylesheet" href="../components/lab30.css"><script defer src="../components/catalog30.js"></script><script defer src="../components/sitebar.js"></script><link rel="stylesheet" href="../components/studio31.css"><link rel="stylesheet" href="../components/footer38.css"><script type="module" src="../components/footer38.mjs"></script></head>
 <body><div id="sitebar" data-page="network" data-base="../" translate="no">
  <div class="sb-inner">
-  <a href="../" class="sb-brand" aria-label="GWLab"><img src="../gw.svg" width="33" height="33" alt="">GWLab<span class="version38">v4.4</span></a>
+  <a href="../" class="sb-brand" aria-label="GWLab"><img src="../gw.svg" width="33" height="33" alt="">GWLab<span class="version38">v4.5</span></a>
   <button type="button" class="sb-mobile" aria-controls="sb-links" aria-expanded="false">
    <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16"/></svg>
    <span data-en="Menu">导航</span>
@@ -44,8 +45,10 @@
     </div>
     <div role="group" aria-labelledby="sb-mission">
      <strong id="sb-mission" data-en="Space missions">空间联合观测</strong>
+     <a href="../network/voyage41.html?source=emri&amp;orbit=inner&amp;day=1461&amp;years=4#mission45" data-route29="mission45" data-en="EMRI signal &amp; sky">EMRI 观测与定位</a>
+     <a href="../network/voyage41.html?source=emri&amp;orbit=inner&amp;years=4&amp;infer45=1#intrinsic45" data-route29="intrinsic45" data-en="Mass &amp; spin inference">质量与自旋推断</a>
      <a href="../network/voyage41.html?source=emri&amp;orbit=inner&amp;day=775.25&amp;amp=teuk#spectrum44" data-route29="harmonics44" data-en="Teukolsky waveforms">Teukolsky 波形</a>
-     <a href="../network/voyage41.html?source=emri&amp;orbit=inner&amp;intrinsic=1#intrinsic44" data-route29="intrinsic44" data-en="Infer the orbit">轨道参数推断</a>
+     <a href="../network/voyage41.html?source=emri&amp;orbit=inner&amp;intrinsic=1#intrinsic44" data-route29="intrinsic44" data-en="Single-epoch orbit">单历元轨道推断</a>
      <a href="../network/voyage41.html?source=emri&amp;orbit=inner&amp;day=1461&amp;sky=continuous" data-route29="phase43" data-en="Kerr phase evolution">Kerr 相位演化</a>
      <a href="../network/voyage41.html?source=gb&amp;sky=continuous&amp;day=1461" data-route29="sky43" data-en="Continuous sky posterior">连续天区后验</a>
      <a href="../network/" data-route29="overview43" data-en="Sensitivity &amp; SNR">灵敏度与信噪比</a>
@@ -53,6 +56,7 @@
     </div>
     <div role="group" aria-labelledby="sb-data">
      <strong id="sb-data" data-en="Ground events">地面事件分析</strong>
+     <a href="../events/coherent41.html?event=GW170814&amp;rank=2&amp;align=1#noise45" data-route29="noise45" data-en="Detector noise drift">台站噪声漂移</a>
      <a href="../events/coherent41.html?event=GW170814&amp;rank=2&amp;align=1#background44" data-route29="residual44" data-en="Off-source background">窗外背景与显著性</a>
      <a href="../events/coherent41.html?event=GW170814&amp;rank=2&amp;align=1" data-route29="null43" data-en="GW170814 null stream">GW170814 零流</a>
      <a href="../events/" data-route29="delays43" data-en="Strain &amp; delays">实测波形与时差</a>
@@ -120,9 +124,26 @@
    <label><span data-en="Inclination |x|">倾角参数 |x|</span><input type="number" id="x0" step=".01" min=".2" max=".95" value=".7"></label>
    <select id="sense" aria-label="Orbit direction / 轨道方向"><option value="1" data-en="Prograde">顺行</option><option value="-1" data-en="Retrograde">逆行</option></select>
   </div>
-  <div id="jump44"><a href="#spectrum44" data-en="TDI harmonics ↓">谐波与残差 ↓</a><a href="#intrinsic44" data-en="Orbit inference ↓">轨道推断 ↓</a></div>
+  <div id="jump44"><a href="#intrinsic45" data-en="Mass &amp; spin ↓">质量与自旋 ↓</a><a href="#spectrum44" data-en="TDI harmonics ↓">谐波与残差 ↓</a><a href="#intrinsic44" data-en="Single epoch ↓">单历元推断 ↓</a></div>
   <button id="follow" data-en="Follow the orbit">跟随小天体</button>
  </div>
+ <section id="mission45" hidden>
+  <div class="control45">
+   <label><span data-en="Forecast">长期预测</span>
+    <select id="forecast45"><option value="adaptive" data-en="Selected harmonics">联动所选谐波</option><option value="classic" data-en="15-mode control">固定 15 条对照</option></select>
+   </label>
+   <label><span data-en="Viewing angle θ">视角 θ</span>
+    <select id="theta45"><option value="15">15°</option><option value="35">35°</option><option value="57" selected>57°</option><option value="82">82°</option><option value="115">115°</option><option value="145">145°</option><option value="165">165°</option></select>
+   </label>
+   <label><span data-en="Azimuth φ (°)">方位 φ (°)</span><input type="number" step="any" min="0" max="360" value="0" id="phi45"></label>
+   <label><span data-en="Mass scale">质量倍数</span>
+    <select id="scale45"><option value="1">1 ×</option><option value="1.25">1.25 ×</option><option value="1.5">1.5 ×</option><option value="2">2 ×</option><option value="3">3 ×</option></select>
+   </label>
+   <label><span data-en="Distance (Mpc)">距离 (Mpc)</span><input type="number" step="any" min="100" max="4000" value="800" id="distance45"></label>
+   <a href="https://github.com/iphysresearch/gwlab/blob/main/static/network/mission45.md" data-en="Method ↗">预测方法 ↗</a>
+  </div>
+  <div class="scope45"><strong id="used45"></strong><span id="meaning45"></span></div>
+ </section>
  <div id="notice" role="status" aria-live="polite"></div>
  <div id="workspace">
   <div class="duo">
@@ -238,9 +259,10 @@
     </div>
    </div>
    <p id="model44"></p>
-   <p data-en="The threshold controls mode selection. The residual compares this window with the whole finite bank. The SNR and sky forecasts above retain the 15-mode power model.">阈值控制模式筛选。残差用当前时间窗与同一模型的完整有限候选库比较。上方累计 SNR 和天区预测沿用 15 条谐波的功率模型。</p>
+   <p data-en="Residuals compare this time window with the complete finite bank. The threshold controls harmonic selection, not the final SNR error.">残差在同一时间窗内与完整有限库比较。筛选阈值控制谐波取舍，无法直接限定 SNR 的误差。</p>
   </section>
  </div>
+ <section id="intrinsic45" hidden></section>
  <section id="intrinsic44" hidden></section>
  <footer>
   <div><b id="scenario"></b> <span id="explain"></span>

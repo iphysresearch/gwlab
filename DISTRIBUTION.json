@@ -1,5 +1,5 @@
 {
-  "version": "v4.4",
+  "version": "v4.5",
   "visibility": "public",
   "build": "static",
   "compiler": "esbuild 0.28.2",
@@ -23,6 +23,7 @@
     "events/hierarchy-model.mjs",
     "events/hierarchy.css",
     "events/hierarchy.mjs",
+    "events/noise45.mjs",
     "events/stations40-model.mjs",
     "events/stations40.css",
     "events/stations40.mjs",
@@ -64,6 +65,10 @@
     "network/intrinsic44-worker.mjs",
     "network/intrinsic44.css",
     "network/intrinsic44.mjs",
+    "network/intrinsic45-model.mjs",
+    "network/intrinsic45-worker.mjs",
+    "network/intrinsic45.css",
+    "network/intrinsic45.mjs",
     "network/joint39-model.mjs",
     "network/joint39-worker.js",
     "network/joint39.css",
@@ -73,6 +78,7 @@
     "network/mission40-worker.mjs",
     "network/mission40.css",
     "network/mission40.mjs",
+    "network/mission45.mjs",
     "network/mixing37-model.mjs",
     "network/mixing37.mjs",
     "network/orbit40.css",
@@ -87,6 +93,8 @@
     "network/spectrum44.mjs",
     "network/teuk44-data.mjs",
     "network/teuk44.mjs",
+    "network/teuk45-data.mjs",
+    "network/teuk45.mjs",
     "network/transband-model.mjs",
     "network/transband-plots.mjs",
     "network/transband-worker.mjs",
@@ -101,7 +109,7 @@
     "network/voyage41.mjs",
     "network/wave44.mjs"
   ],
-  "inputBytes": 1148133,
-  "outputBytes": 1009106,
+  "inputBytes": 3007432,
+  "outputBytes": 2856125,
   "notes": "Local computation. Browser assets are downloadable. Private build tools and study recipes are excluded."
 }
