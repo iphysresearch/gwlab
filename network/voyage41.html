@@ -11,10 +11,11 @@
 <link rel="stylesheet" href="./intrinsic44.css">
 <link rel="stylesheet" href="./coherent46.css">
 <link rel="stylesheet" href="./intrinsic45.css">
+<link rel="stylesheet" href="./windows47.css">
 <script src="../locale/runtime.js"></script><script src="../locale/public-en.js"></script><link rel="stylesheet" href="../locale/ui.css"><link rel="stylesheet" href="../components/sitebar.css"><link rel="stylesheet" href="../components/lab30.css"><script defer src="../components/catalog30.js"></script><script defer src="../components/sitebar.js"></script><link rel="stylesheet" href="../components/studio31.css"><link rel="stylesheet" href="../components/footer38.css"><script type="module" src="../components/footer38.mjs"></script></head>
 <body><div id="sitebar" data-page="network" data-base="../" translate="no">
  <div class="sb-inner">
-  <a href="../" class="sb-brand" aria-label="GWLab"><img src="../gw.svg" width="33" height="33" alt="">GWLab<span class="version38">v4.6</span></a>
+  <a href="../" class="sb-brand" aria-label="GWLab"><img src="../gw.svg" width="33" height="33" alt="">GWLab<span class="version38">v4.7</span></a>
   <button type="button" class="sb-mobile" aria-controls="sb-links" aria-expanded="false">
    <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16"/></svg>
    <span data-en="Menu">导航</span>
@@ -42,11 +43,14 @@
      <a href="../tdi/" data-route29="tdi" data-en="Taiji TDI">太极 TDI</a>
      <a href="../tdi/instrument.html" data-route29="instrument" data-en="Instrument readouts">仪器读出</a>
      <a href="../emri/?preset=kerr" data-route29="emri" data-en="Equatorial EMRIs">赤道 EMRI</a>
+     <a href="../network/aliases47.html" data-route29="aliases47" data-en="Cycle aliases">整周混叠</a>
+     <a href="../network/flux47.html" data-route29="flux47" data-en="Flux-driven inspirals">通量驱动的旋近</a>
      <a href="../emri/inclined.html" data-route29="inclined" data-en="Inclined EMRIs">倾斜 EMRI</a>
     </div>
     <div role="group" aria-labelledby="sb-mission">
      <strong id="sb-mission" data-en="Space missions">空间联合观测</strong>
      <a href="../network/voyage41.html?source=emri&amp;orbit=inner&amp;years=4&amp;coherent=1#coherent46" data-route29="coherent46" data-en="Coherent EMRI inference">EMRI 相干波形推断</a>
+     <a href="../network/voyage41.html?schedule=drift&amp;day=61&amp;duty=100,100,100#w47" data-route29="w47" data-en="Observing schedule">任务观测日历</a>
      <a href="../network/voyage41.html?source=emri&amp;orbit=inner&amp;day=1461&amp;years=4&amp;theta=68.5&amp;da=0.006#mission45" data-route29="mission45" data-en="EMRI signal &amp; sky">EMRI 观测与定位</a>
      <a href="../network/voyage41.html?source=emri&amp;orbit=inner&amp;years=4&amp;infer45=1#intrinsic45" data-route29="intrinsic45" data-en="Mass &amp; spin inference">质量与自旋推断</a>
      <a href="../network/voyage41.html?source=emri&amp;orbit=inner&amp;day=775.25&amp;amp=teuk#spectrum44" data-route29="harmonics44" data-en="Teukolsky waveforms">Teukolsky 波形</a>
@@ -58,6 +62,7 @@
     </div>
     <div role="group" aria-labelledby="sb-data">
      <strong id="sb-data" data-en="Ground events">地面事件分析</strong>
+     <a href="../events/compare47.html" data-route29="compare47" data-en="Compare events">多事件相干对比</a>
      <a href="../events/coherent41.html?event=GW170814&amp;rank=2&amp;align=1#far46" data-route29="far46" data-en="Local false-alarm rate">局部误警率</a>
      <a href="../events/coherent41.html?event=GW170814&amp;rank=2&amp;align=1#noise45" data-route29="noise45" data-en="Detector noise drift">台站噪声漂移</a>
      <a href="../events/coherent41.html?event=GW170814&amp;rank=2&amp;align=1#background44" data-route29="residual44" data-en="Off-source background">窗外背景与显著性</a>
@@ -111,6 +116,8 @@
   </div>
  </div>
  <div id="kerrPanel" hidden>
+  <a href="./aliases47.html" data-en="Cycle aliases ↗">整周混叠 ↗</a>
+  <a href="./flux47.html" data-en="Flux evolution ↗">通量演化 ↗</a>
   <label><span data-en="Orbit">轨道</span> <select id="orbitKind">
     <option value="inner" data-en="01 · Prograde">01 · 顺行参考轨道</option>
     <option value="outer" data-en="02 · High spin">02 · 高自旋参考轨道</option>
@@ -206,6 +213,42 @@
    <input id="time" type="range" min="0" max="1" step="any" aria-label="Elapsed time / 观测历时">
    <div class="line"><output id="stamp2"></output><b id="frequency"></b><span id="snr"></span></div>
   </section>
+ <section id="w47">
+  <div class="line">
+   <div class="group">
+    <label><b data-en="Observing schedule">观测日历</b>
+     <select id="profile47">
+      <option value="nominal" data-en="Design noise">设计噪声</option>
+      <option value="service" data-en="LISA maintenance">LISA 定期维护</option>
+      <option value="outage" data-en="Overlapping outages">星座重叠缺口</option>
+      <option value="drift" data-en="Outages + noise drift">缺口与噪声漂移</option>
+      <option value="import" hidden disabled data-en="Imported intervals">已导入的时段</option>
+     </select>
+    </label>
+    <button id="upload47" data-en="Import CSV">导入 CSV</button>
+    <input type="file" id="file47" accept=".csv,text/csv">
+    <a href="windows47.csv" download data-en="Example ↓">样例 ↓</a>
+   </div>
+   <div class="group">
+    <button id="prev47" data-en="‹ Previous gap">‹ 上个缺口</button>
+    <button id="next47" data-en="Next gap ›">下个缺口 ›</button>
+    <button id="focus47" aria-pressed="false" data-en="14-day view">放大至 14 天</button>
+   </div>
+  </div>
+  <div id="note47" role="status"></div>
+  <canvas id="bars47" height="104" tabindex="0" aria-label="任务日历，左右方向键选择观测时刻 / Observation calendar, left and right to seek"></canvas>
+  <div class="line">
+   <p id="wlegend47"><span><i></i><span data-en="Observing">观测</span></span><span><i></i><span data-en="Changed ASD">噪声改变</span></span><span><i></i><span data-en="Gap">缺口</span></span></p>
+   <p id="read47"></p>
+  </div>
+  <p id="fileNote47"></p>
+  <details><summary data-en="Noise assumptions and CSV format">噪声假设与 CSV 格式</summary>
+   <p data-en="Design forecasts with simulated gaps. LISA maintenance lasts 7 h every 14 days from day 7. Stress tests add outages from days 59.5–64 for LISA and 60–63 each year for Taiji. Drift changes optical and acceleration noise separately.">采用设计噪声与模拟缺口。LISA 从第 7 天起每 14 天维护 7 小时。重叠缺口情景另设 LISA 第 59.5–64 天和太极每年第 60–63 天停机。漂移情景分别改变光程与加速度噪声。</p>
+   <p data-en="Duty sliders scale remaining exposure. Set them to 100% when the calendar contains all losses. A/E gaps are missing samples. The separate short-window injection experiments have their own white-noise model.">占空比滑块作用在剩余有效时间上。若日历已列全停机时段，请设为 100%。缺口内 A/E 样本缺失。独立短窗注入实验仍使用各自的白噪声假设。</p>
+   <p data-en="CSV replaces these presets. Use taiji, lisa or tianqin, start and end in elapsed days, optical ASD in pm/√Hz and acceleration ASD in fm/s²/√Hz. Two zeros mark an outage. Imported data stay in this tab.">CSV 替换预设时段。按星座代号 taiji、lisa 或 tianqin，起止天数，光程噪声 pm/√Hz 和加速度噪声 fm/s²/√Hz 填写。后两列同时为零代表停机。文件仅在当前标签页处理。</p>
+   <a href="https://github.com/iphysresearch/gwlab/blob/main/static/network/windows47.md" data-en="Model and checks ↗">模型与检验 ↗</a> · <a href="https://arxiv.org/abs/2104.12646" target="_blank" rel="noopener">Dey et al.</a> · <a href="./NOISE.md" data-en="Instrument spectra">仪器噪声谱</a>
+  </details>
+ </section>
   <div class="lower">
    <section class="panel curve">
     <div class="line"><h2 data-en="Evolution">波源演化</h2>

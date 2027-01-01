@@ -75,5 +75,4 @@ Download the exact BBH mixture HDF5 from the linked release into RAW36. The SHA-
 ~~~sh
 python3 tests/selection36-build.py RAW36 RAW OUTPUT
 node tests/selection36-model.cjs
-BROWSER=chromium node tests/selection36.cjs http://127.0.0.1:8000/
 ~~~

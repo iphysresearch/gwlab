@@ -1,12 +1,12 @@
 {
   "schema": "gwlab.sources.v2",
-  "release": "v4.6",
+  "release": "v4.7",
   "sources": [
     {
       "id": "gwlab-v1.7",
       "kind": "local-legacy-bundle",
       "path": "legacy/gwlab-v1.7.html",
-      "sha256": "7ec2cc7297008a25f2b6a2370d04fa1ab74c7ba36c7264b0de83f73bb0384e19"
+      "sha256": "f7d9354f4cafcba92d551f5b4b5a9bf38681168c87f7da7d61d61955e7262237"
     },
     {
       "id": "gwosc-catalog",
@@ -732,6 +732,74 @@
       "method": "network/evolution34.md"
     },
     {
+      "id": "Windows-47",
+      "path": "network/windows47.mjs",
+      "kind": "Scenario gaps and time-dependent instrument noise",
+      "url": "https://arxiv.org/abs/2104.12646",
+      "sha256": "813b753fcafe090682253db79f0418a205f008f11c1608da570bab5d48277b08",
+      "references": [
+        "https://arxiv.org/abs/2009.03476"
+      ],
+      "method": "network/windows47.md"
+    },
+    {
+      "id": "Cycles-47-aliases47-model.mjs",
+      "path": "network/aliases47-model.mjs",
+      "kind": "Cycle-count inference on fixed Kerr tracks",
+      "url": "https://arxiv.org/abs/2102.02713",
+      "sha256": "c48bc6171d63a1454d225ccfd7786dd0592456db095860cac918bef60aec5610",
+      "references": [
+        "https://arxiv.org/abs/1804.06788"
+      ],
+      "method": "network/aliases47.md"
+    },
+    {
+      "id": "Cycles-47-aliases47-coverage.mjs",
+      "path": "network/aliases47-coverage.mjs",
+      "kind": "Cycle-count inference on fixed Kerr tracks",
+      "url": "https://arxiv.org/abs/2102.02713",
+      "sha256": "e4b4af783438fb9723562f6ff075991f848998005931ebca41335d629687142c",
+      "references": [
+        "https://arxiv.org/abs/1804.06788"
+      ],
+      "method": "network/aliases47.md"
+    },
+    {
+      "id": "Flux-47",
+      "path": "network/flux47-data.mjs",
+      "kind": "Self-consistent adiabatic flux tracks",
+      "url": "https://pybhpt.readthedocs.io/en/latest/pybhpt.teuk.html",
+      "sha256": "d887a2e1718d6db49446090e93aa215b2d8972f4fbe083040d0bc6cb959bebd2",
+      "references": [
+        "https://arxiv.org/abs/2102.02713"
+      ],
+      "method": "network/flux47.md"
+    },
+    {
+      "id": "Events-47-compare47-model.mjs",
+      "path": "events/compare47-model.mjs",
+      "kind": "Coherent peak ranks in GWOSC strain windows",
+      "url": "https://gwosc.org/GWTC-3/",
+      "sha256": "8e8d3e2fe8197a5f650afb881a6a115eaac35a2ae8dce7ae25f56bed2bb3c7b1",
+      "references": [
+        "https://arxiv.org/abs/0802.3232",
+        "https://arxiv.org/abs/2002.09407"
+      ],
+      "method": "events/compare47.md"
+    },
+    {
+      "id": "Events-47-compare47.json",
+      "path": "events/compare47.json",
+      "kind": "Coherent peak ranks in GWOSC strain windows",
+      "url": "https://gwosc.org/GWTC-3/",
+      "sha256": "bf175384e9a2e95e82793f70f853a681614fb86562097eec1a23b6432d5a4d2c",
+      "references": [
+        "https://arxiv.org/abs/0802.3232",
+        "https://arxiv.org/abs/2002.09407"
+      ],
+      "method": "events/compare47.md"
+    },
+    {
       "id": "Teukolsky-46",
       "path": "network/teuk46-data.mjs",
       "kind": "Kerr amplitude interpolation with off-grid tests",
@@ -792,7 +860,7 @@
       "path": "network/mission45.mjs",
       "kind": "Adaptive line integration for cumulative SNR and sky inference",
       "url": "https://arxiv.org/abs/2102.02713",
-      "sha256": "7d2863a094f10824c0956f19a17d022fce5b681d28094720ff47c69fb0e6cbb3",
+      "sha256": "803fe05e679c5ad90f071819af2d5f55f4ce7b3d4ccc49ebec98d0fb302753ec",
       "references": [
         "https://arxiv.org/abs/2008.06071",
         "https://arxiv.org/abs/2212.05967"
@@ -838,7 +906,7 @@
       "path": "network/wave44.mjs",
       "kind": "Coherent TDI harmonics and truncation residuals",
       "url": "https://arxiv.org/abs/2102.02713",
-      "sha256": "0333366b148cff209ccabd243dfea527e9afa770559efc2c6daadc1382c7ce72",
+      "sha256": "2c26f9d2bf3329a185391344c08f9d2909c14694f6b5e9db005a9acf8d140522",
       "references": [
         "https://arxiv.org/abs/2008.06071"
       ],
@@ -896,7 +964,7 @@
       "path": "network/sky41-model.mjs",
       "kind": "Continuous sky directions and four polarization quadratures",
       "url": "https://arxiv.org/abs/0907.2569",
-      "sha256": "9774df2132b5a1a7e1901aec188efa94cb4ad4254bbfb8920587ec45d9ef44d2",
+      "sha256": "fa7571ba9a8266a9202a16b7cd3646464c6bdbcf378048d4e8c033039b9fdcc1",
       "references": [
         "https://arxiv.org/abs/2009.03476"
       ],
@@ -907,7 +975,7 @@
       "path": "network/evolution41-model.mjs",
       "kind": "Binary evolution and moving arms",
       "url": "https://inspirehep.net/literature/1182086",
-      "sha256": "545f7c713252e1c26919e8c74b75741965bd4caf578509153664f2210d267af9",
+      "sha256": "64c1baac2df4933e794ab9c0fdf14704e2c46711817ba22b37faa419fd8640cd",
       "references": [
         "https://arxiv.org/abs/2109.13934",
         "https://arxiv.org/abs/0805.3337"
@@ -919,7 +987,7 @@
       "path": "network/sky41-model.mjs",
       "kind": "Conditional full-sky localization",
       "url": "https://doi.org/10.34133/2021/6014164",
-      "sha256": "9774df2132b5a1a7e1901aec188efa94cb4ad4254bbfb8920587ec45d9ef44d2",
+      "sha256": "fa7571ba9a8266a9202a16b7cd3646464c6bdbcf378048d4e8c033039b9fdcc1",
       "references": [
         "https://arxiv.org/abs/2009.03476"
       ],

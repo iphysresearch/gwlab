@@ -1,0 +1,179 @@
+<!doctype html>
+<html data-gw-page="network" lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#061320">
+<title>辐射反作用与相位 · GWLab</title>
+<link rel="icon" href="../gw.svg">
+<link rel="stylesheet" href="./flux47.css">
+<script src="../locale/runtime.js"></script><script src="../locale/public-en.js"></script><link rel="stylesheet" href="../locale/ui.css"><link rel="stylesheet" href="../components/sitebar.css"><link rel="stylesheet" href="../components/lab30.css"><script defer src="../components/catalog30.js"></script><script defer src="../components/sitebar.js"></script><link rel="stylesheet" href="../components/studio31.css"><link rel="stylesheet" href="../components/footer38.css"><script type="module" src="../components/footer38.mjs"></script></head>
+<body><div id="sitebar" data-page="network" data-base="../" translate="no">
+ <div class="sb-inner">
+  <a href="../" class="sb-brand" aria-label="GWLab"><img src="../gw.svg" width="33" height="33" alt="">GWLab<span class="version38">v4.7</span></a>
+  <button type="button" class="sb-mobile" aria-controls="sb-links" aria-expanded="false">
+   <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16"/></svg>
+   <span data-en="Menu">导航</span>
+  </button>
+  <div role="navigation" aria-label="GWLab" id="sb-links">
+   <a href="../network/voyage41.html" data-route29="network">
+    <svg viewBox="0 0 22 22" width="19" height="19" aria-hidden="true"><path d="m5 14 5-9m2 0 5 9M6 16h10"/><circle cx="11" cy="4" r="2"/><circle cx="4" cy="16" r="2"/><circle cx="18" cy="16" r="2"/></svg>
+    <span data-en="Space network">空间联合观测</span>
+   </a>
+   <a href="../events/coherent41.html" data-route29="events">
+    <svg viewBox="0 0 22 22" width="19" height="19" aria-hidden="true"><path d="M1 11h2.5l1-2 2 5 2-8 2.5 12 2.5-15 2.5 12 1.5-6 1 2H21"/></svg>
+    <span data-en="Ground events">地面事件</span>
+   </a>
+   <a href="../lab/" data-route29="labdir" data-en="Experiments">实验目录</a>
+   <a href="../workspace.html#solar" data-route29="solar" data-en="3D scenes">三维场景</a>
+   <a href="../nr/" data-route29="nr" data-en="NR archive">NR 归档</a>
+   <a href="../sources/" data-route29="sources" data-en="Sources">数据与文献</a>
+   <button type="button" id="sb-tools" aria-expanded="false" aria-controls="sb-panel">
+    <span data-en="Shortcuts">快捷入口</span>
+    <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
+   </button>
+   <div id="sb-panel">
+    <div role="group" aria-labelledby="sb-space">
+     <strong id="sb-space" data-en="Space interferometry">空间干涉测量</strong>
+     <a href="../tdi/" data-route29="tdi" data-en="Taiji TDI">太极 TDI</a>
+     <a href="../tdi/instrument.html" data-route29="instrument" data-en="Instrument readouts">仪器读出</a>
+     <a href="../emri/?preset=kerr" data-route29="emri" data-en="Equatorial EMRIs">赤道 EMRI</a>
+     <a href="../network/aliases47.html" data-route29="aliases47" data-en="Cycle aliases">整周混叠</a>
+     <a href="../network/flux47.html" data-route29="flux47" data-en="Flux-driven inspirals">通量驱动的旋近</a>
+     <a href="../emri/inclined.html" data-route29="inclined" data-en="Inclined EMRIs">倾斜 EMRI</a>
+    </div>
+    <div role="group" aria-labelledby="sb-mission">
+     <strong id="sb-mission" data-en="Space missions">空间联合观测</strong>
+     <a href="../network/voyage41.html?source=emri&amp;orbit=inner&amp;years=4&amp;coherent=1#coherent46" data-route29="coherent46" data-en="Coherent EMRI inference">EMRI 相干波形推断</a>
+     <a href="../network/voyage41.html?schedule=drift&amp;day=61&amp;duty=100,100,100#w47" data-route29="w47" data-en="Observing schedule">任务观测日历</a>
+     <a href="../network/voyage41.html?source=emri&amp;orbit=inner&amp;day=1461&amp;years=4&amp;theta=68.5&amp;da=0.006#mission45" data-route29="mission45" data-en="EMRI signal &amp; sky">EMRI 观测与定位</a>
+     <a href="../network/voyage41.html?source=emri&amp;orbit=inner&amp;years=4&amp;infer45=1#intrinsic45" data-route29="intrinsic45" data-en="Mass &amp; spin inference">质量与自旋推断</a>
+     <a href="../network/voyage41.html?source=emri&amp;orbit=inner&amp;day=775.25&amp;amp=teuk#spectrum44" data-route29="harmonics44" data-en="Teukolsky waveforms">Teukolsky 波形</a>
+     <a href="../network/voyage41.html?source=emri&amp;orbit=inner&amp;intrinsic=1#intrinsic44" data-route29="intrinsic44" data-en="Single-epoch orbit">单历元轨道推断</a>
+     <a href="../network/voyage41.html?source=emri&amp;orbit=inner&amp;day=1461&amp;sky=continuous" data-route29="phase43" data-en="Kerr phase evolution">Kerr 相位演化</a>
+     <a href="../network/voyage41.html?source=gb&amp;sky=continuous&amp;day=1461" data-route29="sky43" data-en="Continuous sky posterior">连续天区后验</a>
+     <a href="../network/" data-route29="overview43" data-en="Sensitivity &amp; SNR">灵敏度与信噪比</a>
+     <a href="../network/sky.html" data-route29="atlas43" data-en="All-sky sensitivity">全天区探测能力</a>
+    </div>
+    <div role="group" aria-labelledby="sb-data">
+     <strong id="sb-data" data-en="Ground events">地面事件分析</strong>
+     <a href="../events/compare47.html" data-route29="compare47" data-en="Compare events">多事件相干对比</a>
+     <a href="../events/coherent41.html?event=GW170814&amp;rank=2&amp;align=1#far46" data-route29="far46" data-en="Local false-alarm rate">局部误警率</a>
+     <a href="../events/coherent41.html?event=GW170814&amp;rank=2&amp;align=1#noise45" data-route29="noise45" data-en="Detector noise drift">台站噪声漂移</a>
+     <a href="../events/coherent41.html?event=GW170814&amp;rank=2&amp;align=1#background44" data-route29="residual44" data-en="Off-source background">窗外背景与显著性</a>
+     <a href="../events/coherent41.html?event=GW170814&amp;rank=2&amp;align=1" data-route29="null43" data-en="GW170814 null stream">GW170814 零流</a>
+     <a href="../events/" data-route29="delays43" data-en="Strain &amp; delays">实测波形与时差</a>
+     <a href="../workspace.html#gw150914" data-route29="gw150914" data-en="GW150914 strain">GW150914 实测</a>
+     <a href="../workspace.html#discovery" data-route29="discovery" data-en="Signal detection">信号发现</a>
+     <a href="../workspace.html#inference" data-route29="inference" data-en="Inference">科学推断</a>
+     <a href="../workspace.html#teach" data-route29="teach" data-en="Event studies">事件研究</a>
+    </div>
+    <div role="group" aria-labelledby="sb-detectors">
+     <strong id="sb-detectors" data-en="Detectors &amp; tours">探测器与漫游</strong>
+     <a href="../workspace.html#space" data-route29="space" data-en="Taiji constellation">太极星座</a>
+     <a href="../workspace.html#ground" data-route29="ground" data-en="Ground detectors">地基探测</a>
+     <a href="../workspace.html#joint" data-route29="joint" data-en="Ground &amp; space">地空联测</a>
+     <a href="../workspace.html#chain" data-route29="chain" data-en="Measurement chain">测量链与噪声</a>
+    </div>
+   </div>
+  </div>
+  <button type="button" id="sb-search" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k" aria-label="查找实验">
+   <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><circle cx="8" cy="8" r="5.7"/><path d="m12.5 12.5 5 5"/></svg>
+  </button>
+  <span class="sb-slot"></span>
+ </div>
+</div>
+
+<main id="flux47" data-state="loading" translate="no">
+ <header>
+  <div><small data-en="KERR EMRI   /   RADIATION REACTION">KERR EMRI　/　辐射反作用</small>
+   <h1 data-en="Spin and accumulated phase">自旋与累计相位</h1></div>
+  <nav>
+   <a href="./aliases47.html" data-en="Cycle aliases ↗">整周混叠 ↗</a>
+   <a id="f47Control" href="./voyage41.html?source=emri&amp;orbit=inner&amp;years=4#mission45" data-en="Reference waveform ↗">参考波形 ↗</a>
+   <button id="f47Save" data-en="Export JSON ↓">导出 JSON ↓</button>
+  </nav>
+ </header>
+ <p id="f47Intro"></p>
+ <div class="f47Inputs">
+  <label><span data-en="Orbit">参考轨道</span>
+   <select id="f47Track">
+    <option value="inner" data-en="Inner prograde">内侧顺行</option>
+    <option value="outer" data-en="Outer prograde">外侧顺行</option>
+    <option value="retro" data-en="Retrograde">逆行</option>
+   </select>
+  </label>
+  <label><span data-en="Masses (M☉)">双星质量 (M☉)</span>
+   <select id="f47Mass">
+    <option value="0">1,000,000 + 10</option>
+    <option value="1">1,250,000 + 12.5</option>
+    <option value="2">1,500,000 + 12</option>
+    <option value="3">1,000,000 + 5</option>
+   </select>
+  </label>
+  <span id="f47Initial"></span>
+  <button id="f47Reset" data-en="Reset">复位</button>
+ </div>
+ <div class="f47Grid">
+  <section>
+   <div class="f47Title"><h2 data-en="Accumulated drift">累计偏差</h2>
+    <select id="f47Metric" aria-label="比较量 / Observable">
+     <option value="cycles" data-en="Cycles">载波周数</option>
+     <option value="frequency" data-en="Frequency · μHz">频率 · μHz</option>
+     <option value="p" data-en="Semi-latus rectum">半通径</option>
+     <option value="cut" data-en="Mode cutoff · cycles">模式截断 · 周</option>
+    </select>
+   </div>
+   <div class="f47Lead"><strong id="f47Delta"></strong><span id="f47Diff"></span></div>
+   <canvas id="f47Graph" role="img"></canvas>
+   <div class="f47Strip">
+    <output id="f47Date" for="f47Day"></output>
+    <input type="range" id="f47Day" min="0" max="1461" step="0.1" value="1461" aria-label="观测日 / Day">
+    <button id="f47End" data-en="4 years">四年</button>
+   </div>
+   <p class="f47Note" id="f47Help"></p>
+  </section>
+  <section>
+   <h2 data-en="Phase within one cycle">一周内的相位</h2>
+   <div class="f47Dial">
+    <canvas id="f47Wheel" role="img"></canvas>
+    <div><strong id="f47Whole"></strong><small data-en="nearest whole cycles">最近整数周</small>
+     <strong id="f47Rest"></strong><small data-en="cycle remainder">剩余周数</small></div>
+   </div>
+   <table>
+    <thead><tr><th data-en="Carrier 2|fφ|">载波 2|fφ|</th><th class="f47Self" data-en="Updated flux">自洽通量</th><th class="f47Old" data-en="Fixed track">固定演化</th></tr></thead>
+    <tbody id="f47Rows"></tbody>
+   </table>
+   <p class="f47Note" id="f47Readout"></p>
+  </section>
+ </div>
+ <section class="f47Check">
+  <h2 data-en="Numerical checks">数值校验</h2>
+  <p id="f47Cut"></p>
+  <p id="f47Audit"></p>
+ </section>
+ <footer>
+  <p data-en="Leading adiabatic evolution. Phase is computed before propagation using detector-frame masses. No new strain amplitudes, TDI data or posterior samples are generated here.">采用一阶绝热演化与探测器系质量，只比较源端相位。本页没有生成新的应变振幅、TDI 数据或后验样本。</p>
+  <nav>
+   <a href="https://github.com/iphysresearch/gwlab/blob/main/static/network/flux47.md" data-en="Methods and limits ↗">方法与边界 ↗</a>
+   <a href="https://pybhpt.readthedocs.io/en/latest/pybhpt.flux.html">pybhpt · FluxMode ↗</a>
+   <a href="https://arxiv.org/abs/2102.02713">Hughes et al. ↗</a>
+  </nav>
+ </footer>
+</main>
+<script type="module" src="./flux47.mjs"></script>
+<div id="foot38" role="contentinfo" translate="no" data-state="idle">
+ <div class="f38-inner">
+  <div class="f38-caption">
+   <div class="f38-title"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 6.5q7 2.5 14 0M5 17.5q7-2.5 14 0"/></svg><span data-en="Visitors around the world">全球访客</span>
+    <button type="button" id="f38-switch" aria-controls="f38-map" aria-label="显示地图" aria-expanded="false">
+     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12q10-15 20 0-10 15-20 0Z"/><circle cx="12" cy="12" r="3"/><path class="f38-slash" d="M3 3l18 18"/></svg>
+    </button>
+   </div>
+   <div class="f38-by">MapMyVisitors <span>·</span> IPhysResearch</div>
+  </div>
+  <div id="f38-map" aria-live="polite"></div>
+ </div>
+</div>
+</body>
+</html>

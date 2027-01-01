@@ -1,5 +1,5 @@
 {
-  "version": "v4.6",
+  "version": "v4.7",
   "visibility": "public",
   "build": "static",
   "compiler": "esbuild 0.28.2",
@@ -15,6 +15,9 @@
     "events/coherent41-model.mjs",
     "events/coherent41.css",
     "events/coherent41.mjs",
+    "events/compare47-model.mjs",
+    "events/compare47.css",
+    "events/compare47.mjs",
     "events/evolution38-model.mjs",
     "events/evolution38.css",
     "events/evolution38.mjs",
@@ -31,7 +34,13 @@
     "events/stations40.mjs",
     "locale/scenes-en.js",
     "locale/workspace-en.js",
+    "network/aliases47-coverage.mjs",
+    "network/aliases47-model.mjs",
+    "network/aliases47-worker.mjs",
+    "network/aliases47.css",
+    "network/aliases47.mjs",
     "network/bayes.mjs",
+    "network/calendar47.mjs",
     "network/calibration38-model.mjs",
     "network/calibration38.mjs",
     "network/challenge-model.mjs",
@@ -61,6 +70,10 @@
     "network/fit39-worker.mjs",
     "network/fit39.css",
     "network/flux43.mjs",
+    "network/flux47-data.mjs",
+    "network/flux47-model.mjs",
+    "network/flux47.css",
+    "network/flux47.mjs",
     "network/global-model.mjs",
     "network/global-plots.mjs",
     "network/global-worker.mjs",
@@ -121,14 +134,16 @@
     "network/voyage41-worker.mjs",
     "network/voyage41.css",
     "network/voyage41.mjs",
-    "network/wave44.mjs"
+    "network/wave44.mjs",
+    "network/windows47.css",
+    "network/windows47.mjs"
   ],
   "workspace": {
-    "sourceBytes": 1371155,
-    "outputBytes": 1177042,
-    "sha256": "dc0d718ab70089ea1126b90233cab064c4270ecc89515186c31e365490856f11"
+    "sourceBytes": 1371690,
+    "outputBytes": 1177407,
+    "sha256": "180163f679cf662c805f924cd9b63eb4c872ef64069346229d45846970bfbbce"
   },
-  "inputBytes": 5393814,
-  "outputBytes": 5214049,
+  "inputBytes": 5485041,
+  "outputBytes": 5292390,
   "notes": "Local computation. Browser assets are downloadable. Private build tools and study recipes are excluded."
 }
