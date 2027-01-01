@@ -44,7 +44,10 @@ function workspace(url,hash) {
     shell = read(local(new URL(loader[1],url)))
   }
   assert(app.includes('data-route="'+hash+'"') ||
-    (hash==='solar' && app.includes("name==='solar'") && app.includes("go('solar')")),
+    // Verify the rendered control and a dispatcher branch in both dev and
+    // minified modules. Local names and JS quote style are not API.
+    (hash==='solar' && app.includes('data-go="solar"') && app.includes('id="gw-solar"') &&
+      /===["']solar["']\)\{[^{}]{0,420}\(["']solar["']\)/.test(app)),
     'Unknown workspace fragment: '+hash)
   const q = url.searchParams
   const view = q.get('view')
