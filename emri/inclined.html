@@ -11,26 +11,26 @@
 <script src="../locale/runtime.js"></script><script src="../locale/public-en.js"></script><script src="../emri/en.js"></script><link rel="stylesheet" href="../locale/ui.css"><link rel="stylesheet" href="../components/sitebar.css"><link rel="stylesheet" href="../components/lab30.css"><script defer src="../components/catalog30.js"></script><script defer src="../components/sitebar.js"></script><link rel="stylesheet" href="../components/studio31.css"><link rel="stylesheet" href="../components/footer38.css"><script type="module" src="../components/footer38.mjs"></script></head>
 <body><div id="sitebar" data-page="emri" data-base="../" translate="no">
  <div class="sb-inner">
-  <a href="../" class="sb-brand" aria-label="GWLab"><img src="../gw.svg" width="33" height="33" alt="">GWLab<span class="version38">v4.2</span></a>
+  <a href="../" class="sb-brand" aria-label="GWLab"><img src="../gw.svg" width="33" height="33" alt="">GWLab<span class="version38">v4.3</span></a>
   <button type="button" class="sb-mobile" aria-controls="sb-links" aria-expanded="false">
    <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16"/></svg>
    <span data-en="Menu">导航</span>
   </button>
   <div role="navigation" aria-label="GWLab" id="sb-links">
-   <a href="../lab/" data-route29="labdir" data-en="Workspace">实验工作区</a>
-   <a href="../workspace.html#solar" data-route29="solar" data-en="3D scenes">三维场景</a>
-   <a href="../network/" data-route29="network">
+   <a href="../network/voyage41.html" data-route29="network">
     <svg viewBox="0 0 22 22" width="19" height="19" aria-hidden="true"><path d="m5 14 5-9m2 0 5 9M6 16h10"/><circle cx="11" cy="4" r="2"/><circle cx="4" cy="16" r="2"/><circle cx="18" cy="16" r="2"/></svg>
     <span data-en="Space network">空间联合观测</span>
    </a>
-   <a href="../events/" data-route29="events">
+   <a href="../events/coherent41.html" data-route29="events">
     <svg viewBox="0 0 22 22" width="19" height="19" aria-hidden="true"><path d="M1 11h2.5l1-2 2 5 2-8 2.5 12 2.5-15 2.5 12 1.5-6 1 2H21"/></svg>
     <span data-en="Ground events">地面事件</span>
    </a>
+   <a href="../lab/" data-route29="labdir" data-en="Experiments">实验目录</a>
+   <a href="../workspace.html#solar" data-route29="solar" data-en="3D scenes">三维场景</a>
    <a href="../nr/" data-route29="nr" data-en="NR archive">NR 归档</a>
    <a href="../sources/" data-route29="sources" data-en="Sources">数据与文献</a>
    <button type="button" id="sb-tools" aria-expanded="false" aria-controls="sb-panel">
-    <span data-en="Lab tools">实验工具</span>
+    <span data-en="Shortcuts">快捷入口</span>
     <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
    </button>
    <div id="sb-panel">
@@ -41,8 +41,17 @@
      <a href="../emri/?preset=kerr" data-route29="emri" data-en="Equatorial EMRIs">赤道 EMRI</a>
      <a href="../emri/inclined.html" data-route29="inclined" data-en="Inclined EMRIs">倾斜 EMRI</a>
     </div>
+    <div role="group" aria-labelledby="sb-mission">
+     <strong id="sb-mission" data-en="Space missions">空间联合观测</strong>
+     <a href="../network/voyage41.html?source=emri&amp;orbit=inner&amp;day=1461&amp;sky=continuous" data-route29="phase43" data-en="Kerr phase evolution">Kerr 相位演化</a>
+     <a href="../network/voyage41.html?source=gb&amp;sky=continuous&amp;day=1461" data-route29="sky43" data-en="Continuous sky posterior">连续天区后验</a>
+     <a href="../network/" data-route29="overview43" data-en="Sensitivity &amp; SNR">灵敏度与信噪比</a>
+     <a href="../network/sky.html" data-route29="atlas43" data-en="All-sky sensitivity">全天区探测能力</a>
+    </div>
     <div role="group" aria-labelledby="sb-data">
-     <strong id="sb-data" data-en="Data analysis">数据分析</strong>
+     <strong id="sb-data" data-en="Ground events">地面事件分析</strong>
+     <a href="../events/coherent41.html?event=GW170814&amp;rank=2&amp;align=1" data-route29="null43" data-en="GW170814 null stream">GW170814 零流</a>
+     <a href="../events/" data-route29="delays43" data-en="Strain &amp; delays">实测波形与时差</a>
      <a href="../workspace.html#gw150914" data-route29="gw150914" data-en="GW150914 strain">GW150914 实测</a>
      <a href="../workspace.html#discovery" data-route29="discovery" data-en="Signal detection">信号发现</a>
      <a href="../workspace.html#inference" data-route29="inference" data-en="Inference">科学推断</a>

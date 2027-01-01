@@ -1,12 +1,15 @@
 {
-  "version": "v4.2",
+  "version": "v4.3",
   "visibility": "public",
   "build": "static",
   "compiler": "esbuild 0.28.2",
   "sourceMaps": false,
   "modules": [
+    "components/catalog30.js",
     "components/footer38.css",
     "components/footer38.mjs",
+    "components/sitebar.css",
+    "components/sitebar.js",
     "events/coherent41-model.mjs",
     "events/coherent41.css",
     "events/coherent41.mjs",
@@ -45,6 +48,7 @@
     "network/fit39-response.mjs",
     "network/fit39-worker.mjs",
     "network/fit39.css",
+    "network/flux43.mjs",
     "network/global-model.mjs",
     "network/global-plots.mjs",
     "network/global-worker.mjs",
@@ -88,7 +92,7 @@
     "network/voyage41.css",
     "network/voyage41.mjs"
   ],
-  "inputBytes": 630135,
-  "outputBytes": 515460,
+  "inputBytes": 698288,
+  "outputBytes": 571210,
   "notes": "Local computation. Browser assets are downloadable. Private build tools and study recipes are excluded."
 }

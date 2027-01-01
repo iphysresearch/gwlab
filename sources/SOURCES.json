@@ -1,6 +1,6 @@
 {
   "schema": "gwlab.sources.v2",
-  "release": "v4.2",
+  "release": "v4.3",
   "sources": [
     {
       "id": "gwlab-v1.7",
@@ -732,11 +732,22 @@
       "method": "network/evolution34.md"
     },
     {
+      "id": "Flux-43",
+      "path": "network/flux43.mjs",
+      "kind": "Three Kerr flux benchmarks and harmonic truncation",
+      "url": "https://doi.org/10.5281/zenodo.18317623",
+      "sha256": "92534d6a87266c342bcc609563566f6324d79abb996f2d650ab739a85de9af59",
+      "references": [
+        "https://arxiv.org/abs/2102.02713"
+      ],
+      "method": "network/emri42.md"
+    },
+    {
       "id": "Kerr-42",
       "path": "network/emri42-model.mjs",
       "kind": "Eccentric, inclined Kerr harmonics",
       "url": "https://arxiv.org/abs/0906.1420",
-      "sha256": "4b32ea90225a8517e93e7795317ad18464a2959be475e2d583d71d28faeaaffe",
+      "sha256": "ddee2ea8ed588f7b47c81d1186e9c0ff2fea0f052cc723ee14c81445e3aa6d9d",
       "references": [
         "https://doi.org/10.1103/PhysRev.136.B1224",
         "https://doi.org/10.1103/PhysRev.131.435"
@@ -746,9 +757,9 @@
     {
       "id": "Sky-42",
       "path": "network/sky41-model.mjs",
-      "kind": "Marginalized four-quadrature sky maps",
+      "kind": "Continuous sky directions and four polarization quadratures",
       "url": "https://arxiv.org/abs/0907.2569",
-      "sha256": "6a268a9197ffe310875f8e8d38b0cce70334cccbbc9c553f92b3f358ad89cdb2",
+      "sha256": "c1c2aa9f828eab2557b7acdfdc18eef3d3e85e11ac514085d8f7548ae17cf37f",
       "references": [
         "https://arxiv.org/abs/2009.03476"
       ],
@@ -771,7 +782,7 @@
       "path": "network/sky41-model.mjs",
       "kind": "Conditional full-sky localization",
       "url": "https://doi.org/10.34133/2021/6014164",
-      "sha256": "6a268a9197ffe310875f8e8d38b0cce70334cccbbc9c553f92b3f358ad89cdb2",
+      "sha256": "c1c2aa9f828eab2557b7acdfdc18eef3d3e85e11ac514085d8f7548ae17cf37f",
       "references": [
         "https://arxiv.org/abs/2009.03476"
       ],
@@ -782,7 +793,7 @@
       "path": "events/coherent41-model.mjs",
       "kind": "Coherent projections of measured ground strain",
       "url": "https://arxiv.org/abs/0802.3232",
-      "sha256": "58beb762eef1adfc9491bb426acab3ab86853861e98bf3b544f9090ad51e94a7",
+      "sha256": "af1c6d42215b7731913700f4ddae7b29650864342ee5f603bf47fd5313a57c7d",
       "references": [
         "https://arxiv.org/abs/1908.11170",
         "https://gwosc.org/GWTC-3/"

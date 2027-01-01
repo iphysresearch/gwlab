@@ -11,26 +11,26 @@
 <script src="../locale/runtime.js"></script><script src="../locale/public-en.js"></script><link rel="stylesheet" href="../locale/ui.css"><link rel="stylesheet" href="../components/sitebar.css"><link rel="stylesheet" href="../components/lab30.css"><script defer src="../components/catalog30.js"></script><script defer src="../components/sitebar.js"></script><link rel="stylesheet" href="../components/studio31.css"><link rel="stylesheet" href="../components/footer38.css"><script type="module" src="../components/footer38.mjs"></script></head>
 <body><div id="sitebar" data-page="network" data-base="../" translate="no">
  <div class="sb-inner">
-  <a href="../" class="sb-brand" aria-label="GWLab"><img src="../gw.svg" width="33" height="33" alt="">GWLab<span class="version38">v4.2</span></a>
+  <a href="../" class="sb-brand" aria-label="GWLab"><img src="../gw.svg" width="33" height="33" alt="">GWLab<span class="version38">v4.3</span></a>
   <button type="button" class="sb-mobile" aria-controls="sb-links" aria-expanded="false">
    <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16"/></svg>
    <span data-en="Menu">导航</span>
   </button>
   <div role="navigation" aria-label="GWLab" id="sb-links">
-   <a href="../lab/" data-route29="labdir" data-en="Workspace">实验工作区</a>
-   <a href="../workspace.html#solar" data-route29="solar" data-en="3D scenes">三维场景</a>
-   <a href="../network/" data-route29="network">
+   <a href="../network/voyage41.html" data-route29="network">
     <svg viewBox="0 0 22 22" width="19" height="19" aria-hidden="true"><path d="m5 14 5-9m2 0 5 9M6 16h10"/><circle cx="11" cy="4" r="2"/><circle cx="4" cy="16" r="2"/><circle cx="18" cy="16" r="2"/></svg>
     <span data-en="Space network">空间联合观测</span>
    </a>
-   <a href="../events/" data-route29="events">
+   <a href="../events/coherent41.html" data-route29="events">
     <svg viewBox="0 0 22 22" width="19" height="19" aria-hidden="true"><path d="M1 11h2.5l1-2 2 5 2-8 2.5 12 2.5-15 2.5 12 1.5-6 1 2H21"/></svg>
     <span data-en="Ground events">地面事件</span>
    </a>
+   <a href="../lab/" data-route29="labdir" data-en="Experiments">实验目录</a>
+   <a href="../workspace.html#solar" data-route29="solar" data-en="3D scenes">三维场景</a>
    <a href="../nr/" data-route29="nr" data-en="NR archive">NR 归档</a>
    <a href="../sources/" data-route29="sources" data-en="Sources">数据与文献</a>
    <button type="button" id="sb-tools" aria-expanded="false" aria-controls="sb-panel">
-    <span data-en="Lab tools">实验工具</span>
+    <span data-en="Shortcuts">快捷入口</span>
     <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
    </button>
    <div id="sb-panel">
@@ -41,8 +41,17 @@
      <a href="../emri/?preset=kerr" data-route29="emri" data-en="Equatorial EMRIs">赤道 EMRI</a>
      <a href="../emri/inclined.html" data-route29="inclined" data-en="Inclined EMRIs">倾斜 EMRI</a>
     </div>
+    <div role="group" aria-labelledby="sb-mission">
+     <strong id="sb-mission" data-en="Space missions">空间联合观测</strong>
+     <a href="../network/voyage41.html?source=emri&amp;orbit=inner&amp;day=1461&amp;sky=continuous" data-route29="phase43" data-en="Kerr phase evolution">Kerr 相位演化</a>
+     <a href="../network/voyage41.html?source=gb&amp;sky=continuous&amp;day=1461" data-route29="sky43" data-en="Continuous sky posterior">连续天区后验</a>
+     <a href="../network/" data-route29="overview43" data-en="Sensitivity &amp; SNR">灵敏度与信噪比</a>
+     <a href="../network/sky.html" data-route29="atlas43" data-en="All-sky sensitivity">全天区探测能力</a>
+    </div>
     <div role="group" aria-labelledby="sb-data">
-     <strong id="sb-data" data-en="Data analysis">数据分析</strong>
+     <strong id="sb-data" data-en="Ground events">地面事件分析</strong>
+     <a href="../events/coherent41.html?event=GW170814&amp;rank=2&amp;align=1" data-route29="null43" data-en="GW170814 null stream">GW170814 零流</a>
+     <a href="../events/" data-route29="delays43" data-en="Strain &amp; delays">实测波形与时差</a>
      <a href="../workspace.html#gw150914" data-route29="gw150914" data-en="GW150914 strain">GW150914 实测</a>
      <a href="../workspace.html#discovery" data-route29="discovery" data-en="Signal detection">信号发现</a>
      <a href="../workspace.html#inference" data-route29="inference" data-en="Inference">科学推断</a>
@@ -68,6 +77,7 @@
  <header class="line">
   <h1 data-en="Evolving sources">演化波源联合观测</h1>
   <nav class="group">
+   <a href="./" data-en="Sensitivity">灵敏度</a>
    <a href="./mission40.html" data-en="Monochromatic model">单色对照</a>
    <a href="../events/coherent41.html" data-en="Ground network ↗">地面相干重建 ↗</a>
    <button id="reset" data-en="Reset">复位</button><button id="save" data-en="Export JSON ↓" disabled>导出 JSON ↓</button>
@@ -91,11 +101,14 @@
  </div>
  <div id="kerrPanel" hidden>
   <label><span data-en="Orbit">轨道</span> <select id="orbitKind">
-    <option value="generic" data-en="Inclined · eccentric">倾斜偏心</option>
-    <option value="bhpt" data-en="BHPT · reference orbit">微扰通量 · 参考轨道</option>
+    <option value="inner" data-en="01 · Prograde">01 · 顺行参考轨道</option>
+    <option value="outer" data-en="02 · High spin">02 · 高自旋参考轨道</option>
+    <option value="retro" data-en="03 · Retrograde">03 · 逆行参考轨道</option>
+    <option value="generic" data-en="Custom · approximate flux">自定义 · 近似通量</option>
+    <option value="bhpt" data-en="v4.2 · flux control">v4.2 · 微扰通量对照</option>
     <option value="equatorial" data-en="Circular · equatorial">圆赤道</option>
   </select></label>
-  <span id="bhptInputs" hidden>χ 0.7　p₀ / M 13　e₀ 0.25　x₀ +0.7</span>
+  <span id="bhptInputs" hidden></span>
   <div id="elements">
    <label><span data-en="Spin χ">自旋 χ</span><input type="number" id="spin" step=".01" min=".1" max=".95" value=".7"></label>
    <label><span data-en="p₀ / M">半通径 p₀ / M</span><input type="number" id="p0" step=".1" min="13" max="18" value="13"></label>
@@ -118,7 +131,7 @@
      <b id="area"></b><select id="precision" aria-label="Sky quadrature / 时刻分层"><option value="64" data-en="64 strata">64 层</option><option value="256" data-en="256 strata">256 层</option></select><button id="zoom" aria-pressed="false" data-en="Zoom in">局部放大</button>
     </div>
     <div class="line infer">
-     <select id="skyKind" aria-label="Sky inference / 天区推断"><option value="marginal" data-en="Integrate 4 amplitudes">边缘化四个振幅分量</option><option value="fixed" data-en="Fixed amplitudes">固定振幅与相位</option></select>
+     <select id="skyKind" aria-label="Sky inference / 天区推断"><option value="continuous" data-en="Continuous 6D posterior" selected>连续六维后验</option><option value="marginal" data-en="Integrate 4 amplitudes">边缘化四个振幅分量</option><option value="fixed" data-en="Fixed amplitudes">固定振幅与相位</option></select>
      <button id="footprint" disabled data-en="On globe ↗">天球查看 ↗</button>
     </div>
     <div class="map">
@@ -131,12 +144,24 @@
      <div id="areaStats"><small data-en="Area ratio">面积比</small><b id="ratio"></b></div>
      <div><small data-en="Grid change">网格加密变化</small><b id="gridError"></b></div>
     </div>
+    <div id="posterior43" hidden>
+     <span><small data-en="Sampled 90% area">采样 90% 天区</small> <b id="sampleArea"></b></span>
+     <span><small data-en="Effective / drawn">有效 / 总样本</small> <b id="ess43"></b></span>
+     <span><small data-en="vs. grid">相对网格差</small> <b id="diff43"></b></span>
+    </div>
     <div class="line mapnote"><span id="condition" data-en="Fixed track · zero noise · finite grid">固定演化 · 零噪声 · 有限网格</span><span id="stamp"></span></div>
     <div id="candidate" aria-live="polite"></div>
    </section>
   </div>
   <div class="line" id="geodesic" hidden><b id="orbitRead"></b><span id="tones"></span></div>
   <output id="fluxDiff" hidden></output>
+  <div id="phase43" hidden>
+   <div><small data-en="Carrier cycles">主频累计周数</small><b id="phaseCycles"></b></div>
+   <div><small data-en="Approx. − fine">近似 − 高截断</small><b id="phaseProxy"></b></div>
+   <div><small data-en="Coarse − fine">低截断 − 高截断</small><b id="phaseCoarse"></b></div>
+   <div><small data-en="Medium − fine">中截断 − 高截断</small><b id="phaseMedium"></b></div>
+   <button id="comparePhase" data-en="Plot drift ↓">查看偏差曲线 ↓</button>
+  </div>
   <section class="timeline">
    <div class="line">
     <div class="group">
@@ -152,13 +177,14 @@
   <div class="lower">
    <section class="panel curve">
     <div class="line"><h2 data-en="Evolution">波源演化</h2>
-     <select id="metric" aria-label="Curve / 演化曲线"><option value="freq" data-en="Frequency">引力波频率</option><option value="snr" data-en="Cumulative SNR">累计信噪比</option><option value="amplitude" data-en="Amplitude">应变振幅</option></select>
+     <select id="metric" aria-label="Curve / 演化曲线"><option value="freq" data-en="Frequency">引力波频率</option><option value="snr" data-en="Cumulative SNR">累计信噪比</option><option value="phase" id="metricPhase" data-en="Phase drift" hidden>累计相位差</option><option value="amplitude" data-en="Amplitude">应变振幅</option></select>
     </div>
     <canvas id="track" role="img" tabindex="0" aria-label="Evolution / 演化"></canvas>
     <p id="tracknote"></p>
    </section>
    <section class="panel wave">
     <div class="line"><h2 id="waveLabel">TDI · A/E</h2>
+     <button id="compare43" aria-pressed="false" data-en="Compare">星座对比</button>
      <button id="strain" hidden aria-pressed="false">h₊ / h×</button>
      <select id="channel" aria-label="Constellation / 星座"><option value="taiji" data-en="Taiji">太极</option><option value="lisa">LISA</option><option value="tianqin" data-en="TianQin">天琴</option></select>
     </div>
@@ -177,7 +203,8 @@
    <p id="inferenceNote"></p>
    <p data-en="These are forecasts, including the J0651 example. Glyph sizes and camera travel are illustrative. The 90% sky area is conditional on the waveform, independent instrument noise and the adopted prior. It is not a measured posterior.">包括 J0651 在内均为模拟预报。星体大小和镜头移动仅作示意。90% 天区依赖给定波形、独立仪器噪声及所选先验，不能解释为实测后验。</p>
   </div>
-  <nav><a href="https://github.com/iphysresearch/gwlab/blob/main/static/network/emri42.md" data-en="Kerr orbits ↗">Kerr 轨道 ↗</a>
+  <nav><a href="./sky43-coverage.svg" target="_blank" rel="noopener" data-en="Coverage plot ↗">覆盖率检验 ↗</a>
+   <a href="https://github.com/iphysresearch/gwlab/blob/main/static/network/emri42.md" data-en="Kerr orbits ↗">Kerr 轨道 ↗</a>
    <a href="https://github.com/iphysresearch/gwlab/blob/main/static/network/evolution41.md" data-en="Evolution models ↗">演化模型 ↗</a>
    <a href="https://github.com/iphysresearch/gwlab/blob/main/static/network/sky42.md" data-en="Sky inference ↗">天区推断 ↗</a>
    <a href="https://github.com/iphysresearch/gwlab/blob/main/static/network/voyage41.md" data-en="Views and timing ↗">视角与时钟 ↗</a>

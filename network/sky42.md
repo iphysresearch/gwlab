@@ -1,4 +1,85 @@
-# 振幅边缘化与全天区定位 / All-sky inference with uncertain amplitudes
+# 连续天区与振幅后验 / Continuous sky and amplitude posterior
+
+[四年顺行 EMRI / Four-year prograde EMRI](https://iphysresearch.github.io/gwlab/network/voyage41.html?source=emri&orbit=generic&day=1461&sky=continuous) · [验证双星 / Verification binary](https://iphysresearch.github.io/gwlab/network/voyage41.html?source=gb&day=1461&sky=continuous) · [Kerr 模型 / Kerr model](emri42.md)
+
+## 在图上比较 / Read the display
+
+选择“连续六维后验”，等天区日期与时间轴一致后点击“局部放大”。底色和 90% 轮廓显示积分掉四个振幅分量后的自适应天区网格。亮点是连续抽样结果，按后验质量选取。切换到“边缘化四个振幅分量”可单看网格。两种模式使用相同的天区似然。切换到“固定振幅与相位”时，似然的假设也随之改变。
+
+Select **Continuous 6D posterior**, wait for the map epoch to match the timeline and choose **Zoom in**. Shading and the 90% contour come from the adaptive sky grid after integrating out four amplitude coefficients. Points represent continuous samples at equally spaced increments of their cumulative weight. **Integrate 4 amplitudes** shows the same grid without samples. **Fixed amplitudes** changes the likelihood assumptions.
+
+这六个参数是黄经、黄纬和两种偏振的四个实振幅分量。方向先验在立体角上均匀，振幅分量采用独立标准正态先验。交互页使用零噪声模拟，固定内禀轨迹、校准和星历。下方另有含噪注入检验。模型不能推断质量、自旋、光度距离或轨道参数的不确定度。
+
+The six parameters are ecliptic longitude, latitude and four real polarization quadratures. The sky prior is isotropic and the four amplitude priors are independent standard normals. The interactive map is a zero-noise forecast conditional on the intrinsic track, calibration and ephemeris. The noisy calibration experiment below is separate. Mass, spin, luminosity distance and orbital uncertainties are outside this model.
+
+## 连续抽样 / Continuous draws
+
+1. 自适应网格的第 $j$ 个单元有后验质量 $P_j$ 和立体角 $A_j$。将网格提议与 5% 的各向同性提议混合，所有单元都有机会被选到。在混合分布的累积概率上分层抽样，在选中的单元内部独立均匀抽取黄经和黄纬正弦。
+2. 在连续方向上重新计算全部星座、时刻和谐波的边缘似然。然后从对应的四维条件高斯后验抽取振幅分量，保留振幅与方向间的相关性。
+3. 最高密度区域按天区边缘密度降序排列。用归一化权重累积到指定概率，按比例计入边界样本。每个样本代表的立体角取决于提议密度。若删除权重或用权重本身排序，估计的区域会改变。
+
+For leaf $j$ with adaptive posterior mass $P_j$ and solid angle $A_j$, use the following mixture mass, proposal density per unit solid angle, and importance weights. Solid angles must use consistent units throughout.
+
+$$
+Q_j=0.95 P_j+0.05 A_j/A_{\rm sky},\quad
+q(n_i)=Q_j/A_j,\quad
+w_i\propto \exp[-C(n_i)]/q(n_i).
+$$
+
+Stratify the cumulative proposal probability, then sample longitude and sine latitude uniformly inside each selected leaf. Recompute the integrated negative log likelihood $C$ at the sampled direction. Conditional on this direction, sample the four real amplitude components from $\mathcal N(G^{-1}b,G^{-1})$ using the factors defined below. The isotropic component gives the proposal full support. Finite samples may still miss narrow, remote peaks.
+
+Accumulate normalized weights in ascending order of $C$. Each point contributes $1/[N q(n_i)]$ of solid angle, fractionally including the boundary observation. Sorting by weight would conflate the target with the proposal. The relative area difference compares the sampled and gridded 90% regions, using the grid as denominator.
+
+**导出与诊断 / Export and diagnostics**
+
+- JSON 的 `sky.posterior.columns` 给出 `draws` 列顺序。前两列为黄经、黄纬，单位为度。中间四列是应变包络单位下的正偏振和交叉偏振复系数的实部、虚部。末两列为归一化权重和略去方向无关常数的负对数边缘似然。
+- Read `sky.posterior.draws` using `columns`. Longitude and latitude are in degrees. The complex plus and cross coefficients are in model envelope units. The last two columns are the normalized weight and negative log marginal likelihood up to a direction-independent constant.
+- 64 层取 1024 个样本，256 层取 2048 个样本。通常使用固定种子 43001。有效样本量 $1/\sum_i w_i^2$ 描述权重集中程度。若有效样本量小于总数的四分之一，或单个权重达到 5%，重新构建加密提议，保留首轮诊断并更换随机流再试一次。若仍失败，隐藏抽样面积和散点。
+- At 64 and 256 time strata the sampler uses 1,024 and 2,048 draws respectively. The default seed is 43001. If weight ESS falls below one quarter of the draw count or a single normalized weight reaches 5%, a denser proposal replaces the pilot and the sampler retries once with a new random stream. The export retains the initial diagnostics in `retry`. A second failure suppresses the sampled areas and points. High ESS cannot guarantee correct coverage or detection of every mode.
+
+## 不同随机流的影响 / Seed sensitivity
+
+四年、三星座、64 层、关闭混淆前景。每行使用固定初值并改变随机种子 43001–43004。面积均为平方度。区间是四次计算的最小值至最大值。
+
+Four-year forecasts with all arrays, 64 time strata and no confusion foreground. Each range is the minimum to maximum sampled 90% area over four seeds, 43001–43004, in square degrees.
+
+| 波源 / Source | 网格 / Grid | 种子 / Seed 43001 | 范围 / Range | ESS 43001 |
+|---|---:|---:|---:|---:|
+| J0651 | 0.47596 | 0.47548 | 0.47092–0.47779 | 960.2 |
+| MBHB | 5.5577e-06 | 5.5436e-06 | 5.5081e-06–5.6679e-06 | 967.3 |
+| Stellar BBH | 0.049289 | 0.051566 | 0.049353–0.051566 | 911.0 |
+| 顺行 / Prograde EMRI | 2.193 | 2.2198 | 2.1949–2.2198 | 965.3 |
+| 逆行 / Retrograde EMRI | 58.371 | 58.309 | 57.984–58.309 | 968.1 |
+
+## 连续含噪覆盖率 / Continuous injections in noise
+
+先固定各星座的代表性时刻、频率和白化权重。使用 NumPy 独立重建六条有向链路，依照先验抽取连续方向和四个振幅分量。向每个白化后的实分量叠加独立单位高斯噪声。抽样程序只接收观测值和固定的设计，初始网格为 48 × 24，不用注入方向定位峰值，不按信噪比筛选。每次注入计算真实连续方向处的密度，再累积比它更高的后验质量。低有效样本量的结果也计入统计。
+
+The NumPy simulator reconstructs all six directed arms independently using fixed times, frequencies, spacecraft positions and whitening weights. Draw angles and amplitudes from their continuous priors. Add independent standard Gaussian noise to each whitened real component. The sampler starts from a 48 × 24 mesh without injected-direction proposals. Source coordinates and realized SNR are excluded from refinement. Score each trial by the posterior mass above the independently computed density at the true continuous direction. Include every trial, including low ESS outcomes.
+
+J0651 uses eight sample epochs per array and an ensemble RMS SNR of 12. The inclined eccentric EMRI uses four epochs per array with 15 harmonics and an ensemble RMS SNR of 20. Its initial $(p,e,x,\chi)=(13,0.25,0.7,0.7)$. Both experiments condition on four-year response schedules. These intentionally compressed observations test the sampling algorithm. They cannot validate full-resolution sky maps, astrophysical priors, real detector noise or detection-selected catalogs.
+
+J0651 每座星座取八个时刻，先验样本的均方根信噪比设为 12。倾斜偏心 EMRI 每座星座取四个时刻、15 条谐波，均方根信噪比设为 20。两组都使用固定的四年响应设计。这些压缩观测只检验采样算法，不能验证高分辨率天区图、真实仪器噪声或经过检出筛选的事件目录。
+
+![连续方向覆盖率曲线 / Continuous sky coverage](sky43-coverage.svg)
+
+左图比较留出批次中真实方向落入最高密度天区的比例与标称概率。右图显示经验覆盖率减去标称值，单位为百分点。竖线为逐点 95% Wilson 区间。同一批次的不同概率点相关，不能当作同时置信带。
+
+Left, empirical containment of the true direction in highest-density regions on independent holdout injections. Right, empirical minus nominal coverage in percentage points. The whiskers and table brackets give pointwise 95% Wilson intervals. Values along a curve share the same trials, so the intervals do not form a simultaneous confidence band.
+
+| 批次 / Batch | 波源 / Source | 种子 / Seed | 注入 / Trials | 50% | 90% | 重试 / 仍不足 · Retried / still low |
+|---|---|---:|---:|---:|---:|---:|
+| 开发 / Development | J0651 | 431123 | 1024 | 50.59% [47.53, 53.64] | 90.14% [88.16, 91.82] | 8 / 1 |
+| 开发 / Development | EMRI | 432123 | 256 | 55.47% [49.34, 61.43] | 92.58% [88.70, 95.20] | 2 / 0 |
+| 留出 / Holdout | J0651 | 531123 | 512 | 48.83% [44.52, 53.15] | 88.67% [85.63, 91.13] | 1 / 0 |
+| 留出 / Holdout | EMRI | 532123 | 512 | 48.24% [43.94, 52.57] | 90.82% [88.01, 93.03] | 1 / 0 |
+
+开发批次首轮有 10 例触发抽样质量警报，因此增加一次加密重试。表中列出重试后的结果，开发批次用于设计算法，另用独立种子和新的模拟数据评估留出批次。未将重试视为独立注入。纳入低有效样本量的结果可防止按计算成功与否筛选样本，其排名仍可能不稳定。
+
+Ten development trials triggered a weight diagnostic in the first implementation. After adding one refinement retry we repeated the same trials and evaluated the revised algorithm on separate holdout simulations. The table counts each injection once, even if a repeat still had concentrated weights. Such ranks may be unreliable. An independent augmented real QR solve checked 1152 sampled directions across both batches, including conditional means and covariances. The largest absolute negative log likelihood difference was 3.41e-12.
+
+## 边缘化网格与先前验证 / Marginalized grid and earlier checks
+
 
 [顺行 EMRI / Prograde](https://iphysresearch.github.io/gwlab/network/voyage41.html?source=emri&orbit=generic&day=1461&sky=marginal) · [逆行 / Retrograde](https://iphysresearch.github.io/gwlab/network/voyage41.html?source=emri&orbit=generic&day=1461&sky=marginal&p=17&e=0.4&x=-0.45&spin=0.85) · [固定振幅 / Fixed](sky41.md) · [Kerr 轨道 / Kerr orbits](emri42.md)
 
@@ -67,7 +148,7 @@ The two inclined examples differ in all four initial elements. They do not isola
 
 A separate NumPy implementation rebuilds the six directed links from the same positions, frequencies and weights. An augmented least-squares fit and real QR determinant check the complex analytic integration at eight directions for each of the six examples. The maximum absolute cost difference divided by the larger of one and the reference cost was below $10^{-12}$. This checks the numerical algebra only.
 
-另做有限网格的先验预测检验。取 J0651 的频率轨迹和每座星座八个时刻，固定白化权重并将先验均方根 SNR 缩放至 6。在 32 × 16 等立体角网格中心均匀抽取方向，独立抽取四个标准正态振幅并加入单位高斯噪声。全部样本进入检验，未作检出筛选。用真实方向的密度排名计算后验累积概率，在所在离散格的概率范围内均匀随机化。
+v4.2 另做有限网格的先验预测检验。取 J0651 的频率轨迹和每座星座八个时刻，固定白化权重并将先验均方根 SNR 缩放至 6。在 32 × 16 等立体角网格中心均匀抽取方向，独立抽取四个标准正态振幅并加入单位高斯噪声。全部样本进入检验，未作检出筛选。用真实方向的密度排名计算后验累积概率，在所在离散格的概率范围内均匀随机化。
 
 For the separate discrete calibration test, sample from 512 equiprobable directions, four standard normal quadratures and unit white Gaussian noise. Use the J0651 frequency history at eight epochs per array, fixed weights and an RMS SNR of six under the prior. Include every draw. Compute the posterior mass above the true pixel density plus a uniform fraction of that pixel's mass.
 
@@ -76,7 +157,7 @@ For the separate discrete calibration test, sample from 512 equiprobable directi
 | 50% | 231 | 2,027 | 49.49% | 47.96–51.02% |
 | 90% | 468 | 3,696 | 90.23% | 89.29–91.11% |
 
-首批 50% 覆盖率为 45.12%，因此在保留首批的基础上扩大到八批，随机种子依次为 420217 至 420224。区间仅描述样本波动。检验限于上述离散生成模型，实际观测、连续天区的自适应加密和探测筛选后的覆盖率均未得到验证。
+首批 50% 覆盖率为 45.12%，因此在保留首批的基础上扩大到八批，随机种子依次为 420217 至 420224。区间仅描述样本波动。这项 v4.2 检验只针对离散生成模型。上方的 v4.3 检验另外测试连续天区。
 
 The first 512 trials gave 45.12% coverage at nominal 50%, motivating seven more batches. The table includes the pilot and uses consecutive seeds 420217–420224. Intervals describe sampling variation. This finite-grid exercise does not certify the continuous adaptive map, detection-selected coverage or performance on measured data.
 
@@ -85,4 +166,6 @@ The first 512 trials gave 45.12% coverage at nominal 50%, motivating seven more 
 - [Prix & Krishnan (2009)](https://arxiv.org/abs/0907.2569) · 四振幅表述与先验选择 / four-amplitude parameterization and prior dependence. The unit Gaussian prior here is a modeling choice.
 - [Cornish & Rubbo (2003)](https://arxiv.org/abs/gr-qc/0209011) · 空间激光干涉响应 / orbital modulation and finite-arm response.
 - [Singer & Price (2016)](https://arxiv.org/abs/1508.03634) · 自适应天区积分背景 / background on adaptive sky integration. GWLab uses its own equal-area cells.
-- [Talts et al. (2018)](https://arxiv.org/abs/1804.06788) · 先验预测模拟校准 / simulation-based calibration. This exercise uses randomized discrete sky ranks.
+- [Talts et al. (2018)](https://arxiv.org/abs/1804.06788) · 先验预测模拟校准 / simulation-based calibration. The v4.2 experiment used randomized discrete sky ranks. The v4.3 experiment evaluates the true continuous direction.
+- [Hesterberg (1995)](https://doi.org/10.1080/00401706.1995.10484303) · 混合重要性抽样 / mixture importance sampling. The isotropic proposal fraction used here is a numerical choice.
+- [Tommy Ettinger, Mulberry32](https://gist.github.com/tommyettinger/46a874533244883189143505d203312c) · 交互示例的可重复伪随机流 / repeatable pseudorandom stream for this illustration. The independent injection code uses NumPy default_rng.
