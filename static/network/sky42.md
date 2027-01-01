@@ -1,5 +1,8 @@
 # 连续天区与振幅后验 / Continuous sky and amplitude posterior
 
+> v4.5 默认采用[自适应长期预测](mission45.md)。本文的固定 15 条包络预测保留为对照。
+> [Adaptive forecasts](mission45.md) are the default in v4.5. The fixed 15-mode forecast remains available as a control.
+
 [四年顺行 EMRI / Four-year prograde EMRI](https://iphysresearch.github.io/gwlab/network/voyage41.html?source=emri&orbit=generic&day=1461&sky=continuous) · [验证双星 / Verification binary](https://iphysresearch.github.io/gwlab/network/voyage41.html?source=gb&day=1461&sky=continuous) · [Kerr 模型 / Kerr model](emri42.md)
 
 ## 在图上比较 / Read the display

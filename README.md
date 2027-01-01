@@ -124,6 +124,14 @@
 
 GWLab 是一个在浏览器中运行的引力波虚拟实验室。可以从太阳系进入太极星座，沿一条双向激光链路走进可移动光学组件（MOSA），也可以从 GW150914 的双站观测回看双黑洞并合。
 
+### v4.5 观测时间怎样改变我们对波源的判断？
+
+- [从谐波读到联合天区](https://iphysresearch.github.io/gwlab/network/voyage41.html?source=emri&orbit=inner&day=1461&years=4#mission45) · 改变视角、距离或质量，比较同一批 Teukolsky 谐波对应的 A/E、累计 SNR 与定位。
+- [两种质量与黑洞自旋](https://iphysresearch.github.io/gwlab/network/voyage41.html?source=emri&orbit=inner&years=4&infer45=1#intrinsic45) · 用三个历元的模拟观测约束八个参数，再检查注入覆盖率。
+- [台站噪声是否稳定？](https://iphysresearch.github.io/gwlab/events/coherent41.html?event=GW170814&rank=2&align=1#noise45) · 比较早晚背景及逐块剔除后的秩。局部排名不能直接换算成误警率。
+
+[长期积分](static/network/mission45.md) · [复振幅校验](static/network/teuk45.md) · [后验与覆盖率](static/network/intrinsic45.md) · [地面数据](static/events/coherent41.md)
+
 ### v4.4 哪些谐波会改变探测器读数？
 
 - [听见哪些谐波](https://iphysresearch.github.io/gwlab/network/voyage41.html?source=emri&orbit=retro&day=775.25&compare=1#spectrum44) · 比较太极、LISA 和天琴的 A/E 残差。在三条参考轨道上切换 Teukolsky 复振幅、近似包络与 15 线对照。长期 SNR 和天区预测仍用近似谱线功率。
@@ -247,6 +255,14 @@ GWLab 是一个在浏览器中运行的引力波虚拟实验室。可以从太�
 
 GWLab is a browser-based gravitational-wave laboratory. Follow a wavefront from a solar-system view into the Taiji constellation and its movable optical sub-assembly (MOSA), or compare the two detectors that observed GW150914.
 
+### v4.5 How much does a longer observation tell us?
+
+- [From harmonics to a sky map](https://iphysresearch.github.io/gwlab/network/voyage41.html?source=emri&orbit=inner&day=1461&years=4#mission45) · Vary viewing angle, distance and mass. Follow the same complex modes through A/E, cumulative SNR and localization.
+- [Two masses and a spin](https://iphysresearch.github.io/gwlab/network/voyage41.html?source=emri&orbit=inner&years=4&infer45=1#intrinsic45) · Infer eight parameters from three simulated epochs and check interval coverage.
+- [Does the detector noise drift?](https://iphysresearch.github.io/gwlab/events/coherent41.html?event=GW170814&rank=2&align=1#noise45) · Compare early and late backgrounds. Drop one block at a time to see how much it changes a local residual rank.
+
+[Forecast](static/network/mission45.md) · [Amplitude checks](static/network/teuk45.md) · [Coverage](static/network/intrinsic45.md) · [Ground data](static/events/coherent41.md)
+
 ### v4.4 Which harmonics change a detector readout?
 
 - [Compare instantaneous A/E](https://iphysresearch.github.io/gwlab/network/voyage41.html?source=emri&orbit=retro&day=775.25&compare=1#spectrum44) across Taiji, LISA and TianQin. Three reference inspirals offer complex Teukolsky strains and two envelope controls. Long-term SNR and sky maps retain the approximate line-power model.
@@ -362,11 +378,11 @@ Browse 43 experiments in five categories in the [workspace](https://iphysresearc
 
 在论文、课程或演示中使用本站时，请注明 GWLab、网址和实际访问日期。引用特定实验结果时，请同时记录实验链接、参数及使用的[版本](https://github.com/iphysresearch/gwlab/tags)或提交 SHA。
 
-> GWLab（2027）。《引力波探测虚拟实验室》v4.4 [在线软件]。https://iphysresearch.github.io/gwlab/ （访问日期 YYYY-MM-DD）。
+> GWLab（2027）。《引力波探测虚拟实验室》v4.5 [在线软件]。https://iphysresearch.github.io/gwlab/ （访问日期 YYYY-MM-DD）。
 
 When using GWLab in a paper, course or presentation, include the site URL and your access date. For a specific result, also record the experiment link, settings and [release tag](https://github.com/iphysresearch/gwlab/tags) or commit SHA.
 
-> GWLab (2027). *Gravitational-Wave Virtual Lab* v4.4 [Web application]. https://iphysresearch.github.io/gwlab/ (accessed YYYY-MM-DD).
+> GWLab (2027). *Gravitational-Wave Virtual Lab* v4.5 [Web application]. https://iphysresearch.github.io/gwlab/ (accessed YYYY-MM-DD).
 
 **BibTeX** · [CITATION.cff](CITATION.cff)
 

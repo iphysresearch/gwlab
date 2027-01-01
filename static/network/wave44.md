@@ -1,5 +1,8 @@
 # 瞬时 A/E 的谐波截断 / Harmonic truncation in instantaneous A/E
 
+> v4.5 默认采用[自适应长期预测](mission45.md)。本文的固定 15 条包络预测保留为对照。
+> [Adaptive forecasts](mission45.md) are the default in v4.5. The fixed 15-mode forecast remains available as a control.
+
 [在逆行轨道试验 / Try a retrograde orbit](https://iphysresearch.github.io/gwlab/network/voyage41.html?source=emri&orbit=retro&day=775.25&compare=1&cut=0.003#spectrum44) · [Teukolsky 振幅与校验 / Amplitudes and validation](teuk44.md) · [星座响应 / Detector response](FORECAST.md) · [轨道推断 / Orbit inference](intrinsic44.md)
 
 暂停并选择 3% 预览，观察漏掉哪些谐波。切到完整候选库，图中残差应归零。这个零只说明浏览器用了全部已存模式。换回精细档，比较三座星座，同一组谐波在各自的臂长和方向上会产生不同的残差。天琴停测时保留空白。

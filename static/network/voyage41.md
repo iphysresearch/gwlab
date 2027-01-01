@@ -1,5 +1,8 @@
 # 从波源到星座 / From source to constellation
 
+> v4.5 默认采用[自适应长期预测](mission45.md)。本文的固定 15 条包络预测保留为对照。
+> [Adaptive forecasts](mission45.md) are the default in v4.5. The fixed 15-mode forecast remains available as a control.
+
 ## v4.4 · 瞬时波形和长期预测 / Instantaneous waveforms and forecasts
 
 三条参考轨道默认使用 [Teukolsky 复振幅](teuk44.md)。自定义轨道使用自适应包络。[谐波选择和残差](wave44.md)只作用于瞬时波形。下文的 15 线模型仍用于长期 SNR 和天区预测，并可在振幅菜单中复现。[轨道与天区联合推断](intrinsic44.md)采用独立的短时模拟数据。

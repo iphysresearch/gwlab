@@ -17,7 +17,7 @@ const r={engine,passed:false,errors:[],layouts:[],tracks:[]}
   const shot=async key=>{if(out)await p.screenshot({path:out+'/'+key+'.png',fullPage:true})}
   p.on('pageerror',e=>r.errors.push(e.message))
   p.on('response',q=>{if(q.status()>=400&&q.url().startsWith(base))r.errors.push(q.url())})
-  const target=new URL('network/voyage41.html?source=emri&orbit=inner&day=775.25&compare=1&amp=teuk&cut=0.003#spectrum44',base).href
+  const target=new URL('network/voyage41.html?source=emri&forecast=classic&orbit=inner&day=775.25&compare=1&amp=teuk&cut=0.003#spectrum44',base).href
   const get=async()=>{
    await ready()
    const [f]=await Promise.all([p.waitForEvent('download'),loc('save').click()])
