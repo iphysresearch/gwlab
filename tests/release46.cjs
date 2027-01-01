@@ -10,11 +10,11 @@ const json = name => JSON.parse(read(name))
 const hash = data => createHash('sha256').update(data).digest('hex')
 const release = json('RELEASE.json'), rollback = json('ROLLBACK.json')
 const sources = json('sources/SOURCES.json')
-assert.equal(release.version, 'v4.5')
+assert.equal(release.version, 'v4.6')
 assert.equal(release.revision, 'gwlab-' + release.version)
 assert.equal(sources.release, release.version)
 assert.equal(rollback.current.version, release.version)
-assert.equal(rollback.previous.commit, '7465a2ad42617aa3fe6593c901a72aacc3b6b73b')
+assert.equal(rollback.previous.commit, '98c43c45fac1984970f3a5d2a0a0dcba01780f87')
 assert.equal(rollback.current.manifest_sha256, release.manifest.sha256)
 assert.equal(hash(read(release.manifest.path)), release.manifest.sha256)
 const files = new Map()
@@ -44,7 +44,7 @@ for (const key of ['events/hierarchy-model.mjs','events/hierarchy37.json','netwo
   const src = sources.sources.find(s=>s.path===key)
   assert(src && files.has(src.method) && src.sha256===files.get(key),key)
 }
-for(const file of ['network/teuk45-data.mjs','network/intrinsic45-model.mjs','network/mission45.mjs','events/noise45.json','network/teuk44-data.mjs','network/intrinsic44-model.mjs','network/wave44.mjs','events/background44.json','network/flux43.mjs','network/emri42-model.mjs','network/evolution41-model.mjs','network/sky41-model.mjs','events/coherent41-model.mjs','network/mission40-model.mjs','network/orbit40.mjs','events/stations40-model.mjs','network/fit39-model.mjs','network/fit39-response.mjs','network/validation39.json','network/validation39-model.mjs','network/joint39-model.mjs','events/evolution39.json','events/evolution39-model.mjs','network/fit38-model.mjs','network/raw38-model.mjs','network/raw38-orbit.mjs','network/calibration38-model.mjs','network/refresh38-model.mjs','network/calibration38.json','events/evolution38-model.mjs','events/evolution38.json']){
+for(const file of ['network/teuk46-data.mjs','network/teuk46-clock.mjs','network/coherent46-model.mjs','events/far46.json','network/teuk45-data.mjs','network/intrinsic45-model.mjs','network/mission45.mjs','events/noise45.json','network/teuk44-data.mjs','network/intrinsic44-model.mjs','network/wave44.mjs','events/background44.json','network/flux43.mjs','network/emri42-model.mjs','network/evolution41-model.mjs','network/sky41-model.mjs','events/coherent41-model.mjs','network/mission40-model.mjs','network/orbit40.mjs','events/stations40-model.mjs','network/fit39-model.mjs','network/fit39-response.mjs','network/validation39.json','network/validation39-model.mjs','network/joint39-model.mjs','events/evolution39.json','events/evolution39-model.mjs','network/fit38-model.mjs','network/raw38-model.mjs','network/raw38-orbit.mjs','network/calibration38-model.mjs','network/refresh38-model.mjs','network/calibration38.json','events/evolution38-model.mjs','events/evolution38.json']){
  const entry=sources.sources.find(s=>s.path===file)
  assert(entry&&files.has(entry.method)&&entry.sha256===files.get(file),file)
 }
@@ -61,6 +61,12 @@ assert(read('components/visitors.html').includes('mapmyvisitors.com/map.js'))
 assert(read('legacy/gwlab-v1.7.html').includes('if(self===top)location.replace'))
 const pkg=json('DISTRIBUTION.json')
 assert.equal(pkg.sourceMaps,false)
+const core=json('legacy/chunks.json').workspace
+assert(pkg.workspace.outputBytes<pkg.workspace.sourceBytes)
+assert.equal(core.sha256,pkg.workspace.sha256)
+assert.equal(core.bytes,pkg.workspace.outputBytes)
+assert.equal(files.get('legacy/chunks/workspace-'+core.sha256.slice(0,16)+'.mjs'),core.sha256)
+assert(!read('legacy/chunks/workspace-'+core.sha256.slice(0,16)+'.mjs').includes('sourceMappingURL='))
 assert(pkg.outputBytes<pkg.inputBytes)
 assert.equal(rollback.previous.path,'https://github.com/iphysresearch/gwlab/tree/'+rollback.previous.commit)
 for(const module of pkg.modules){

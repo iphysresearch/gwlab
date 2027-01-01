@@ -124,6 +124,14 @@
 
 GWLab 是一个在浏览器中运行的引力波虚拟实验室。可以从太阳系进入太极星座，沿一条双向激光链路走进可移动光学组件（MOSA），也可以从 GW150914 的双站观测回看双黑洞并合。
 
+### v4.6 相隔数年的信号能否共用一个初相位？
+
+1. [跨历元 EMRI 推断](https://iphysresearch.github.io/gwlab/network/voyage41.html?source=emri&orbit=inner&years=4&coherent=1#coherent46)　切换四个短窗，对比太极、LISA 和天琴的 A/E 波形。显示注入值，检查中心质量、质量比、自旋、初相位和距离是否落入可信区间。[注入恢复与覆盖率](static/network/coherent46.md)限定在一个局部相位解和模拟白噪声下。
+2. [连续视角与自旋](https://iphysresearch.github.io/gwlab/network/voyage41.html?source=emri&orbit=inner&day=1461&years=4&theta=68.5&da=0.006#mission45)　改变视角或自旋偏移，对照波形、累计信噪比与天区。[离网核验](static/network/teuk46.md)分别报告插值和谐波截断误差。轨道通量仍用参考轨道的数值。
+3. [GW170814 局部误警率](https://iphysresearch.github.io/gwlab/events/coherent41.html?event=GW170814&rank=2&align=1#far46)　将阈值移到 0.26，比较前后半段的噪声背景。切回事件峰值，查看[零计数能支持的结论](static/events/coherent41.md#far46)。此练习无法给出目录级显著性。
+
+在[太阳系](https://iphysresearch.github.io/gwlab/workspace.html#solar)和[台站](https://iphysresearch.github.io/gwlab/workspace.html#ground)内，滚轮或双指捏合改变镜头倍率。点击中间倍率复位。跨尺度漫游时，按住 Shift 滚动或拖动路线进度条即可换景。
+
 ### v4.5 观测时间怎样改变我们对波源的判断？
 
 - [从谐波读到联合天区](https://iphysresearch.github.io/gwlab/network/voyage41.html?source=emri&orbit=inner&day=1461&years=4#mission45) · 改变视角、距离或质量，比较同一批 Teukolsky 谐波对应的 A/E、累计 SNR 与定位。
@@ -255,6 +263,14 @@ GWLab 是一个在浏览器中运行的引力波虚拟实验室。可以从太�
 
 GWLab is a browser-based gravitational-wave laboratory. Follow a wavefront from a solar-system view into the Taiji constellation and its movable optical sub-assembly (MOSA), or compare the two detectors that observed GW150914.
 
+### v4.6 Can one phase origin explain observations years apart?
+
+1. [Fit four EMRI windows](https://iphysresearch.github.io/gwlab/network/voyage41.html?source=emri&orbit=inner&years=4&coherent=1#coherent46) across the Taiji, LISA and TianQin A/E channels. Reveal the injected mass, mass ratio, spin, phase and distance. The [coverage experiment](static/network/coherent46.md) conditions on a local phase solution and simulated white noise.
+2. [Vary the viewing angle and spin](https://iphysresearch.github.io/gwlab/network/voyage41.html?source=emri&orbit=inner&day=1461&years=4&theta=68.5&da=0.006#mission45). Follow the waveform, cumulative SNR and sky map. The [off-grid tests](static/network/teuk46.md) separate interpolation from finite-mode errors. The fluxes follow the reference inspiral.
+3. [Estimate a local false-alarm rate for GW170814](https://iphysresearch.github.io/gwlab/events/coherent41.html?event=GW170814&rank=2&align=1#far46). Compare early and late backgrounds at a threshold of 0.26, then restore the event peak. Read [what zero counts mean](static/events/coherent41.md#far46) before interpreting this local statistic.
+
+Scroll or pinch to zoom in the [Solar System](https://iphysresearch.github.io/gwlab/workspace.html#solar) and at the [observatory](https://iphysresearch.github.io/gwlab/workspace.html#ground). Select the magnification to reset it. In a tour, use Shift + scroll or drag the timeline to travel between scales.
+
 ### v4.5 How much does a longer observation tell us?
 
 - [From harmonics to a sky map](https://iphysresearch.github.io/gwlab/network/voyage41.html?source=emri&orbit=inner&day=1461&years=4#mission45) · Vary viewing angle, distance and mass. Follow the same complex modes through A/E, cumulative SNR and localization.
@@ -378,11 +394,11 @@ Browse 43 experiments in five categories in the [workspace](https://iphysresearc
 
 在论文、课程或演示中使用本站时，请注明 GWLab、网址和实际访问日期。引用特定实验结果时，请同时记录实验链接、参数及使用的[版本](https://github.com/iphysresearch/gwlab/tags)或提交 SHA。
 
-> GWLab（2027）。《引力波探测虚拟实验室》v4.5 [在线软件]。https://iphysresearch.github.io/gwlab/ （访问日期 YYYY-MM-DD）。
+> GWLab（2027）。《引力波探测虚拟实验室》v4.6 [在线软件]。https://iphysresearch.github.io/gwlab/ （访问日期 YYYY-MM-DD）。
 
 When using GWLab in a paper, course or presentation, include the site URL and your access date. For a specific result, also record the experiment link, settings and [release tag](https://github.com/iphysresearch/gwlab/tags) or commit SHA.
 
-> GWLab (2027). *Gravitational-Wave Virtual Lab* v4.5 [Web application]. https://iphysresearch.github.io/gwlab/ (accessed YYYY-MM-DD).
+> GWLab (2027). *Gravitational-Wave Virtual Lab* v4.6 [Web application]. https://iphysresearch.github.io/gwlab/ (accessed YYYY-MM-DD).
 
 **BibTeX** · [CITATION.cff](CITATION.cff)
 

@@ -1,6 +1,6 @@
 # 多台站相干重建 / Coherent network reconstruction
 
-[打开 GW170814 / Start with GW170814](https://iphysresearch.github.io/gwlab/events/coherent41.html?event=GW170814) · [噪声背景 / Noise controls](https://iphysresearch.github.io/gwlab/events/coherent41.html?event=GW170814&rank=2&align=1#background44) · [台站漂移 / Station drift](https://iphysresearch.github.io/gwlab/events/coherent41.html?event=GW170814&rank=2&align=1#noise45) · [到时对比 / Delay comparison](stations40.md) · [应变与数据来源 / Public strain](GWTC3.md)
+[打开 GW170814 / Start with GW170814](https://iphysresearch.github.io/gwlab/events/coherent41.html?event=GW170814) · [噪声背景 / Noise controls](https://iphysresearch.github.io/gwlab/events/coherent41.html?event=GW170814&rank=2&align=1#background44) · [台站漂移 / Station drift](https://iphysresearch.github.io/gwlab/events/coherent41.html?event=GW170814&rank=2&align=1#noise45) · [局部误警率 / Local FAR](#far46) · [到时对比 / Delay comparison](stations40.md) · [应变与数据来源 / Public strain](GWTC3.md)
 
 ## 读图 / Reading the display
 
@@ -196,6 +196,70 @@ For GW170814 with the shared PSD, 512 samples, two polarizations and pre-window 
 The synthetic null above uses an imposed 40% power change at the event and its 22 nearest controls. The nearby subset is exchangeable by construction in that example. The reduction in sample size also coarsens the attainable ranks. Real data need separate checks for glitches, drift and signal leakage. No drift correction is assumed.
 
 The private build uses **python3 tests/noise45-build.py FIXTURES static/events/noise45.json**, with the same off-source fixtures as the previous section. **node tests/noise45-model.cjs static** and **python3 tests/noise45-audit.py FIXTURES --site static** check the 25 events. A direct complex DFT on the same whitened inputs agrees on 33,984 station powers within $5\times10^{-9}$ relative error after rounding. Independent slope and rank checks cover 944 station profiles and 23,936 rank comparisons. The checks share input preprocessing.
+
+## far46
+
+### 双站时移背景与局部误警率 / Time slides and local false-alarm rate
+
+[GW170814 事件峰值 / Event peak](https://iphysresearch.github.io/gwlab/events/coherent41.html?event=GW170814&rank=2&align=1#far46) · [把阈值降到 0.26 / Try a 0.26 threshold](https://iphysresearch.github.io/gwlab/events/coherent41.html?event=GW170814&rank=2&align=1&cut=0.26#far46) · [公开配对表 / Slide table](https://iphysresearch.github.io/gwlab/events/far46.json)
+
+**这个搜索回答什么问题？** 对指定站对，取 250 ms 的两段白化应变，允许信号按光速在两站之间传播。在没有同时到达的信号时，互相关峰多常达到指定阈值？图表估计的是此项搜索按有效分析窗时长计算的局部误警率。它与上方残差排名使用不同的统计量，不能据此换算目录检出显著性。
+
+**What is tested?** How often does a pair of whitened strain segments reach a given correlation by accident, allowing for light travel between the sites? The statistic is a prespecified pairwise correlation search. It is independent of the sky projection settings above. The time-slide rate describes chance triggers per second of analyzed gates. It cannot assign a detection significance to a catalog event.
+
+#### 窗口与时延 / Gates and lag search
+
+取上文同一批 [GWOSC、GWpy 与 BayesWave 公开记录](GWTC3.md)，共 25 个事件、59 路应变、43 个事件站对。每路为 32 秒、4096 Hz。应用 35–350 Hz 平滑带通和上文两套白化谱估计。事件窗固定在目录时刻附近的参考样点，不跟随手工移动的时频窗、偏振、天区和秩。只联动事件与 PSD 方案。目录时间的舍入、数据缺口、去毛刺处理和各站的数据质量限制仍然适用。
+
+Use the 32 s strain records and the same two PSD plans as the earlier sections. Both use the tapered 35–350 Hz band at $f_s=4096$ Hz. The reference sample follows the catalog anchor even if a user changes the sky, polarization, analysis band, rank or cursor above. Let $A_i$ be the 1024 samples with offsets $[-512,512)$ at the first station. At the second station take a full 1024 samples around $j+\ell$ for every integer trial delay. Each lag uses its own sample mean and norm. With the [LAL detector vertices](https://pypi.org/project/lalsuite/7.26.4/) and $c=299792458$ m/s, define
+
+$$
+R=\left\lceil f_s \|\mathbf x_A-\mathbf x_B\|/c\right\rceil,\qquad
+s_{ij}=\max_{|\ell|\le R}
+\left|\frac{(A_i-\bar A_i)\cdot(B_{j+\ell}-\bar B_{j+\ell})}
+{\|A_i-\bar A_i\|\ \|B_{j+\ell}-\bar B_{j+\ell}\|}\right|.
+$$
+
+H1–L1、H1–V1 和 L1–V1 对应的时延上限分别为 42、112 和 109 个采样点。向上取整最多放宽一个采样间隔。正时延表示第二站较晚。事件窗和每次背景配对都在相同的时延集合上取绝对值最大点，每窗至多计一次，不把各个时延当成独立试验。强噪声、弱信号或极化投影不同都可能改变峰的位置。这里测得的时差只描述互相关峰。
+
+Rounding up adds less than one sample. Positive lag means the second station is later. We keep the signed event correlation at the absolute maximum and its lag, choosing the first lag in a tie. All controls repeat the same lag scan. This accounts for the lag trials in this trigger. Noise and response differences can shift the peak, which is not a fitted source direction.
+
+#### 分段和非平稳性 / Stratification and changing noise
+
+控制窗心距离事件大于 2 秒，彼此至少相隔 0.5 秒。共用 PSD 时有 44 窗参与比较，部分噪声数据也参与 PSD 训练。分段估计用互不重叠的 PSD 训练段和 28 个对照窗，整段傅里叶白化依然可能引入相关性。早晚两半按窗心排序，部分记录的对照窗可能全在事件同一侧。默认分别在两半内部配对，保留早晚噪声状态差异。切换到不分段配对时，加入跨段配对，观察混用不同时段的影响。分段只能减少一部分混用，段内仍可能存在非平稳性。图中同时标出前后两半的计数。
+
+All control centers lie more than 2 s from the event and at least 0.5 s apart. The shared plan includes controls in PSD estimation. The split plan excludes those gates from PSD training, but the full-record whitening filter can still couple samples. Sort the $n$ control times, split them into two equal halves, and form all ordered pairs of distinct indices within each half. This yields $M=2(n/2)(n/2-1)$ slides. The pooled comparison forms all $n(n-1)$ slides. Early and late refer to time order. Both halves can lie on one side of the catalog epoch. Each off-diagonal pairing moves one detector clock by far more than the propagation delay. No event window participates. No window is removed based on its score.
+
+$$
+K(u)=\sum_{(i,j)\in S}\mathbf{1}[s_{ij}\ge u],\quad
+T_{\rm slides}=M\,\Delta,\quad
+\widehat R_{\rm gate}(u)=K(u)/T_{\rm slides},\qquad \Delta=0.25\ \mathrm{s}.
+$$
+
+这里的分母是重复配对后的有效分析窗时长，空隙、扫描时延的边缘样点都不计入。每个有序配对只算一次。原始有效时长为所用的不同窗数乘以 0.25 秒。重复使用同一批数据不增加独立观测时长，不能套用独立泊松计数误差。若 $K=0$，图中显示“未分辨”，CSV 中误警率留空。单计数刻度 $1/T_{\rm slides}$ 不是置信上限。
+
+The denominator excludes gaps and the padding needed for lag trials. Reused exposure is distinct from the unique gated time. The step curves end at their last positive counts. The browser leaves a zero-count rate unresolved and reports the one-count scale separately. [Was et al.](https://arxiv.org/abs/0906.2120) discuss why the uncertainty from repeated time slides saturates. [Dynamic normalization in nonstationary noise](https://arxiv.org/abs/2002.09407) motivates checking the detector state. This exercise uses local Pearson normalization and time stratification only. It does not reproduce the PyCBC ranking statistic.
+
+#### 同步窗的条件上限 / Conditional bound from simultaneous gates
+
+只对未移位的同步对照窗 $i=j$ 计算上限。同一批数据的同步窗与时移估计有关联，不能合并增加样本量。对预先给定的站对、阈值和 PSD 方案，假定各半段内不同窗的越阈指示量独立同分布。允许早晚两段概率不同。取一段时用单侧 95% 精确二项上限。取两段时分别用单侧 97.5% 上限，再等权平均。由并集界，平均同步窗越阈概率的条件覆盖率至少为 95%。这个上限针对同步窗的背景，不是时移曲线的误差条。
+
+For a fixed pair, threshold and PSD plan, suppose the unshifted indicators are independent and identically distributed **within** each selected half. A half with $k$ hits in $m$ gates has one-sided [Clopper–Pearson](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/binom.test.html) upper probability $U=1$ for $k=m$. Otherwise solve
+
+$$
+\sum_{j=0}^{k}{m\choose j} U^j (1-U)^{m-j}=\frac{0.05}{B},
+\qquad R_{95}=\frac{\sum_{b=1}^{B} U_b}{B\Delta}.
+$$
+
+Here $B$ is one or two halves. The union bound controls the joint error even across the two halves. Their probabilities may differ. The synchronized control rate is a separate diagnostic. Time slides destroy a shared disturbance between observatories. Simultaneous gates retain it. Do not interpret this upper bound as uncertainty on the slide curve. No claim of independent gates is made for actual strain. Spectral leakage, remaining signal power, transients or changing PSD can invalidate the model. There is no trials correction for post-hoc choices across events, detector pairs, PSD plans or thresholds, and no extrapolation to a full observing run.
+
+#### 复算 / Reproduction
+
+以 GW170814 的 H1–L1 为例，共用 PSD 时，事件窗绝对峰值为 0.41011517。前后段内共 924 对，等效 231 秒，只有 11 秒不重复的分析窗。没有一对达到事件峰值，单计数刻度约为每秒 0.00433 次。同步窗也没有越阈，条件上限约为每秒 0.617 次。把阈值降到 0.26，前段有 7 对、后段有 21 对达到阈值，合计约每秒 0.121 次。直接混合各段约为每秒 0.148 次。两种估计共用数据，差异不能直接当作非平稳性的显著性。
+
+The public table stores signed event peaks and absolute off-source scores as integers in units of $10^{-8}$. The control matrix is row-major, A first and B second, with times from [the control table](https://iphysresearch.github.io/gwlab/events/background44.json). The CSV gives those center offsets relative to the reference sample, membership flags for selected slides and simultaneous gates, the inclusive threshold test, and aggregate counts and exposures. The $n^2$ rows include excluded pairs for inspection. Count only flagged rows.
+
+The private checkout uses **python3 tests/far46-build.py FIXTURES** after the control build above. **python3 tests/far46-audit.py RAW1 RAW2** reopens the pinned raw files with the same conditioning and replaces the FFT search with direct time-domain correlations. It checks 113,864 off-diagonal pairs, 3,096 diagonal pairs and 86 signed event peaks across both PSD plans. The maximum absolute error is below $5\times10^{-9}$ after rounding. **node tests/far46-model.cjs static** repeats the count checks and numerical inversion. The two implementations enumerate independent binomial counts at all 5,202 combinations of two sample sizes and two probabilities on a 51-point grid. The minimum coverage there is 97.56%. This checks the conditional calculation on that grid, not the independence or stationarity of measured detector noise.
 
 ## 导出和核验 / Export and checks
 
