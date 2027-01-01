@@ -749,7 +749,8 @@
       "url": "https://arxiv.org/abs/2102.02713",
       "sha256": "7f4e4dabb61c8f7388d536dc2aff892e809ecaf9eb818199cdbeb23ef91b0511",
       "references": [
-        "https://arxiv.org/abs/2008.06071"
+        "https://arxiv.org/abs/2008.06071",
+        "https://arxiv.org/abs/2212.05967"
       ],
       "method": "network/mission45.md"
     },

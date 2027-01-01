@@ -5,7 +5,7 @@
   "entrypoint": "index.html",
   "manifest": {
     "path": "MANIFEST.sha256",
-    "sha256": "364068c2ec5b1e5629402bc3dc53239466bf441f75b5fc09638633add2f9e546"
+    "sha256": "96bba4d3c09fdae3d4f30fd682b00042b591e81f69837dcdac8d1cf500df66fb"
   },
   "revision": "gwlab-v4.5",
   "api_modes": [
@@ -14,7 +14,7 @@
   "files": [
     {
       "path": "DISTRIBUTION.json",
-      "sha256": "4fa1f23062f96e99b995f3b54b4f64666475ab88f366ffc47a24279ae5df85ef",
+      "sha256": "3d257dabfd23726d425222a9603f02d786cee1347e272fbedf76560822536ec3",
       "bytes": 3543
     },
     {
@@ -2334,13 +2334,13 @@
     },
     {
       "path": "network/intrinsic45.md",
-      "sha256": "bd272dcf1791565a45a26bad61efee2efa29295a8f27b0bec5f03dc78991bd2e",
-      "bytes": 8394
+      "sha256": "9d679dfba7f2ed63b52c4b9e577e504fbb93a6a32eb8259474da9e0f2a3daad1",
+      "bytes": 8887
     },
     {
       "path": "network/intrinsic45.mjs",
-      "sha256": "b4d58412cdd5eb267de15e95dd607db504f5eaae255f81bd8f8a6e3e65e21e43",
-      "bytes": 11730
+      "sha256": "dce089b115e7e24eded5ffab0bb03c3d8381495527170bbdbaa5dbba4db2077c",
+      "bytes": 11929
     },
     {
       "path": "network/joint-model.mjs",
@@ -2444,8 +2444,8 @@
     },
     {
       "path": "network/mission45.md",
-      "sha256": "40059789c8df1dd935431f79ed71744161bfeef4e99983d0168ef6e72757b7fb",
-      "bytes": 5298
+      "sha256": "9e0ffd1c9ad2936e31a63a0b627a17a97d93b33203ff4b8a3a206a554a277bc5",
+      "bytes": 5409
     },
     {
       "path": "network/mission45.mjs",
@@ -2829,8 +2829,8 @@
     },
     {
       "path": "sources/SOURCES.json",
-      "sha256": "b887d0cc87da6a1df4f9dee710587e9ff328b5f7a84e2d7ab818ac9b20b2caa2",
-      "bytes": 61162
+      "sha256": "40adfc1d76dc3e7843c52fb2c5563dd61f3ff87e4a95ff595c718d7b1e05f546",
+      "bytes": 61206
     },
     {
       "path": "sources/controlled_inference_contract18.json",
@@ -2930,5 +2930,5 @@
   "sources": [
     "sources/SOURCES.json"
   ],
-  "total_bytes": 154946097
+  "total_bytes": 154946944
 }

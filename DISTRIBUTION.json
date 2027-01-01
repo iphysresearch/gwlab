@@ -109,7 +109,7 @@
     "network/voyage41.mjs",
     "network/wave44.mjs"
   ],
-  "inputBytes": 3007432,
-  "outputBytes": 2856125,
+  "inputBytes": 3007631,
+  "outputBytes": 2856324,
   "notes": "Local computation. Browser assets are downloadable. Private build tools and study recipes are excluded."
 }
