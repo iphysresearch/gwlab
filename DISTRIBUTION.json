@@ -1,5 +1,5 @@
 {
-  "version": "v4.3",
+  "version": "v4.4",
   "visibility": "public",
   "build": "static",
   "compiler": "esbuild 0.28.2",
@@ -10,6 +10,7 @@
     "components/footer38.mjs",
     "components/sitebar.css",
     "components/sitebar.js",
+    "events/background44.mjs",
     "events/coherent41-model.mjs",
     "events/coherent41.css",
     "events/coherent41.mjs",
@@ -59,6 +60,10 @@
     "network/inference-worker.mjs",
     "network/inference.css",
     "network/inference.mjs",
+    "network/intrinsic44-model.mjs",
+    "network/intrinsic44-worker.mjs",
+    "network/intrinsic44.css",
+    "network/intrinsic44.mjs",
     "network/joint39-model.mjs",
     "network/joint39-worker.js",
     "network/joint39.css",
@@ -79,6 +84,9 @@
     "network/refresh38-model.mjs",
     "network/sky41-model.mjs",
     "network/sky41.mjs",
+    "network/spectrum44.mjs",
+    "network/teuk44-data.mjs",
+    "network/teuk44.mjs",
     "network/transband-model.mjs",
     "network/transband-plots.mjs",
     "network/transband-worker.mjs",
@@ -90,9 +98,10 @@
     "network/voyage41-view.mjs",
     "network/voyage41-worker.mjs",
     "network/voyage41.css",
-    "network/voyage41.mjs"
+    "network/voyage41.mjs",
+    "network/wave44.mjs"
   ],
-  "inputBytes": 698288,
-  "outputBytes": 571210,
+  "inputBytes": 1148133,
+  "outputBytes": 1009106,
   "notes": "Local computation. Browser assets are downloadable. Private build tools and study recipes are excluded."
 }

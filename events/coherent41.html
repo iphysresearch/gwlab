@@ -9,7 +9,7 @@
 <script src="../locale/runtime.js"></script><script src="../locale/public-en.js"></script><link rel="stylesheet" href="../locale/ui.css"><link rel="stylesheet" href="../components/sitebar.css"><link rel="stylesheet" href="../components/lab30.css"><script defer src="../components/catalog30.js"></script><script defer src="../components/sitebar.js"></script><link rel="stylesheet" href="../components/studio31.css"><link rel="stylesheet" href="../components/footer38.css"><script type="module" src="../components/footer38.mjs"></script></head>
 <body><div id="sitebar" data-page="events" data-base="../" translate="no">
  <div class="sb-inner">
-  <a href="../" class="sb-brand" aria-label="GWLab"><img src="../gw.svg" width="33" height="33" alt="">GWLab<span class="version38">v4.3</span></a>
+  <a href="../" class="sb-brand" aria-label="GWLab"><img src="../gw.svg" width="33" height="33" alt="">GWLab<span class="version38">v4.4</span></a>
   <button type="button" class="sb-mobile" aria-controls="sb-links" aria-expanded="false">
    <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16"/></svg>
    <span data-en="Menu">导航</span>
@@ -41,6 +41,8 @@
     </div>
     <div role="group" aria-labelledby="sb-mission">
      <strong id="sb-mission" data-en="Space missions">空间联合观测</strong>
+     <a href="../network/voyage41.html?source=emri&amp;orbit=inner&amp;day=775.25&amp;amp=teuk#spectrum44" data-route29="harmonics44" data-en="Teukolsky waveforms">Teukolsky 波形</a>
+     <a href="../network/voyage41.html?source=emri&amp;orbit=inner&amp;intrinsic=1#intrinsic44" data-route29="intrinsic44" data-en="Infer the orbit">轨道参数推断</a>
      <a href="../network/voyage41.html?source=emri&amp;orbit=inner&amp;day=1461&amp;sky=continuous" data-route29="phase43" data-en="Kerr phase evolution">Kerr 相位演化</a>
      <a href="../network/voyage41.html?source=gb&amp;sky=continuous&amp;day=1461" data-route29="sky43" data-en="Continuous sky posterior">连续天区后验</a>
      <a href="../network/" data-route29="overview43" data-en="Sensitivity &amp; SNR">灵敏度与信噪比</a>
@@ -48,6 +50,7 @@
     </div>
     <div role="group" aria-labelledby="sb-data">
      <strong id="sb-data" data-en="Ground events">地面事件分析</strong>
+     <a href="../events/coherent41.html?event=GW170814&amp;rank=2&amp;align=1#background44" data-route29="residual44" data-en="Off-source background">窗外背景与显著性</a>
      <a href="../events/coherent41.html?event=GW170814&amp;rank=2&amp;align=1" data-route29="null43" data-en="GW170814 null stream">GW170814 零流</a>
      <a href="../events/" data-route29="delays43" data-en="Strain &amp; delays">实测波形与时差</a>
      <a href="../workspace.html#gw150914" data-route29="gw150914" data-en="GW150914 strain">GW150914 实测</a>
@@ -141,6 +144,7 @@
    </section>
    <section>
     <div class="row"><h2 data-en="Residual check">残差检验</h2><output id="reference"></output>
+     <a href="#background44" class="jump44" data-en="Noise background ↓">噪声背景 ↓</a>
      <button id="nullCSV" data-en="Null CSV ↓" hidden disabled>零流 CSV ↓</button></div>
     <div class="metrics">
      <div><span data-en="Coherent">相干功率</span><b id="power"></b></div>
@@ -183,6 +187,55 @@
     </div>
    </div>
   </section>
+  <section id="background44" data-state="loading" aria-labelledby="title44">
+   <div class="row">
+    <h2 id="title44" data-en="How unusual is the residual?">残差在噪声背景中有多罕见？</h2>
+    <div class="controls44">
+     <label><span data-en="Noise PSD">噪声 PSD</span>
+      <select id="psd44">
+       <option value="shared" data-en="Shared · 44 controls">沿用上图 · 44 窗</option>
+       <option value="split" data-en="Held out · 28 controls">分段估计 · 28 窗</option>
+      </select>
+     </label>
+     <label><span data-en="Band">频段</span>
+      <select id="band44"><option>Hz</option></select>
+     </label>
+     <button id="csv44" data-en="Controls CSV ↓" disabled>背景 CSV ↓</button>
+    </div>
+   </div>
+   <p id="status44" class="caption" aria-live="polite"></p>
+   <button id="apply44" hidden></button>
+   <div id="result44" hidden>
+    <div class="grid44">
+     <div>
+      <div class="legend44">
+       <span class="event44" id="mark44"></span>
+       <span class="median44" id="median44"></span>
+       <span class="range44" data-en="5th–95th percentile">背景 5%–95% 分位</span>
+      </div>
+      <svg id="plot44" tabindex="0" role="img" aria-describedby="probe44"></svg>
+      <output id="probe44" aria-live="polite"></output>
+     </div>
+     <div id="stats44">
+      <div class="stat44">
+       <span data-en="Controls at or above the event">达到或超过事件的对照</span>
+       <b id="hits44"></b>
+      </div>
+      <div class="stat44">
+       <span data-en="Upper-tail rank">单频段右尾秩</span>
+       <b id="tail44"></b>
+      </div>
+      <div class="stat44">
+       <span data-en="After four-band correction">四频段校正后</span>
+       <b id="corrected44"></b>
+      </div>
+      <p class="caption" id="resolution44"></p>
+      <p class="caption" id="noise44"></p>
+     </div>
+    </div>
+    <p class="caption" data-en="Each window repeats the sky search. The correction covers the full band and its three sub-bands only. Event choice, window length and fit options remain uncorrected. A fitted signal, noise drift and filtering can break exchangeability. These ranks cannot establish a detection or a false-alarm rate.">每个时间窗都重新搜索来向。校正仅覆盖全频段与三个子频段，未覆盖挑选事件、窗长或拟合选项。信号拟合、噪声漂移与滤波可能使事件窗和背景窗的统计分布不同。秩统计不能证明检出或给出误警率。</p>
+   </div>
+  </section>
   <div class="notes">
    <div><h3 data-en="Strain and calibration">数据与标定</h3><p class="caption" id="originNote"></p><div id="sources"></div></div>
    <div><h3 data-en="Polarization assumption">偏振假设</h3><p class="caption" id="pol"></p></div>
@@ -197,6 +250,8 @@
   <a href="https://arxiv.org/abs/gr-qc/0702096" data-en="Response rank">响应秩</a>
   <a href="https://arxiv.org/abs/1908.11170" data-en="Detector noise">探测器噪声</a>
   <a href="https://pypi.org/project/lalsuite/7.26.4/" data-en="LALSuite geometry">LALSuite 台站几何</a>
+  <a href="https://doi.org/10.2202/1544-6115.1585" data-en="Rank tests">秩检验</a>
+  <a href="https://genomics.princeton.edu/storeylab/papers/Ge_etal_Test_2003.pdf" data-en="Multiple testing">多重检验</a>
   <a href="https://github.com/iphysresearch/gwlab/blob/main/static/events/coherent41.md" data-en="Methods and checks ↗">方法与核验 ↗</a>
  </footer>
 </main>

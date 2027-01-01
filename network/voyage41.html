@@ -8,10 +8,11 @@
 <link rel="icon" href="../gw.svg">
 <link rel="stylesheet" href="./orbit40.css">
 <link rel="stylesheet" href="./voyage41.css">
+<link rel="stylesheet" href="./intrinsic44.css">
 <script src="../locale/runtime.js"></script><script src="../locale/public-en.js"></script><link rel="stylesheet" href="../locale/ui.css"><link rel="stylesheet" href="../components/sitebar.css"><link rel="stylesheet" href="../components/lab30.css"><script defer src="../components/catalog30.js"></script><script defer src="../components/sitebar.js"></script><link rel="stylesheet" href="../components/studio31.css"><link rel="stylesheet" href="../components/footer38.css"><script type="module" src="../components/footer38.mjs"></script></head>
 <body><div id="sitebar" data-page="network" data-base="../" translate="no">
  <div class="sb-inner">
-  <a href="../" class="sb-brand" aria-label="GWLab"><img src="../gw.svg" width="33" height="33" alt="">GWLab<span class="version38">v4.3</span></a>
+  <a href="../" class="sb-brand" aria-label="GWLab"><img src="../gw.svg" width="33" height="33" alt="">GWLab<span class="version38">v4.4</span></a>
   <button type="button" class="sb-mobile" aria-controls="sb-links" aria-expanded="false">
    <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16"/></svg>
    <span data-en="Menu">导航</span>
@@ -43,6 +44,8 @@
     </div>
     <div role="group" aria-labelledby="sb-mission">
      <strong id="sb-mission" data-en="Space missions">空间联合观测</strong>
+     <a href="../network/voyage41.html?source=emri&amp;orbit=inner&amp;day=775.25&amp;amp=teuk#spectrum44" data-route29="harmonics44" data-en="Teukolsky waveforms">Teukolsky 波形</a>
+     <a href="../network/voyage41.html?source=emri&amp;orbit=inner&amp;intrinsic=1#intrinsic44" data-route29="intrinsic44" data-en="Infer the orbit">轨道参数推断</a>
      <a href="../network/voyage41.html?source=emri&amp;orbit=inner&amp;day=1461&amp;sky=continuous" data-route29="phase43" data-en="Kerr phase evolution">Kerr 相位演化</a>
      <a href="../network/voyage41.html?source=gb&amp;sky=continuous&amp;day=1461" data-route29="sky43" data-en="Continuous sky posterior">连续天区后验</a>
      <a href="../network/" data-route29="overview43" data-en="Sensitivity &amp; SNR">灵敏度与信噪比</a>
@@ -50,6 +53,7 @@
     </div>
     <div role="group" aria-labelledby="sb-data">
      <strong id="sb-data" data-en="Ground events">地面事件分析</strong>
+     <a href="../events/coherent41.html?event=GW170814&amp;rank=2&amp;align=1#background44" data-route29="residual44" data-en="Off-source background">窗外背景与显著性</a>
      <a href="../events/coherent41.html?event=GW170814&amp;rank=2&amp;align=1" data-route29="null43" data-en="GW170814 null stream">GW170814 零流</a>
      <a href="../events/" data-route29="delays43" data-en="Strain &amp; delays">实测波形与时差</a>
      <a href="../workspace.html#gw150914" data-route29="gw150914" data-en="GW150914 strain">GW150914 实测</a>
@@ -116,6 +120,7 @@
    <label><span data-en="Inclination |x|">倾角参数 |x|</span><input type="number" id="x0" step=".01" min=".2" max=".95" value=".7"></label>
    <select id="sense" aria-label="Orbit direction / 轨道方向"><option value="1" data-en="Prograde">顺行</option><option value="-1" data-en="Retrograde">逆行</option></select>
   </div>
+  <div id="jump44"><a href="#spectrum44" data-en="TDI harmonics ↓">谐波与残差 ↓</a><a href="#intrinsic44" data-en="Orbit inference ↓">轨道推断 ↓</a></div>
   <button id="follow" data-en="Follow the orbit">跟随小天体</button>
  </div>
  <div id="notice" role="status" aria-live="polite"></div>
@@ -197,7 +202,46 @@
     <p data-en="The plan applies from day zero. The map updates at the stamped epoch.">方案从第 0 天起生效。天区图按标注时刻更新。</p>
    </section>
   </div>
+  <section id="spectrum44" class="panel" hidden>
+   <div class="line">
+    <h2 data-en="Harmonics in the TDI readout">TDI 读出中的谐波</h2>
+    <div class="group">
+     <label><span data-en="Amplitude">振幅模型</span>
+      <select id="amp44">
+       <option value="teuk" data-en="Teukolsky · complex">Teukolsky 复振幅</option>
+       <option value="envelope" data-en="Approximate envelope">近似振幅包络</option>
+       <option value="legacy" data-en="v4.3 · 15 harmonics">v4.3 · 固定 15 条</option>
+      </select>
+     </label>
+     <label><span data-en="Selection">谐波筛选</span>
+      <select id="tol44">
+       <option value="0.03" data-en="Preview · 3%">预览 · 3%</option>
+       <option value="0.01" data-en="Standard · 1%">标准 · 1%</option>
+       <option value="0.003" selected data-en="Fine · 0.3%">精细 · 0.3%</option>
+       <option value="0.001" data-en="Finer · 0.1%">加密 · 0.1%</option>
+       <option value="0" data-en="Entire bank">完整候选库</option>
+      </select>
+     </label>
+     <a href="https://github.com/iphysresearch/gwlab/blob/main/static/network/wave44.md" data-en="Method ↗">方法 ↗</a>
+    </div>
+   </div>
+   <div class="w44plots">
+    <div>
+     <div class="line"><strong id="kept44"></strong><span class="key44" data-en="Retained / omitted">保留 / 略去</span></div>
+     <canvas id="lines44" role="img" aria-label="Harmonic amplitudes / 谐波振幅"></canvas>
+     <output id="mode44"></output>
+    </div>
+    <div>
+     <div class="line"><strong id="diffLabel44"></strong><span id="relative44"></span></div>
+     <canvas id="residual44" role="img" aria-label="A and E truncation residuals / 双通道截断残差"></canvas>
+     <output id="ratios44"></output>
+    </div>
+   </div>
+   <p id="model44"></p>
+   <p data-en="The threshold controls mode selection. The residual compares this window with the whole finite bank. The SNR and sky forecasts above retain the 15-mode power model.">阈值控制模式筛选。残差用当前时间窗与同一模型的完整有限候选库比较。上方累计 SNR 和天区预测沿用 15 条谐波的功率模型。</p>
+  </section>
  </div>
+ <section id="intrinsic44" hidden></section>
  <footer>
   <div><b id="scenario"></b> <span id="explain"></span>
    <p id="inferenceNote"></p>

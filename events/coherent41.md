@@ -1,6 +1,6 @@
 # 多台站相干重建 / Coherent network reconstruction
 
-[打开 GW170814 / Start with GW170814](https://iphysresearch.github.io/gwlab/events/coherent41.html?event=GW170814) · [到时对比 / Delay comparison](stations40.md) · [应变与数据来源 / Public strain](GWTC3.md)
+[打开 GW170814 / Start with GW170814](https://iphysresearch.github.io/gwlab/events/coherent41.html?event=GW170814) · [噪声背景 / Noise controls](https://iphysresearch.github.io/gwlab/events/coherent41.html?event=GW170814&rank=2&align=1#background44) · [到时对比 / Delay comparison](stations40.md) · [应变与数据来源 / Public strain](GWTC3.md)
 
 ## 读图 / Reading the display
 
@@ -110,6 +110,58 @@ Here $t_c$ is the selected center offset. Offsets use the nearest sample to the 
 For the full band and the three disjoint sets $[48,96)$, $[96,192)$ and $[192,328]$ Hz, the table shows the mean residual power per residual dimension and the ratio $2P_{\rm center}/(P_{\rm early}+P_{\rm late})$. Band labels use the actual first and last bin centers. Bars share one scale within the table. The two controls may contain signal, glitches or filter artifacts. Their spread illustrates sensitivity to control choice. It cannot supply a calibrated confidence interval or false-alarm probability. Selecting the largest cell further biases the apparent excess.
 
 以双偏振网格峰值的 GW170814 为例，选择 125 ms 汉宁窗。全频段中心与两侧均值之比约 0.79，48–88 Hz 为 1.40，96–184 Hz 为 0.59，192–328 Hz 为 0.83。短时段、分频方式和试探方向都会改变这些数值。
+
+## 事件外噪声与残差秩 / Off-source noise and residual ranks
+
+[直接比较 GW170814 / Inspect GW170814](https://iphysresearch.github.io/gwlab/events/coherent41.html?event=GW170814&rank=2&align=1#background44) · [分段估计 PSD / Hold out the PSD training data](https://iphysresearch.github.io/gwlab/events/coherent41.html?event=GW170814&rank=2&align=1&noise=split#background44)
+
+**先看零流功率在同一段观测中的位置。** 金色横线是事件中心 125 ms 的均值，竖虚线是事件时刻。每个点表示一次完整的事件外拟合。金色点达到或超过事件值。阴影是这些背景值的第 5 至 95 百分位，表示背景的离散程度。按左右方向键查看各窗，或导出 CSV。切换噪声估计方式时，事件和对照一起重新白化和拟合，图上方的主分析仍沿用原始设置。
+
+For GW170814, keep a 512-sample window, two polarizations, grid peak and pre-window alignment. The full-band statistic averages 16 central frame centers. The earlier 0.723 value uses all 32 frames. Both use the same selected direction in the shared-PSD case. The shaded interval uses empirical control quantiles with linear interpolation. It describes variation among controls and gives no confidence interval on event parameters.
+
+| 噪声估计 / PSD | 事件 / Event | 对照中位数 / Median | 达到或超过 / At least as large | 右尾秩 / Upper rank | 四频段校正 / Adjusted | 本组可达下限 / Attainable minimum |
+|---|---:|---:|---:|---:|---:|---:|
+| 沿用上图 / Shared | 0.56474 | 0.64465 | 29/44 | 30/45 | 100% | 6.67% |
+| 分段估计 / Held out | 0.68407 | 0.87076 | 24/28 | 25/29 | 100% | 10.34% |
+
+两种设定下，这次事件的中心零流功率都没有落入背景高端。100% 是将本次全频段右尾秩做四频段校正后的数值，不能理解为“100% 来自噪声”。这两组背景的校正结果均无法区分 5% 以下的尾部。切换到其他事件、频段或窗长时应重新看最低可达值。
+
+### 样本与重拟合 / Sampling and refits
+
+- 从 25 个事件共 59 条台站记录各取 32 秒。沿用 [GWOSC 应变](https://gwosc.org/acknowledgement/)、[GWpy 开放数据归档](https://gwpy.readthedocs.io/en/stable/timeseries/remote-access/) 和 [O3b BayesWave 去毛刺应变](https://zenodo.org/records/5546680)。GW191109_010717 和 GW191219_163120 用最后一种。原件链接和 SHA-256 见[目录](gwtc3.json)，质量标志缺失、通道选择与重采样见[数据说明](GWTC3.md)。仅发布各窗统计量。未用模拟信号填补观测。
+- All times below are seconds relative to the start of each extracted record. GWpy checksums cover the 32 s of little-endian float64 samples. Other file checksums cover the original container. The reference sample within the extraction is the catalog field **zero** minus **phase**, taking an absent phase as zero. Frame files use one extra second on each side for polyphase resampling from 16384 to 4096 Hz.
+- For standard records, estimate a one-sided Welch PSD on $[0,14)$ and $[18,32)$, then average the two. Controls use $[2,13)$ and $[19,30)$. For the GWpy extracts use the same 22 s for both, $[9,31)$ for GW151226 and $[5,27)$ for GW151012, GW170608, GW170729 and GW170823. Each Welch segment uses a 2 s periodic Hann window with a 1 s hop. Shared estimation allows the controls to influence their own whitening, which can bias the ranking.
+- 分段估计只取上述 22 秒对照的最前和最后各 4 秒估计 PSD，共六个重叠谱段。剩余 14 秒分成 28 个 0.5 秒的背景块。这样隔离了估计时段和检验时段，但减少了谱平均次数，仍有整段滤波产生的相关性。两种设置对照数和取样位置也不同。
+- In the held-out setting only the outer 4 s at either end of the control pool enter the PSD. The shorter estimate can be noisy. Both settings use a Tukey taper of 2 s per edge, or 1 s for GWpy, whitening with interpolated PSDs and a 35–350 Hz band with squared-sine edges at 35–45 and 335–350 Hz. Shared whitening and spectra are checked against the original event products.
+- 各台站同步取窗，不做站间时间滑移。每个 0.5 秒背景块只给一个样本。事件及每个对照都以 32 帧全频功率重新搜索 4,608 个方向，取网格峰值，按所选时延方法计算中心 16 帧的分频功率。可用正圆偏振或三站双偏振，窗长 256 或 512 点。手选方向、移动中心时刻或选其他椭圆率时，页面会停用不匹配的背景。
+- Each half-second block supplies one time-coincident network fit. Sample supports of the STFT and delay interpolation lie inside the block. With the nominal center, the scan uses at most sample offsets $[-896,863]$. Whitening can couple distinct blocks. Repeating the full sky search for every control includes direction selection in the reference procedure. Each selected sky cell in the CSV is a zero-based row-major index on the 96 × 48 grid, from north to south and west to east. Power columns are rounded to nine significant figures before ranking.
+
+### 有限样本与多重比较 / Finite samples and multiplicity
+
+令事件为第 0 行，其余 $B$ 行为同步对照，$n=B+1$。第 $i$ 行第 $j$ 个频段的每维残差功率为 $T_{ij}$。全频段与三个子频段始终成组保留，以保留频段间的相关性。右尾计数包括自身和并列值。对照没有超过事件时，单频段最小步长仍为 $1/n$。
+
+$$
+R_{ij}=\sum_{k=0}^{B}\mathbf 1\{T_{kj}\ge T_{ij}\},\quad
+m_i=\min_j R_{ij},\quad
+p_j=R_{0j}/n,\quad
+p_{j,\mathrm{adj}}=n^{-1}\sum_{i=0}^{B}\mathbf 1\{m_i\le R_{0j}\}.
+$$
+
+This single-step minP adjustment uses all possible assignments of the event label among the observed rows. Inclusive ties are conservative. The attainable minimum is the fraction of rows tied for the smallest $m_i$. The adjusted value for a selected band can exceed the global test of the most extreme band. The correction only covers four bands for one fixed event, PSD, window and fit. Its family-wise interpretation requires exchangeable rows under the complete noise null. See [Phipson & Smyth on finite permutation counts](https://doi.org/10.2202/1544-6115.1585) and [Ge, Dudoit & Speed on multiple testing](https://genomics.princeton.edu/storeylab/papers/Ge_etal_Test_2003.pdf).
+
+**解释边界**　带信号的事件窗和纯噪声窗口在拟合后未必可交换。漂移、毛刺、长旋近信号、白化、校准误差与搜索方向都可能影响结果。没有校正跨事件、窗长、噪声估计方式、偏振和时延方法的多次尝试。这里衡量局部残差相对于实测背景有多大，无法据此给出事件发现显著性、误警率或对广义相对论的检验。
+
+The residual of a fitted signal may behave differently from a noise-only fit. Drift, glitches, an extended inspiral, spectral leakage and calibration error can also break exchangeability. Treat the ranks as local residual diagnostics. The exposure is insufficient for detection-level tails or a false-alarm rate. The controls cannot certify a waveform model.
+
+### 独立复算与模拟注入 / Cross-check and synthetic stress test
+
+Python 用 NumPy、SciPy 及 LALSuite 台站张量生成统计表。将全部白化时序逐窗交给原浏览器投影程序，复算 272 个事件拟合和 9,792 个背景拟合。方向网格均一致。40,256 个分频功率的最大绝对差低于 $1.49\times10^{-6}$。对同一张统计表用 SciPy 独立重排，右尾秩和四频段校正计数均一致。不同设置复用记录，这些数字不能作为独立样本数。
+
+For reproduction in the development checkout run **python3 tests/background44-build.py controls.json RAW1 RAW2 --fixtures FIXTURES** with the actual input directories. Check the output against the pinned table. Run **python3 tests/background44-audit.py FIXTURES --full** to exercise the original JavaScript projection on every whitened trial and **node tests/background44-model.cjs** to compare the shared setting against all browser event products. These checks share conditioning for the split PSD. Agreement of the two projections does not validate stationarity.
+
+另以固定种子 440094 生成 1,800 个三站独立高斯白噪声窗口，已知平坦谱，双偏振、加窗前校时、512 点窗。每 45 行一组，轮换指定事件行。在任一频段达到 5% 门槛的比例由未校正的 14.67% 变为校正后的 0.11%。同组重复使用对照，不能视为 1,800 次独立检验。离散秩在小样本下可能十分保守。
+
+For an intentionally strong stress test add distinct Gaussian-envelope chirps at the three sites to each designated row, keeping all controls free of injections. The center frequencies are 80, 160 and 256 Hz, with a common slope of 700 Hz/s and an envelope width of 18 ms. At amplitudes of 4 and 8 times the white-noise standard deviation, the adjusted 5% criterion on any band flags 95.61% and 98.55% of the 29-row rotations respectively. These are simulated incoherent disturbances. A single-site burst can be absorbed by the free sky fit. These checks do not estimate sensitivity to astrophysical signals.
 
 ## 导出和核验 / Export and checks
 

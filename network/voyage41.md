@@ -1,5 +1,11 @@
 # 从波源到星座 / From source to constellation
 
+## v4.4 · 瞬时波形和长期预测 / Instantaneous waveforms and forecasts
+
+三条参考轨道默认使用 [Teukolsky 复振幅](teuk44.md)。自定义轨道使用自适应包络。[谐波选择和残差](wave44.md)只作用于瞬时波形。下文的 15 线模型仍用于长期 SNR 和天区预测，并可在振幅菜单中复现。[轨道与天区联合推断](intrinsic44.md)采用独立的短时模拟数据。
+
+The reference tracks now use [complex Teukolsky amplitudes](teuk44.md) by default. Custom orbits use adaptive envelopes. [Harmonic selection](wave44.md) affects instantaneous waveforms. The 15-line model below remains available in the amplitude menu and drives long-term SNR and localization. [Orbit and sky inference](intrinsic44.md) uses separate short simulated observations.
+
 [开始漫游 / Start](https://iphysresearch.github.io/gwlab/network/voyage41.html) · [模型 / Tracks](evolution41.md) · [定位 / Localization](sky42.md) · [轨道 / Orbits](METHODS.md)
 
 ## v4.3 · 相位检验和联合响应 / Phase checks and network response
@@ -15,7 +21,7 @@ Select **Plot drift** to compare signed cycle differences with the logarithmic p
 ## 轨道与相位 / Orbit and phase
 
 1. [自定义倾斜偏心轨道](https://iphysresearch.github.io/gwlab/network/voyage41.html?source=emri&orbit=generic&day=775.25) 可变自旋、半通径、偏心率和极向转折角，支持顺行与逆行。点击“跟随小天体”观察最近五个径向周期内的轨迹。屏幕坐标用 Boyer–Lindquist 球坐标作欧氏投影，黑洞和小天体为图标。
-2. [v4.2 微扰对照](https://iphysresearch.github.io/gwlab/network/voyage41.html?source=emri&orbit=bhpt&day=1461) 仅对应一组初值。逐时显示近似模型减参考轨道的累计载波周数。切回自定义轨道后可继续编辑初值。两者的振幅仍由 [15 个保留谐波](emri42.md) 近似。
+2. [v4.2 微扰对照](https://iphysresearch.github.io/gwlab/network/voyage41.html?source=emri&orbit=bhpt&day=1461) 仅对应一组初值。逐时显示近似模型减参考轨道的累计载波周数。切回自定义轨道后可继续编辑初值。长期预测仍用 [15 个保留谐波](emri42.md) 近似。
 3. 在波形图中切换源端双偏振与各台站 A/E。每个谐波单独求有限臂响应，再相干相加。预报 SNR 时加和各谐波的噪声加权功率，隐含频线已分辨的假设，忽略短时观测与近共振时的交叉项。太阳系入射波面示意主分量。
 4. 默认[边缘化四个振幅分量](sky42.md)。选择“固定振幅与相位”复核基准。网格变化显示最后两次加密间的面积相对差。天球查看将相机移向峰值并绘出 90% 单元，刻度环以当前视线为中心。地图的数值只对应图中日期。
 

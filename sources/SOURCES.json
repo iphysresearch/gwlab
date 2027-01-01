@@ -1,6 +1,6 @@
 {
   "schema": "gwlab.sources.v2",
-  "release": "v4.3",
+  "release": "v4.4",
   "sources": [
     {
       "id": "gwlab-v1.7",
@@ -732,6 +732,52 @@
       "method": "network/evolution34.md"
     },
     {
+      "id": "Teukolsky-44",
+      "path": "network/teuk44-data.mjs",
+      "kind": "Finite Kerr complex-amplitude bank for three trajectories",
+      "url": "https://pybhpt.readthedocs.io/en/latest/pybhpt.teuk.html",
+      "sha256": "d69428c66b24a25137a54290f06c0c8c30ab62e573892a29d701831ba178f3cd",
+      "references": [
+        "https://arxiv.org/abs/2102.02713"
+      ],
+      "method": "network/teuk44.md"
+    },
+    {
+      "id": "Wave-44",
+      "path": "network/wave44.mjs",
+      "kind": "Coherent TDI harmonics and truncation residuals",
+      "url": "https://arxiv.org/abs/2102.02713",
+      "sha256": "0333366b148cff209ccabd243dfea527e9afa770559efc2c6daadc1382c7ce72",
+      "references": [
+        "https://arxiv.org/abs/2008.06071"
+      ],
+      "method": "network/wave44.md"
+    },
+    {
+      "id": "Intrinsic-44",
+      "path": "network/intrinsic44-model.mjs",
+      "kind": "Simulated orbit and sky inference with continuous priors",
+      "url": "https://arxiv.org/abs/0906.1420",
+      "sha256": "b1327fb701b3ea0da704a4ff21cf9c074fc604b9f15ccbcc13ee456b706359a7",
+      "references": [
+        "https://arxiv.org/abs/0907.2569"
+      ],
+      "method": "network/intrinsic44.md"
+    },
+    {
+      "id": "Residual-44",
+      "path": "events/background44.json",
+      "kind": "Off-source calibration from GWOSC detector data",
+      "url": "https://gwosc.org/GWTC-3/",
+      "sha256": "63c88a74404cb3db6ab3d40398ff7da5dd4fa94f50348ed5cf689cc6d8b5202b",
+      "references": [
+        "https://doi.org/10.5281/zenodo.5546680",
+        "https://doi.org/10.2202/1544-6115.1585",
+        "https://genomics.princeton.edu/storeylab/papers/Ge_etal_Test_2003.pdf"
+      ],
+      "method": "events/coherent41.md"
+    },
+    {
       "id": "Flux-43",
       "path": "network/flux43.mjs",
       "kind": "Three Kerr flux benchmarks and harmonic truncation",
@@ -747,7 +793,7 @@
       "path": "network/emri42-model.mjs",
       "kind": "Eccentric, inclined Kerr harmonics",
       "url": "https://arxiv.org/abs/0906.1420",
-      "sha256": "ddee2ea8ed588f7b47c81d1186e9c0ff2fea0f052cc723ee14c81445e3aa6d9d",
+      "sha256": "9cce399e6995c5d44c5057e51fa6a3f3dfb8743be0eeb90e30749e1a6103d8e7",
       "references": [
         "https://doi.org/10.1103/PhysRev.136.B1224",
         "https://doi.org/10.1103/PhysRev.131.435"
