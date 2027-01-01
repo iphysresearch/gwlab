@@ -35,8 +35,8 @@ The mission forecast and station comparison run in the browser. Their packaged c
 波源演化、条件天区图和地面相干投影在客户端运行。发布包不含独立的 Python 复核程序。观测配置可保存在 URL 中，公开链接只应用于公开的预设参数。
 Waveform tracks, conditional sky scans and ground projections run on the client. Independent Python checks remain private. Shared URLs can contain the public preset and observing configuration.
 
-## v4.2 及后续版本 / Publication policy
+## v4.3 及后续版本 / Publication policy
 
-仅在整数大版本（如 v5、v6）创建公开 GitHub Release。小版本继续更新静态站点，记录部署提交、元数据、校验结果和回退版本，在私有开发仓库打标签并在本地归档。现有历史发布保留。v4.2 的波形、定位与地面分析均在浏览器内执行，可被下载。归档包不随站点分发。
+仅在整数大版本（如 v5、v6）创建公开 GitHub Release。小版本继续更新静态站点，记录部署提交、元数据、校验结果和回退版本，在私有开发仓库打标签并在本地归档。现有历史发布保留。v4.3 的波形、定位与地面分析均在浏览器内执行，可被下载。归档包不随站点分发。
 
 Reserve public GitHub Releases for integer major versions such as v5 and v6. Minor versions deploy to Pages with pinned commits, verification records and rollback metadata. Retain the development tag privately and archive locally. Existing releases remain available. Browser-delivered calculations remain downloadable.

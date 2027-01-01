@@ -6,7 +6,7 @@
 
 选择 GW170814，保留默认 125 ms 汉宁窗和圆偏振。单击地固系方向图可同时改变投影时延、天线响应、重建波形和残差。试着选取偏离亮区的方向，再点击“网格峰值”。用时频面板的“相干”和“残差”对照同一单元。波形与时频图共享时间游标，点击或按方向键可读数。Home 返回相干峰，方向图的 Home 返回网格峰值。
 
-Start with GW170814 and select a direction outside the bright region. Compare the input, projection and residual in the same time–frequency tile. Inspect the shifted peaks in the detector traces, which retain their native sample times. The sky cross marks the trial direction. Select **Grid peak** to recover the maximum. Changing the window, analysis center or polarization repeats the scan. Arrow keys inspect the charts. Home restores the peak.
+Start with GW170814 and select a direction outside the bright region. Compare the input, projection and residual in the same time–frequency tile. Inspect the shifted peaks in the detector traces, which retain their native sample times in the default mode. The sky cross marks the trial direction. Select **Grid peak** to recover the maximum. Changing the window, analysis center or polarization repeats the scan. Arrow keys inspect the charts. Home restores the peak.
 
 默认试探的平均相干功率为 2.816，每个残差维度的平均功率为 0.912。较早 250 ms 窗口中，同一投影下的每维残差功率约为 0.805。二者比值约 1.13。早期窗可能含有信号或干扰，且搜索方向会主动减小事件窗的残差。比值不能用作显著性、模型检验的 p 值或引力理论的判据。
 
@@ -56,6 +56,40 @@ For rank $k$ and $D$ detectors, the time–frequency powers satisfy $D P_{\rm in
 
 在默认的 GW170814 方向切换为双偏振，零流功率为 0.757。点击新网格峰值后为 0.730，此时每个拟合维度的平均相干功率为 1.955。方向选择在同一段数据上进行，会主动降低残差。仪器噪声、校准误差、波形包络在有限时间窗内的平移和方向误差都可能影响零流。这里的比较不能单独检验广义相对论。
 
+## 加窗前校时 / Time shift before windowing
+
+打开 [GW170814 加窗前校时](https://iphysresearch.github.io/gwlab/events/coherent41.html?event=GW170814&rank=2&align=1)，在“时延”中切换两种处理方法。保持方向和中心时刻不变，观察粉色零流 N 和第三站的包络。缩短汉宁窗后方向图会重新搜索，比较时请重新确认方向。
+
+The default scan applies the geometric phase at each bin center. For a short, evolving burst the detector envelopes can fall in different portions of the window. **Shift before window** evaluates each whitened series at the reference time plus its geometric delay before forming Hann frames. The trial then omits the complex delay factors to avoid double counting. The map still ranks directions by the original phase method. Its peak need not maximize the time-shifted reconstruction. The selected location is retained when switching the delay method.
+
+For $f_s\tau_a=m_a+\mu_a$ with $m_a$ the nearest integer, the interpolated record is
+
+$$
+y_a[j]=\frac{\sum_{k=-16}^{16} b_k\,\operatorname{sinc}(k-\mu_a)\,x_a[j+m_a+k]}
+{\sum_{k=-16}^{16} b_k\,\operatorname{sinc}(k-\mu_a)},\qquad
+b_k=0.42+0.5\cos(\pi k/16)+0.08\cos(2\pi k/16).
+$$
+
+We use $\operatorname{sinc}(x)=\sin(\pi x)/(\pi x)$ with the continuous value at zero. This 33-tap Blackman-windowed interpolator only uses samples inside the finite record. There is no circular shift or extrapolation. The correction addresses time delays. Spectral whitening, variation of the noise spectrum within each bin and calibration remain separate approximations.
+
+方向图总是按分频校相方式计算。切换到加窗前校时后，三个台站共用第一站的时间坐标，投影向量不再重复乘以时延相位。每个台站的插值核包含 33 个采样点，只读取有效的观测样本。此处的校时指几何时延补偿，没有拟合仪器时钟误差。台站表中的几何时延保留原值。
+
+## 零流与跨站相消 / Scalar null stream and cancellation
+
+在三站双偏振模式，粉色曲线 N 来自 $N=q^\dagger z$ 的带限重构。每个频点按 H1、L1、V1 顺序取 $a\times b$ 的方向。更换叉乘顺序会改变曲线符号，功率不变。N 是以 H1 为参考的白化组合。三条台站残差由同一零流投影得到，不能再当作三份独立证据。
+
+To distinguish destructive interference from weak input, compare the residual projector $Q=I-P$ with its diagonal part, following [Chatterji et al.](https://arxiv.org/abs/gr-qc/0605002). In the three-site tensor fit $Q=qq^\dagger$. We also show the corresponding diagnostic under the fixed-ellipse assumption. Then the result depends on that assumed polarization. The two-site case has no polarization-independent null stream when its tensor response has rank two.
+
+$$
+E=\sum_{t,f} z^\dagger Q z,\qquad
+I_\mathrm{inc}=\sum_{t,f}\sum_a Q_{aa} |z_a|^2,\qquad
+R=E/I_\mathrm{inc}.
+$$
+
+Each sum uses 32 event frames and the same frequency bins. Power readouts divide by the tile count, the residual dimension and the sum of squared Hann weights. The ratio uses the two sums directly. The white tick marks unity on a linear scale from zero to the number of sites. Select **Incoherent** in the time–frequency view to see the diagonal term at each tile. The tile ratio can differ from the aggregate. A zero denominator gives no ratio.
+
+非相干功率仅保留单站项。比值低于 1 表示跨站交叉项让总残差减小，超过 1 表示增大。GW170814 的双偏振网格峰值处，125 ms 汉宁窗下，加窗前校时将平均零流功率从 0.730 改为 0.723。非相干功率约 0.968，二者之比约 0.747。方向搜索、噪声涨落与偏振假设都会影响比值。这里没有构建误警分布、检出阈值或事件显著性。
+
 ## 分频残差 / Residuals across bands
 
 上方“残差检验”保留原有的两个 250 ms 时段。下方改用三个等长的 125 ms 时段，保持试探方向、响应、拟合维数、噪声谱与窗函数不变。选择左列任一频段，可以在时频图和波形图上定位中心段内残差最大的单元。
@@ -64,7 +98,12 @@ For rank $k$ and $D$ detectors, the time–frequency powers satisfy $D P_{\rm in
 |---|---|
 | 早期 / Early | $[-625,-500)$ ms |
 | 中心 / Center | $[t_c-62.5,t_c+62.5)$ ms |
-| 晚期 / Late | $[312.5,437.5)$ ms |
+| 晚期，分频校相 / Late, per-bin phase | $[312.5,437.5)$ ms |
+| 晚期，加窗前校时 / Late, pre-aligned | $[289.0625,414.0625)$ ms |
+
+校时模式将晚期窗提前 96 个采样点，给传播时延和插值核预留完整数据。切换时延模型时，事件窗与早期窗的时段保持不变。分频对照使用的晚期数据随之改变。
+
+In aligned mode the late control starts 96 samples earlier to keep the largest possible shift and the entire interpolation kernel within the stored record. Across modes the late-control samples differ. The event and early intervals retain their nominal times.
 
 Here $t_c$ is the selected center offset. Offsets use the nearest sample to the catalog epoch. The UI and CSV include its rounding correction. Each interval contains 16 frame centers. Hann support extends by half a window, and the three intervals have disjoint sample support throughout the allowed range of $t_c$. Whitening can introduce correlations across intervals. Within each interval the overlapping frames are strongly correlated.
 
@@ -78,13 +117,26 @@ For the full band and the three disjoint sets $[48,96)$, $[96,192)$ and $[192,32
 
 Waveforms use overlap-add synthesis with a second Hann window and pointwise squared-window normalization, including padding frames. The plotted input is the corresponding band-limited reconstruction. Time-domain RMS and mean tile power need not coincide. Trace exports preserve 1024 timestamps, geometry and waveform values in whitened units. The tile export has 1152 rows for the 125 ms window and 576 for 62.5 ms.
 
-The two-polarization trace and tile exports append a fit_rank column equal to 2 and leave epsilon blank. The fixed-ellipse files retain the original columns. Bands CSV records both geometry and power for the four rows, including the central residual peak, segment bounds and the minimum singular-value ratio when available.
+In the default timing mode, the two-polarization trace and tile exports append a fit_rank column equal to 2 and leave epsilon blank. The fixed-ellipse files retain the original columns. Bands CSV records both geometry and power for the four rows, including the central residual peak, segment bounds and the minimum singular-value ratio when available.
 
 使用 NumPy 和 LALSuite 台站张量独立计算，双偏振模式通过奇异值分解取得零空间。固定椭圆偏振 75 组与双偏振 27 组共 102 组设置，每组扫描 4,608 个方向，全部峰值网格一致。另向时频单元注入两种独立复振幅，正确方向的双偏振残差能量占比低于 $10^{-24}$，故意偏离方向后约为 21%。此项代数测试没有模拟从时域到时频域的泄漏。
 
 Independent NumPy transforms with LALSuite tensors reproduce the peak sky cell in all 75 fixed-ellipse trials and 27 two-polarization trials. An independent singular value decomposition checks the noise-weighted tensor projection. Maximum absolute discrepancies are below $4.4\times10^{-8}$ for aggregate powers, $3.5\times10^{-8}$ for the checked waveform samples and $6.3\times10^{-7}$ for band diagnostics including peaks. These tests start with conditioned data. They cannot certify calibration, noise stationarity or statistical coverage.
 
+### 校时与零流复算 / Delay and null-stream checks
+
+在加窗前校时模式，波形和分频 CSV 增加 `time_reference` 列，时频 CSV 另含 `incoherent_power`。双偏振模式另可下载零流 CSV，含 1024 个样本、参考站、几何参数和时延处理方法。每条输出保留与目录时刻的偏移和 GPS 时间字符串。
+
+With full sample checks enabled, NumPy finite-record correlation, independent LAL tensors and an oriented singular-value decomposition reproduce all 102 fixed-direction time-shifted trials. The maximum absolute error across 264,192 projected samples is below $1.46\times10^{-7}$. For both delay methods together the maximum over 55,296 scalar null samples is below $1.70\times10^{-7}$ in whitened units. The largest discrepancy in the aggregate aligned power and ratio checks is below $3.1\times10^{-8}$. LAL detector tensors use single precision. Run the private numerical checks with `GWLAB_VALIDATE_WAVES=1 node tests/coherent41-model.cjs > model.json` followed by `python3 tests/coherent41-audit.py model.json`. Without the environment variable, the test retains six representative sample indices per configuration.
+
+另用**合成时域注入**检验窗内平移效应。两个独立的高斯包络线性啁啾以解析时延投到三站，功率谱取平坦常量，不加噪声。注入地固经度 28°，纬度 −22°，偏振角 15°。在 125 ms 窗中，正确方向分频校相的零流能量占比为 0.00829，加窗前校时后约为 $1.97\times10^{-12}$。把试探经度改为 70° 时，校时后的占比约为 0.286。单独在 V1 注入脉冲时，交叉项消失，残差与非相干功率之比为 1。该试验只隔离已知延迟造成的窗内失配，不能用其残差量级预测真实仪器表现。
+
+For the same noiseless synthetic chirps, the 62.5 ms window gives an energy fraction of 0.0302 with phase-only delays and approximately $1.97\times10^{-12}$ after alignment. These fractions refer to residual energy divided by total input energy. They are distinct from the interference ratio. The injection has a flat noise spectrum by construction and does not test calibration, source modeling or realistic noise.
+
 ### 参考 / References
+
+- [Chatterji et al., Coherent network analysis technique for discriminating gravitational-wave bursts from instrumental noise](https://arxiv.org/abs/gr-qc/0605002) · Null energy and its diagonal terms.
+- [Fractional-delay FIR design](https://www.mathworks.com/help/dsp/ref/designfracdelayfir.html) · Windowed sinc interpolation background. Here we implement a normalized Blackman kernel directly.
 
 - [Wen & Schutz, Coherent Network Detection of Gravitational Waves](https://arxiv.org/abs/gr-qc/0508042) · Three-site tensor null streams.
 - [Wen, Data Analysis of Gravitational Waves Using A Network of Detectors](https://arxiv.org/abs/gr-qc/0702096) · Singular-value diagnostics.
