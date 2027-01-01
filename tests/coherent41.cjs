@@ -128,7 +128,15 @@ const engine=process.env.BROWSER||'chromium'
   await p.waitForFunction(()=>document.querySelector('#reference').innerText.includes('Reference'))
   await check(true);await shot('en')
   await el('reset').click()
+  // In CI there are no screenshots to space the 11 exports. Pace real
+  // clicks so headless Chromium does not drop the end of a download burst.
+  let nextExport=0
   const download=async id=>{
+   if(engine==='chromium'){
+    const delay=nextExport-Date.now()
+    if(delay>0)await p.waitForTimeout(delay)
+    nextExport=Date.now()+150
+   }
    const [file]=await Promise.all([p.waitForEvent('download'),el(id).click()])
    const body=fs.readFileSync(await file.path(),'utf8')
    assert(!/NaN|undefined|Infinity/.test(body))
