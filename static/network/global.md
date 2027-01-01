@@ -59,7 +59,6 @@ Run from the repository root. The browser test uses Playwright. The optional Num
 ```sh
 node tests/global36-model.cjs
 node tests/global36-sweep.mjs > global36.ndjson
-BROWSER=chromium node tests/global36.cjs http://127.0.0.1:8080/gwlab/ /tmp/gwlab-global36
 python3 tests/global36-verify.py /tmp/gwlab-global36
 ```
 

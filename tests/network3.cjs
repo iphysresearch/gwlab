@@ -1,6 +1,5 @@
 'use strict'
 // End-to-end response, interaction, keyboard access and worker fallback.
-// BROWSER=firefox node tests/network3.cjs http://localhost:8000/ [screens]
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path')
 const {firefox,chromium}=require('playwright')
 const ff=process.env.BROWSER==='firefox',out=process.argv[3],base=new URL(process.argv[2])

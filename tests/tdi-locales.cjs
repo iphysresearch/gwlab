@@ -1,5 +1,4 @@
 'use strict'
-// Run against a built site: node tests/tdi-locales.cjs http://localhost:8000/
 const assert=require('node:assert/strict')
 const {chromium,firefox}=require('playwright')
 const root=process.argv[2],ff=process.env.BROWSER==='firefox'

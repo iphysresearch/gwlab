@@ -1,4 +1,3 @@
-// node tests/emri-grid.cjs http://127.0.0.1:8983/ [screenshot directory]
 'use strict'
 const {chromium,firefox}=require('playwright')
 const fs=require('node:fs'),assert=require('node:assert/strict'),path=require('node:path')

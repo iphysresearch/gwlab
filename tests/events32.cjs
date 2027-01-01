@@ -1,4 +1,3 @@
-// node tests/events32.cjs http://127.0.0.1:8981/gwlab/ [evidence-directory]
 'use strict'
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path')
 const {chromium,firefox}=require('playwright')

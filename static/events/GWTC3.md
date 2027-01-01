@@ -92,13 +92,6 @@ python3 tests/selection36-build.py RAW36 RAW OUTPUT
 python3 tests/gwtc35-audit.py RAW
 python3 tests/gwtc36-audit.py RAW36
 node tests/selection36-model.cjs
-BROWSER=chromium node tests/selection36.cjs http://127.0.0.1:8000/
 node tests/populations34-model.cjs
 node tests/gwtc33-model.cjs
-BROWSER=chromium node tests/populations34.cjs http://127.0.0.1:8000/
-BROWSER=firefox node tests/populations34.cjs http://127.0.0.1:8000/
-BROWSER=webkit node tests/populations34.cjs http://127.0.0.1:8000/
-GWLAB_ALL_STRAINS=1 BROWSER=chromium node tests/gwtc33.cjs http://127.0.0.1:8000/
-GWLAB_ALL_STRAINS=1 BROWSER=firefox node tests/gwtc33.cjs http://127.0.0.1:8000/
-GWLAB_ALL_STRAINS=1 BROWSER=webkit node tests/gwtc33.cjs http://127.0.0.1:8000/
 ```

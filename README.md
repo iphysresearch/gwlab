@@ -2,7 +2,7 @@
 
 **Gravitational-Wave Virtual Lab** · [中文](#zh) · [English](#en) · [如何引用 / Cite GWLab](#citation)
 
-[**打开实验室 / Launch GWLab**](https://iphysresearch.github.io/gwlab/) · [案例索引 / Gallery](https://iphysresearch.github.io/gwlab/#gallery) · [数据与文献 / Sources](https://iphysresearch.github.io/gwlab/sources/) · [本地运行 / Run locally](#run)
+[**打开实验室 / Launch GWLab**](https://iphysresearch.github.io/gwlab/) · [案例索引 / Gallery](https://iphysresearch.github.io/gwlab/#gallery) · [数据与文献 / Sources](https://iphysresearch.github.io/gwlab/sources/)
 
 ## 实验案例 / Featured experiments
 
@@ -123,6 +123,12 @@
 ## 中文
 
 GWLab 是一个在浏览器中运行的引力波虚拟实验室。可以从太阳系进入太极星座，沿一条双向激光链路走进可移动光学组件（MOSA），也可以从 GW150914 的双站观测回看双黑洞并合。
+
+### v4.7 观测中断时，还能辨认同一个信号吗？
+
+[跨历元整周混叠](https://iphysresearch.github.io/gwlab/network/aliases47.html) · [辐射通量轨道](https://iphysresearch.github.io/gwlab/network/flux47.html) · [观测缺口与联合定位](https://iphysresearch.github.io/gwlab/network/voyage41.html?schedule=drift&day=61&duty=100,100,100#w47) · [地面事件相干对比](https://iphysresearch.github.io/gwlab/events/compare47.html)
+
+改变观测窗口，检查相邻整周解的权重。把时间移到两座星座同时停机的第 61 天，观察联合信噪比和天区的变化。地面事件对比展示短背景中的相干秩，不能据此给出目录误警率。
 
 ### v4.6 相隔数年的信号能否共用一个初相位？
 
@@ -250,9 +256,7 @@ GWLab 是一个在浏览器中运行的引力波虚拟实验室。可以从太�
 
 </details>
 
-### 运行、复核与回退
-
-按下方[构建命令](#run)启动。发布只包含静态文件。GitHub Actions 在 Chromium 和 Firefox 验证后发布到独立的项目站。通过 [Pages 工作流](https://github.com/iphysresearch/gwlab/actions/workflows/pages.yml)选择 main，填写历史提交的完整 SHA 即可重新构建旧版。v3.6 的回退版本为 [v3.5](https://github.com/iphysresearch/gwlab/tree/v3.5)，提交见下方。
+### 数据使用
 
 请按[来源页](https://iphysresearch.github.io/gwlab/sources/)的具体条目引用。各数据、软件、原始太阳系组件及纹理保留各自使用条件，公开仓库没有统一授予再分发或商用许可。不要将未发表数据、私有模板和凭据提交到公开仓库。
 
@@ -262,6 +266,12 @@ GWLab 是一个在浏览器中运行的引力波虚拟实验室。可以从太�
 ## English
 
 GWLab is a browser-based gravitational-wave laboratory. Follow a wavefront from a solar-system view into the Taiji constellation and its movable optical sub-assembly (MOSA), or compare the two detectors that observed GW150914.
+
+### v4.7 Can we track the same signal across gaps?
+
+[Cycle aliases](https://iphysresearch.github.io/gwlab/network/aliases47.html) · [Flux-driven inspirals](https://iphysresearch.github.io/gwlab/network/flux47.html) · [Gaps and localization](https://iphysresearch.github.io/gwlab/network/voyage41.html?schedule=drift&day=61&duty=100,100,100#w47) · [Coherence across events](https://iphysresearch.github.io/gwlab/events/compare47.html)
+
+Compare competing cycle counts as new epochs arrive. On day 61 two constellations go offline together. Inspect which detectors still contribute to the sky map. The ground comparison shows ranks in a short background sample, with no catalogue false-alarm claim.
 
 ### v4.6 Can one phase origin explain observations years apart?
 
@@ -394,11 +404,11 @@ Browse 43 experiments in five categories in the [workspace](https://iphysresearc
 
 在论文、课程或演示中使用本站时，请注明 GWLab、网址和实际访问日期。引用特定实验结果时，请同时记录实验链接、参数及使用的[版本](https://github.com/iphysresearch/gwlab/tags)或提交 SHA。
 
-> GWLab（2027）。《引力波探测虚拟实验室》v4.6 [在线软件]。https://iphysresearch.github.io/gwlab/ （访问日期 YYYY-MM-DD）。
+> GWLab（2027）。《引力波探测虚拟实验室》v4.7 [在线软件]。https://iphysresearch.github.io/gwlab/ （访问日期 YYYY-MM-DD）。
 
 When using GWLab in a paper, course or presentation, include the site URL and your access date. For a specific result, also record the experiment link, settings and [release tag](https://github.com/iphysresearch/gwlab/tags) or commit SHA.
 
-> GWLab (2027). *Gravitational-Wave Virtual Lab* v4.6 [Web application]. https://iphysresearch.github.io/gwlab/ (accessed YYYY-MM-DD).
+> GWLab (2027). *Gravitational-Wave Virtual Lab* v4.7 [Web application]. https://iphysresearch.github.io/gwlab/ (accessed YYYY-MM-DD).
 
 **BibTeX** · [CITATION.cff](CITATION.cff)
 
@@ -415,18 +425,6 @@ When using GWLab in a paper, course or presentation, include the site URL and yo
 请将 `YYYY-MM-DD` 替换为访问日期，并按[数据与文献](https://iphysresearch.github.io/gwlab/sources/)逐项引用实际用到的观测数据、模拟、软件和论文。
 
 Replace `YYYY-MM-DD` with your access date. Cite the original observations, simulations, software and papers you used separately, following the [source notes](https://iphysresearch.github.io/gwlab/sources/).
-
-<a id="run"></a>
-### 本地构建 / Local build
-
-Python 3.9+ · [构建与测试 / Build and test guide](BUILDING.md)
-
-```sh
-python3 build.py --out dist
-python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
-```
-
-Open [localhost](http://127.0.0.1:8000/). GitHub Actions tests Chromium and Firefox before deploying the static site. To roll back, run [GWLab Pages](https://github.com/iphysresearch/gwlab/actions/workflows/pages.yml) on main with the full historical SHA. The previous release is [v3.5](https://github.com/iphysresearch/gwlab/tree/v3.5) at `bb993243b90880e36e3c0274fea43f5e5488fd1d`.
 
 ### 署名与使用条件 / Attribution and terms
 

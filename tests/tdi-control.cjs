@@ -1,5 +1,4 @@
 'use strict'
-// Usage: node tests/tdi-control.cjs http://localhost:8000/ [evidenceDir]
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path')
 const {chromium,firefox}=require('playwright')
 const url=new URL('tdi/instrument.html#feedback',process.argv[2]).href

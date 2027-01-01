@@ -36,7 +36,6 @@ Run from the engine root.
 ```sh
 node tests/mission40-model.cjs
 python3 tests/mission40-reference.py
-BROWSER=chromium node tests/mission40.cjs http://127.0.0.1:8941/gwlab/
 ```
 
 Node tests 6, 3 and 1 hour integration steps, annual consistency, exact seasonal gaps and phase response. The independent NumPy check reconstructs spacecraft positions, complex phasors and spectra, uses midpoint integration at 1.42676 h, differentiates physical binary parameters and directly inverts the full information matrix. Both calculations share the physical assumptions. 一致性检验验证的是模型实现，不能据此判定真实任务的预报精度。

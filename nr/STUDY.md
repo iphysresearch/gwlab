@@ -48,4 +48,4 @@ git -C run/tutorial checkout 1a343eac9ec82aa1e7bad26f80799b7ae32cc38b
 python3 nr/cce.py run/tutorial/data run/check/cce.json
 ```
 
-[数据组装](assemble.py)核对时间轴、采样数量、原生切片与共同面哈希、度规和积分程序哈希。运行 `python3 build.py --out dist` 无需下载原生模拟数据。打开实验后仅按需请求所选的度规文件。
+[数据组装](assemble.py)核对时间轴、采样数量、原生切片与共同面哈希、度规和积分程序哈希。打开实验后仅按需请求所选的度规文件。

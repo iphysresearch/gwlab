@@ -75,5 +75,4 @@ Use the same inputs as the offline rebuild above. The control generator checks e
 ```sh
 python3 tests/events32-build.py /path/to/gwtc1 /path/to/losc /tmp/controls.json --verify static/events/timing-background.json
 node tests/events32-model.cjs
-node tests/events32.cjs http://127.0.0.1:8981/gwlab/ /tmp/timing-check
 ```

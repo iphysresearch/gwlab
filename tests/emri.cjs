@@ -1,5 +1,4 @@
 'use strict'
-// node tests/emri.cjs http://localhost:8000/ [path to screenshots]
 const {chromium,firefox}=require('playwright')
 const fs=require('node:fs'),assert=require('node:assert/strict'),path=require('node:path')
 const url=new URL('emri/',process.argv[2]).href,out=process.argv[3]
