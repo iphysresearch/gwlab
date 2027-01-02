@@ -1,12 +1,12 @@
 {
   "schema": "gwlab.sources.v2",
-  "release": "v4.9",
+  "release": "v5.0",
   "sources": [
     {
       "id": "gwlab-v1.7",
       "kind": "local-legacy-bundle",
       "path": "legacy/gwlab-v1.7.html",
-      "sha256": "068423c8919ff7d0835f43a1cd4576ae2a5164de6d29b899451a27870a927b9a"
+      "sha256": "9593f2a95fd9e8d938bf2224800237c025190e826376882ae65ec81e084bbf95"
     },
     {
       "id": "gwosc-catalog",
@@ -741,6 +741,52 @@
         "https://arxiv.org/abs/2009.03476"
       ],
       "method": "network/windows47.md"
+    },
+    {
+      "id": "v50-wavefront",
+      "path": "instruments/dws50-model.mjs",
+      "kind": "Finite quadrant wavefront sensing",
+      "url": "https://arxiv.org/abs/1006.4179",
+      "sha256": "d0dd17343baa8bacdecfc031308f82a60ece30b2c61472f816f344fb8ca0d803",
+      "references": [
+        "https://doi.org/10.1088/0264-9381/30/8/085006"
+      ],
+      "method": "instruments/dws50.md"
+    },
+    {
+      "id": "v50-thrusters",
+      "path": "instruments/dfacs50-model.mjs",
+      "kind": "Six-axis thrust allocation and delay",
+      "url": "https://arxiv.org/abs/2306.17262",
+      "sha256": "8d255140df4e282f726a93deb53093cd043739d122f973184e9d2416f5290cda",
+      "references": [
+        "https://arxiv.org/abs/1812.05491",
+        "https://arxiv.org/abs/1806.08581"
+      ],
+      "method": "instruments/dfacs50.md"
+    },
+    {
+      "id": "v50-darm",
+      "path": "instruments/servo50-model.mjs",
+      "kind": "Suspension, optics and feedback",
+      "url": "https://arxiv.org/abs/1608.05134",
+      "sha256": "d10876db2653d48abe1fdb14e1486ae7b7cc8d8fa76c3ce9cdb0d77f914139b5",
+      "references": [
+        "https://gwosc.org/GWTC-3/"
+      ],
+      "method": "instruments/servo50.md"
+    },
+    {
+      "id": "v50-tdi",
+      "path": "tdi/dynamic50-model.mjs",
+      "kind": "Orbit-dependent TDI noise budget",
+      "url": "https://arxiv.org/abs/2211.02539",
+      "sha256": "fa5aa41125415ceded0ed34ffc57c2300175bd2afa1181ddfae4670a18cb520f",
+      "references": [
+        "https://arxiv.org/abs/2212.05351",
+        "https://arxiv.org/abs/2402.07571"
+      ],
+      "method": "tdi/dynamic50.md"
     },
     {
       "id": "v49-optical",

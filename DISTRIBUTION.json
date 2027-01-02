@@ -1,5 +1,5 @@
 {
-  "version": "v4.9",
+  "version": "v5.0",
   "visibility": "public",
   "build": "static",
   "compiler": "esbuild 0.28.2",
@@ -42,12 +42,21 @@
     "instruments/control49-model.mjs",
     "instruments/control49.css",
     "instruments/control49.mjs",
+    "instruments/dfacs50-model.mjs",
+    "instruments/dfacs50.css",
+    "instruments/dfacs50.mjs",
+    "instruments/dws50-model.mjs",
+    "instruments/dws50.css",
+    "instruments/dws50.mjs",
     "instruments/ground49-model.mjs",
     "instruments/ground49.css",
     "instruments/ground49.mjs",
     "instruments/optical49-model.mjs",
     "instruments/optical49.css",
     "instruments/optical49.mjs",
+    "instruments/servo50-model.mjs",
+    "instruments/servo50.css",
+    "instruments/servo50.mjs",
     "instruments/state49.mjs",
     "instruments/studio49.css",
     "instruments/tour49.mjs",
@@ -166,16 +175,17 @@
     "tdi/chain49-model.mjs",
     "tdi/chain49.mjs",
     "tdi/control.mjs",
+    "tdi/dynamic50-model.mjs",
     "tdi/instrument-model.mjs",
     "tdi/instrument.css",
     "tdi/instrument.mjs"
   ],
   "workspace": {
-    "sourceBytes": 1372997,
-    "outputBytes": 1178458,
-    "sha256": "430d88c558a86474ee07581da850a6e90b0af8e560b389a2f62318f9e85cd8c9"
+    "sourceBytes": 1373327,
+    "outputBytes": 1178716,
+    "sha256": "768210407c2ef982770731e0c1ddd42bfb67d798e72e1cfd5b9ab0e13dc4a9b8"
   },
-  "inputBytes": 7701278,
-  "outputBytes": 7474771,
+  "inputBytes": 7776504,
+  "outputBytes": 7538631,
   "notes": "Local computation. Browser assets are downloadable. Private build tools and study recipes are excluded."
 }
