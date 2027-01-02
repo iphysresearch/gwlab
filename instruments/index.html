@@ -5,10 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>探测仪器 · GWLab</title>
 <link rel="stylesheet" href="bench48.css">
+<link rel="stylesheet" href="studio49.css">
 <script src="../locale/runtime.js"></script><script src="../locale/public-en.js"></script><link rel="stylesheet" href="../locale/ui.css"><link rel="stylesheet" href="../components/sitebar.css"><link rel="stylesheet" href="../components/lab30.css"><script defer src="../components/catalog30.js"></script><script defer src="../components/sitebar.js"></script><link rel="stylesheet" href="../components/studio31.css"><link rel="stylesheet" href="../components/footer38.css"><script type="module" src="../components/footer38.mjs"></script></head>
 <body><div id="sitebar" data-page="instruments" data-base="../" translate="no">
  <div class="sb-inner">
-  <a href="../" class="sb-brand" aria-label="GWLab"><img src="../gw.svg" width="33" height="33" alt="">GWLab<span class="version38">v4.8</span></a>
+  <a href="../" class="sb-brand" aria-label="GWLab"><img src="../gw.svg" width="33" height="33" alt="">GWLab<span class="version38">v4.9</span></a>
   <button type="button" class="sb-mobile" aria-controls="sb-links" aria-expanded="false">
    <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16"/></svg>
    <span data-en="Menu">导航</span>
@@ -33,11 +34,11 @@
    </button>
    <div id="sb-panel">
     <div role="group" aria-labelledby="sb-space">
-     <strong id="sb-space" data-en="Space interferometry">空间干涉测量</strong>
+     <strong id="sb-space" data-en="Instruments & signals">探测仪器与信号</strong>
      <a href="../instruments/?lab=free" data-route29="free48" data-en="Drag-free control">无拖曳控制</a>
      <a href="../instruments/?lab=cavity" data-route29="cavity48" data-en="Arm cavity">地面臂腔</a>
      <a href="../tdi/" data-route29="tdi" data-en="Taiji TDI">太极 TDI</a>
-     <a href="../tdi/instrument.html" data-route29="instrument" data-en="Instrument readouts">仪器读出</a>
+     <a href="../tdi/instrument.html" data-route29="instrument" data-en="18 readouts → TDI">18 路读出 → TDI</a>
      <a href="../emri/?preset=kerr" data-route29="emri" data-en="Equatorial EMRIs">赤道 EMRI</a>
      <a href="../network/aliases47.html" data-route29="aliases47" data-en="Cycle aliases">整周混叠</a>
      <a href="../network/flux47.html" data-route29="flux47" data-en="Flux-driven inspirals">通量驱动的旋近</a>
@@ -90,8 +91,14 @@
 <a href="?lab=link" data-id="link" data-en="Optical link">星间光链路</a>
 <a href="?lab=free" data-id="free" data-en="Drag-free control">无拖曳控制</a>
 <a href="?lab=cavity" data-id="cavity" data-en="Arm cavity">臂光腔</a>
+<a id="chain49nav" href="../tdi/instrument.html#chain49" data-en="Readouts & TDI ↗">测量链与 TDI ↗</a>
 </nav>
 <header><div><h1 id="head48"></h1><p id="sub48"></p></div><a id="tour48"></a></header>
+<div id="route49">
+ <a id="jump49" href="#detail49"></a>
+ <span id="sync49"></span>
+ <button id="share49" type="button" data-en="Copy setup link">复制参数链接</button>
+</div>
 <section class="studio48">
  <div class="figure48">
   <canvas id="scene48" width="1280" height="720" role="img"></canvas>
@@ -107,6 +114,7 @@
  <div><h2 id="chartTitle48"></h2><canvas id="plot48" role="img"></canvas></div>
  <div class="explain48"><div id="values48"></div><p id="note48"></p></div>
 </section>
+<div id="detail49"></div>
 <details><summary data-en="Model, assumptions and references">原理、模型边界与参考资料</summary><p id="formula48"></p><div id="refs48"></div></details>
 </main>
 <script type="module" src="bench48.mjs"></script>

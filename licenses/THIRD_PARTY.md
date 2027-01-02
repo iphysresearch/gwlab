@@ -106,6 +106,9 @@ See [Drasco and Hughes](https://arxiv.org/abs/gr-qc/0509101) for the generic-orb
 
 [Phase checks](../emri/phase31.json) used [KerrGeoPy](https://github.com/BlackHolePerturbationToolkit/KerrGeoPy) and pybhpt offline. The [workspace](../lab/) uses the same released GWOSC data and Triangle Simulator ephemeris as the detector experiments. Details and provenance are on the [sources page](../sources/).
 
+## GWLab v4.9
+[Optical bench](../instruments/optical49.md) · [Drag-free control](../instruments/control49.md) · [Measurement chain](../tdi/instrument.html#chain49) · [Ground readout](../instruments/ground49.md)
+
 ## GWLab v4.8
 
 [Detector models](../instruments/METHODS.md) · [Kerr amplitudes](../network/flux47.md) · [Adaptive integration](../network/aliases47.md) · [Mission windows](../network/windows47.md) · [Calibration](../events/compare47.md)

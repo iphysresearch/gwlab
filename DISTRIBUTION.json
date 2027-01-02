@@ -1,5 +1,5 @@
 {
-  "version": "v4.8",
+  "version": "v4.9",
   "visibility": "public",
   "build": "static",
   "compiler": "esbuild 0.28.2",
@@ -8,6 +8,8 @@
     "components/catalog30.js",
     "components/footer38.css",
     "components/footer38.mjs",
+    "components/journey27.js",
+    "components/shell20.js",
     "components/sitebar.css",
     "components/sitebar.js",
     "components/zoom46.js",
@@ -37,6 +39,18 @@
     "instruments/bench48-model.mjs",
     "instruments/bench48.css",
     "instruments/bench48.mjs",
+    "instruments/control49-model.mjs",
+    "instruments/control49.css",
+    "instruments/control49.mjs",
+    "instruments/ground49-model.mjs",
+    "instruments/ground49.css",
+    "instruments/ground49.mjs",
+    "instruments/optical49-model.mjs",
+    "instruments/optical49.css",
+    "instruments/optical49.mjs",
+    "instruments/state49.mjs",
+    "instruments/studio49.css",
+    "instruments/tour49.mjs",
     "instruments/view48.mjs",
     "locale/scenes-en.js",
     "locale/workspace-en.js",
@@ -147,14 +161,21 @@
     "network/voyage41.mjs",
     "network/wave44.mjs",
     "network/windows47.css",
-    "network/windows47.mjs"
+    "network/windows47.mjs",
+    "tdi/bridge.mjs",
+    "tdi/chain49-model.mjs",
+    "tdi/chain49.mjs",
+    "tdi/control.mjs",
+    "tdi/instrument-model.mjs",
+    "tdi/instrument.css",
+    "tdi/instrument.mjs"
   ],
   "workspace": {
-    "sourceBytes": 1371939,
-    "outputBytes": 1177630,
-    "sha256": "5dd49caed3ae31a008f47152dc9cbc75dc8ef334e5f46025e7a15a1d94279cf2"
+    "sourceBytes": 1372997,
+    "outputBytes": 1178458,
+    "sha256": "430d88c558a86474ee07581da850a6e90b0af8e560b389a2f62318f9e85cd8c9"
   },
-  "inputBytes": 7566703,
-  "outputBytes": 7362784,
+  "inputBytes": 7701278,
+  "outputBytes": 7474771,
   "notes": "Local computation. Browser assets are downloadable. Private build tools and study recipes are excluded."
 }

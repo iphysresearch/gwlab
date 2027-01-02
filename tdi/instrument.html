@@ -11,7 +11,7 @@
 <script src="../locale/runtime.js"></script><script src="../locale/public-en.js"></script><script src="../tdi/en.js"></script><link rel="stylesheet" href="../locale/ui.css"><link rel="stylesheet" href="../components/sitebar.css"><link rel="stylesheet" href="../components/lab30.css"><script defer src="../components/catalog30.js"></script><script defer src="../components/sitebar.js"></script><link rel="stylesheet" href="../components/studio31.css"><link rel="stylesheet" href="../components/footer38.css"><script type="module" src="../components/footer38.mjs"></script></head>
 <body><div id="sitebar" data-page="tdi" data-base="../" translate="no">
  <div class="sb-inner">
-  <a href="../" class="sb-brand" aria-label="GWLab"><img src="../gw.svg" width="33" height="33" alt="">GWLab<span class="version38">v4.8</span></a>
+  <a href="../" class="sb-brand" aria-label="GWLab"><img src="../gw.svg" width="33" height="33" alt="">GWLab<span class="version38">v4.9</span></a>
   <button type="button" class="sb-mobile" aria-controls="sb-links" aria-expanded="false">
    <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16"/></svg>
    <span data-en="Menu">导航</span>
@@ -36,11 +36,11 @@
    </button>
    <div id="sb-panel">
     <div role="group" aria-labelledby="sb-space">
-     <strong id="sb-space" data-en="Space interferometry">空间干涉测量</strong>
+     <strong id="sb-space" data-en="Instruments & signals">探测仪器与信号</strong>
      <a href="../instruments/?lab=free" data-route29="free48" data-en="Drag-free control">无拖曳控制</a>
      <a href="../instruments/?lab=cavity" data-route29="cavity48" data-en="Arm cavity">地面臂腔</a>
      <a href="../tdi/" data-route29="tdi" data-en="Taiji TDI">太极 TDI</a>
-     <a href="../tdi/instrument.html" data-route29="instrument" data-en="Instrument readouts">仪器读出</a>
+     <a href="../tdi/instrument.html" data-route29="instrument" data-en="18 readouts → TDI">18 路读出 → TDI</a>
      <a href="../emri/?preset=kerr" data-route29="emri" data-en="Equatorial EMRIs">赤道 EMRI</a>
      <a href="../network/aliases47.html" data-route29="aliases47" data-en="Cycle aliases">整周混叠</a>
      <a href="../network/flux47.html" data-route29="flux47" data-en="Flux-driven inspirals">通量驱动的旋近</a>
@@ -98,6 +98,7 @@
    <button data-stage="isi">1　星间相位</button><button data-stage="xi">2　校正平台</button><button data-stage="eta" aria-pressed="true">3　合成激光</button>
   </div>
  </section>
+ <div id="jump49" translate="no"><a href="#chain49"></a></div>
  <div id="status" role="status">正在重建十八路相位…</div>
  <p id="missing" hidden></p>
  <noscript>请启用 JavaScript 运行此页。</noscript>
@@ -130,6 +131,22 @@
     <p id="lesson"></p>
    </section>
   </div>
+  <section class="feedback" id="chain49" translate="no" aria-labelledby="title49">
+   <div class="row link49">
+    <div><h2 id="title49"></h2><div id="input49"></div></div>
+    <div class="row"><label id="useTwin49"><input type="checkbox" id="apply49"><span></span></label><button id="export49" disabled></button></div>
+   </div>
+   <div class="rail49">
+    <a id="opt49"></a><a id="free49"></a>
+    <label><span id="portName49"></span> <select id="port49"></select></label>
+    <label><span id="channelName49"></span> <select id="channel49"></select></label>
+   </div>
+   <div id="stats49"></div>
+   <div class="scroll"><table id="budget49"></table></div>
+   <p id="explain49"></p>
+   <div class="row" id="trace49"><a href="#feedback"></a><a href="#waves"></a><a href="#measurements"></a></div>
+   <details><summary id="logic49"></summary><div id="theory49"></div></details>
+  </section>
   <section class="feedback" id="feedback">
    <div class="row feedback-top"><h2>时钟传递与光学锁相</h2><button id="exportControl" disabled>边带与环路 CSV ↓</button></div>
    <div class="pair28">

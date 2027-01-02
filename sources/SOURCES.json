@@ -1,12 +1,12 @@
 {
   "schema": "gwlab.sources.v2",
-  "release": "v4.8",
+  "release": "v4.9",
   "sources": [
     {
       "id": "gwlab-v1.7",
       "kind": "local-legacy-bundle",
       "path": "legacy/gwlab-v1.7.html",
-      "sha256": "c0f309ee8960f2cfe055e781efbd2d92cb705ea69aa5143133cb66d74ce9be15"
+      "sha256": "068423c8919ff7d0835f43a1cd4576ae2a5164de6d29b899451a27870a927b9a"
     },
     {
       "id": "gwosc-catalog",
@@ -741,6 +741,50 @@
         "https://arxiv.org/abs/2009.03476"
       ],
       "method": "network/windows47.md"
+    },
+    {
+      "id": "v49-optical",
+      "path": "instruments/optical49-model.mjs",
+      "kind": "Balanced detection and readout noise",
+      "url": "https://arxiv.org/abs/2211.02539",
+      "sha256": "9af567fd0596557e172fe419ee32ca635cd0c61cdda1c874f3e46c8b1d1329a7",
+      "references": [
+        "https://arxiv.org/abs/2402.07571"
+      ],
+      "method": "instruments/optical49.md"
+    },
+    {
+      "id": "v49-attitude",
+      "path": "instruments/control49-model.mjs",
+      "kind": "Coupled drag-free and attitude control",
+      "url": "https://doi.org/10.1103/PhysRevLett.126.131103",
+      "sha256": "5d2a4117aa7329b7de615cc1646240206d033907bc07068db6f8613e7528f858",
+      "references": [
+        "https://arxiv.org/abs/2402.07571"
+      ],
+      "method": "instruments/control49.md"
+    },
+    {
+      "id": "v49-cavity",
+      "path": "instruments/ground49-model.mjs",
+      "kind": "Tuned signal extraction and strain replay",
+      "url": "https://arxiv.org/abs/1411.4547",
+      "sha256": "197c9ac675f3ba36547b595c3390501dc099e5a00aefa4e57a21c0e40f4e9b1f",
+      "references": [
+        "https://gwosc.org/GWTC-3/"
+      ],
+      "method": "instruments/ground49.md"
+    },
+    {
+      "id": "v49-chain",
+      "path": "tdi/chain49-model.mjs",
+      "kind": "Optical noise and clock transfer into TDI",
+      "url": "https://arxiv.org/abs/2211.02539",
+      "sha256": "0e2b2675a581c2a3abdd40d94029124366e63ccdb9ab365731b93c3f66326108",
+      "references": [
+        "https://arxiv.org/abs/2402.07571"
+      ],
+      "method": "tdi/instrument.html"
     },
     {
       "id": "v48-bench48-model.mjs",
