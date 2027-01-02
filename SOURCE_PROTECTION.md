@@ -46,3 +46,9 @@ Reserve public GitHub Releases for integer major versions such as v5 and v6. Min
 新版构建在生成三维工作区的文件名和完整性摘要前先压缩脚本。仪器响应、EMRI 复振幅表、相位钟、时移统计和在浏览器内执行的似然均可从公开静态包获取。离线复算、数据处理代码和开发仓库凭据不属于公开包。浏览器仍能保存脚本，完整性校验只用于识别分发文件被改动的情况。
 
 The workspace is minified before computing its content-addressed filename and subresource integrity digest. The public bundle includes instrument models, amplitude tables, phase coefficients, time-slide statistics and client-side likelihood code. Offline solvers, private verification recipes and credentials remain outside it. Integrity checks detect altered files. They cannot prevent copying.
+
+### v4.9 仪器参数与公开范围 / Instrument settings and visibility
+
+仪器台在当前标签页保存数值参数。分享链接可包含这些参数和公开事件、台站标识。浏览器会下载仪器模型、三维场景和公开应变数据。构建清单、压缩和哈希用于核对发布范围和完整性，无法禁止复制这些文件或克隆公开仓库。独立复算脚本与开发归档留在私有环境。
+
+The workbench stores numeric settings in the current tab. Shared URLs may include these settings and public event and detector IDs. Instrument models, 3D assets and public strain data are downloadable. Packaging and checksums verify scope and integrity. Anyone can copy public artifacts and clone a public repository. Independent checks and development archives stay private.

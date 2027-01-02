@@ -167,7 +167,18 @@ async function main(){
       if(index%2===0)await link.locator('img').click()
       else await link.press('Enter')
       const target=/\/(global|inference|challenge|transband|hierarchy)\.html/.test(href)||href.includes('populations.html')||href.includes('/joint.html')||href.includes('/blind.html')||href.includes('gwtc3.html')||href.includes('subtract.html')
-      await page.waitForURL(target?u=>u.origin===destination.origin&&u.pathname===destination.pathname:destination.href)
+      if(href.startsWith('./instruments/?lab=')){
+        // The bench writes the current tab's settings before the load event.
+        await page.waitForURL(u=>{
+          const canonical=new URL(u.href)
+          canonical.searchParams.delete('twin49')
+          return canonical.href===destination.href
+        })
+        await page.locator('#detail49[data-active="'+destination.searchParams.get('lab')+'"]').waitFor({state:'attached'})
+        const params=new URL(page.url()).searchParams.get('twin49')
+        assert(params&&params.split('~').map(g=>g.split(',').length).join()==='5,5,3,6,4,3')
+        assert(params.split(/[,~]/).every(v=>v!==''&&Number.isFinite(+v)))
+      }else await page.waitForURL(target?u=>u.origin===destination.origin&&u.pathname===destination.pathname:destination.href)
       if(!href.startsWith('./workspace.html')){
         await page.locator(selector).waitFor()
         if(href==='./tdi/')await page.locator('#paths button').first().waitFor()

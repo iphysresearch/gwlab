@@ -52,11 +52,15 @@ function workspace(url,hash) {
   const q = url.searchParams
   const view = q.get('view')
   if (!view) return
-  assert(shell.includes("route()==='#"+hash+"'&&view==='"+view+"'"),
+  // Match the binding of searchParams.get("view") and the same identifier
+  // in a route guard, even after compacting private identifiers.
+  const binding=shell.match(/([\w$]+)\s*=\s*[\w$]+\.get\(["']view["']\)/)
+  const guards=[...shell.matchAll(/[\w$]+\(\)\s*===\s*["']#([\w-]+)["']\s*&&\s*([\w$]+)\s*===\s*["']([\w-]+)["']/g)]
+  assert(binding&&guards.some(m=>m[1]===hash&&m[2]===binding[1]&&m[3]===view),
     'Unrecognized workspace view: '+url.href)
   if (view==='merger') {
     const field = q.get('field')
-    assert(app.includes('option value="'+field+'"') && shell.includes("'"+field+"'"),
+    assert(app.includes('option value="'+field+'"') && [...shell.matchAll(/["']([a-zA-Z0-9_-]+)["']/g)].some(m=>m[1]===field),
       'Unknown merger field: '+field)
     const frame = q.get('frame')
     assert(/^\d{1,3}$/.test(frame) && Number(frame)<=916,'Invalid merger frame: '+frame)

@@ -124,6 +124,12 @@
 
 GWLab 是一个在浏览器中运行的引力波虚拟实验室。可以从太阳系进入太极星座，沿一条双向激光链路走进可移动光学组件（MOSA），也可以从 GW150914 的双站观测回看双黑洞并合。
 
+### v4.9 从光学平台到探测器读数
+
+在 [MOSA](https://iphysresearch.github.io/gwlab/instruments/?lab=link#detail49) 改变望远镜指向，再进入三维漫游。比较接收功率、拍频电流和等效光程噪声。切换 [无拖曳与姿控](https://iphysresearch.github.io/gwlab/instruments/?lab=free#detail49)，观察力矩如何耦合到光程。将这组设置送入 [18 路读出与 TDI](https://iphysresearch.github.io/gwlab/tdi/instrument.html#chain49)，比较延迟组合前后的噪声。
+
+[地面光学腔](https://iphysresearch.github.io/gwlab/instruments/?lab=cavity#detail49) 提供 40 个公开事件、74 路已校准应变。改变回收镜透射率时，比较模型带宽与固定背景上的探针信噪比。原始应变不随滑块改变。选取“复制参数链接”可分享当前设置。
+
 ### v4.8 从仪器到联合观测
 
 - 调整[星间光束指向](https://iphysresearch.github.io/gwlab/instruments/?lab=link)、[无拖曳控制](https://iphysresearch.github.io/gwlab/instruments/?lab=free)和[臂光腔带宽](https://iphysresearch.github.io/gwlab/instruments/?lab=cavity)，对照图像、传递函数与读数。这些演示采用简化仪器模型。
@@ -274,6 +280,12 @@ GWLab 是一个在浏览器中运行的引力波虚拟实验室。可以从太�
 
 GWLab is a browser-based gravitational-wave laboratory. Follow a wavefront from a solar-system view into the Taiji constellation and its movable optical sub-assembly (MOSA), or compare the two detectors that observed GW150914.
 
+### v4.9 From optical benches to detector readouts
+
+Change the pointing offset on the [MOSA bench](https://iphysresearch.github.io/gwlab/instruments/?lab=link#detail49) and follow received power into the 3D tour. Try a torque pulse in [drag-free and attitude control](https://iphysresearch.github.io/gwlab/instruments/?lab=free#detail49). Carry the same settings to the [18 readouts and TDI](https://iphysresearch.github.io/gwlab/tdi/instrument.html#chain49) to see how noise propagates through delayed combinations.
+
+In the [ground optics experiment](https://iphysresearch.github.io/gwlab/instruments/?lab=cavity#detail49), compare extraction bandwidth and probe SNR against fixed backgrounds from 74 calibrated strain records across 40 public events. The measured strain stays unchanged. Use **Copy setup link** to share a configuration.
+
 ### v4.8 From instruments to joint observations
 
 - Vary the [laser pointing](https://iphysresearch.github.io/gwlab/instruments/?lab=link), [drag-free controller](https://iphysresearch.github.io/gwlab/instruments/?lab=free) and [arm cavity bandwidth](https://iphysresearch.github.io/gwlab/instruments/?lab=cavity). Compare each animation with the response curve and readouts of a simplified instrument.
@@ -418,11 +430,11 @@ Browse 43 experiments in five categories in the [workspace](https://iphysresearc
 
 在论文、课程或演示中使用本站时，请注明 GWLab、网址和实际访问日期。引用特定实验结果时，请同时记录实验链接、参数及使用的[版本](https://github.com/iphysresearch/gwlab/tags)或提交 SHA。
 
-> GWLab（2027）。《引力波探测虚拟实验室》v4.8 [在线软件]。https://iphysresearch.github.io/gwlab/ （访问日期 YYYY-MM-DD）。
+> GWLab（2027）。《引力波探测虚拟实验室》v4.9 [在线软件]。https://iphysresearch.github.io/gwlab/ （访问日期 YYYY-MM-DD）。
 
 When using GWLab in a paper, course or presentation, include the site URL and your access date. For a specific result, also record the experiment link, settings and [release tag](https://github.com/iphysresearch/gwlab/tags) or commit SHA.
 
-> GWLab (2027). *Gravitational-Wave Virtual Lab* v4.8 [Web application]. https://iphysresearch.github.io/gwlab/ (accessed YYYY-MM-DD).
+> GWLab (2027). *Gravitational-Wave Virtual Lab* v4.9 [Web application]. https://iphysresearch.github.io/gwlab/ (accessed YYYY-MM-DD).
 
 **BibTeX** · [CITATION.cff](CITATION.cff)
 

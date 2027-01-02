@@ -169,7 +169,10 @@ jobs:
               for model in inference36 global36 challenge36 selection36; do node "tests/$model-model.cjs"; done
               tests+=(inference36 global36 challenge36 selection36)
             fi
-            if [[ -f tests/release48.cjs ]]; then
+            if [[ -f tests/release49.cjs ]]; then
+              node tests/release49.cjs dist
+              tests+=(network43 network42 voyage41 coherent41 mission40 orbit40 stations40 switch40 validation39 fit39 joint39 evolution39 shell38 fit38 raw38 evolution38 calibration38 transband37 calibration37 challenge37 hierarchy37 inference36 global36 challenge36 selection36 wave44 intrinsic44 background44 mission45 intrinsic45 noise45 zoom46 coherent46 far46 windows47 aliases47 flux47 compare47 aliases48 flux48 compare48 instruments48 optical49 control49 ground49 tdi49)
+            elif [[ -f tests/release48.cjs ]]; then
               node tests/release48.cjs dist
               tests+=(network43 network42 voyage41 coherent41 mission40 orbit40 stations40 switch40 validation39 fit39 joint39 evolution39 shell38 fit38 raw38 evolution38 calibration38 transband37 calibration37 challenge37 hierarchy37 inference36 global36 challenge36 selection36 wave44 intrinsic44 background44 mission45 intrinsic45 noise45 zoom46 coherent46 far46 windows47 aliases47 flux47 compare47 aliases48 flux48 compare48 instruments48)
             elif [[ -f tests/release47.cjs ]]; then

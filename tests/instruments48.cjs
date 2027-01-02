@@ -20,7 +20,7 @@ const rec={engine,passed:false,errors:[],layouts:[],states:[]}
    assert.notEqual(await el('result48').innerText(),start)
    await el('reset48').click();assert.equal(await el('result48').innerText(),start)
    assert(!/NaN|Infinity/.test(start))
-   await el('bench48').locator('summary').click()
+   await el('bench48').locator(':scope > details > summary').click()
    assert(await el('refs48').locator('a').count()>=1)
    for(const lang of ['zh','en']){
     if(lang==='en')await el('gw-language').click()
