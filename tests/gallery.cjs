@@ -172,6 +172,7 @@ async function main(){
         await page.waitForURL(u=>{
           const canonical=new URL(u.href)
           canonical.searchParams.delete('twin49')
+          canonical.searchParams.delete('twin50')
           return canonical.href===destination.href
         })
         await page.locator('#detail49[data-active="'+destination.searchParams.get('lab')+'"]').waitFor({state:'attached'})

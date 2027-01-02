@@ -70,6 +70,7 @@ const report={site:root.href,errors:[],pages:[],passed:false}
   report.sample={sample,shown,recorded}
   await link('solar').click()
   await p.waitForURL(url=>url.hash==='#solar'&&!url.searchParams.has('sample'))
+  await p.locator('#sb-tools').click()
   await link('nr').click()
   await get('figure31').waitFor()
   await fit(1400,'wave')

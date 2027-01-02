@@ -52,3 +52,9 @@ The workspace is minified before computing its content-addressed filename and su
 仪器台在当前标签页保存数值参数。分享链接可包含这些参数和公开事件、台站标识。浏览器会下载仪器模型、三维场景和公开应变数据。构建清单、压缩和哈希用于核对发布范围和完整性，无法禁止复制这些文件或克隆公开仓库。独立复算脚本与开发归档留在私有环境。
 
 The workbench stores numeric settings in the current tab. Shared URLs may include these settings and public event and detector IDs. Instrument models, 3D assets and public strain data are downloadable. Packaging and checksums verify scope and integrity. Anyone can copy public artifacts and clone a public repository. Independent checks and development archives stay private.
+
+### v5.0 数字孪生 / Digital twins
+
+分享链接可以包含光学、推进器和反馈设置。仿真、导出与重放均在浏览器内完成。公开文件包括压缩的模型、轨道和已发布的应变数据。源映射、独立复核程序和开发归档保留在私有环境。静态发布无法阻止他人保存、分析或复制已分发的内容。
+
+Shared URLs may include optical, thruster and feedback settings. Simulation, export and replay run in the browser. The public files contain minified models, orbits and published strain. Source maps, independent audit programs and development archives stay private. Anyone can save, inspect or copy the delivered static content.

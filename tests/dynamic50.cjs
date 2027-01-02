@@ -1,0 +1,110 @@
+'use strict'
+// BROWSER=chromium|webkit|firefox node tests/dynamic50.cjs https://HOST/gwlab/ [out]
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict')
+const browser=process.env.BROWSER||'chromium'
+const out=process.argv[3],url=new URL('tdi/instrument.html?mode50=orbit#chain49',process.argv[2])
+;(async()=>{
+ const b=await require('playwright')[browser].launch(browser==='chromium'?{channel:process.env.CHROME_CHANNEL}:{})
+ try{
+  const p=await b.newPage({locale:'zh-CN',viewport:{width:1400,height:1100},reducedMotion:'reduce'})
+  p.setDefaultTimeout(75000)
+  const report={browser,version:b.version(),widths:[],errors:[]}
+  p.on('pageerror',e=>report.errors.push(e.message))
+  p.on('response',r=>{if(r.url().startsWith(url.origin+'/')&&r.status()>=400&&r.url().includes('/tdi/'))report.errors.push(r.url()+' '+r.status())})
+  const q=id=>p.locator('#'+id),ready=()=>p.waitForSelector('#lab[aria-busy=false] #export49:enabled')
+  const save=async id=>{
+   const pending=p.waitForEvent('download')
+   await q(id).click()
+   const d=await pending
+   return fs.readFileSync(await d.path(),'utf8')
+  }
+  const shot=async name=>{
+   if(!out)return
+   fs.mkdirSync(out,{recursive:true})
+   // Fit the entire panel between the sticky navigation and viewport edge.
+   const size=p.viewportSize(),panel=q('chain49')
+   const height=Math.ceil((await panel.boundingBox()).height)+260
+   await p.setViewportSize({...size,height})
+   await panel.evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}))
+   await panel.screenshot({path:path.join(out,'dynamic50-'+browser+'-'+name+'.png')})
+   await p.setViewportSize(size)
+  }
+  const t=Date.now()
+  await p.goto(url.href,{waitUntil:'domcontentloaded'})
+  await ready()
+  report.readyMs=Date.now()-t
+  assert(await q('drift50').isVisible())
+  assert(await q('apply49').isChecked())
+  assert.equal(await p.locator('#arms50 button').count(),6)
+  assert.equal(await p.locator('#budget49 tbody tr').count(),10)
+  assert.match(await q('cap50').innerText(),/光程/)
+  const u=new URL(p.url())
+  for(const name of ['opt49','free49']){
+   const target=new URL(await q(name).getAttribute('href'))
+   assert.equal(target.hash,'#lab50')
+   for(const k of ['twin49','twin50'])assert(u.searchParams.get(k)&&u.searchParams.get(k)===target.searchParams.get(k))
+  }
+  const length=await q('length50').innerText()
+  await q('seek50').press('End')
+  assert.equal(await q('time').inputValue(),'2047')
+  assert.notEqual(await q('length50').innerText(),length)
+  await q('time').press('Home')
+  assert.equal(await q('seek50').inputValue(),'0')
+  await q('plot50').click()
+  assert(+await q('seek50').inputValue()>0)
+  await p.locator('#arms50 [data-port="23"]').click()
+  assert.equal(await q('port49').inputValue(),'23')
+  assert.equal(await q('port').inputValue(),'23')
+  await q('channel49').selectOption('E')
+  assert.match(await q('budget49').innerText(),/E · RMS/)
+  await shot('zh')
+  const len=await q('length50').innerText()
+  await q('day50').fill('227')
+  await q('day50').press('Tab')
+  await p.waitForFunction(()=>document.getElementById('day').value==='227')
+  await ready()
+  assert.notEqual(await q('length50').innerText(),len)
+  await q('gw-language').click()
+  await p.waitForFunction(()=>document.getElementById('cap50').textContent.includes('Optical'))
+  assert.doesNotMatch(await q('chain49').textContent(),/[㐀-鿿]/)
+  const data=JSON.parse(await save('export49'))
+  assert.equal(data.schema,'GWLab.TDI.budget.v5.0')
+  assert.equal(data.settings.day,227)
+  assert.equal(data.settings.mode50,'orbit')
+  assert.equal(data.orbit50.bins,97)
+  assert(data.orbit50.stationary)
+  assert.equal(Object.keys(data.orbit50.ranges).length,6)
+  const csv=(await save('export')).trim().split('\n'),head=csv.shift().split(',')
+  assert.equal(csv.length,2048)
+  assert.equal(head.length,386)
+  const j=head.indexOf('orbit_23_power_W')
+  assert(j>0)
+  const v=csv.map(row=>+row.split(',')[j])
+  assert(Math.abs(v.at(-1)-v[0])>1e-19)
+  assert.deepEqual([Math.min(...v),Math.max(...v)],data.orbit50.ranges['23'].power)
+  report.csv=[csv.length,head.length]
+  await q('logic49').click()
+  for(const width of [1400,840,620,390,320]){
+   await p.setViewportSize({width,height:1400})
+   const actual=await p.evaluate(()=>document.documentElement.scrollWidth)
+   assert(actual<=width+1,'Overflow at '+width+'px: '+actual)
+   report.widths.push([width,actual])
+   if(width===390||width===1400)await shot('en'+width)
+  }
+  await q('geo50').selectOption('equal')
+  await ready()
+  assert.equal(await q('geometry').inputValue(),'equal')
+  assert.equal(await p.locator('#arms50 b').first().innerText(),'0.0000')
+  await q('mode50').selectOption('snapshot')
+  await ready()
+  assert(await q('drift50').isHidden())
+  assert(!new URL(p.url()).searchParams.has('mode50'))
+  assert.equal(await p.locator('#budget49 tbody tr').count(),10)
+  await q('apply49').uncheck()
+  await ready()
+  assert(!new URL(p.url()).searchParams.has('twin50'))
+  assert.equal(await p.locator('#budget49 tbody tr').count(),5)
+  assert.deepEqual(report.errors,[])
+  console.log(JSON.stringify({...report,passed:true}))
+ }finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

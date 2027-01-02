@@ -35,6 +35,7 @@ const report={site:root.href,errors:[],pages:[],passed:false}
   assert.equal(await lang.innerText(),'中文')
   await p.setViewportSize({width:1031,height:850})
   await inspect('home')
+  await p.locator('#sb-tools').click()
   await link('nr').click()
   await get('baseline29').click()
   await get('track').waitFor()

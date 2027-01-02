@@ -9,110 +9,110 @@
 <table>
   <tr>
     <td width="50%" valign="top">
-      <a href="https://iphysresearch.github.io/gwlab/network/transband.html">
-        <img src="static/gallery/bands37.webp" width="100%" alt="跨频带的双星候选与后验分布 / Binary candidates and posterior samples across bands"><br>
-        <strong>双星、前景，还是仪器噪声？ · Binaries, foreground or noise?</strong>
+      <a href="https://iphysresearch.github.io/gwlab/workspace.html?view=mosa#space">
+        <img src="static/gallery/mosa.webp" width="100%" alt="望远镜、光学平台与引力参考传感器 / Telescope, bench and gravitational reference sensor"><br>
+        <strong>走进光学平台 · Inside a MOSA</strong>
       </a><br>
-      让源数随采样变化，看四个频带如何共同约束噪声。<br>
-      Vary the source count and see how four bands constrain the noise.
+      沿着光束，找到星间读出和检验质量读出。<br>
+      Follow the beams to the inter-spacecraft and test-mass detectors.
     </td>
     <td width="50%" valign="top">
-      <a href="https://iphysresearch.github.io/gwlab/events/hierarchy.html">
-        <img src="static/gallery/hierarchical37.webp" width="100%" alt="双黑洞质量谱的层次后验 / Hierarchical posterior for the binary black hole mass spectrum"><br>
-        <strong>黑洞质量谱有多陡？ · How steep is the mass spectrum?</strong>
+      <a href="https://iphysresearch.github.io/gwlab/instruments/?lab=link">
+        <img src="static/gallery/link48.webp" width="100%" alt="星间激光和接收光斑 / Laser link and receiver spot"><br>
+        <strong>光束对准 · Beam alignment</strong>
       </a><br>
-      用真实事件后验和搜索注入，比较选择效应修正前后的质量谱。<br>
-      Compare mass spectra with and without selection effects using event posteriors and search injections.
+      让两束光同轴，再偏转一束。哪个象限的相位先变？<br>
+      Match the beams, then tilt one. Which quadrants lead in phase?
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://iphysresearch.github.io/gwlab/instruments/?lab=free">
+        <img src="static/gallery/free48.webp" width="100%" alt="舱内悬浮的检验质量 / A floating test mass"><br>
+        <strong>追随自由落体 · Drag-free flight</strong>
+      </a><br>
+      给航天器一个脉冲，观察推力受限时的跟随误差。<br>
+      Disturb the spacecraft and see how thrust limits affect tracking.
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://iphysresearch.github.io/gwlab/instruments/?lab=cavity">
+        <img src="static/gallery/cavity48.webp" width="100%" alt="干涉仪臂腔内的往返光路 / Multiple passes inside an arm cavity"><br>
+        <strong>镜子如何锁定 · Cavity control</strong>
+      </a><br>
+      改变反馈带宽，找出残余位移反而变大的频段。<br>
+      Adjust the feedback bandwidth. Where does residual motion grow?
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://iphysresearch.github.io/gwlab/workspace.html#solar">
+        <img src="static/gallery/solar.webp" width="100%" alt="太阳、行星与轨道 / The Sun and planetary orbits"><br>
+        <strong>飞越太阳系 · Solar System tour</strong>
+      </a><br>
+      从日心轨道靠近太极的三颗卫星。<br>
+      Fly from a heliocentric orbit to the three Taiji spacecraft.
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://iphysresearch.github.io/gwlab/tdi/">
+        <img src="static/gallery/tdi.webp" width="100%" alt="太极星座双向光路 / Bidirectional Taiji laser links"><br>
+        <strong>用时间消噪 · Time-delay interferometry</strong>
+      </a><br>
+      交换延迟组合，比较两代 TDI 的剩余激光噪声。<br>
+      Compare residual laser noise in two generations of TDI.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://iphysresearch.github.io/gwlab/network/sky.html?metric=snr">
+        <img src="static/gallery/atlas32.webp" width="100%" alt="全天区联合信噪比预测 / Predicted network SNR across the sky"><br>
+        <strong>天空中的盲点 · Sky sensitivity</strong>
+      </a><br>
+      移动同一颗双星，比较三个星座的信噪比。<br>
+      Move one binary across the sky and compare the three constellations.
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://iphysresearch.github.io/gwlab/events/gwtc3.html?event=GW190521_074359&amp;site=L1#record">
+        <img src="static/gallery/record35.webp" width="100%" alt="GW190521_074359 的 L1 实测应变与时频能量 / L1 strain and time–frequency energy for GW190521_074359"><br>
+        <strong>最后一声啁啾 · A measured chirp</strong>
+      </a><br>
+      对照时频图，在 L1 实测波形上找到并合时刻。<br>
+      Locate the merger in L1 strain using the time–frequency map.
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
       <a href="https://iphysresearch.github.io/gwlab/emri/?preset=kerr">
         <img src="static/gallery/emri.webp" width="100%" alt="黑洞周围的花瓣状轨道 / A rosette orbit around a black hole"><br>
-        <strong>近心进动 · Kerr orbits</strong>
+        <strong>进动的轨道 · Kerr orbits</strong>
       </a><br>
-      改变偏心率，追踪每次最靠近黑洞的位置。<br>
-      Change the eccentricity and follow each point of closest approach.
+      改变偏心率，追踪小天体每次最靠近黑洞的位置。<br>
+      Vary eccentricity and follow successive points of closest approach.
     </td>
     <td width="50%" valign="top">
       <a href="https://iphysresearch.github.io/gwlab/events/?view=timing&amp;event=GW170814">
-        <img src="static/gallery/timing32.webp" width="100%" alt="GW170814 三站白化应变 / Whitened strain at Hanford, Livingston and Virgo"><br>
+        <img src="static/gallery/timing32.webp" width="100%" alt="H1、L1 和 V1 白化应变 / Whitened strain at Hanford, Livingston and Virgo"><br>
         <strong>三站实测 · GW170814</strong>
       </a><br>
-      改变窗长，哪对台站的相关峰更稳定？<br>
-      Change the time window. Which detector pair has the steadier peak?
+      换个分析窗，哪对台站的相关峰更稳定？<br>
+      Change the window. Which detector pair has the steadiest correlation peak?
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <a href="https://iphysresearch.github.io/gwlab/network/sky.html?metric=snr">
-        <img src="static/gallery/atlas32.webp" width="100%" alt="全天区信噪比预测 / Predicted signal-to-noise ratio across the sky"><br>
-        <strong>全天区响应 · Sky sensitivity</strong>
+      <a href="https://iphysresearch.github.io/gwlab/workspace.html?view=merger&amp;field=enn&amp;frame=752#gw150914">
+        <img src="static/gallery/mots.webp" width="100%" alt="两个独立视界与共同表观视界 / Two individual horizons inside a common apparent horizon"><br>
+        <strong>共同视界 · A common horizon</strong>
       </a><br>
-      移动同一颗双星，比较太极、LISA 和天琴的信噪比。<br>
-      Move one binary across the sky and compare forecasts for Taiji, LISA and TianQin.
+      逐帧寻找三个表观视界同时存在的瞬间。<br>
+      Step through the merger until three apparent horizons coexist.
     </td>
-    <td width="50%" valign="top">
-      <a href="https://iphysresearch.github.io/gwlab/tdi/">
-        <img src="static/gallery/tdi.webp" width="100%" alt="太极星间光路的时序 / Light travel times along the Taiji links"><br>
-        <strong>时延干涉 · TDI</strong>
-      </a><br>
-      切换两代时延干涉组合，看还剩多少激光噪声。<br>
-      Compare laser noise in two generations of time-delay interferometry.
-    </td>
-  </tr>
-  <tr>
     <td width="50%" valign="top">
       <a href="https://iphysresearch.github.io/gwlab/workspace.html?view=merger&amp;field=dynamic&amp;frame=773#gw150914">
         <img src="static/gallery/ray.webp" width="100%" alt="双黑洞附近弯曲的星图 / Starlight bent by two black holes"><br>
-        <strong>光线追迹 · Ray tracing</strong>
+        <strong>弯曲的星光 · Ray tracing</strong>
       </a><br>
-      转动视角，观察模拟并合中的星空如何扭曲。<br>
-      Rotate the view to see how a simulated merger distorts the background stars.
-    </td>
-    <td width="50%" valign="top">
-      <a href="https://iphysresearch.github.io/gwlab/workspace.html?view=dwd#inference">
-        <img src="static/gallery/dwd.webp" width="100%" alt="双白矮星的模拟频谱和拟合分量 / Simulated double white dwarf spectra and fitted components"><br>
-        <strong>信号分离 · Overlapping binaries</strong>
-      </a><br>
-      每次多拟合一对双白矮星，观察残差谱中的峰。<br>
-      Fit one more simulated binary at a time. Which peaks remain in the residual spectrum?
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <a href="https://iphysresearch.github.io/gwlab/network/blind.html">
-        <img src="static/gallery/blind35.webp" width="100%" alt="多源搜索的方向和残差频谱 / Recovered directions and residual spectrum"><br>
-        <strong>多源盲搜 · Blind binary search</strong>
-      </a><br>
-      隐藏注入参数，看看从混合信号中能找回几对双星。<br>
-      Hide the injections and see how many binaries the search recovers.
-    </td>
-    <td width="50%" valign="top">
-      <a href="https://iphysresearch.github.io/gwlab/network/joint.html">
-        <img src="static/gallery/joint35.webp" width="100%" alt="频率与方向的联合推断 / Inferring frequency and sky position together"><br>
-        <strong>联合定位 · Sky and frequency</strong>
-      </a><br>
-      频率也未知时，三个星座能把天区缩小到什么程度？<br>
-      How tightly can three constellations localize a binary if its frequency is unknown?
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <a href="https://iphysresearch.github.io/gwlab/network/global.html">
-        <img src="static/gallery/global36.webp" width="100%" alt="四个频带的初始与残差搜索谱 / Initial and residual search spectra in four bands"><br>
-        <strong>四个频带里藏着多少双星？ · How many binaries in four bands?</strong>
-      </a><br>
-      跟踪每次扣除后留下的谱峰，重建银河系混淆前景。<br>
-      Follow the peaks left after each subtraction and reconstruct the confusion foreground.
-    </td>
-    <td width="50%" valign="top">
-      <a href="https://iphysresearch.github.io/gwlab/network/inference.html?case=short">
-        <img src="static/gallery/inference36.webp" width="100%" alt="短时观测的全天区后验样本 / All-sky posterior samples from a short observation"><br>
-        <strong>同一份数据，几种答案？ · One data set, multiple solutions</strong>
-      </a><br>
-      从混合观测联合推断源数和方向，对照两条采样链。<br>
-      Infer source counts and sky positions from a mixture. Compare two chains.
+      转动视角，观察模拟并合如何扭曲背景星空。<br>
+      Rotate the view to see how a simulated merger distorts the stars.
     </td>
   </tr>
 </table>
@@ -123,6 +123,12 @@
 ## 中文
 
 GWLab 是一个在浏览器中运行的引力波虚拟实验室。可以从太阳系进入太极星座，沿一条双向激光链路走进可移动光学组件（MOSA），也可以从 GW150914 的双站观测回看双黑洞并合。
+
+### v5.0 探测仪器数字孪生
+
+在[仪器实验](https://iphysresearch.github.io/gwlab/instruments/?lab=link#lab50)把光束调到同轴，再改变光斑偏心与波前曲率。把同一配置带入三维漫游，查看四象限响应。进入[六轴控制](https://iphysresearch.github.io/gwlab/instruments/?lab=free#lab50)观察指令时延与推力限幅，再到[时变光程 TDI](https://iphysresearch.github.io/gwlab/tdi/instrument.html?mode50=orbit#chain49)追踪噪声传播。
+
+[地面反馈](https://iphysresearch.github.io/gwlab/instruments/?lab=cavity#lab50)联动光学腔、四级悬挂和差分臂长控制。公开应变只用于重放。空间噪声采用带限合成数据，TDI 预算采用未饱和小信号模型。所有仪器参数均为可调实验假设。
 
 ### v4.9 从光学平台到探测器读数
 
@@ -280,6 +286,12 @@ GWLab 是一个在浏览器中运行的引力波虚拟实验室。可以从太�
 
 GWLab is a browser-based gravitational-wave laboratory. Follow a wavefront from a solar-system view into the Taiji constellation and its movable optical sub-assembly (MOSA), or compare the two detectors that observed GW150914.
 
+### v5.0 Instrument digital twins
+
+Start with [matched beams](https://iphysresearch.github.io/gwlab/instruments/?lab=link#lab50), introduce offset and curvature, then inspect the quadrant readout in 3D. Explore [six-axis control](https://iphysresearch.github.io/gwlab/instruments/?lab=free#lab50) with delayed and limited thrust. Carry the settings into [moving-arm TDI](https://iphysresearch.github.io/gwlab/tdi/instrument.html?mode50=orbit#chain49) to trace noise through the measurement chain.
+
+[Ground feedback](https://iphysresearch.github.io/gwlab/instruments/?lab=cavity#lab50) couples cavity optics, a four-stage suspension and differential arm control. Public strain serves as replay input. TDI uses synthetic band-limited noise and unsaturated small-signal control. These are configurable models with illustrative instrument settings.
+
 ### v4.9 From optical benches to detector readouts
 
 Change the pointing offset on the [MOSA bench](https://iphysresearch.github.io/gwlab/instruments/?lab=link#detail49) and follow received power into the 3D tour. Try a torque pulse in [drag-free and attitude control](https://iphysresearch.github.io/gwlab/instruments/?lab=free#detail49). Carry the same settings to the [18 readouts and TDI](https://iphysresearch.github.io/gwlab/tdi/instrument.html#chain49) to see how noise propagates through delayed combinations.
@@ -430,11 +442,11 @@ Browse 43 experiments in five categories in the [workspace](https://iphysresearc
 
 在论文、课程或演示中使用本站时，请注明 GWLab、网址和实际访问日期。引用特定实验结果时，请同时记录实验链接、参数及使用的[版本](https://github.com/iphysresearch/gwlab/tags)或提交 SHA。
 
-> GWLab（2027）。《引力波探测虚拟实验室》v4.9 [在线软件]。https://iphysresearch.github.io/gwlab/ （访问日期 YYYY-MM-DD）。
+> GWLab（2027）。《引力波探测虚拟实验室》v5.0 [在线软件]。https://iphysresearch.github.io/gwlab/ （访问日期 YYYY-MM-DD）。
 
 When using GWLab in a paper, course or presentation, include the site URL and your access date. For a specific result, also record the experiment link, settings and [release tag](https://github.com/iphysresearch/gwlab/tags) or commit SHA.
 
-> GWLab (2027). *Gravitational-Wave Virtual Lab* v4.9 [Web application]. https://iphysresearch.github.io/gwlab/ (accessed YYYY-MM-DD).
+> GWLab (2027). *Gravitational-Wave Virtual Lab* v5.0 [Web application]. https://iphysresearch.github.io/gwlab/ (accessed YYYY-MM-DD).
 
 **BibTeX** · [CITATION.cff](CITATION.cff)
 
